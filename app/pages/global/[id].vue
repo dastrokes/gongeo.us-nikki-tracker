@@ -1335,18 +1335,29 @@
       : undefined
     if (!scopeStats) return null
 
+    const piecePullIndices = currentPulls.pulls
+      .filter(
+        (pull) =>
+          pull.count > 0 &&
+          pull.quality === scopeStats.quality &&
+          pull.outfitId === scopeStats.outfitId &&
+          pull.pullIndex > 0
+      )
+      .map((pull) => pull.pullIndex)
+
+    if (isStarCrownOutfit(scopeStats.outfitId)) {
+      return getStarCrownCompletionPull(
+        scopeStats.outfitId,
+        scopeStats.itemCount,
+        currentPulls.stats.totalPulls,
+        piecePullIndices
+      )
+    }
+
     return (
-      currentPulls.pulls
-        .filter(
-          (pull) =>
-            pull.count > 0 &&
-            pull.quality === scopeStats.quality &&
-            pull.outfitId === scopeStats.outfitId &&
-            pull.pullIndex > 0
-        )
-        .sort((left, right) => left.pullIndex - right.pullIndex)[
+      piecePullIndices.sort((left, right) => left - right)[
         scopeStats.itemCount - 1
-      ]?.pullIndex ?? currentPulls.stats.totalPulls
+      ] ?? currentPulls.stats.totalPulls
     )
   })
 

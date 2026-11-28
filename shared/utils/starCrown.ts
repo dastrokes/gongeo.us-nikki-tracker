@@ -25,6 +25,19 @@ export const getStarCrownBoxesEarned = (outfitId: string, totalPulls: number) =>
     (threshold) => totalPulls >= threshold
   ).length
 
+export const getStarCrownCompletionPull = (
+  outfitId: string,
+  itemCount: number,
+  totalPulls: number,
+  piecePullIndices: readonly number[]
+) =>
+  [
+    ...piecePullIndices,
+    ...getStarCrownBoxThresholds(outfitId).filter(
+      (threshold) => totalPulls >= threshold
+    ),
+  ].sort((left, right) => left - right)[itemCount - 1] ?? null
+
 // `obtainedAt` of processed box reward rows, which have no pull time.
 export const STAR_CROWN_BOX_OBTAINED_AT = 'box'
 

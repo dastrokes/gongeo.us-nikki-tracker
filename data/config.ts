@@ -5,7 +5,7 @@ import { BANNER_DATA } from './banners'
 const starCrownRank = (bannerId: number) =>
   BANNER_DATA[bannerId]?.outfit5StarId.some(isStarCrownOutfit) ? 0 : 1
 
-export const LATEST_BANNER_ID = 82
+export const LATEST_BANNER_ID = 84
 
 export const IMPORT_PAGE_MAINTENANCE = false
 

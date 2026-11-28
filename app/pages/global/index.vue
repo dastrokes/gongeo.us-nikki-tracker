@@ -463,6 +463,7 @@
 
 <script setup lang="ts">
   import type { TreeSelectOption } from 'naive-ui'
+  import { QualityLabel } from '#components'
   import { breakpointsTailwind } from '@vueuse/core'
   import { BANNER_DATA } from '~~/data/banners'
   import { LATEST_BANNER_ID } from '~~/data/config'
@@ -741,11 +742,19 @@
   }
 
   const renderLabel = ({ option }: { option: TreeSelectOption }) => {
-    if (!option.children) {
-      return h('span', { class: '-ml-4' }, option.label)
-    } else {
+    const { displayQuality, outfitName } = option
+    if (typeof displayQuality !== 'number' || typeof outfitName !== 'string') {
       return h('span', option.label)
     }
+
+    return h(
+      'span',
+      { class: '-ml-4 inline-flex max-w-full min-w-0 items-center gap-1.5' },
+      [
+        h(QualityLabel, { quality: displayQuality, class: 'shrink-0' }),
+        h('span', { class: 'truncate' }, outfitName),
+      ]
+    )
   }
 
   const selectedBannerType = ref(1)
@@ -758,6 +767,23 @@
   const setBannerType = (bannerType: 1 | 2 | 3) => {
     selectedBannerType.value = bannerType
     updatePullsPerBannerChart()
+  }
+
+  const createFirstItemOption = (
+    bannerId: number,
+    quality: 4 | 5,
+    outfitId: string
+  ): TreeSelectOption => {
+    const displayQuality = getDisplayQuality(quality, outfitId)
+    const outfitName = t(`outfit.${outfitId}.name`, outfitId)
+    const key = `${bannerId}_${quality}_${outfitId}`
+    return {
+      label: `${formatQualityLabel(displayQuality, t)} ${outfitName}`,
+      value: key,
+      key,
+      displayQuality,
+      outfitName,
+    }
   }
 
   // Create tree structure for first item distribution chart
@@ -775,23 +801,15 @@
 
         // Add 5-star outfits
         if (banner.outfit5StarId) {
-          banner.outfit5StarId.forEach((outfitId: TreeSelectOption) => {
-            children.push({
-              label: `${formatQualityLabel(getDisplayQuality(5, String(outfitId)), t)} ${t(`outfit.${outfitId}.name`, outfitId)}`,
-              value: `${bannerId}_5_${outfitId}`,
-              key: `${bannerId}_5_${outfitId}`,
-            })
+          banner.outfit5StarId.forEach((outfitId: string) => {
+            children.push(createFirstItemOption(bannerId, 5, outfitId))
           })
         }
 
         // Add 4-star outfits
         if (banner.outfit4StarId) {
-          banner.outfit4StarId.forEach((outfitId: TreeSelectOption) => {
-            children.push({
-              label: '4★ ' + t(`outfit.${outfitId}.name`, outfitId),
-              value: `${bannerId}_4_${outfitId}`,
-              key: `${bannerId}_4_${outfitId}`,
-            })
+          banner.outfit4StarId.forEach((outfitId: string) => {
+            children.push(createFirstItemOption(bannerId, 4, outfitId))
           })
         }
 

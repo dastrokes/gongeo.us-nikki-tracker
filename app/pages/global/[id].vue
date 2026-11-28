@@ -454,6 +454,7 @@
                     v-model:value="selectedPullDistributionValue"
                     :consistent-menu-width="false"
                     :options="pullDistributionOptions"
+                    :render-label="renderDistributionLabel"
                     :show-checkmark="false"
                     :aria-label="selectedPullDistributionOption?.title"
                     size="small"
@@ -522,6 +523,7 @@
                     v-model:value="selectedItemDistributionValue"
                     :consistent-menu-width="false"
                     :options="itemDistributionOptions"
+                    :render-label="renderDistributionLabel"
                     :show-checkmark="false"
                     :aria-label="selectedItemDistributionOption?.title"
                     size="small"
@@ -559,6 +561,7 @@
   } from '@vicons/fa'
   import { breakpointsTailwind } from '@vueuse/core'
   import { NButton, NIcon } from 'naive-ui'
+  import { QualityLabel } from '#components'
   import { BANNER_DATA } from '~~/data/banners'
   import { LATEST_BANNER_ID } from '~~/data/config'
 
@@ -873,7 +876,7 @@
         const children = allScopeEntries.value
           .filter((entry) => entry.bannerId === bannerData.bannerId)
           .map((entry) => ({
-            label: createScopeLabel(entry),
+            ...createScopeLabels(entry),
             value: entry.value,
             key: entry.value,
           }))
@@ -894,7 +897,7 @@
   const renderScopeLabel = ({ option }: { option: TreeSelectOption }) =>
     option.children
       ? h('span', option.label)
-      : h('span', { class: '-ml-4' }, option.label)
+      : renderRarityOption(option, '-ml-4')
 
   const handleScopeDropdownShow = (show: boolean) => {
     if (!show) {
@@ -1016,12 +1019,47 @@
       }))
       .filter((row) => Boolean(row.stats))
   )
-  const createScopeLabel = (entry: BannerScopeOptionEntry) =>
-    `${formatQualityLabel(getDisplayQuality(entry.quality, entry.outfitId), t)} ${t(`outfit.${entry.outfitId}.name`, entry.outfitId)}`
-  const createDistributionOptionLabel = (
+  const createScopeLabels = (
     entry: BannerScopeOptionEntry,
-    statLabel: string
-  ) => `${createScopeLabel(entry)} - ${statLabel}`
+    statLabel?: string
+  ) => {
+    const displayQuality = getDisplayQuality(entry.quality, entry.outfitId)
+    const outfitName = t(`outfit.${entry.outfitId}.name`, entry.outfitId)
+    const displayLabel = statLabel ? `${outfitName} - ${statLabel}` : outfitName
+    return {
+      label: `${formatQualityLabel(displayQuality, t)} ${displayLabel}`,
+      displayQuality,
+      displayLabel,
+    }
+  }
+  const renderRarityOption = (
+    option: SelectOption | TreeSelectOption,
+    className?: string
+  ) => {
+    const { displayLabel, displayQuality, label } = option
+    if (
+      typeof displayLabel !== 'string' ||
+      typeof displayQuality !== 'number'
+    ) {
+      return typeof label === 'string' ? label : null
+    }
+
+    return h(
+      'span',
+      {
+        class: [
+          'inline-flex max-w-full min-w-0 items-center gap-1.5 align-middle',
+          className,
+        ],
+      },
+      [
+        h(QualityLabel, { quality: displayQuality, class: 'shrink-0' }),
+        h('span', { class: 'truncate' }, displayLabel),
+      ]
+    )
+  }
+  const renderDistributionLabel = (option: SelectOption) =>
+    renderRarityOption(option)
 
   const pullDistributionOptions = computed<
     DistributionSelectOption<PullDistributionType>[]
@@ -1032,7 +1070,7 @@
       if (!hasHistogramData(stats?.completionPullDistribution)) return
 
       options.push({
-        label: createDistributionOptionLabel(
+        ...createScopeLabels(
           entry,
           t('global.banner_stats.option_completed_set')
         ),
@@ -1062,7 +1100,7 @@
     currentScopeStatsEntries.value.forEach(({ entry, stats }) => {
       if (hasDistributionData(stats?.firstItemDistribution)) {
         options.push({
-          label: createDistributionOptionLabel(
+          ...createScopeLabels(
             entry,
             t('global.banner_stats.option_first_item')
           ),
@@ -1075,7 +1113,7 @@
 
       if (hasDistributionData(stats?.fifthItemDistribution)) {
         options.push({
-          label: createDistributionOptionLabel(
+          ...createScopeLabels(
             entry,
             t('global.banner_stats.option_fifth_item')
           ),

@@ -5,6 +5,7 @@
     :title="t('quality.8')"
   >
     <n-icon
+      class="shrink-0"
       :class="iconClass"
       aria-hidden="true"
     >

@@ -807,6 +807,7 @@
   },
   "timeline": {
     "banner_timer": "復刻タイマー: {days}日",
+    "upcoming_rerun": "復刻開催予定",
     "run_gap": "間隔: {days}日",
     "max_zoom": "最大まで拡大",
     "reset_zoom": "ズームをリセット",

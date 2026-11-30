@@ -807,6 +807,7 @@
   },
   "timeline": {
     "banner_timer": "Compte à rebours de réédition : {days} jours",
+    "upcoming_rerun": "Réédition à venir",
     "run_gap": "Intervalle : {days} jours",
     "max_zoom": "Zoom maximal",
     "reset_zoom": "Réinitialiser le zoom",

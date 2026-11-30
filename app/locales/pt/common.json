@@ -807,6 +807,7 @@
   },
   "timeline": {
     "banner_timer": "Temporizador de retorno: {days} dias",
+    "upcoming_rerun": "Retorno em breve",
     "run_gap": "Intervalo: {days} dias",
     "max_zoom": "Zoom máximo",
     "reset_zoom": "Redefinir zoom",

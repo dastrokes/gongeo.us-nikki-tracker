@@ -807,6 +807,7 @@
   },
   "timeline": {
     "banner_timer": "Wiederholungs-Timer: {days} Tage",
+    "upcoming_rerun": "Bevorstehende Wiederholung",
     "run_gap": "Lücke: {days} Tage",
     "max_zoom": "Auf max. vergrößern",
     "reset_zoom": "Vergrößerung zurücksetzen",

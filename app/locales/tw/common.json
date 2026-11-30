@@ -807,6 +807,7 @@
   },
   "timeline": {
     "banner_timer": "復刻計時：{days}天",
+    "upcoming_rerun": "即將復刻",
     "run_gap": "間隔：{days}天",
     "max_zoom": "縮放到最大",
     "reset_zoom": "重設縮放",

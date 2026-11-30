@@ -807,6 +807,7 @@
   },
   "timeline": {
     "banner_timer": "Timer replica: {days} giorni",
+    "upcoming_rerun": "Replica in arrivo",
     "run_gap": "Intervallo: {days} giorni",
     "max_zoom": "Zoom massimo",
     "reset_zoom": "Reimposta zoom",

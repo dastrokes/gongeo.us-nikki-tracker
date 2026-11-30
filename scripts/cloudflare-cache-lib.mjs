@@ -88,6 +88,7 @@ const CLOUDFLARE_CACHE_TAG_PATTERNS = [
   /^(?:item|outfit|makeup|momo)-detail-[1-9]\d*$/,
   /^item-search$/,
   /^stats$/,
+  /^tierlists$/,
   /^stats-(?:0|[1-9]\d*)$/,
 ]
 

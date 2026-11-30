@@ -251,6 +251,7 @@
     tooltipImageUrl: string
     daysAfterLastActive: number
     isCurrentBanner: boolean
+    hasUpcomingRerun: boolean
     runs: TimelineTooltipRun[]
   }
 
@@ -583,9 +584,11 @@
     return timelineBanners.value.flatMap((banner) => {
       const bannerName = t(`banner.${banner.bannerId}.name`)
       const bannerImageSrc = getImageSrc('bannerThumb', banner.bannerId)
-      const latestRunEndDate = banner.runs[banner.runs.length - 1]?.end
-      const daysAfterLastActive = latestRunEndDate
-        ? getDaysAfterDate(now, latestRunEndDate)
+      const latestStartedRun = banner.runs.findLast(
+        (run) => getBannerDateTimestamp(run.start) <= now
+      )
+      const daysAfterLastActive = latestStartedRun
+        ? getDaysAfterDate(now, latestStartedRun.end)
         : 0
       const markerImageUrl = nuxtImg(
         bannerImageSrc,
@@ -703,6 +706,7 @@
     normalizedRows.value.forEach((row) => {
       const existingBanner = groupedBanners.get(row.bannerId)
       const isCurrentRun = row.startTs <= now && now < row.endTs
+      const isUpcomingRerun = row.isRerun && row.startTs > now
 
       if (!existingBanner) {
         groupedBanners.set(row.bannerId, {
@@ -711,6 +715,7 @@
           tooltipImageUrl: row.tooltipImageUrl,
           daysAfterLastActive: row.daysAfterLastActive ?? 0,
           isCurrentBanner: isCurrentRun,
+          hasUpcomingRerun: isUpcomingRerun,
           runs: [
             {
               key: row.rowId,
@@ -728,6 +733,7 @@
 
       const previousRun = existingBanner.runs[existingBanner.runs.length - 1]
       existingBanner.isCurrentBanner ||= isCurrentRun
+      existingBanner.hasUpcomingRerun ||= isUpcomingRerun
       existingBanner.runs.push({
         key: row.rowId,
         versionFull: row.versionFull,
@@ -1109,9 +1115,11 @@
 
           const statusText = banner.isCurrentBanner
             ? t('default.current_banners')
-            : t('timeline.banner_timer', {
-                days: banner.daysAfterLastActive,
-              })
+            : banner.hasUpcomingRerun
+              ? t('timeline.upcoming_rerun')
+              : t('timeline.banner_timer', {
+                  days: banner.daysAfterLastActive,
+                })
           const accentStyles = getTimelineTooltipAccentStyles(row.bannerType)
           const wrapTextStyle =
             'white-space:normal;overflow-wrap:anywhere;word-break:break-word;'

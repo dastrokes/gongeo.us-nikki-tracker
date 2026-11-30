@@ -316,6 +316,8 @@ export const OUTFIT_SEARCH_ALIASES: OutfitSearchAliasMap = {
     10007: ZH_ABILITY_ALIASES.cooking,
     10215: ZH_ABILITY_ALIASES.dragonboneMaster,
     10011: ZH_ABILITY_ALIASES.battleCompanion,
+    10526: ['油彩套'],
+    10529: ['彩窗套'],
   },
   en: {
     10161: ['fairy', ...EN_ABILITY_ALIASES.floating],

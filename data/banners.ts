@@ -571,6 +571,11 @@ export const BANNER_DATA: BannerData = {
         start: '2025-09-01',
         end: '2025-09-28',
       },
+      {
+        version: '3.0.2',
+        start: '2026-12-15',
+        end: '2027-01-05',
+      },
     ],
   },
   34: {

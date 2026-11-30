@@ -78,69 +78,57 @@ const getSiteUrl = () => {
   ).replace(/\/$/, '')
 }
 
-export type OgLocale = 'en' | 'zh'
-
-export interface OgImageProps {
-  locale: OgLocale
-  siteName: string
-  eyebrow: string
-  headlineOne: string
-  headlineTwo: string
-  headlineThree: string
-  summary: string
-  logoImage: string
-  mascotImage: string
-  bannerImages: string[]
-  outfitImages: string[]
-  itemImages: string[]
-  itemCards: { image: string; pullsToObtain: number }[]
-  navLabels: string[]
-  statCards: { label: string; value: string }[]
-  trackerTitle: string
-  whimSearchTitle: string
-  compendiumTitle: string
-  filterLabels: string[]
-}
+type OgLocale = 'en' | 'zh'
 
 const OG_COPY: Record<
   OgLocale,
   {
-    eyebrow: string
-    headlineOne: string
-    headlineTwo: string
-    headlineThree: string
-    summary: string
+    gameTitle: string
+    headline: string
+    features: string[]
     navLabels: string[]
     statCards: { label: string; value: string }[]
     trackerTitle: string
     whimSearchTitle: string
+    searchLabel: string
     compendiumTitle: string
     filterLabels: string[]
   }
 > = {
   en: {
-    eyebrow: 'Infinity Nikki Companion',
-    headlineOne: 'Infinity Nikki',
-    headlineTwo: 'Tracker & Styling',
-    headlineThree: 'Companion',
-    summary: 'Track pulls, explore banners, and discover outfits.',
+    gameTitle: 'Infinity Nikki',
+    headline: 'Resonance Tracker',
+    features: [
+      'Resonance log',
+      'Pull statistics',
+      'Banner history',
+      'Whim Search',
+      'My wardrobe',
+      'Outfit sharing',
+    ],
     navLabels: ['Tracker', 'Resonance', 'Compendium', 'Community'],
     statCards: [
       { label: 'Total Pulls', value: '2,473' },
       { label: '5★ / 4★', value: '91 / 219' },
       { label: 'Avg 5★', value: '16.33' },
     ],
-    trackerTitle: 'Resonance Tracker',
+    trackerTitle: 'Pull History',
     whimSearchTitle: 'Whim Search',
+    searchLabel: 'Search',
     compendiumTitle: 'Compendium',
     filterLabels: ['Version', 'Style', 'Label'],
   },
   zh: {
-    eyebrow: '无限暖暖助手',
-    headlineOne: '无限暖暖',
-    headlineTwo: '暖暖共鸣录',
-    headlineThree: '',
-    summary: '📒 抽卡记录\n📊 数据分析\n👥 社区统计\n📖 游戏图鉴',
+    gameTitle: '无限暖暖',
+    headline: '暖暖共鸣录',
+    features: [
+      '共鸣记录',
+      '抽卡统计',
+      '卡池历史',
+      '奇想搜索',
+      '衣橱管理',
+      '套装分享',
+    ],
     navLabels: ['抽卡记录', '共鸣卡池', '游戏图鉴', '社区工具'],
     statCards: [
       { label: '总抽数', value: '2,473' },
@@ -149,6 +137,7 @@ const OG_COPY: Record<
     ],
     trackerTitle: '共鸣记录',
     whimSearchTitle: '奇想搜索',
+    searchLabel: '搜索',
     compendiumTitle: '游戏图鉴',
     filterLabels: ['版本', '风格', '标签'],
   },
@@ -165,7 +154,7 @@ const getLocale = (): OgLocale => {
   return 'en'
 }
 
-export const createOgImageProps = (): OgImageProps => {
+export const createOgImageProps = () => {
   const locale = getLocale()
   const copy = OG_COPY[locale]
   const siteUrl = getSiteUrl()
@@ -179,27 +168,16 @@ export const createOgImageProps = (): OgImageProps => {
     .map((banner) => assetUrl(`/images/banners/${banner.bannerId}.png`))
 
   return {
+    ...copy,
     locale,
     siteName: 'gongeo.us',
-    eyebrow: copy.eyebrow,
-    headlineOne: copy.headlineOne,
-    headlineTwo: copy.headlineTwo,
-    headlineThree: copy.headlineThree,
-    summary: copy.summary,
     logoImage: assetUrl('/images/logo.webp'),
     mascotImage: assetUrl('/images/emotes/hi.webp'),
     bannerImages,
     outfitImages: outfitIds.map((id) => assetUrl(`/images/outfits/${id}.png`)),
-    itemImages: itemIds.map((id) => assetUrl(`/images/items/icons/${id}.png`)),
     itemCards: itemIds.map((id, index) => ({
       image: assetUrl(`/images/items/icons/${id}.png`),
       pullsToObtain: getSyntheticPullsToObtain(id, index),
     })),
-    navLabels: copy.navLabels,
-    statCards: copy.statCards,
-    trackerTitle: copy.trackerTitle,
-    whimSearchTitle: copy.whimSearchTitle,
-    compendiumTitle: copy.compendiumTitle,
-    filterLabels: copy.filterLabels,
   }
 }

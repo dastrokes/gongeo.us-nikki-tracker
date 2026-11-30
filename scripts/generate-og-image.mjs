@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { createConnection } from 'node:net'
 import path from 'node:path'
@@ -19,6 +19,7 @@ const port = Number(process.env.OG_PORT || 3000)
 const previewBasePath = '/og-preview'
 
 const serverUrl = `http://${host}:${port}`
+const viewport = { width: 1200, height: 630 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -51,11 +52,37 @@ const waitForServer = async (timeoutMs = 60_000) => {
 
 const launchBrowser = async () => {
   const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH
+  if (executablePath) return chromium.launch({ executablePath })
 
-  return chromium.launch({
-    headless: true,
-    ...(executablePath ? { executablePath } : {}),
-  })
+  try {
+    return await chromium.launch()
+  } catch (error) {
+    if (!error.message.includes("Executable doesn't exist")) throw error
+  }
+
+  const launchErrors = []
+  for (const channel of ['chromium', 'chrome', 'msedge']) {
+    try {
+      const browser = await chromium.launch({ channel })
+      console.log(
+        `Using ${channel} because Playwright's headless shell is missing`
+      )
+      return browser
+    } catch (error) {
+      if (
+        !/Executable doesn't exist|Chromium distribution .* is not (?:found|supported)/.test(
+          error.message
+        )
+      ) {
+        launchErrors.push(error)
+      }
+    }
+  }
+
+  throw new Error(
+    'No Chromium browser could be launched. Run `npm exec -- playwright-core install chromium --only-shell` or set PLAYWRIGHT_EXECUTABLE_PATH to a working Chromium executable.',
+    { cause: launchErrors[0] }
+  )
 }
 
 const env = {
@@ -140,48 +167,51 @@ const stopServer = async (devProcess) => {
   }
 }
 
-const captureOg = async (page, lang, outPath) => {
+const captureOg = async (page, lang) => {
   const previewUrl = `${serverUrl}${previewBasePath}?lang=${lang}`
-
-  await page.goto(previewUrl, {
+  const response = await page.goto(previewUrl, {
     waitUntil: 'domcontentloaded',
     timeout: 30_000,
   })
+  if (!response?.ok()) {
+    throw new Error(`Could not load ${previewUrl} (HTTP ${response?.status()})`)
+  }
 
-  const root = page.locator('[data-og-root="true"]')
+  const selector = `[data-og-root="true"][lang="${lang}"]`
+  const root = page.locator(selector)
+  await root.waitFor({ state: 'visible', timeout: 30_000 })
+  await page.waitForFunction(
+    (selector) =>
+      Array.from(document.querySelectorAll(`${selector} img`)).every(
+        (image) => image.complete
+      ),
+    selector,
+    { timeout: 30_000 }
+  )
 
-  await root.waitFor({
-    state: 'visible',
-    timeout: 60_000,
-  })
-
-  await page.evaluate(async () => {
-    await document.fonts?.ready
-  })
-
-  await root.evaluate(async (el) => {
-    const images = Array.from(el.querySelectorAll('img'))
-
-    await Promise.all(
-      images.map((img) => {
-        if (img.complete) return Promise.resolve()
-
-        return new Promise((resolve) => {
-          img.addEventListener('load', resolve, { once: true })
-          img.addEventListener('error', resolve, { once: true })
-        })
-      })
+  const missingImages = await root
+    .locator('img')
+    .evaluateAll((images) =>
+      images.filter((image) => !image.naturalWidth).map((image) => image.src)
     )
-  })
+  if (missingImages.length) {
+    throw new Error(
+      `Images failed to load for ${previewUrl}:\n${missingImages.join('\n')}`
+    )
+  }
+  const size = await root.boundingBox()
+  if (size?.width !== viewport.width || size?.height !== viewport.height) {
+    throw new Error(
+      `Unexpected OG preview size for ${lang}: ${size?.width}×${size?.height}`
+    )
+  }
 
-  await root.screenshot({
-    path: outPath,
+  return root.screenshot({
     type: 'jpeg',
-    quality: 100,
+    quality: 94,
     animations: 'disabled',
+    timeout: 30_000,
   })
-
-  console.log(`Generated ${outPath}`)
 }
 
 let browser = null
@@ -189,6 +219,8 @@ let devProcess = null
 let startedServer = false
 
 try {
+  browser = await launchBrowser()
+
   const serverAlreadyRunning = await canReachServer()
 
   if (serverAlreadyRunning) {
@@ -206,13 +238,9 @@ try {
     await waitForServer()
   }
 
-  browser = await launchBrowser()
-
   const page = await browser.newPage({
-    viewport: {
-      width: 1200,
-      height: 630,
-    },
+    viewport,
+    colorScheme: 'light',
   })
 
   await page.route('**/*', (route) => {
@@ -231,12 +259,13 @@ try {
     return route.continue()
   })
 
-  await mkdir(publicDir, {
-    recursive: true,
-  })
+  const english = await captureOg(page, 'en')
+  const chinese = await captureOg(page, 'zh')
 
-  await captureOg(page, 'en', outputPath)
-  await captureOg(page, 'zh', outputPathZh)
+  await mkdir(publicDir, { recursive: true })
+  await writeFile(outputPath, english)
+  await writeFile(outputPathZh, chinese)
+  console.log(`Generated ${outputPath} and ${outputPathZh}`)
 } finally {
   if (browser) {
     await browser.close()

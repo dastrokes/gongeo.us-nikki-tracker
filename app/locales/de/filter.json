@@ -691,7 +691,7 @@
         "barefoot": "Barfuß",
         "boots": "Stiefel",
         "flats": "Flache Schuhe",
-        "heels": "Absatzschuhe",
+        "heels": "Absätze",
         "loafers": "Slipper",
         "mary_janes": "Mary Janes",
         "mules": "Mules",
@@ -911,7 +911,7 @@
         "suitcase": "Koffer",
         "sword": "Schwert",
         "tambourine": "Tambourin",
-        "tote_bag": "Shopper",
+        "tote_bag": "Tragetasche",
         "ukulele": "Ukulele",
         "violin": "Violine",
         "watering_can": "Gießkanne"
@@ -995,7 +995,7 @@
         "ring_set": "Ring-Set"
       },
       "shoes": {
-        "ankle_strap_heels": "Absatzschuhe mit Knöchelriemen",
+        "ankle_strap_heels": "Absätze mit Knöchelriemen",
         "ballet_flats": "Ballerinas",
         "clogs": "Clogs",
         "combat_boots": "Springerstiefel",
@@ -1005,7 +1005,7 @@
         "gladiator_sandals": "Römersandalen",
         "high_top_sneakers": "High-Top Sneaker",
         "lace_up_flats": "Schnürschuhe",
-        "lace_up_heels": "Schnürpumps",
+        "lace_up_heels": "Absätze zum Schnüren",
         "low_top_sneakers": "Low-Top Sneaker",
         "penny_loafers": "Penny-Slipper",
         "pumps": "Pumps",

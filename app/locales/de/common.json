@@ -152,7 +152,7 @@
       "creation_hub": "Erstelle stilvolle Infinity Nikki Outfit-Karten und persönliche Banner-Ranglisten mit responsiven Werkzeugen und Bildexport.",
       "outfits": "Durchstöbere alle Infinity Nikki Outfits mit Filtern nach Qualität, Evolution, Verschönerung, Stil-Tags und Statuswerten. Schau dir die kompletten Outfit-Komponenten an und entdecke jedes Outfit.",
       "makeups": "Durchstöbere alle Infinity Nikki Make-ups, einschließlich voller Make-ups und einzelner Make-up-Stücke, mit Filtern nach Slot, Qualität, Stil, Version und Herkunft.",
-      "outfit_detail": "Schau dir detaillierte Informationen über das Outfit {name} an, einschließlich Qualität, Outfit-Stücken, Evolution und Verschönerung, Make-ups, Statuswerten und verwandten Resonanz-Bannern.",
+      "outfit_detail": "Schau dir detaillierte Informationen über das Outfit {name} an, einschließlich Qualität, Stücken, Evolution und Verschönerung, Make-ups, Statuswerten und verwandten Resonanz-Bannern.",
       "items": "Durchstöbere alle Infinity Nikki Stücke mit Filtern nach Slot, Qualität, Status-Boni und verwandten Outfits oder Bannern. Finde, vergleiche und verfolge jedes Stück ganz leicht.",
       "props": "Durchstöbere und verfolge Dekorationen in Infinity Nikki mit Filtern nach Qualität, Version und Herkunft sowie Artwork und Varianten.",
       "lookbook": "Schau dir die Vorschau eines Infinity Nikki Farb-Lookbook-Codes als teilbare Stücklisten-Karte mit Icons und Kompendium-Links an.",
@@ -653,18 +653,18 @@
       "success": "Outfit wurde erfolgreich gespeichert!",
       "error": "Outfit konnte nicht gespeichert werden",
       "evo_level": "Evolutionslevel",
-      "tab_pieces": "Teile",
+      "tab_pieces": "Stücke",
       "tab_boxes": "Schatzkisten",
       "box_label": "{pulls} Resonanzen",
       "box_locked": "Gesperrt",
-      "box_pick": "Teil wählen",
+      "box_pick": "Stück wählen",
       "box_clear": "Leeren",
-      "box_swap": "Mit Kiste bei {pulls} tauschen",
-      "box_description": "Der Verlauf enthält keine Kistenbelohnungen. Wähle, was jede Kiste gab.",
-      "box_autofill": "Mit nie gezogenen Teilen gefüllt. Die Kistenreihenfolge kann abweichen.",
+      "box_swap": "Mit {pulls}-Resonanzkiste tauschen",
+      "box_description": "Der Resonanz-Verlauf enthält keine Kistenbelohnungen. Wähle, was jede Kiste gegeben hat.",
+      "box_autofill": "Mit von dir nie gezogenen Stücken gefüllt. Die Kistenreihenfolge kann abweichen.",
       "box_pearpal": "Exakte Daten aus dem Whim-Log. Zum Aktualisieren erneut importieren.",
       "box_saved": "Kisten gespeichert!",
-      "pieces_box_hint": "Teil aus einer Schatzkiste? Trage es unter Schatzkisten ein."
+      "pieces_box_hint": "Hast du ein Stück aus einer Schatzkiste bekommen? Trage es unter Schatzkisten ein."
     },
     "banner": {
       "stats": {
@@ -1021,7 +1021,7 @@
         "Liebstes 5★",
         "Liebstes 4★",
         "Bestes 4★ in 5★",
-        "Beste Einzelteile",
+        "Beste Stücke",
         "Am häufigsten getragen",
         "Am seltensten getragen",
         "Überspringen bereut",
@@ -1138,8 +1138,8 @@
     "momo_search_placeholder": "Momos Mäntel durchsuchen",
     "prop_search_placeholder": "Dekorationen durchsuchen",
     "item_piece_filter": {
-      "outfit": "Outfit-Teile",
-      "individual": "Individuelle Teile"
+      "outfit": "Outfit-Stücke",
+      "individual": "Individuelle Stücke"
     },
     "makeup_kind_filter": {
       "individual": "Individuelles Make-up"

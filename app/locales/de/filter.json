@@ -633,7 +633,7 @@
         "mask": "Maske",
         "mirror": "Spiegel",
         "newspaper": "Zeitung",
-        "orb": "Kugel",
+        "orb": "Orb",
         "parasol": "Sonnenschirm",
         "plush": "Stofftier",
         "pouch": "Beutel",
@@ -666,7 +666,7 @@
         "whistle": "Pfeife"
       },
       "outerwear": {
-        "camisole": "Unterhemd",
+        "camisole": "Kamisol",
         "cape": "Umhang",
         "cardigan": "Cardigan",
         "coat": "Mantel",
@@ -978,7 +978,7 @@
         "long_cardigan": "Langer Cardigan",
         "military_jacket": "Militärjacke",
         "poncho": "Poncho",
-        "puffer_jacket": "Steppjacke",
+        "puffer_jacket": "Daunenjacke",
         "shirt_jacket": "Hemdjacke",
         "shrug": "Shrug",
         "stole": "Stola",

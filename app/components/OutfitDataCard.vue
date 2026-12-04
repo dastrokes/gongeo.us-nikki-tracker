@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-2">
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
       <NuxtLinkLocale
         no-prefetch
         :to="getOutfitDetailPath(outfitId)"
@@ -10,7 +10,7 @@
           :color="getQualityTextTheme(displayQuality)"
           :bordered="false"
           round
-          class="cursor-pointer"
+          class="h-auto min-h-7 cursor-pointer rounded-full"
         >
           <span class="flex items-center gap-1">
             {{ $t(`outfit.${outfitId}.name`) }}
@@ -18,6 +18,11 @@
           </span>
         </n-tag>
       </NuxtLinkLocale>
+      <OutfitTurntableButton
+        :outfit-id="outfitId"
+        :name="$t(`outfit.${outfitId}.name`)"
+        :quality="displayQuality"
+      />
     </div>
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
       <NuxtLinkLocale

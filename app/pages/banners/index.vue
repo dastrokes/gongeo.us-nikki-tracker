@@ -321,22 +321,20 @@
                       <span>{{ t('global.banner_stats.title') }}</span>
                     </NuxtLinkLocale>
                   </div>
-                  <div class="grid max-w-sm grid-cols-2 gap-1 lg:grid-cols-1">
-                    <NuxtLinkLocale
-                      v-for="outfitId in banner.outfit5StarId.concat(
-                        banner.outfit4StarId
-                      )"
-                      :key="outfitId"
-                      no-prefetch
-                      :to="getOutfitDetailPath(outfitId)"
-                      class="group focus-visible:outline-primary flex min-w-0 items-center gap-2 rounded-lg p-1 transition-colors hover:bg-gray-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-gray-800/70"
+                  <div
+                    class="grid max-w-sm grid-cols-1 gap-1 sm:max-w-lg sm:grid-cols-2 lg:max-w-sm lg:grid-cols-1"
+                  >
+                    <div
+                      v-for="outfit in getBannerOutfits(banner)"
+                      :key="outfit.id"
+                      class="group relative flex min-w-0 items-center gap-2 rounded-lg p-1 transition-colors hover:bg-gray-100/70 dark:hover:bg-gray-800/70"
                     >
                       <div
                         class="relative isolate h-20 w-14 shrink-0 transform-gpu overflow-hidden rounded-md border border-gray-200/70 bg-slate-100 bg-[url('/images/bg.webp')] bg-cover bg-center sm:h-24 sm:w-16 dark:border-gray-700/70"
                       >
                         <NuxtImg
-                          :src="getImageSrc('outfit', outfitId)"
-                          :alt="t(`outfit.${outfitId}.name`)"
+                          :src="getImageSrc('outfit', outfit.id)"
+                          alt=""
                           class="absolute inset-0 h-full w-full transform-gpu object-cover transition-transform duration-300 ease-out will-change-transform backface-hidden group-hover:scale-[1.04] motion-reduce:transition-none"
                           preset="tallSm"
                           fit="cover"
@@ -346,40 +344,37 @@
                         />
                       </div>
                       <div class="min-w-0 flex-1">
-                        <p
-                          class="line-clamp-2 text-sm leading-snug font-medium text-gray-700 dark:text-gray-200"
+                        <NuxtLinkLocale
+                          no-prefetch
+                          :to="getOutfitDetailPath(outfit.id)"
+                          class="block after:absolute after:inset-0 after:rounded-lg focus-visible:outline-hidden focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-rose-700 dark:focus-visible:after:outline-rose-300"
                         >
-                          {{ t(`outfit.${outfitId}.name`) }}
-                        </p>
-                        <n-tag
-                          size="small"
-                          :bordered="false"
-                          :color="
-                            getQualityTextTheme(
-                              getDisplayQuality(
-                                banner.outfit5StarId.includes(outfitId) ? 5 : 4,
-                                outfitId
-                              )
-                            )
-                          "
-                          round
-                          class="mt-1"
-                        >
-                          <span class="flex items-center gap-1">
-                            <QualityLabel
-                              :quality="
-                                getDisplayQuality(
-                                  banner.outfit5StarId.includes(outfitId)
-                                    ? 5
-                                    : 4,
-                                  outfitId
-                                )
-                              "
-                            />
-                          </span>
-                        </n-tag>
+                          <n-tag
+                            :bordered="false"
+                            :color="getQualityTextTheme(outfit.quality)"
+                            round
+                            class="h-auto min-h-7 max-w-full cursor-pointer rounded-full py-1 whitespace-normal"
+                          >
+                            <span class="flex items-center gap-1">
+                              <span class="min-w-0 leading-snug wrap-anywhere">
+                                {{ t(`outfit.${outfit.id}.name`) }}
+                              </span>
+                              <QualityLabel
+                                :quality="outfit.quality"
+                                class="shrink-0"
+                              />
+                            </span>
+                          </n-tag>
+                        </NuxtLinkLocale>
+                        <div class="relative z-1 mt-1 flex w-fit empty:hidden">
+                          <OutfitTurntableButton
+                            :outfit-id="outfit.id"
+                            :name="t(`outfit.${outfit.id}.name`)"
+                            :quality="outfit.quality"
+                          />
+                        </div>
                       </div>
-                    </NuxtLinkLocale>
+                    </div>
                   </div>
                 </div>
                 <div class="lg:col-span-3">
@@ -629,6 +624,12 @@
 
     return banners
   })
+  const getBannerOutfits = (banner: Banner) =>
+    banner.outfit5StarId.concat(banner.outfit4StarId).map((id) => ({
+      id,
+      quality: getDisplayQuality(banner.outfit5StarId.includes(id) ? 5 : 4, id),
+    }))
+
   const getDisplayedRuns = (banner: Banner) => {
     const selectedVersion = versionFilter.value
     if (!selectedVersion) return banner.runs

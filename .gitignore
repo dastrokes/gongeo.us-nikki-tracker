@@ -22,6 +22,9 @@ node_modules/
 /public/images/momo/
 /public/images/eurekas/
 
+# Turntable videos (hosted on the cdn; local copies for dev)
+/public/turntables/
+
 # Generated item-search artifacts
 /data/item-search/generated/
 

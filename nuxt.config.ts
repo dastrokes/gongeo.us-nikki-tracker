@@ -75,6 +75,13 @@ const isAdSenseEnabled =
 export default defineNuxtConfig({
   devtools: { enabled: false },
 
+  vue: {
+    compilerOptions: {
+      // <outfit-spin> is a plain custom element (app/utils/outfitSpin.ts).
+      isCustomElement: (tag) => tag === 'outfit-spin',
+    },
+  },
+
   // Add global CSS files
   css: ['~/assets/styles/global.css'],
 
@@ -210,6 +217,12 @@ export default defineNuxtConfig({
       catalogRevision,
       imagekitBaseUrl,
       cdnBaseUrl,
+      // Dev serves the git-ignored copies in public/turntables; production uses the cdn.
+      turntableBaseUrl:
+        process.env.NUXT_PUBLIC_TURNTABLE_BASE_URL ||
+        (process.env.NODE_ENV === 'production'
+          ? `${cdnBaseUrl}/turntables`
+          : '/turntables'),
       imageProvider: activeImageProvider,
       adsenseEnabled: isAdSenseEnabled,
     },

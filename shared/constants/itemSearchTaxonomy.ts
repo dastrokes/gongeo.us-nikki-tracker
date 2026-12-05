@@ -304,6 +304,7 @@ export const ITEM_SEARCH_SUBCATEGORY_PARENT_BY_TYPE = {
     flip_flops: 'sandals',
     gladiator_sandals: 'sandals',
     high_top_sneakers: 'sneakers',
+    ice_skates: 'boots',
     lace_up_flats: 'flats',
     lace_up_heels: 'heels',
     low_top_sneakers: 'sneakers',

@@ -4322,6 +4322,11 @@
   {
     "field": "subcategory",
     "itemType": "shoes",
+    "value": "ice_skates"
+  },
+  {
+    "field": "subcategory",
+    "itemType": "shoes",
     "value": "lace_up_flats"
   },
   {

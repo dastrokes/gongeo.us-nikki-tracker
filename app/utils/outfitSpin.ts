@@ -23,6 +23,7 @@ interface SpinSource {
 
 interface SpinPlayback {
   startTime: number
+  lastTime: number
   passedFront: boolean
   raf: number
 }
@@ -184,14 +185,8 @@ const defineOutfitSpinElement = () => {
         })
         v.addEventListener('ended', () => {
           const playback = this.playback
-          if (v !== this.vids[this.front] || !playback) return
-          if (playback.passedFront || playback.startTime < 1 / this.FPS) {
+          if (v === this.vids[this.front] && playback)
             this.finishPlayback(v, playback)
-            return
-          }
-          playback.passedFront = true
-          v.currentTime = 0
-          this.playVideo(v, playback)
         })
         v.addEventListener('timeupdate', () => {
           // Keep the end condition checked even when animation frames are throttled.
@@ -239,8 +234,10 @@ const defineOutfitSpinElement = () => {
       const video = this.vids[this.front]!
       if (!video.classList.contains('on')) return
       this.stopMotion()
+      const startTime = video.currentTime
       const playback = (this.playback = {
-        startTime: video.currentTime,
+        startTime,
+        lastTime: startTime,
         passedFront: false,
         raf: 0,
       })
@@ -255,6 +252,8 @@ const defineOutfitSpinElement = () => {
     }
 
     playVideo(video: HTMLVideoElement, playback: SpinPlayback) {
+      // From a side angle, let the browser wrap the clip without pausing at the front.
+      video.loop = !playback.passedFront && playback.startTime >= 1 / this.FPS
       video.muted = true
       void video.play().catch(() => {
         if (this.playback !== playback || video !== this.vids[this.front])
@@ -268,6 +267,11 @@ const defineOutfitSpinElement = () => {
       const playback = this.playback
       if (!playback || video.seeking) return
       const time = video.currentTime
+      if (video.loop && time + 1 / this.FPS < playback.lastTime) {
+        playback.passedFront = true
+        video.loop = false
+      }
+      playback.lastTime = time
       if (playback.passedFront && time >= playback.startTime) {
         this.finishPlayback(video, playback)
         return
@@ -292,6 +296,7 @@ const defineOutfitSpinElement = () => {
       this.playback = null
       const video = this.vids[this.front]!
       video.pause()
+      video.loop = false
       // Continue manual rotation from the displayed video frame.
       this.pos = Math.min(this.N - 1, Math.floor(video.currentTime * this.FPS))
       this.requested = this.pos

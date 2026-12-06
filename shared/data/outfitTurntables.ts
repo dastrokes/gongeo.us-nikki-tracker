@@ -126,6 +126,15 @@ const OUTFIT_TURNTABLE_IDS: ReadonlySet<string> = new Set([
   '10455',
   '10457',
   '10459',
+  // Distant Sea permanent banner.
+  '10033',
+  '10056',
+  '10058',
+  '10084',
+  '10092',
+  '10093',
+  '10145',
+  '10165',
 ])
 
 export const hasOutfitTurntable = (outfitId: string | number) =>

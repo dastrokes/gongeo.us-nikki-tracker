@@ -110,7 +110,10 @@
           v-if="showActions"
           class="rounded-2xl border border-black/5 bg-slate-50/90 p-3 dark:border-white/10 dark:bg-slate-900/70"
         >
-          <div class="grid gap-2 sm:grid-cols-2">
+          <div
+            v-if="suggestion.status === 'open'"
+            class="mb-2 grid gap-2 sm:grid-cols-2"
+          >
             <n-button
               size="large"
               strong
@@ -138,7 +141,7 @@
             </n-button>
           </div>
 
-          <div class="mt-2 flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <n-button
               v-if="showPreviousAction"
               size="medium"

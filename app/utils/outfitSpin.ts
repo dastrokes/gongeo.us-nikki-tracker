@@ -39,6 +39,8 @@ const GLIDE_MAX_SPEED = 0.4
 const VELOCITY_WINDOW_MS = 100
 const RELEASE_STALE_MS = 60
 
+const PLAYBACK_TURN_SECONDS = 5
+
 const defineOutfitSpinElement = () => {
   class OutfitSpin extends HTMLElement implements OutfitSpinElement {
     static observedAttributes = ['srcset']
@@ -255,6 +257,7 @@ const defineOutfitSpinElement = () => {
       // From a side angle, let the browser wrap the clip without pausing at the front.
       video.loop = !playback.passedFront && playback.startTime >= 1 / this.FPS
       video.muted = true
+      video.playbackRate = video.duration / PLAYBACK_TURN_SECONDS
       void video.play().catch(() => {
         if (this.playback !== playback || video !== this.vids[this.front])
           return

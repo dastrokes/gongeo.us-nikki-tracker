@@ -88,7 +88,7 @@
           class="inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md transition-colors duration-300 ease-out hover:border-rose-200 hover:bg-white hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden sm:px-4 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:hover:border-rose-300/25 dark:hover:bg-slate-900/60"
           @click="navigateTo(localePath('/banners'))"
         >
-          <n-icon><CalendarAlt /></n-icon>
+          <n-icon><CalendarDay /></n-icon>
           {{ $t('navigation.banner') }}
         </button>
         <button
@@ -551,7 +551,7 @@
                 <div
                   class="pointer-events-none flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200/60 bg-white/90 px-3 py-1.5 text-sm font-semibold text-rose-600 shadow-none backdrop-blur-sm dark:border-white/8 dark:bg-slate-950/80 dark:text-rose-300"
                 >
-                  <n-icon><Magic /></n-icon>
+                  <n-icon><Gift /></n-icon>
                   <span>{{ $t('search_page.lucky_machine_title') }}</span>
                 </div>
               </div>
@@ -806,13 +806,13 @@
   import {
     Book,
     Globe,
-    CalendarAlt,
+    CalendarDay,
     Tshirt,
     ListAlt,
     PuzzlePiece,
     SortAmountDown,
     Search,
-    Magic,
+    Gift,
     ChevronRight,
     PaintBrush,
     Paw,

@@ -109,14 +109,23 @@
                   {{ $t('search_page.mode_random_description') }}
                 </span>
                 <span
-                  class="mt-0.5 block truncate text-sm font-bold text-amber-600 group-hover:text-amber-700 dark:text-amber-300"
+                  class="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-bold text-amber-600 group-hover:text-amber-700 dark:text-amber-300"
                 >
-                  {{ $t('search_page.lucky_machine_title') }}
-                  <span
-                    v-if="searchQuery"
-                    class="font-normal text-slate-500 dark:text-slate-400"
-                  >
-                    {{ $t('default.search.for_query', { query: searchQuery }) }}
+                  <n-icon
+                    aria-hidden="true"
+                    class="shrink-0"
+                    ><Gift
+                  /></n-icon>
+                  <span class="truncate">
+                    {{ $t('search_page.lucky_machine_title') }}
+                    <span
+                      v-if="searchQuery"
+                      class="font-normal text-slate-500 dark:text-slate-400"
+                    >
+                      {{
+                        $t('default.search.for_query', { query: searchQuery })
+                      }}
+                    </span>
                   </span>
                 </span>
               </span>
@@ -305,7 +314,7 @@
 </template>
 
 <script setup lang="ts">
-  import { Search } from '@vicons/fa'
+  import { Gift, Search } from '@vicons/fa'
 
   const props = defineProps<{ trigger: HTMLElement | null }>()
   const emit = defineEmits<{ ready: [] }>()

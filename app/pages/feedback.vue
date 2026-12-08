@@ -121,6 +121,17 @@
       content-class="p-3 sm:p-4"
     >
       <div class="space-y-4 sm:space-y-5">
+        <div
+          v-if="showPagination"
+          class="flex justify-center"
+        >
+          <n-pagination
+            v-model:page="page"
+            :page-count="totalPages"
+            :page-slot="7"
+          />
+        </div>
+
         <n-spin :show="loading">
           <div
             v-if="displayedSuggestions.length > 0"
@@ -206,17 +217,6 @@
           {{
             t('feedback.vote_queue_remaining', { count: visibleQueue.length })
           }}
-        </div>
-
-        <div
-          v-if="showPagination"
-          class="flex justify-center pt-2"
-        >
-          <n-pagination
-            v-model:page="page"
-            :page-count="totalPages"
-            :page-slot="7"
-          />
         </div>
       </div>
     </n-card>

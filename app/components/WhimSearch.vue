@@ -157,6 +157,12 @@
                     :disabled="isSimilarSearchActive"
                     class="min-w-20 shrink-0 px-4 font-bold shadow-md sm:min-w-24 sm:px-5"
                   >
+                    <template
+                      v-if="isRandomMode"
+                      #icon
+                    >
+                      <n-icon><Gift /></n-icon>
+                    </template>
                     {{ primaryActionLabel }}
                   </n-button>
                 </div>
@@ -328,7 +334,7 @@
                 <span :class="getModeIconClass(option.mode)">
                   <n-icon size="20">
                     <Search v-if="option.mode === 'search'" />
-                    <Magic v-else />
+                    <Gift v-else />
                   </n-icon>
                 </span>
                 <span class="min-w-0 text-left">
@@ -1033,13 +1039,13 @@
         </div>
 
         <div
-          class="grid overflow-hidden rounded-3xl bg-white/95 shadow-md backdrop-blur-2xl lg:h-120 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] dark:bg-slate-900/95"
+          class="grid max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-3xl bg-white/95 shadow-md backdrop-blur-2xl dark:bg-slate-900/95"
         >
           <div
-            class="relative flex min-h-120 items-center justify-center overflow-visible bg-slate-100 p-8 dark:bg-slate-950/50"
+            class="relative flex min-h-[min(30rem,calc(100dvh-2rem))] items-center justify-center overflow-visible bg-slate-100 p-8 dark:bg-slate-950/50"
           >
             <div
-              class="lucky-reveal-card group relative aspect-2/3 w-full max-w-74 origin-[50%_44%] overflow-visible rounded-3xl shadow-md ring-1 shadow-rose-950/10 ring-black/5 will-change-[transform,opacity,box-shadow] dark:ring-white/10"
+              class="lucky-reveal-card group relative aspect-2/3 w-full max-w-[min(18.5rem,calc((100dvh-6rem)*2/3))] origin-[50%_44%] overflow-visible rounded-3xl shadow-md ring-1 shadow-rose-950/10 ring-black/5 will-change-[transform,opacity,box-shadow] dark:ring-white/10"
             >
               <div
                 class="lucky-reveal-surface absolute inset-0 overflow-hidden rounded-3xl bg-white dark:bg-slate-950"
@@ -1114,11 +1120,10 @@
           <div
             class="grid min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto] overflow-hidden text-left"
           >
-            <div class="min-h-0 overflow-hidden">
-              <n-scrollbar
-                class="h-full"
-                content-style="display: flex; flex-direction: column; gap: 1.25rem; padding: 1.25rem;"
-              >
+            <div
+              class="app-layout-native-scrollbar min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain"
+            >
+              <div class="flex flex-col gap-5 p-5">
                 <div
                   v-if="luckyRevealPhase === 'rolling'"
                   class="flex flex-col gap-5"
@@ -1222,6 +1227,7 @@
                     Boolean(luckyDisplayResult)
                   "
                   class="transition-opacity delay-75 duration-300 motion-reduce:transition-none starting:opacity-0"
+                  heading-class="pr-8 text-xl leading-tight font-bold text-slate-800 dark:text-white"
                   :item-name="luckyDisplayResult?.itemName ?? ''"
                   :quality="luckyDisplayResult?.quality ?? null"
                   :item-type-label="luckyDisplayResult?.itemTypeLabel ?? ''"
@@ -1308,7 +1314,7 @@
                     layout="compact"
                   />
                 </div>
-              </n-scrollbar>
+              </div>
             </div>
 
             <div
@@ -1676,7 +1682,7 @@
     Times,
     Filter,
     Star,
-    Magic,
+    Gift,
     Book,
     ClipboardList,
     Images,
@@ -2637,7 +2643,7 @@
     isMobileModalOpen.value = true
   }
 
-  const getSimilarSearchHit = (
+  const toItemDetailSearchHit = (
     item: NonNullable<Awaited<ReturnType<typeof fetchItemById>>>
   ): SearchHit => {
     const itemType = normalizeItemSearchItemType(
@@ -3210,23 +3216,11 @@
   const getCatalogItemStyleKey = (item: CatalogLocalItem) =>
     resolveStyleKeyFromI18nKey(item.style)
 
-  const getCatalogItemLabelDefinitions = (item: CatalogLocalItem) =>
-    item.labels
-      .map((label) =>
-        label.startsWith('label.') && label.endsWith('.name')
-          ? TAG_DEFINITIONS.find((definition) => definition.i18nKey === label)
-          : TAG_BY_KEY.get(label)
-      )
-      .filter((definition): definition is (typeof TAG_DEFINITIONS)[number] =>
-        Boolean(definition)
-      )
-
   const toCatalogSearchHit = (item: CatalogLocalItem): SearchHit => {
     const itemType = normalizeItemSearchItemType(
       item.type ?? getItemType(item.id)
     )
     const styleKey = getCatalogItemStyleKey(item)
-    const labelDefinitions = getCatalogItemLabelDefinitions(item)
 
     return {
       id: String(item.id),
@@ -3242,8 +3236,7 @@
         item_type: itemType,
         slot: itemType,
         style_key: styleKey,
-        label_ids: labelDefinitions.map((definition) => String(definition.id)),
-        label_keys: labelDefinitions.map((definition) => definition.key),
+        label_keys: item.labels,
         obtain_type: item.obtain_type ?? null,
       },
     }
@@ -3378,7 +3371,7 @@
         return
       }
 
-      const similarDisplayHit = toSearchDisplayHit(getSimilarSearchHit(item))
+      const similarDisplayHit = toSearchDisplayHit(toItemDetailSearchHit(item))
       activeSimilarSource.value = similarDisplayHit
       searchQuery.value = ''
       if (!isFilterModalOpen.value) {
@@ -3543,6 +3536,25 @@
     ]
   }
 
+  const hydrateLuckyResult = async (hit: SearchHit, rollId: number) => {
+    if (hit.itemId === null) return
+
+    try {
+      const item = await fetchItemById(hit.itemId)
+      if (!item?.item_attributes || rollId !== luckyRollId.value) return
+
+      const detail = toItemDetailSearchHit(item)
+      luckyResult.value = {
+        ...hit,
+        category: detail.category,
+        subcategory: detail.subcategory,
+        metadata: { ...hit.metadata, ...detail.metadata },
+      }
+    } catch {
+      // Keep the catalog result if the item details are unavailable.
+    }
+  }
+
   const finishLuckyReveal = () => {
     luckyRevealPhase.value = 'revealed'
     isLuckyAnimating.value = false
@@ -3692,7 +3704,8 @@
       const queryHits = normalizedQuery
         ? await fetchLuckySearchHits(normalizedQuery)
         : []
-      let luckyHit = normalizedQuery ? pickLuckySearchHit(queryHits) : null
+      const queryHit = pickLuckySearchHit(queryHits)
+      let luckyHit = queryHit
       let candidates = queryHits
       if (!luckyHit) {
         candidates = isOwnedSearchMode.value
@@ -3717,6 +3730,7 @@
       }
 
       prepareLuckyReel(luckyHit, candidates)
+      if (!queryHit) void hydrateLuckyResult(luckyHit, rollId)
     } catch {
       if (rollId && rollId !== luckyRollId.value) return
       showLuckyModal.value = false

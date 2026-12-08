@@ -606,7 +606,7 @@
     Times,
     Globe,
     PuzzlePiece,
-    CalendarAlt,
+    CalendarDay,
     ArrowUp,
     AlignRight,
     Th,
@@ -620,7 +620,7 @@
     Search,
     CommentDots,
     Envelope,
-    Magic,
+    Gift,
     PaintBrush,
     Shapes,
     Paw,
@@ -692,7 +692,7 @@
       key: 'banner',
       label: t('navigation.groups.banner'),
       items: [
-        { key: 'banners', label: t('navigation.banner'), icon: CalendarAlt },
+        { key: 'banners', label: t('navigation.banner'), icon: CalendarDay },
         { key: 'timeline', label: t('navigation.timeline'), icon: AlignRight },
         {
           key: 'banner-stats',
@@ -719,7 +719,7 @@
         {
           key: 'random',
           label: t('search_page.lucky_machine_title'),
-          icon: Magic,
+          icon: Gift,
         },
         {
           key: 'momo',

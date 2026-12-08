@@ -203,7 +203,7 @@
                 :type="getBannerTypeColor(banner.bannerType)"
               >
                 <n-icon size="20">
-                  <Gift />
+                  <CalendarDay />
                 </n-icon>
               </n-button>
             </template>
@@ -441,7 +441,6 @@
 
 <script setup lang="ts">
   import {
-    Gift,
     HeartRegular,
     ExternalLinkAlt,
     CalendarDay,

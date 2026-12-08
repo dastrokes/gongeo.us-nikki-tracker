@@ -6,7 +6,7 @@
   >
     <n-card
       class="flex h-dvh w-full max-w-none flex-col overflow-hidden rounded-2xl sm:h-auto sm:max-h-[calc(100dvh-24px)] sm:w-[calc(100vw-24px)] sm:max-w-4xl lg:max-h-[calc(100dvh-64px)]"
-      content-class="app-layout-native-scrollbar min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-0 sm:max-h-[min(70dvh,48rem)]"
+      content-class="app-layout-native-scrollbar min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-0"
       size="small"
       :bordered="false"
       role="dialog"
@@ -148,7 +148,9 @@
             </n-button>
           </n-alert>
         </div>
-        <div class="mx-auto w-full max-w-md min-w-0 space-y-3">
+        <div
+          class="mx-auto w-full max-w-md min-w-0 md:max-w-[clamp(14rem,calc((100dvh-14rem)*3/4),28rem)]"
+        >
           <div
             v-if="loading"
             class="flex min-h-36 items-center justify-center"
@@ -184,9 +186,16 @@
             v-else
             :description="t('common.no_results_found')"
           />
+        </div>
+      </div>
+      <template
+        v-if="snapshot"
+        #footer
+      >
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-2">
           <div
-            v-if="snapshot && !loading && !loadError"
-            class="flex flex-wrap items-center justify-center gap-3"
+            v-if="!loading && !loadError"
+            class="flex flex-wrap items-center gap-2 sm:gap-3"
           >
             <span
               class="inline-flex items-baseline gap-1 text-sm font-medium text-gray-600 dark:text-gray-300"
@@ -210,44 +219,39 @@
               :disabled="exporting"
             />
           </div>
-        </div>
-      </div>
-      <template
-        v-if="snapshot"
-        #footer
-      >
-        <div class="mx-auto flex max-w-5xl flex-wrap justify-end gap-2">
-          <span
-            v-if="exporting"
-            class="self-center text-sm"
-            role="status"
-          >
-            {{ t('tracker.export.in_progress') }}
-            <template v-if="zipExport">
-              {{ n(capturePage ?? 1) }} / {{ n(pages.length) }}
-            </template>
-          </span>
-          <n-button
-            :type="pages.length > 1 ? 'default' : 'primary'"
-            :disabled="
-              loading ||
-              loadError ||
-              exporting ||
-              previewError ||
-              !previewEntries.length
-            "
-            @click="download(false)"
-          >
-            {{ t('tracker.export.png') }}
-          </n-button>
-          <n-button
-            v-if="pages.length > 1"
-            type="primary"
-            :disabled="loading || loadError || exporting || previewError"
-            @click="download(true)"
-          >
-            {{ t('compendium.image.download_zip') }}
-          </n-button>
+          <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+            <span
+              v-if="exporting"
+              class="self-center text-sm"
+              role="status"
+            >
+              {{ t('tracker.export.in_progress') }}
+              <template v-if="zipExport">
+                {{ n(capturePage ?? 1) }} / {{ n(pages.length) }}
+              </template>
+            </span>
+            <n-button
+              :type="pages.length > 1 ? 'default' : 'primary'"
+              :disabled="
+                loading ||
+                loadError ||
+                exporting ||
+                previewError ||
+                !previewEntries.length
+              "
+              @click="download(false)"
+            >
+              {{ t('tracker.export.png') }}
+            </n-button>
+            <n-button
+              v-if="pages.length > 1"
+              type="primary"
+              :disabled="loading || loadError || exporting || previewError"
+              @click="download(true)"
+            >
+              {{ t('compendium.image.download_zip') }}
+            </n-button>
+          </div>
         </div>
       </template>
     </n-card>

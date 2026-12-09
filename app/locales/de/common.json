@@ -266,7 +266,7 @@
       "cloud": "Cloud",
       "last_sync": "Zuletzt synchronisiert",
       "never": "Nie",
-      "summary": "{pulls} Ziehungen · {wardrobe} Gegenstände",
+      "summary": "{pulls} Resonanzen · {wardrobe} Stücke",
       "no_local": "Keine Daten auf diesem Gerät",
       "no_cloud": "Kein Cloud-Backup",
       "cloud_found": "Cloud-Backup gefunden",
@@ -285,8 +285,8 @@
       "title": "Gefahrenzone"
     },
     "metrics": {
-      "pulls": "Zieh-Einträge",
-      "wardrobe": "Garderoben-Gegenstände",
+      "pulls": "Resonanz-Einträge",
+      "wardrobe": "Garderoben-Stücke",
       "eureka": "Heureka-Farben"
     },
     "dialogs": {

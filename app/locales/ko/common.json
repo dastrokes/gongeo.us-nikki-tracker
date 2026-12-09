@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "손님",
       "signed_in": "로그인됨",
-      "clear_local_confirm": {
-        "content": "{profile} 프로필의 로컬 데이터를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다."
-      },
       "sign_out": "로그아웃",
       "sign_out_success": "성공적으로 로그아웃되었습니다.",
       "sign_out_error": "로그아웃하지 못했습니다.",
@@ -209,11 +206,6 @@
         "upload_error": "데이터를 업로드하지 못했습니다.",
         "sync_success": "데이터가 성공적으로 동기화되었습니다!",
         "sync_error": "데이터를 동기화하지 못했습니다.",
-        "confirm_upload": {
-          "content": "이렇게 하면 {profile} 프로필의 로컬 데이터가 클라우드 저장소에 업로드되어 이 프로필의 기존 클라우드 데이터를 덮어쓰게 됩니다. 계속하시겠습니까?",
-          "empty_resonance_warning": "경고: 이 로컬 프로필에는 공명 데이터가 없습니다. 업로드하면 이 프로필의 클라우드에 저장된 공명 데이터가 지워집니다.",
-          "empty_wardrobe_warning": "경고: 이 로컬 프로필에는 옷장 데이터가 없습니다. 업로드하면 이 프로필의 클라우드에 저장된 옷장 데이터가 지워집니다."
-        },
         "confirm_sync": {
           "content": "클라우드 공명 데이터를 로컬 {profile} 프로필에 병합하고, 로컬 옷장과 축복 섬광 보유 정보는 클라우드 사본으로 교체합니다. 계속할까요?"
         },
@@ -223,18 +215,11 @@
           "confirm": "프로필 만들기"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "{profile} 프로필의 클라우드 데이터를 삭제하시겠습니까? 이 작업은 취소할 수 없으며 클라우드 저장소에서 데이터가 영구적으로 삭제됩니다."
-      },
       "clear_cloud_success": "클라우드 데이터가 성공적으로 삭제되었습니다!",
       "clear_cloud_error": "클라우드 데이터를 지우지 못했습니다.",
       "clear_success": "데이터가 성공적으로 삭제되었습니다!",
       "profiles": {
         "active": "활성",
-        "delete_confirm": {
-          "content": "{profile} 프로필을 삭제하시겠습니까? 로컬 데이터와 클라우드 데이터(로그인한 경우)가 삭제됩니다."
-        },
-        "created_success": "프로필이 생성되었습니다.",
         "switched_success": "{profile} 프로필로 전환되었습니다.",
         "deleted_success": "프로필이 삭제되었습니다."
       }
@@ -267,7 +252,6 @@
     "subtitle": "프로필, 클라우드 데이터, 로컬 데이터를 관리합니다.",
     "account_label": "계정",
     "all_profiles": "모든 프로필",
-    "active_profile": "활성 프로필",
     "default_profile": "기본",
     "profile_slot": "프로필 {number}",
     "switch": "전환",
@@ -278,11 +262,73 @@
     "rename_success": "프로필 이름이 업데이트되었습니다.",
     "rename_error": "프로필 이름을 입력하세요.",
     "status": {
-      "local": "로컬 데이터",
-      "cloud": "클라우드 데이터",
+      "local": "이 기기",
+      "cloud": "클라우드",
       "last_sync": "마지막 동기화",
-      "never": "없음"
-    }
+      "never": "없음",
+      "summary": "{pulls}회 뽑기 · 아이템 {wardrobe}개",
+      "no_local": "이 기기에 데이터 없음",
+      "no_cloud": "클라우드 백업 없음",
+      "cloud_found": "클라우드 백업 있음",
+      "signed_out": "로그인하지 않음",
+      "synced_at": "{date}에 동기화됨",
+      "never_synced": "동기화한 적 없음",
+      "cloud_unavailable": "클라우드 백업을 확인할 수 없음"
+    },
+    "this_profile": "현재 프로필 ({profile})",
+    "create": "프로필 추가",
+    "created_switched": "새 프로필 {profile}(으)로 전환했습니다.",
+    "cloud": {
+      "title": "클라우드 백업"
+    },
+    "danger": {
+      "title": "위험 구역"
+    },
+    "metrics": {
+      "pulls": "뽑기 기록",
+      "wardrobe": "옷장 아이템",
+      "eureka": "축복 섬광 색상"
+    },
+    "dialogs": {
+      "type_to_confirm": "확인하려면 \"{text}\"을(를) 입력하세요."
+    },
+    "upload": {
+      "title": "클라우드에 업로드",
+      "intro": "클라우드 백업을 이 기기의 데이터로 교체합니다.",
+      "risky_intro": "이 기기의 데이터가 클라우드 백업보다 적습니다. 업로드하면 해당 데이터가 클라우드에서 삭제됩니다. 둘을 합치려면 대신 동기화를 사용하세요.",
+      "column_local": "이 기기",
+      "column_cloud": "클라우드",
+      "confirm": "업로드",
+      "confirm_overwrite": "클라우드 백업 덮어쓰기"
+    },
+    "sync": {
+      "title": "클라우드에서 동기화",
+      "confirm": "클라우드에서 병합",
+      "content_all": "클라우드 공명 데이터를 이 기기의 {profiles}에 병합하고, 로컬 옷장과 축복 섬광 보유 정보는 클라우드 사본으로 교체합니다. 계속할까요?"
+    },
+    "clear_local": {
+      "content": "이 기기에서 {profile}의 모든 데이터(공명 기록, 옷장, 축복 섬광 보유 정보, 위시리스트)를 삭제합니다.",
+      "confirm": "로컬 데이터 지우기"
+    },
+    "clear_cloud": {
+      "content": "{profile}의 클라우드 백업을 영구적으로 삭제합니다. 이 기기의 데이터에는 영향이 없습니다.",
+      "confirm": "클라우드 데이터 지우기"
+    },
+    "delete": {
+      "content": "{profile} 프로필과 이 기기에 있는 모든 데이터를 삭제합니다.",
+      "cloud_warning": "클라우드 백업도 영구적으로 삭제됩니다.",
+      "confirm": "프로필 삭제"
+    },
+    "errors": {
+      "nothing_to_upload": "이 기기에 업로드할 데이터가 없습니다.",
+      "nothing_to_clear": "이 기기에 지울 데이터가 없습니다.",
+      "no_cloud_backup": "{profile}의 클라우드 백업을 찾을 수 없습니다.",
+      "no_cloud_backups": "클라우드 백업을 찾을 수 없습니다.",
+      "cloud_unavailable": "클라우드 백업에 연결할 수 없어 아무것도 변경되지 않았습니다. 다시 시도해 주세요.",
+      "sign_in_required": "클라우드 백업을 사용하려면 로그인하세요.",
+      "unexpected": "문제가 발생했습니다. 다시 시도해 주세요."
+    },
+    "account_sign_in_hint": "로그인하면 프로필을 동기화하고 백업할 수 있습니다."
   },
   "wardrobe": {
     "storage_unavailable": "옷장 저장소를 사용할 수 없습니다.",

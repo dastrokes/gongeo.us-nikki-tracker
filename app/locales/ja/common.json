@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "ゲスト",
       "signed_in": "サインイン済み",
-      "clear_local_confirm": {
-        "content": "{profile} プロファイルのローカル データをクリアしてもよろしいですか?この操作は元に戻すことができません。"
-      },
       "sign_out": "サインアウト",
       "sign_out_success": "正常にサインアウトしました",
       "sign_out_error": "サインアウトに失敗しました",
@@ -209,11 +206,6 @@
         "upload_error": "データのアップロードに失敗しました。",
         "sync_success": "データは正常に同期されました。",
         "sync_error": "データの同期に失敗しました。",
-        "confirm_upload": {
-          "content": "これにより、{profile} プロファイルのローカル データがクラウド ストレージにアップロードされ、このプロファイルの既存のクラウド データが上書きされます。続行しますか？",
-          "empty_resonance_warning": "警告: このローカルプロフィールには共鳴データがありません。アップロードすると、このプロフィールのクラウド上の共鳴データが消去されます。",
-          "empty_wardrobe_warning": "警告: このローカルプロフィールにはワードローブデータがありません。アップロードすると、このプロフィールのクラウド上のワードローブデータが消去されます。"
-        },
         "confirm_sync": {
           "content": "クラウドの共鳴データをローカルの{profile}プロフィールに統合し、ローカルのワードローブと祝福の光の所持状況をクラウド上の内容で置き換えます。続行しますか？"
         },
@@ -223,18 +215,11 @@
           "confirm": "プロファイルの作成"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "{profile} プロファイルのクラウド データを消去してもよろしいですか?この操作は元に戻すことができず、データはクラウド ストレージから完全に削除されます。"
-      },
       "clear_cloud_success": "クラウドデータが無事にクリアされました！",
       "clear_cloud_error": "クラウドデータのクリアに失敗しました。",
       "clear_success": "データクリアに成功しました！",
       "profiles": {
         "active": "アクティブ",
-        "delete_confirm": {
-          "content": "{profile} プロファイルを削除してもよろしいですか?これにより、ローカル データとクラウド データ (サインインしている場合) が消去されます。"
-        },
-        "created_success": "プロフィールが作成されました。",
         "switched_success": "{profile} プロファイルに切り替えました。",
         "deleted_success": "プロフィールが削除されました。"
       }
@@ -267,7 +252,6 @@
     "subtitle": "プロファイル、クラウド データ、ローカル データを管理します。",
     "account_label": "アカウント",
     "all_profiles": "すべてのプロファイル",
-    "active_profile": "アクティブなプロファイル",
     "default_profile": "デフォルト",
     "profile_slot": "プロフィール {number}",
     "switch": "切り替え",
@@ -278,11 +262,73 @@
     "rename_success": "プロフィール名が更新されました。",
     "rename_error": "プロファイル名を入力してください。",
     "status": {
-      "local": "ローカルデータ",
-      "cloud": "クラウドデータ",
+      "local": "このデバイス",
+      "cloud": "クラウド",
       "last_sync": "最終同期",
-      "never": "一度もない"
-    }
+      "never": "一度もない",
+      "summary": "{pulls} 回 · {wardrobe} アイテム",
+      "no_local": "このデバイスにデータがありません",
+      "no_cloud": "クラウドバックアップなし",
+      "cloud_found": "クラウドバックアップあり",
+      "signed_out": "未ログイン",
+      "synced_at": "{date} に同期",
+      "never_synced": "未同期",
+      "cloud_unavailable": "クラウドバックアップを確認できません"
+    },
+    "this_profile": "このプロフィール（{profile}）",
+    "create": "プロフィールを追加",
+    "created_switched": "新しいプロフィール {profile} に切り替えました。",
+    "cloud": {
+      "title": "クラウドバックアップ"
+    },
+    "danger": {
+      "title": "危険な操作"
+    },
+    "metrics": {
+      "pulls": "ガチャ記録",
+      "wardrobe": "ワードローブのアイテム",
+      "eureka": "祝福の光のカラー"
+    },
+    "dialogs": {
+      "type_to_confirm": "確認のため「{text}」と入力してください。"
+    },
+    "upload": {
+      "title": "クラウドにアップロード",
+      "intro": "クラウドバックアップをこのデバイスのデータで置き換えます。",
+      "risky_intro": "このデバイスのデータはクラウドバックアップより少ないです。アップロードするとクラウドからデータが削除されます。両方をまとめるには同期を使ってください。",
+      "column_local": "このデバイス",
+      "column_cloud": "クラウド",
+      "confirm": "アップロード",
+      "confirm_overwrite": "クラウドバックアップを上書き"
+    },
+    "sync": {
+      "title": "クラウドから同期",
+      "confirm": "クラウドから統合",
+      "content_all": "クラウドの共鳴データをこのデバイスの {profiles} に統合し、ローカルのワードローブと祝福の光の所持状況をクラウド上の内容で置き換えます。続行しますか？"
+    },
+    "clear_local": {
+      "content": "このデバイス上の {profile} のデータ（共鳴履歴、ワードローブ、祝福の光の所持状況、ウィッシュリスト）をすべて削除します。",
+      "confirm": "ローカルデータをクリア"
+    },
+    "clear_cloud": {
+      "content": "{profile} のクラウドバックアップを完全に削除します。このデバイスのデータには影響しません。",
+      "confirm": "クラウドデータをクリア"
+    },
+    "delete": {
+      "content": "{profile} と、このデバイス上のそのデータをすべて削除します。",
+      "cloud_warning": "クラウドバックアップも完全に削除されます。",
+      "confirm": "プロフィールを削除"
+    },
+    "errors": {
+      "nothing_to_upload": "このデバイスにアップロードできるデータがありません。",
+      "nothing_to_clear": "このデバイスにクリアできるデータがありません。",
+      "no_cloud_backup": "{profile} のクラウドバックアップが見つかりません。",
+      "no_cloud_backups": "クラウドバックアップが見つかりません。",
+      "cloud_unavailable": "クラウドバックアップに接続できなかったため、何も変更されていません。もう一度お試しください。",
+      "sign_in_required": "クラウドバックアップを使うにはログインしてください。",
+      "unexpected": "問題が発生しました。もう一度お試しください。"
+    },
+    "account_sign_in_hint": "ログインするとプロフィールを同期・バックアップできます。"
   },
   "wardrobe": {
     "storage_unavailable": "ワードローブストレージを利用できません。",

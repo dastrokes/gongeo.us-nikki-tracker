@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "Invité",
       "signed_in": "Connecté",
-      "clear_local_confirm": {
-        "content": "Êtes-vous sûr de vouloir effacer les données locales pour le profil {profile} ? Cette action ne peut pas être annulée."
-      },
       "sign_out": "Se déconnecter",
       "sign_out_success": "Déconnexion réussie",
       "sign_out_error": "Échec de la déconnexion",
@@ -209,11 +206,6 @@
         "upload_error": "Échec du téléchargement des données.",
         "sync_success": "Données synchronisées avec succès !",
         "sync_error": "Échec de la synchronisation des données.",
-        "confirm_upload": {
-          "content": "Cela téléchargera les données locales du profil {profile} sur le stockage cloud, écrasant ainsi toutes les données cloud existantes pour ce profil. Continuer?",
-          "empty_resonance_warning": "Avertissement : ce profil local ne contient aucune donnée de résonance. Le téléversement effacera les données de résonance actuellement stockées dans le cloud pour ce profil.",
-          "empty_wardrobe_warning": "Avertissement : ce profil local ne contient aucune donnée de garde-robe. Le téléversement effacera les données de garde-robe actuellement stockées dans le cloud pour ce profil."
-        },
         "confirm_sync": {
           "content": "Les données de résonance du cloud seront fusionnées avec le profil local {profile}, tandis que les possessions locales de garde-robe et d’Eurêkas seront remplacées par la copie du cloud. Continuer ?"
         },
@@ -223,18 +215,11 @@
           "confirm": "Créer des profils"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "Êtes-vous sûr de vouloir effacer les données cloud pour le profil {profile} ? Cette action ne peut pas être annulée et supprimera définitivement vos données du stockage cloud."
-      },
       "clear_cloud_success": "Données cloud effacées avec succès !",
       "clear_cloud_error": "Échec de la suppression des données cloud.",
       "clear_success": "Données effacées avec succès !",
       "profiles": {
         "active": "Actif",
-        "delete_confirm": {
-          "content": "Êtes-vous sûr de vouloir supprimer le profil {profile} ? Cela effacera ses données locales et ses données cloud (si connecté)."
-        },
-        "created_success": "Profil créé.",
         "switched_success": "Passé au profil {profile}.",
         "deleted_success": "Profil supprimé."
       }
@@ -267,7 +252,6 @@
     "subtitle": "Gérez les profils, les données cloud et les données locales.",
     "account_label": "Compte",
     "all_profiles": "Tous les profils",
-    "active_profile": "Profil actif",
     "default_profile": "Défaut",
     "profile_slot": "Profil {number}",
     "switch": "Changer",
@@ -278,11 +262,73 @@
     "rename_success": "Nom du profil mis à jour.",
     "rename_error": "Veuillez saisir un nom de profil.",
     "status": {
-      "local": "Données locales",
-      "cloud": "Données cloud",
+      "local": "Cet appareil",
+      "cloud": "Cloud",
       "last_sync": "Dernière synchronisation",
-      "never": "Jamais"
-    }
+      "never": "Jamais",
+      "summary": "{pulls} tirages · {wardrobe} objets",
+      "no_local": "Aucune donnée sur cet appareil",
+      "no_cloud": "Aucune sauvegarde cloud",
+      "cloud_found": "Sauvegarde cloud trouvée",
+      "signed_out": "Non connecté",
+      "synced_at": "Synchronisé le {date}",
+      "never_synced": "Jamais synchronisé",
+      "cloud_unavailable": "Impossible de vérifier la sauvegarde cloud"
+    },
+    "this_profile": "Ce profil ({profile})",
+    "create": "Ajouter un profil",
+    "created_switched": "Passé au nouveau profil {profile}.",
+    "cloud": {
+      "title": "Sauvegarde cloud"
+    },
+    "danger": {
+      "title": "Zone de danger"
+    },
+    "metrics": {
+      "pulls": "Tirages enregistrés",
+      "wardrobe": "Objets de garde-robe",
+      "eureka": "Couleurs d’Eurêka"
+    },
+    "dialogs": {
+      "type_to_confirm": "Saisissez « {text} » pour confirmer."
+    },
+    "upload": {
+      "title": "Envoyer vers le cloud",
+      "intro": "Votre sauvegarde cloud sera remplacée par les données de cet appareil.",
+      "risky_intro": "Cet appareil contient moins de données que votre sauvegarde cloud. L’envoi les supprimera du cloud. Utilisez plutôt la synchronisation pour combiner les deux.",
+      "column_local": "Cet appareil",
+      "column_cloud": "Cloud",
+      "confirm": "Envoyer",
+      "confirm_overwrite": "Écraser la sauvegarde cloud"
+    },
+    "sync": {
+      "title": "Synchroniser depuis le cloud",
+      "confirm": "Fusionner depuis le cloud",
+      "content_all": "Les données de résonance du cloud seront fusionnées avec {profiles} sur cet appareil, tandis que leurs possessions locales de garde-robe et d’Eurêkas seront remplacées par les copies du cloud. Continuer ?"
+    },
+    "clear_local": {
+      "content": "Toutes les données de {profile} sur cet appareil seront supprimées : historique de résonance, garde-robe, possessions d’Eurêkas et liste de souhaits.",
+      "confirm": "Effacer les données locales"
+    },
+    "clear_cloud": {
+      "content": "La sauvegarde cloud de {profile} sera définitivement supprimée. Les données de cet appareil ne sont pas affectées.",
+      "confirm": "Effacer les données cloud"
+    },
+    "delete": {
+      "content": "{profile} et toutes ses données sur cet appareil seront supprimés.",
+      "cloud_warning": "Sa sauvegarde cloud sera également supprimée définitivement.",
+      "confirm": "Supprimer le profil"
+    },
+    "errors": {
+      "nothing_to_upload": "Aucune donnée à envoyer sur cet appareil.",
+      "nothing_to_clear": "Aucune donnée à effacer sur cet appareil.",
+      "no_cloud_backup": "Aucune sauvegarde cloud trouvée pour {profile}.",
+      "no_cloud_backups": "Aucune sauvegarde cloud trouvée.",
+      "cloud_unavailable": "Impossible d’accéder à votre sauvegarde cloud, rien n’a donc été modifié. Veuillez réessayer.",
+      "sign_in_required": "Connectez-vous pour utiliser la sauvegarde cloud.",
+      "unexpected": "Une erreur s’est produite. Veuillez réessayer."
+    },
+    "account_sign_in_hint": "Connectez-vous pour synchroniser et sauvegarder vos profils."
   },
   "wardrobe": {
     "storage_unavailable": "Le stockage de la garde-robe est indisponible.",

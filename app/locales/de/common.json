@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "Gast",
       "signed_in": "Angemeldet",
-      "clear_local_confirm": {
-        "content": "Bist du dir sicher, dass du all deine lokalen Daten für das Profil {profile} löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden."
-      },
       "sign_out": "Abmelden",
       "sign_out_success": "Erfolgreich abgemeldet",
       "sign_out_error": "Abmeldung fehlgeschlagen",
@@ -209,11 +206,6 @@
         "upload_error": "Daten konnten nicht hochgeladen werden.",
         "sync_success": "Daten erfolgreich synchronisiert!",
         "sync_error": "Datensynchronisierung fehlgeschlagen.",
-        "confirm_upload": {
-          "content": "Dies wird deine lokalen Daten für das Profil {profile} auf den Cloud-Speicher hochladen und alle vorhandenen Cloud-Daten überschreiben. Fortfahren?",
-          "empty_resonance_warning": "Warnung: Dieses lokale Profil enthält keine Resonanzdaten. Beim Hochladen werden alle Resonanzdaten gelöscht, die derzeit für dieses Profil in der Cloud gespeichert sind.",
-          "empty_wardrobe_warning": "Warnung: Dieses lokale Profil enthält keine Garderobendaten. Beim Hochladen werden alle Garderobendaten gelöscht, die derzeit für dieses Profil in der Cloud gespeichert sind."
-        },
         "confirm_sync": {
           "content": "Dies wird Resonanzdaten aus der Cloud mit dem lokalen Profil zusammenführen und dessen lokalen Garderoben-, und Heureka-Besitz mit der Cloud-Kopie ersetzen. Fortfahren?"
         },
@@ -223,18 +215,11 @@
           "confirm": "Profile erstellen"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "Bist du dir sicher, dass du all deine Cloud-Daten für das Profil {profile} löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden und wird deine Daten dauerhaft aus dem Cloud-Speicher entfernen."
-      },
       "clear_cloud_success": "Cloud-Daten wurden erfolgreich gelöscht!",
       "clear_cloud_error": "Löschen der Cloud-Daten fehlgeschlagen.",
       "clear_success": "Daten wurden erfolgreich gelöscht!",
       "profiles": {
         "active": "Aktiv",
-        "delete_confirm": {
-          "content": "Bist du dir sicher, dass du das Profil {profile} löschen möchtest? Dadurch werden die lokalen Daten und die Cloud-Daten (wenn angemeldet) dieses Profils gelöscht."
-        },
-        "created_success": "Profil erstellt.",
         "switched_success": "Zum Profil {profile} gewechselt.",
         "deleted_success": "Profil gelöscht."
       }
@@ -267,7 +252,6 @@
     "subtitle": "Verwalte Profile, Cloud-Daten und lokale Daten.",
     "account_label": "Konto",
     "all_profiles": "Alle Profile",
-    "active_profile": "Aktives Profil",
     "default_profile": "Standard",
     "profile_slot": "Profil {number}",
     "switch": "Wechseln",
@@ -278,11 +262,73 @@
     "rename_success": "Profilname aktualisiert.",
     "rename_error": "Bitte gib einen Profilnamen ein.",
     "status": {
-      "local": "Lokale Daten",
-      "cloud": "Cloud-Daten",
+      "local": "Dieses Gerät",
+      "cloud": "Cloud",
       "last_sync": "Zuletzt synchronisiert",
-      "never": "Nie"
-    }
+      "never": "Nie",
+      "summary": "{pulls} Ziehungen · {wardrobe} Gegenstände",
+      "no_local": "Keine Daten auf diesem Gerät",
+      "no_cloud": "Kein Cloud-Backup",
+      "cloud_found": "Cloud-Backup gefunden",
+      "signed_out": "Nicht angemeldet",
+      "synced_at": "Synchronisiert am {date}",
+      "never_synced": "Nie synchronisiert",
+      "cloud_unavailable": "Cloud-Backup konnte nicht geprüft werden"
+    },
+    "this_profile": "Dieses Profil ({profile})",
+    "create": "Profil hinzufügen",
+    "created_switched": "Zum neuen Profil {profile} gewechselt.",
+    "cloud": {
+      "title": "Cloud-Backup"
+    },
+    "danger": {
+      "title": "Gefahrenzone"
+    },
+    "metrics": {
+      "pulls": "Zieh-Einträge",
+      "wardrobe": "Garderoben-Gegenstände",
+      "eureka": "Heureka-Farben"
+    },
+    "dialogs": {
+      "type_to_confirm": "Gib „{text}“ ein, um zu bestätigen."
+    },
+    "upload": {
+      "title": "In die Cloud hochladen",
+      "intro": "Dein Cloud-Backup wird durch die Daten auf diesem Gerät ersetzt.",
+      "risky_intro": "Dieses Gerät hat weniger Daten als dein Cloud-Backup. Beim Hochladen werden sie aus der Cloud entfernt. Nutze stattdessen Synchronisieren, um beides zusammenzuführen.",
+      "column_local": "Dieses Gerät",
+      "column_cloud": "Cloud",
+      "confirm": "Hochladen",
+      "confirm_overwrite": "Cloud-Backup überschreiben"
+    },
+    "sync": {
+      "title": "Aus der Cloud synchronisieren",
+      "confirm": "Aus der Cloud zusammenführen",
+      "content_all": "Resonanzdaten aus der Cloud werden mit {profiles} auf diesem Gerät zusammengeführt, und deren lokaler Garderoben- und Heureka-Besitz wird durch die Cloud-Kopien ersetzt. Fortfahren?"
+    },
+    "clear_local": {
+      "content": "Dadurch werden alle Daten von {profile} auf diesem Gerät entfernt: Resonanzverlauf, Garderobe, Heureka-Besitz und Wunschliste.",
+      "confirm": "Lokale Daten löschen"
+    },
+    "clear_cloud": {
+      "content": "Dadurch wird das Cloud-Backup von {profile} dauerhaft gelöscht. Daten auf diesem Gerät sind nicht betroffen.",
+      "confirm": "Cloud-Daten löschen"
+    },
+    "delete": {
+      "content": "Dadurch werden {profile} und alle zugehörigen Daten auf diesem Gerät gelöscht.",
+      "cloud_warning": "Das Cloud-Backup wird ebenfalls dauerhaft gelöscht.",
+      "confirm": "Profil löschen"
+    },
+    "errors": {
+      "nothing_to_upload": "Auf diesem Gerät gibt es keine Daten zum Hochladen.",
+      "nothing_to_clear": "Auf diesem Gerät gibt es keine Daten zum Löschen.",
+      "no_cloud_backup": "Kein Cloud-Backup für {profile} gefunden.",
+      "no_cloud_backups": "Keine Cloud-Backups gefunden.",
+      "cloud_unavailable": "Dein Cloud-Backup war nicht erreichbar, daher wurde nichts geändert. Bitte versuche es erneut.",
+      "sign_in_required": "Melde dich an, um das Cloud-Backup zu nutzen.",
+      "unexpected": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    },
+    "account_sign_in_hint": "Melde dich an, um deine Profile zu synchronisieren und zu sichern."
   },
   "wardrobe": {
     "storage_unavailable": "Garderobenspeicher ist nicht verfügbar.",

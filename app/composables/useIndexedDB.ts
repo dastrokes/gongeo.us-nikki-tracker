@@ -180,42 +180,6 @@ export function useIndexedDB() {
     }
   }
 
-  const clearData = async () => {
-    try {
-      const slot = resolveSlot()
-      const pullsKey = resolveSlotKey(PULLS_STORE, slot)
-      const editsKey = resolveSlotKey(EDITS_STORE, slot)
-      const evoKey = resolveSlotKey(EVO_STORE, slot)
-      const pearpalKey = resolveSlotKey(PEARPAL_STORE, slot)
-      const starCrownBoxKey = resolveSlotKey(STAR_CROWN_BOX_STORE, slot)
-      const wardrobeKey = resolveSlotKey(WARDROBE_STORE, slot)
-      const wishlistKey = resolveSlotKey(WISHLIST_STORE, slot)
-
-      await runQueuedIndexedDBOperation(() =>
-        runWithRecovery('clearData', async (db) => {
-          await db.delete(PULLS_STORE, pullsKey)
-          await db.delete(EDITS_STORE, editsKey)
-          await db.delete(EVO_STORE, evoKey)
-          await db.delete(PEARPAL_STORE, pearpalKey)
-          await db.delete(STAR_CROWN_BOX_STORE, starCrownBoxKey)
-          await db.delete(WARDROBE_STORE, wardrobeKey)
-          await db.delete(WISHLIST_STORE, wishlistKey)
-        })
-      )
-
-      if (checkActiveSlot(slot)) {
-        pullsData.value = {}
-        editsData.value = {}
-        evoData.value = {}
-        await useWardrobe().init({ force: true })
-        await useBannerWishlist().init({ force: true })
-      }
-    } catch (error) {
-      console.error('Failed to clear data:', error)
-      throw error
-    }
-  }
-
   const savePearpalData = async (
     data: Record<number, PearpalTrackerItem[]>,
     slotOverride?: number
@@ -395,7 +359,6 @@ export function useIndexedDB() {
     isSaving,
     saveData,
     loadData,
-    clearData,
     clearSlotData,
     mergePullData,
     mergeEditData,

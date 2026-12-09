@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "訪客",
       "signed_in": "已登入",
-      "clear_local_confirm": {
-        "content": "確定要清除 {profile} 設定檔的本地資料嗎？此操作無法撤消。"
-      },
       "sign_out": "退出登入",
       "sign_out_success": "成功退出登入",
       "sign_out_error": "退出登入失敗",
@@ -209,11 +206,6 @@
         "upload_error": "上傳資料失敗。",
         "sync_success": "資料同步成功！",
         "sync_error": "資料同步失敗。",
-        "confirm_upload": {
-          "content": "這將把 {profile} 設定檔的本地資料上傳到雲端儲存，覆蓋該設定檔在雲端的現有資料。確認繼續嗎？",
-          "empty_resonance_warning": "警告：此本機檔案沒有共鳴資料。上傳後將清除此檔案目前儲存在雲端的共鳴資料。",
-          "empty_wardrobe_warning": "警告：此本機檔案沒有衣櫥資料。上傳後將清除此檔案目前儲存在雲端的衣櫥資料。"
-        },
         "confirm_sync": {
           "content": "這會將雲端共鳴資料合併到本機的 {profile} 設定檔，並以雲端副本取代本機的衣櫥與祝福閃光持有資料。要繼續嗎？"
         },
@@ -223,18 +215,11 @@
           "confirm": "建立設定檔"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "您確定要清除 {profile} 設定檔的雲端資料嗎？此操作無法撤消，將永久刪除該設定檔的雲端儲存資料。"
-      },
       "clear_cloud_success": "雲端資料清除成功！",
       "clear_cloud_error": "清除雲端資料失敗。",
       "clear_success": "資料清除成功！",
       "profiles": {
         "active": "目前",
-        "delete_confirm": {
-          "content": "確定要刪除 {profile} 設定檔嗎？這將清除其本地資料以及雲端資料（如已登入）。"
-        },
-        "created_success": "設定檔已建立。",
         "switched_success": "已切換至 {profile} 設定檔。",
         "deleted_success": "設定檔已刪除。"
       }
@@ -267,7 +252,6 @@
     "subtitle": "管理設定檔、雲端資料與本機資料。",
     "account_label": "帳號",
     "all_profiles": "全部設定檔",
-    "active_profile": "目前設定檔",
     "default_profile": "預設",
     "profile_slot": "設定檔 {number}",
     "switch": "切換",
@@ -278,11 +262,73 @@
     "rename_success": "設定檔名稱已更新。",
     "rename_error": "請輸入設定檔名稱。",
     "status": {
-      "local": "本機資料",
-      "cloud": "雲端資料",
+      "local": "此裝置",
+      "cloud": "雲端",
       "last_sync": "上次同步",
-      "never": "從未"
-    }
+      "never": "從未",
+      "summary": "{pulls} 抽 · {wardrobe} 件",
+      "no_local": "此裝置上沒有資料",
+      "no_cloud": "沒有雲端備份",
+      "cloud_found": "已找到雲端備份",
+      "signed_out": "未登入",
+      "synced_at": "同步於 {date}",
+      "never_synced": "從未同步",
+      "cloud_unavailable": "無法檢查雲端備份"
+    },
+    "this_profile": "目前設定檔（{profile}）",
+    "create": "新增設定檔",
+    "created_switched": "已切換到新設定檔 {profile}。",
+    "cloud": {
+      "title": "雲端備份"
+    },
+    "danger": {
+      "title": "危險操作"
+    },
+    "metrics": {
+      "pulls": "抽卡紀錄",
+      "wardrobe": "衣櫥物品",
+      "eureka": "祝福閃光顏色"
+    },
+    "dialogs": {
+      "type_to_confirm": "輸入「{text}」以確認。"
+    },
+    "upload": {
+      "title": "上傳到雲端",
+      "intro": "這會以此裝置上的資料取代你的雲端備份。",
+      "risky_intro": "此裝置上的資料比雲端備份少。上傳會將這些資料從雲端移除。如需合併兩邊資料，請改用同步。",
+      "column_local": "此裝置",
+      "column_cloud": "雲端",
+      "confirm": "上傳",
+      "confirm_overwrite": "覆寫雲端備份"
+    },
+    "sync": {
+      "title": "從雲端同步",
+      "confirm": "從雲端合併",
+      "content_all": "這會將雲端共鳴資料合併到此裝置上的 {profiles}，並以雲端副本取代它們本機的衣櫥與祝福閃光持有資料。要繼續嗎？"
+    },
+    "clear_local": {
+      "content": "這會移除此裝置上 {profile} 的所有資料：共鳴紀錄、衣櫥、祝福閃光持有資料和願望清單。",
+      "confirm": "清除本地資料"
+    },
+    "clear_cloud": {
+      "content": "這會永久刪除 {profile} 的雲端備份。此裝置上的資料不受影響。",
+      "confirm": "清除雲端資料"
+    },
+    "delete": {
+      "content": "這會刪除 {profile} 及其在此裝置上的所有資料。",
+      "cloud_warning": "它的雲端備份也會被永久刪除。",
+      "confirm": "刪除設定檔"
+    },
+    "errors": {
+      "nothing_to_upload": "此裝置上沒有可上傳的資料。",
+      "nothing_to_clear": "此裝置上沒有可清除的資料。",
+      "no_cloud_backup": "找不到 {profile} 的雲端備份。",
+      "no_cloud_backups": "找不到雲端備份。",
+      "cloud_unavailable": "無法連線到你的雲端備份，未進行任何變更。請再試一次。",
+      "sign_in_required": "登入後才能使用雲端備份。",
+      "unexpected": "發生錯誤，請再試一次。"
+    },
+    "account_sign_in_hint": "登入以同步和備份你的設定檔。"
   },
   "wardrobe": {
     "storage_unavailable": "衣櫥儲存不可用。",

@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "Guest",
       "signed_in": "Signed In",
-      "clear_local_confirm": {
-        "content": "Are you sure you want to clear local data for {profile} profile? This action cannot be undone."
-      },
       "sign_out": "Sign Out",
       "sign_out_success": "Successfully signed out",
       "sign_out_error": "Failed to sign out",
@@ -209,11 +206,6 @@
         "upload_error": "Failed to upload data.",
         "sync_success": "Data synced successfully!",
         "sync_error": "Failed to sync data.",
-        "confirm_upload": {
-          "content": "This will upload local data for {profile} profile to cloud storage, overwriting any existing cloud data for this profile. Continue?",
-          "empty_resonance_warning": "Warning: this local profile has no resonance data. Uploading will clear any resonance data currently stored in cloud for this profile.",
-          "empty_wardrobe_warning": "Warning: this local profile has no wardrobe data. Uploading will clear any wardrobe data currently stored in cloud for this profile."
-        },
         "confirm_sync": {
           "content": "This will merge cloud resonance data into the local {profile} profile and replace its local wardrobe and Eureka ownership with the cloud copy. Continue?"
         },
@@ -223,18 +215,11 @@
           "confirm": "Create Profiles"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "Are you sure you want to clear cloud data for {profile} profile? This action cannot be undone and will permanently delete your data from cloud storage."
-      },
       "clear_cloud_success": "Cloud data cleared successfully!",
       "clear_cloud_error": "Failed to clear cloud data.",
       "clear_success": "Data cleared successfully!",
       "profiles": {
         "active": "Active",
-        "delete_confirm": {
-          "content": "Are you sure you want to delete {profile} profile? This will clear its local data and cloud data (if signed in)."
-        },
-        "created_success": "Profile created.",
         "switched_success": "Switched to {profile} profile.",
         "deleted_success": "Profile deleted."
       }
@@ -267,7 +252,6 @@
     "subtitle": "Manage profiles, cloud data, and local data.",
     "account_label": "Account",
     "all_profiles": "All Profiles",
-    "active_profile": "Active Profile",
     "default_profile": "Default",
     "profile_slot": "Profile {number}",
     "switch": "Switch",
@@ -278,11 +262,73 @@
     "rename_success": "Profile name updated.",
     "rename_error": "Please enter a profile name.",
     "status": {
-      "local": "Local Data",
-      "cloud": "Cloud Data",
-      "last_sync": "Last Sync",
-      "never": "Never"
-    }
+      "local": "This device",
+      "cloud": "Cloud",
+      "last_sync": "Last synced",
+      "never": "Never",
+      "summary": "{pulls} pulls · {wardrobe} items",
+      "no_local": "No data on this device",
+      "no_cloud": "No cloud backup",
+      "cloud_found": "Cloud backup found",
+      "signed_out": "Not signed in",
+      "synced_at": "Synced {date}",
+      "never_synced": "Never synced",
+      "cloud_unavailable": "Could not check cloud backup"
+    },
+    "this_profile": "This Profile ({profile})",
+    "create": "Add profile",
+    "created_switched": "Switched to new profile {profile}.",
+    "cloud": {
+      "title": "Cloud backup"
+    },
+    "danger": {
+      "title": "Danger zone"
+    },
+    "metrics": {
+      "pulls": "Pull records",
+      "wardrobe": "Wardrobe items",
+      "eureka": "Eureka colors"
+    },
+    "dialogs": {
+      "type_to_confirm": "Type \"{text}\" to confirm."
+    },
+    "upload": {
+      "title": "Upload to cloud",
+      "intro": "This replaces your cloud backup with the data on this device.",
+      "risky_intro": "This device has less data than your cloud backup. Uploading will remove it from the cloud. Use Sync to combine both instead.",
+      "column_local": "This device",
+      "column_cloud": "Cloud",
+      "confirm": "Upload",
+      "confirm_overwrite": "Overwrite cloud backup"
+    },
+    "sync": {
+      "title": "Sync from cloud",
+      "confirm": "Merge from cloud",
+      "content_all": "This will merge cloud resonance data into {profiles} on this device and replace their local wardrobe and Eureka ownership with the cloud copies. Continue?"
+    },
+    "clear_local": {
+      "content": "This removes all data on this device for {profile}: resonance history, wardrobe, Eureka ownership, and the wish list.",
+      "confirm": "Clear local data"
+    },
+    "clear_cloud": {
+      "content": "This permanently deletes the cloud backup for {profile}. Data on this device is not affected.",
+      "confirm": "Clear cloud data"
+    },
+    "delete": {
+      "content": "This deletes {profile} and all of its data on this device.",
+      "cloud_warning": "Its cloud backup will also be permanently deleted.",
+      "confirm": "Delete profile"
+    },
+    "errors": {
+      "nothing_to_upload": "There is no data on this device to upload.",
+      "nothing_to_clear": "There is no data on this device to clear.",
+      "no_cloud_backup": "No cloud backup found for {profile}.",
+      "no_cloud_backups": "No cloud backups found.",
+      "cloud_unavailable": "Could not reach your cloud backup, so nothing was changed. Please try again.",
+      "sign_in_required": "Sign in to use cloud backup.",
+      "unexpected": "Something went wrong. Please try again."
+    },
+    "account_sign_in_hint": "Sign in to sync and back up your profiles."
   },
   "wardrobe": {
     "storage_unavailable": "Wardrobe storage is unavailable.",

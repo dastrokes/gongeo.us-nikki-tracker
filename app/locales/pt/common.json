@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "Convidado",
       "signed_in": "Conectado",
-      "clear_local_confirm": {
-        "content": "Tem certeza de que deseja limpar os dados locais do perfil {profile}? Esta ação não pode ser desfeita."
-      },
       "sign_out": "Sair",
       "sign_out_success": "Desconectado com sucesso",
       "sign_out_error": "Falha ao sair",
@@ -209,11 +206,6 @@
         "upload_error": "Falha ao carregar dados.",
         "sync_success": "Dados sincronizados com sucesso!",
         "sync_error": "Falha ao sincronizar dados.",
-        "confirm_upload": {
-          "content": "Isso fará upload de dados locais do perfil {profile} para armazenamento em nuvem, substituindo quaisquer dados de nuvem existentes para este perfil. Continuar?",
-          "empty_resonance_warning": "Aviso: este perfil local não tem dados de ressonância. Enviar irá limpar os dados de ressonância atualmente salvos na nuvem para este perfil.",
-          "empty_wardrobe_warning": "Aviso: este perfil local não tem dados de guarda-roupa. Enviar irá limpar os dados de guarda-roupa atualmente salvos na nuvem para este perfil."
-        },
         "confirm_sync": {
           "content": "Isso mesclará os dados de ressonância da nuvem com o perfil local {profile} e substituirá os dados locais de posse do guarda-roupa e de Eurekas pela cópia da nuvem. Continuar?"
         },
@@ -223,18 +215,11 @@
           "confirm": "Criar perfis"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "Tem certeza de que deseja limpar os dados da nuvem do perfil {profile}? Esta ação não pode ser desfeita e excluirá permanentemente seus dados do armazenamento em nuvem."
-      },
       "clear_cloud_success": "Dados da nuvem limpos com sucesso!",
       "clear_cloud_error": "Falha ao limpar os dados da nuvem.",
       "clear_success": "Dados apagados com sucesso!",
       "profiles": {
         "active": "Ativo",
-        "delete_confirm": {
-          "content": "Tem certeza de que deseja excluir o perfil {profile}? Isso limpará os dados locais e os dados da nuvem (se estiver conectado)."
-        },
-        "created_success": "Perfil criado.",
         "switched_success": "Mudou para o perfil {profile}.",
         "deleted_success": "Perfil excluído."
       }
@@ -267,7 +252,6 @@
     "subtitle": "Gerencie perfis, dados na nuvem e dados locais.",
     "account_label": "Conta",
     "all_profiles": "Todos os perfis",
-    "active_profile": "Perfil ativo",
     "default_profile": "Padrão",
     "profile_slot": "Perfil {number}",
     "switch": "Trocar",
@@ -278,11 +262,73 @@
     "rename_success": "Nome do perfil atualizado.",
     "rename_error": "Insira um nome de perfil.",
     "status": {
-      "local": "Dados locais",
-      "cloud": "Dados na nuvem",
+      "local": "Este dispositivo",
+      "cloud": "Nuvem",
       "last_sync": "Última sincronização",
-      "never": "Nunca"
-    }
+      "never": "Nunca",
+      "summary": "{pulls} tiragens · {wardrobe} itens",
+      "no_local": "Nenhum dado neste dispositivo",
+      "no_cloud": "Sem backup na nuvem",
+      "cloud_found": "Backup na nuvem encontrado",
+      "signed_out": "Sem sessão iniciada",
+      "synced_at": "Sincronizado em {date}",
+      "never_synced": "Nunca sincronizado",
+      "cloud_unavailable": "Não foi possível verificar o backup na nuvem"
+    },
+    "this_profile": "Este perfil ({profile})",
+    "create": "Adicionar perfil",
+    "created_switched": "Mudou para o novo perfil {profile}.",
+    "cloud": {
+      "title": "Backup na nuvem"
+    },
+    "danger": {
+      "title": "Zona de perigo"
+    },
+    "metrics": {
+      "pulls": "Registros de tiragens",
+      "wardrobe": "Itens do guarda-roupa",
+      "eureka": "Cores de Eureka"
+    },
+    "dialogs": {
+      "type_to_confirm": "Digite \"{text}\" para confirmar."
+    },
+    "upload": {
+      "title": "Carregar para a nuvem",
+      "intro": "Isso substitui seu backup na nuvem pelos dados deste dispositivo.",
+      "risky_intro": "Este dispositivo tem menos dados que seu backup na nuvem. Carregar vai removê-los da nuvem. Use Sincronizar para combinar os dois.",
+      "column_local": "Este dispositivo",
+      "column_cloud": "Nuvem",
+      "confirm": "Carregar",
+      "confirm_overwrite": "Substituir backup na nuvem"
+    },
+    "sync": {
+      "title": "Sincronizar da nuvem",
+      "confirm": "Mesclar da nuvem",
+      "content_all": "Isso mesclará os dados de ressonância da nuvem com {profiles} neste dispositivo e substituirá os dados locais de posse do guarda-roupa e de Eurekas pelas cópias da nuvem. Continuar?"
+    },
+    "clear_local": {
+      "content": "Isso remove todos os dados de {profile} neste dispositivo: histórico de ressonância, guarda-roupa, posse de Eurekas e lista de desejos.",
+      "confirm": "Limpar dados locais"
+    },
+    "clear_cloud": {
+      "content": "Isso exclui permanentemente o backup na nuvem de {profile}. Os dados deste dispositivo não são afetados.",
+      "confirm": "Limpar dados da nuvem"
+    },
+    "delete": {
+      "content": "Isso exclui {profile} e todos os seus dados neste dispositivo.",
+      "cloud_warning": "O backup na nuvem também será excluído permanentemente.",
+      "confirm": "Excluir perfil"
+    },
+    "errors": {
+      "nothing_to_upload": "Não há dados neste dispositivo para carregar.",
+      "nothing_to_clear": "Não há dados neste dispositivo para limpar.",
+      "no_cloud_backup": "Nenhum backup na nuvem encontrado para {profile}.",
+      "no_cloud_backups": "Nenhum backup na nuvem encontrado.",
+      "cloud_unavailable": "Não foi possível acessar seu backup na nuvem, então nada foi alterado. Tente novamente.",
+      "sign_in_required": "Entre para usar o backup na nuvem.",
+      "unexpected": "Algo deu errado. Tente novamente."
+    },
+    "account_sign_in_hint": "Entre para sincronizar e fazer backup dos seus perfis."
   },
   "wardrobe": {
     "storage_unavailable": "O armazenamento do guarda-roupa não está disponível.",

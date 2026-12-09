@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "访客",
       "signed_in": "已登录",
-      "clear_local_confirm": {
-        "content": "确定要清除 {profile} 档案的本地数据吗？此操作无法撤消。"
-      },
       "sign_out": "退出登录",
       "sign_out_success": "成功退出登录",
       "sign_out_error": "退出登录失败",
@@ -209,11 +206,6 @@
         "upload_error": "上传数据失败。",
         "sync_success": "数据同步成功！",
         "sync_error": "数据同步失败。",
-        "confirm_upload": {
-          "content": "这将把 {profile} 档案的本地数据上传到云端存储，覆盖该档案在云端的现有数据。确认继续吗？",
-          "empty_resonance_warning": "警告：此本地档案没有共鸣数据。上传后将清除此档案当前存储在云端的共鸣数据。",
-          "empty_wardrobe_warning": "警告：此本地档案没有衣橱数据。上传后将清除此档案当前存储在云端的衣橱数据。"
-        },
         "confirm_sync": {
           "content": "这会将云端共鸣数据合并到本地的 {profile} 档案中，并用云端副本替换本地的衣橱和祝福闪光持有数据。是否继续？"
         },
@@ -223,18 +215,11 @@
           "confirm": "创建档案"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "您确定要清除 {profile} 档案的云端数据吗？此操作无法撤消，将永久删除该档案的云端存储数据。"
-      },
       "clear_cloud_success": "云端数据清除成功！",
       "clear_cloud_error": "清除云端数据失败。",
       "clear_success": "数据清除成功！",
       "profiles": {
         "active": "当前",
-        "delete_confirm": {
-          "content": "确定要删除 {profile} 档案吗？这将清除其本地数据以及云端数据（如已登录）。"
-        },
-        "created_success": "档案已创建。",
         "switched_success": "已切换到 {profile} 档案。",
         "deleted_success": "档案已删除。"
       }
@@ -267,7 +252,6 @@
     "subtitle": "管理档案、云端数据与本地数据。",
     "account_label": "账号",
     "all_profiles": "全部档案",
-    "active_profile": "当前档案",
     "default_profile": "默认",
     "profile_slot": "档案 {number}",
     "switch": "切换",
@@ -278,11 +262,73 @@
     "rename_success": "档案名称已更新。",
     "rename_error": "请输入档案名称。",
     "status": {
-      "local": "本地数据",
-      "cloud": "云端数据",
+      "local": "此设备",
+      "cloud": "云端",
       "last_sync": "上次同步",
-      "never": "从未"
-    }
+      "never": "从未",
+      "summary": "{pulls} 抽 · {wardrobe} 件",
+      "no_local": "此设备上没有数据",
+      "no_cloud": "没有云端备份",
+      "cloud_found": "已找到云端备份",
+      "signed_out": "未登录",
+      "synced_at": "同步于 {date}",
+      "never_synced": "从未同步",
+      "cloud_unavailable": "无法检查云端备份"
+    },
+    "this_profile": "当前档案（{profile}）",
+    "create": "添加档案",
+    "created_switched": "已切换到新档案 {profile}。",
+    "cloud": {
+      "title": "云端备份"
+    },
+    "danger": {
+      "title": "危险操作"
+    },
+    "metrics": {
+      "pulls": "抽卡记录",
+      "wardrobe": "衣橱物品",
+      "eureka": "祝福闪光颜色"
+    },
+    "dialogs": {
+      "type_to_confirm": "输入“{text}”以确认。"
+    },
+    "upload": {
+      "title": "上传到云端",
+      "intro": "这会用此设备上的数据替换你的云端备份。",
+      "risky_intro": "此设备上的数据比云端备份少。上传会将这些数据从云端移除。如需合并两边数据，请改用同步。",
+      "column_local": "此设备",
+      "column_cloud": "云端",
+      "confirm": "上传",
+      "confirm_overwrite": "覆盖云端备份"
+    },
+    "sync": {
+      "title": "从云端同步",
+      "confirm": "从云端合并",
+      "content_all": "这会将云端共鸣数据合并到此设备上的 {profiles}，并用云端副本替换它们本地的衣橱和祝福闪光持有数据。是否继续？"
+    },
+    "clear_local": {
+      "content": "这会移除此设备上 {profile} 的全部数据：共鸣记录、衣橱、祝福闪光持有数据和心愿单。",
+      "confirm": "清除本地数据"
+    },
+    "clear_cloud": {
+      "content": "这会永久删除 {profile} 的云端备份。此设备上的数据不受影响。",
+      "confirm": "清除云端数据"
+    },
+    "delete": {
+      "content": "这会删除 {profile} 及其在此设备上的全部数据。",
+      "cloud_warning": "它的云端备份也会被永久删除。",
+      "confirm": "删除档案"
+    },
+    "errors": {
+      "nothing_to_upload": "此设备上没有可上传的数据。",
+      "nothing_to_clear": "此设备上没有可清除的数据。",
+      "no_cloud_backup": "未找到 {profile} 的云端备份。",
+      "no_cloud_backups": "未找到云端备份。",
+      "cloud_unavailable": "无法连接到你的云端备份，未做任何更改。请重试。",
+      "sign_in_required": "登录后才能使用云端备份。",
+      "unexpected": "出了点问题，请重试。"
+    },
+    "account_sign_in_hint": "登录以同步和备份你的档案。"
   },
   "wardrobe": {
     "storage_unavailable": "衣橱存储不可用。",

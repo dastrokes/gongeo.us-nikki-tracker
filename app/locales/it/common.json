@@ -198,9 +198,6 @@
     "user_profile": {
       "guest": "Ospite",
       "signed_in": "Effettuato l'accesso",
-      "clear_local_confirm": {
-        "content": "Sei sicuro di voler cancellare i dati locali per il profilo {profile}? Questa azione non può essere annullata."
-      },
       "sign_out": "Disconnettiti",
       "sign_out_success": "Disconnessione riuscita",
       "sign_out_error": "Impossibile disconnettersi",
@@ -209,11 +206,6 @@
         "upload_error": "Impossibile caricare i dati.",
         "sync_success": "Dati sincronizzati con successo!",
         "sync_error": "Impossibile sincronizzare i dati.",
-        "confirm_upload": {
-          "content": "Verranno caricati i dati locali per il profilo {profile} nell'archivio cloud, sovrascrivendo tutti i dati cloud esistenti per questo profilo. Continuare?",
-          "empty_resonance_warning": "Attenzione: questo profilo locale non contiene dati di risonanza. Il caricamento cancellerà i dati di risonanza attualmente salvati nel cloud per questo profilo.",
-          "empty_wardrobe_warning": "Attenzione: questo profilo locale non contiene dati del guardaroba. Il caricamento cancellerà i dati del guardaroba attualmente salvati nel cloud per questo profilo."
-        },
         "confirm_sync": {
           "content": "I dati di risonanza nel cloud verranno uniti al profilo locale {profile}, mentre i dati locali sul possesso di guardaroba ed Eureka verranno sostituiti dalla copia nel cloud. Continuare?"
         },
@@ -223,18 +215,11 @@
           "confirm": "Crea profili"
         }
       },
-      "clear_cloud_confirm": {
-        "content": "Sei sicuro di voler cancellare i dati cloud per il profilo {profile}? Questa azione non può essere annullata ed eliminerà definitivamente i tuoi dati dall'archivio cloud."
-      },
       "clear_cloud_success": "Dati cloud cancellati con successo!",
       "clear_cloud_error": "Impossibile cancellare i dati cloud.",
       "clear_success": "Dati cancellati con successo!",
       "profiles": {
         "active": "Attivo",
-        "delete_confirm": {
-          "content": "Sei sicuro di voler eliminare il profilo {profile}? Ciò cancellerà i suoi dati locali e i dati cloud (se hai effettuato l'accesso)."
-        },
-        "created_success": "Profilo creato.",
         "switched_success": "Passato al profilo {profile}.",
         "deleted_success": "Profilo eliminato."
       }
@@ -267,7 +252,6 @@
     "subtitle": "Gestisci profili, dati cloud e dati locali.",
     "account_label": "Account",
     "all_profiles": "Tutti i profili",
-    "active_profile": "Profilo attivo",
     "default_profile": "Predefinito",
     "profile_slot": "Profilo {number}",
     "switch": "Cambia",
@@ -278,11 +262,73 @@
     "rename_success": "Nome del profilo aggiornato.",
     "rename_error": "Inserisci un nome per il profilo.",
     "status": {
-      "local": "Dati locali",
-      "cloud": "Dati cloud",
+      "local": "Questo dispositivo",
+      "cloud": "Cloud",
       "last_sync": "Ultima sincronizzazione",
-      "never": "Mai"
-    }
+      "never": "Mai",
+      "summary": "{pulls} estrazioni · {wardrobe} oggetti",
+      "no_local": "Nessun dato su questo dispositivo",
+      "no_cloud": "Nessun backup cloud",
+      "cloud_found": "Backup cloud trovato",
+      "signed_out": "Accesso non effettuato",
+      "synced_at": "Sincronizzato il {date}",
+      "never_synced": "Mai sincronizzato",
+      "cloud_unavailable": "Impossibile verificare il backup cloud"
+    },
+    "this_profile": "Questo profilo ({profile})",
+    "create": "Aggiungi profilo",
+    "created_switched": "Passato al nuovo profilo {profile}.",
+    "cloud": {
+      "title": "Backup cloud"
+    },
+    "danger": {
+      "title": "Zona pericolosa"
+    },
+    "metrics": {
+      "pulls": "Estrazioni registrate",
+      "wardrobe": "Oggetti del guardaroba",
+      "eureka": "Colori Eureka"
+    },
+    "dialogs": {
+      "type_to_confirm": "Digita \"{text}\" per confermare."
+    },
+    "upload": {
+      "title": "Carica sul cloud",
+      "intro": "Il tuo backup cloud verrà sostituito con i dati di questo dispositivo.",
+      "risky_intro": "Questo dispositivo ha meno dati del tuo backup cloud. Caricando, verranno rimossi dal cloud. Usa invece Sincronizza per unire entrambi.",
+      "column_local": "Questo dispositivo",
+      "column_cloud": "Cloud",
+      "confirm": "Carica",
+      "confirm_overwrite": "Sovrascrivi backup cloud"
+    },
+    "sync": {
+      "title": "Sincronizza dal cloud",
+      "confirm": "Unisci dal cloud",
+      "content_all": "I dati di risonanza nel cloud verranno uniti a {profiles} su questo dispositivo, mentre i dati locali sul possesso di guardaroba ed Eureka verranno sostituiti dalle copie nel cloud. Continuare?"
+    },
+    "clear_local": {
+      "content": "Verranno rimossi tutti i dati di {profile} su questo dispositivo: cronologia di risonanza, guardaroba, possesso di Eureka e lista dei desideri.",
+      "confirm": "Cancella dati locali"
+    },
+    "clear_cloud": {
+      "content": "Il backup cloud di {profile} verrà eliminato definitivamente. I dati su questo dispositivo non vengono toccati.",
+      "confirm": "Cancella dati cloud"
+    },
+    "delete": {
+      "content": "Verranno eliminati {profile} e tutti i suoi dati su questo dispositivo.",
+      "cloud_warning": "Anche il suo backup cloud verrà eliminato definitivamente.",
+      "confirm": "Elimina profilo"
+    },
+    "errors": {
+      "nothing_to_upload": "Non ci sono dati da caricare su questo dispositivo.",
+      "nothing_to_clear": "Non ci sono dati da cancellare su questo dispositivo.",
+      "no_cloud_backup": "Nessun backup cloud trovato per {profile}.",
+      "no_cloud_backups": "Nessun backup cloud trovato.",
+      "cloud_unavailable": "Impossibile raggiungere il tuo backup cloud, quindi non è stato modificato nulla. Riprova.",
+      "sign_in_required": "Accedi per usare il backup cloud.",
+      "unexpected": "Si è verificato un errore. Riprova."
+    },
+    "account_sign_in_hint": "Accedi per sincronizzare ed eseguire il backup dei tuoi profili."
   },
   "wardrobe": {
     "storage_unavailable": "Lo storage del guardaroba non è disponibile.",

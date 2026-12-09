@@ -1,17 +1,16 @@
 import { gzipSync, gunzipSync, strFromU8 } from 'fflate'
+import type { ProfileSyncData } from '~/utils/profileData'
 
-interface SyncData {
-  pulls: Record<number, PullRecord[]>
-  edits: Record<number, EditRecord[]>
-  evo: Record<number, EvoRecord[]>
-  pearpal: Record<number, PearpalTrackerItem[]>
-  // Missing from backups made before Star Crown box support
-  starCrownBox?: Record<number, StarCrownBoxReward[]>
-  wardrobe?: WardrobeData
-  bannerWishlist?: BannerWishlistData
-  profile?: {
-    label: string
-  }
+type SyncData = ProfileSyncData
+
+export type SyncFailureReason = 'auth' | 'empty' | 'missing' | 'error'
+
+// Slot -> last update time of its cloud backup file
+export type RemoteBackups = Map<number, string>
+
+export interface SyncResult {
+  success: boolean
+  reason?: SyncFailureReason
 }
 
 interface MergedSyncData {
@@ -50,28 +49,6 @@ const mergeCloudData = (
       : normalizeBannerWishlist(remoteData.bannerWishlist),
   profile: localData.profile ?? remoteData?.profile,
 })
-
-const hasResonanceBackupData = (data: SyncData): boolean =>
-  Object.keys(data.pulls).length > 0 ||
-  Object.keys(data.edits).length > 0 ||
-  Object.keys(data.evo).length > 0 ||
-  Object.keys(data.pearpal).length > 0 ||
-  Object.keys(data.starCrownBox ?? {}).length > 0
-
-const hasWardrobeBackupData = (wardrobe: WardrobeData | undefined): boolean =>
-  Boolean(
-    wardrobe &&
-    (wardrobe.ownedItemIds.length > 0 ||
-      wardrobe.ownedMakeupIds.length > 0 ||
-      wardrobe.ownedMomoIds.length > 0 ||
-      wardrobe.ownedPropIds.length > 0 ||
-      (wardrobe.ownedEurekaColorIds?.length ?? 0) > 0)
-  )
-
-const hasSyncData = (data: SyncData): boolean =>
-  hasResonanceBackupData(data) ||
-  hasWardrobeBackupData(data.wardrobe) ||
-  data.bannerWishlist !== undefined
 
 export const useDataSync = () => {
   const supabase = useSupabaseClient()
@@ -136,83 +113,118 @@ export const useDataSync = () => {
     return JSON.parse(jsonString)
   }
 
-  // Upload data to Supabase Storage
-  const uploadData = async (
-    slotOverride?: number
-  ): Promise<{ success: boolean }> => {
+  // Read one profile's local data from IndexedDB in backup form
+  const loadLocalSyncData = async (slot: number): Promise<SyncData> => {
+    const rawData = await loadData(slot)
+    const wardrobe = await loadWardrobe(slot)
+    const bannerWishlist = await loadBannerWishlist(slot)
+    return {
+      pulls: rawData.pulls,
+      edits: rawData.edits,
+      evo: rawData.evo,
+      pearpal: rawData.pearpal,
+      starCrownBox: rawData.starCrownBox,
+      wardrobe,
+      ...(bannerWishlist ? { bannerWishlist } : {}),
+      profile: buildProfileMeta(slot),
+    }
+  }
+
+  // Write a backup file for one profile, replacing any existing cloud copy
+  const uploadSyncData = async (
+    slot: number,
+    syncData: SyncData
+  ): Promise<SyncResult> => {
     if (!user.value?.id) {
-      return { success: false }
+      return { success: false, reason: 'auth' }
+    }
+    if (!hasProfileSyncData(syncData)) {
+      return { success: false, reason: 'empty' }
     }
 
     try {
-      // Get current data from IndexedDB
-      const slot = slotOverride ?? activeSlot.value
-      const rawData = await loadData(slot)
-      const wardrobe = await loadWardrobe(slot)
-      const bannerWishlist = await loadBannerWishlist(slot)
-      const localSyncData: SyncData = {
-        pulls: rawData.pulls,
-        edits: rawData.edits,
-        evo: rawData.evo,
-        pearpal: rawData.pearpal,
-        starCrownBox: rawData.starCrownBox,
-        wardrobe,
-        ...(bannerWishlist ? { bannerWishlist } : {}),
-        profile: buildProfileMeta(slot),
-      }
       const filePath = getUserDataPath(user.value.id, slot)
-
-      if (!hasSyncData(localSyncData)) {
-        return { success: false }
-      }
-
-      // Compress the data
-      const compressedData = compressData(localSyncData)
-
-      // Upload to Supabase Storage
       const { error: uploadError } = await supabase.storage
         .from(BUCKET_NAME)
-        .upload(filePath, compressedData, {
+        .upload(filePath, compressData(syncData), {
           contentType: 'application/gzip',
           upsert: true, // Overwrite existing file
           cacheControl: '0',
         })
 
       if (uploadError) {
-        return { success: false }
+        return { success: false, reason: 'error' }
       }
 
       setLastSync(slot, new Date().toISOString())
       return { success: true }
     } catch {
-      return { success: false }
+      return { success: false, reason: 'error' }
     }
   }
 
-  // Download data from Supabase Storage
-  const downloadData = async (
-    slotOverride?: number
-  ): Promise<{
-    success: boolean
-    data?: SyncData
-  }> => {
+  // Cloud backups by slot, mapped to each file's last update time. Null when
+  // the cloud could not be reached, so callers never mistake a network error
+  // for "no backup".
+  const listRemoteBackups = async (): Promise<RemoteBackups | null> => {
     if (!user.value?.id) {
-      return { success: false }
+      return new Map()
     }
 
     try {
-      const filePath = getUserDataPath(
-        user.value.id,
-        slotOverride ?? activeSlot.value
-      )
+      const { data, error } = await supabase.storage
+        .from(BUCKET_NAME)
+        .list(user.value.id, { limit: 10 })
 
-      // Download from Supabase Storage
+      if (error || !data) {
+        return null
+      }
+
+      const backups: RemoteBackups = new Map()
+      for (const item of data) {
+        const match = SLOT_FILE_PATTERN.exec(item.name)
+        if (!match) continue
+        const slot = match[1] ? Number(match[1]) : 1
+        if (!Number.isFinite(slot)) continue
+        if (slot < 1 || slot > MAX_PROFILES) continue
+        backups.set(slot, item.updated_at ?? '')
+      }
+      return backups
+    } catch {
+      return null
+    }
+  }
+
+  // Download data from Supabase Storage. Pass an existing listing to avoid
+  // listing the bucket again for every profile.
+  const downloadData = async (
+    slotOverride?: number,
+    knownBackups?: RemoteBackups
+  ): Promise<SyncResult & { data?: SyncData }> => {
+    if (!user.value?.id) {
+      return { success: false, reason: 'auth' }
+    }
+
+    try {
+      const slot = slotOverride ?? activeSlot.value
+      const backups = knownBackups ?? (await listRemoteBackups())
+      if (!backups) {
+        return { success: false, reason: 'error' }
+      }
+      if (!backups.has(slot)) {
+        return { success: false, reason: 'missing' }
+      }
+
+      // The object URL stays the same across uploads, so the browser can serve
+      // an old cached copy. Tie the cache key to the file's last update.
       const { data } = await supabase.storage
         .from(BUCKET_NAME)
-        .download(filePath)
+        .download(getUserDataPath(user.value.id, slot), {
+          cacheNonce: backups.get(slot) || String(Date.now()),
+        })
 
       if (!data) {
-        return { success: false }
+        return { success: false, reason: 'error' }
       }
 
       // Convert blob to array buffer and then to Uint8Array
@@ -224,79 +236,27 @@ export const useDataSync = () => {
 
       return { success: true, data: syncData }
     } catch {
-      return { success: false }
-    }
-  }
-
-  const getRemoteSlotsWithData = async (): Promise<number[]> => {
-    if (!user.value?.id) {
-      return []
-    }
-
-    try {
-      const { data, error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .list(user.value.id, { limit: 10 })
-
-      if (error || !data) {
-        return []
-      }
-
-      const slots = new Set<number>()
-      for (const item of data) {
-        const match = SLOT_FILE_PATTERN.exec(item.name)
-        if (!match) continue
-        const slot = match[1] ? Number(match[1]) : 1
-        if (!Number.isFinite(slot)) continue
-        if (slot < 1 || slot > MAX_PROFILES) continue
-        slots.add(slot)
-      }
-
-      return Array.from(slots).sort((a, b) => a - b)
-    } catch {
-      return []
-    }
-  }
-
-  const listUserSlotFiles = async (
-    userId: string
-  ): Promise<Set<string> | null> => {
-    try {
-      const { data, error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .list(userId, { limit: 10 })
-
-      if (error || !data) {
-        return null
-      }
-
-      const filePaths = new Set<string>()
-      for (const item of data) {
-        if (!SLOT_FILE_PATTERN.test(item.name)) continue
-        filePaths.add(`${userId}/${item.name}`)
-      }
-
-      return filePaths
-    } catch {
-      return null
+      return { success: false, reason: 'error' }
     }
   }
 
   // Sync data (download from remote and merge with local)
   const syncData = async (
-    slotOverride?: number
-  ): Promise<{ success: boolean }> => {
+    slotOverride?: number,
+    knownBackups?: RemoteBackups
+  ): Promise<SyncResult> => {
     if (!user.value?.id) {
-      return { success: false }
+      return { success: false, reason: 'auth' }
     }
 
     try {
       // Download remote data
       const resolvedSlot = slotOverride ?? activeSlot.value
-      const { success, data: remoteData } = await downloadData(resolvedSlot)
+      const download = await downloadData(resolvedSlot, knownBackups)
+      const remoteData = download.data
 
-      if (!success || !remoteData) {
-        return { success: false }
+      if (!download.success || !remoteData) {
+        return { success: false, reason: download.reason ?? 'error' }
       }
 
       applyProfileMeta(remoteData.profile, resolvedSlot)
@@ -352,7 +312,7 @@ export const useDataSync = () => {
       return { success: true }
     } catch (error) {
       console.error('Sync error:', error)
-      return { success: false }
+      return { success: false, reason: 'error' }
     }
   }
 
@@ -367,13 +327,13 @@ export const useDataSync = () => {
     try {
       const slot = slotOverride ?? activeSlot.value
       const filePath = getUserDataPath(user.value.id, slot)
-      const remoteFiles = await listUserSlotFiles(user.value.id)
-      if (!remoteFiles) {
+      const backups = await listRemoteBackups()
+      if (!backups) {
         return { success: false }
       }
 
       // Treat missing remote files as already cleared.
-      if (!remoteFiles.has(filePath)) {
+      if (!backups.has(slot)) {
         return { success: true }
       }
 
@@ -392,8 +352,10 @@ export const useDataSync = () => {
   }
 
   return {
-    uploadData,
-    getRemoteSlotsWithData,
+    loadLocalSyncData,
+    uploadSyncData,
+    downloadData,
+    listRemoteBackups,
     syncData,
     clearCloudData,
   }

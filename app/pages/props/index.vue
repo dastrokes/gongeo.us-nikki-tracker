@@ -24,18 +24,22 @@
     @mark-unowned="applyBatchOwnership(false)"
     @clear-selection="clearSelection"
   >
-    <template #filter-controls>
+    <template #section>
       <n-select
         :value="compendiumSection"
         :options="compendiumSectionOptions"
+        :consistent-menu-width="false"
+        :aria-label="t('navigation.compendium')"
         :render-label="renderIconSelectOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-14 self-start"
         :show-checkmark="false"
         :clearable="false"
         @update:value="handleCompendiumSectionChange"
       />
+    </template>
 
+    <template #filter-controls>
       <CompendiumQualityFilter
         v-model:value="qualityFilter"
         :quality-options="propQualityOptions"
@@ -43,14 +47,18 @@
       />
 
       <n-select
-        v-model:value="ownershipFilter"
+        :value="ownershipFilter"
         :options="ownershipOptions"
+        :aria-label="t('compendium.ownership_placeholder')"
         :render-label="renderIconSelectOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-full self-start sm:w-32"
+        :consistent-menu-width="false"
         :show-checkmark="false"
-        :clearable="false"
+        :clearable="ownershipFilter !== 'all'"
+        :class="{ 'compendium-filter-default': ownershipFilter === 'all' }"
         :disabled="!isWardrobeReady"
+        @update:value="(value) => (ownershipFilter = value ?? 'all')"
       />
     </template>
 
@@ -234,7 +242,6 @@
   import {
     Box,
     CheckCircle,
-    DotCircle,
     ListAlt,
     PaintBrush,
     Paw,
@@ -242,6 +249,7 @@
     Star,
     TimesCircle,
     Tshirt,
+    DotCircle,
   } from '@vicons/fa'
   import { NIcon } from 'naive-ui'
   import type { SelectOption } from 'naive-ui'
@@ -378,9 +386,6 @@
       label: t('common.all'),
       value: 'all',
       icon: DotCircle,
-      class: listingFacetOptionClass(
-        getPropFacetEntries('ownership').length > 0
-      ),
     },
     {
       label: t('wardrobe.status.owned'),
@@ -568,6 +573,13 @@
   const pagedEntries = computed(() => {
     const start = (currentPage.value - 1) * pageSize.value
     return filteredEntries.value.slice(start, start + pageSize.value)
+  })
+  useCompendiumBrowseSource({
+    entity: 'prop',
+    pageIds: () => pagedEntries.value.map((entry) => entry.id),
+    fetchIds: async () => ({
+      ids: filteredEntries.value.map((entry) => entry.id),
+    }),
   })
   const hasFilters = computed(
     () =>

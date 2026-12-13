@@ -19,6 +19,16 @@ type CatalogFacetResult = {
   cacheKey: string
 }
 
+// Filters that only exist under another filter's value. When a facet drops
+// its own filter it drops these too: a category belongs to one slot, so
+// keeping it while asking "which slots match?" would hide every other slot
+// and send the attributes API a category without its slot, which it rejects.
+const FACET_DEPENDENT_FILTER_KEYS: Readonly<Record<string, readonly string[]>> =
+  {
+    type: ['category', 'subcategory'],
+    category: ['subcategory'],
+  }
+
 const getCatalogFacetEntry = (
   index: CatalogLocalIndex,
   entity: StaticCatalogListingEntity,
@@ -96,13 +106,15 @@ export const useCatalogListingFacets = async ({
 
     const facetEntries = await Promise.all(
       filterKeys.map(async (filterKey) => {
+        const dependentKeys = FACET_DEPENDENT_FILTER_KEYS[filterKey] ?? []
         const filters = Object.fromEntries(
           Object.entries(currentQuery.filters).filter(
             ([key]) =>
               filterKey === 'ownershipMode' ||
-              (filterKey === 'source' || filterKey === 'sourceDetail'
-                ? key !== 'source' && key !== 'sourceDetail'
-                : key !== filterKey)
+              (!dependentKeys.includes(key) &&
+                (filterKey === 'source' || filterKey === 'sourceDetail'
+                  ? key !== 'source' && key !== 'sourceDetail'
+                  : key !== filterKey))
           )
         )
         // Omitting variations defaults to base, so explicitly include every variant.

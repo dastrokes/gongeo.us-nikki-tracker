@@ -1,22 +1,22 @@
 <template>
   <div
-    class="flex w-full items-center gap-2 self-start text-sm whitespace-nowrap sm:w-40"
+    class="flex w-full items-center gap-2 self-start text-sm whitespace-nowrap sm:w-32"
   >
     <n-select
       :value="value"
       size="small"
       class="w-full"
       :options="variationOptions"
-      :render-label="renderVariationOptionLabel"
-      :aria-label="t('common.variations')"
+      :consistent-menu-width="false"
+      :aria-label="t('compendium.variation_placeholder')"
+      :clearable="value !== 'base'"
+      :class="{ 'compendium-filter-default': value === 'base' }"
       @update:value="handleUpdate"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-  import { Palette } from '@vicons/fa'
-  import { NIcon } from 'naive-ui'
   import type { SelectOption } from 'naive-ui'
 
   type CatalogVariationFilter =
@@ -51,7 +51,7 @@
   const variationOptionMap = computed<
     Record<CatalogVariationFilter, SelectOption>
   >(() => ({
-    base: { label: t('banner.outfit.level.1'), value: 'base' },
+    base: { label: t('compendium.variation_base_only'), value: 'base' },
     all: { label: t('common.all'), value: 'all' },
     evo1: { label: t('banner.outfit.level.2'), value: 'evo1' },
     evo2: { label: t('banner.outfit.level.3'), value: 'evo2' },
@@ -72,13 +72,8 @@
     }))
   )
 
-  const renderVariationOptionLabel = (option: SelectOption) =>
-    h('div', { class: 'flex items-center gap-2' }, [
-      h(NIcon, { size: 16 }, { default: () => h(Palette) }),
-      h('span', null, String(option.label ?? '')),
-    ])
-
-  const handleUpdate = (value: CatalogVariationFilter) => {
-    emit('update:value', value)
+  // Clearing returns to the default, base variations only.
+  const handleUpdate = (value: CatalogVariationFilter | null) => {
+    emit('update:value', value ?? 'base')
   }
 </script>

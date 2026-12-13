@@ -108,7 +108,8 @@
       "enter": "Invio",
       "shift": "Maiusc",
       "esc": "ESC"
-    }
+    },
+    "close": "Chiudi"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "Sito ufficiale",
     "join_community": "Unisciti alla community",
     "support_website": "Supporta il sito",
-    "stats": "Statistiche Personali"
+    "stats": "Statistiche Personali",
+    "skip_to_content": "Vai al contenuto"
   },
   "meta": {
     "title": "Tracker di risonanza e compagno di styling di Infinity Nikki",
@@ -1199,10 +1201,11 @@
     "prop_search_placeholder": "Cerca decorazioni",
     "item_piece_filter": {
       "outfit": "Pezzi outfit",
-      "individual": "Pezzi individuali"
+      "individual": "Pezzi singoli"
     },
     "makeup_kind_filter": {
-      "individual": "Trucco individuale"
+      "full": "Set di trucco",
+      "individual": "Pezzi singoli"
     },
     "variation_filter": {
       "all_evos": "Tutte le evo"
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "Nascondi stato di possesso"
     },
     "advanced_filters": "Filtri avanzati",
+    "more_filters": "Altri filtri",
+    "ownership_placeholder": "Possesso",
+    "set_filter_placeholder": "Set e singoli",
+    "variation_placeholder": "Variazioni",
+    "variation_base_only": "Solo base",
     "advanced_filters_empty": "Non ci sono filtri avanzati disponibili per questo slot.",
     "advanced_filter_placeholder": "Seleziona {field}",
     "uncategorized": "Non categorizzato",
@@ -1262,7 +1270,8 @@
       "limited": "Banner limitati",
       "pear": "Oggetto premium del Negozio Pa-Pero",
       "permanent": "Banner permanente"
-    }
+    },
+    "view_larger_image": "Visualizza immagine più grande"
   },
   "search_page": {
     "title": "Ricerca dei capricci",

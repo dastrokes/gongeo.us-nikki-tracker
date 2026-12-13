@@ -108,7 +108,8 @@
       "enter": "Enter",
       "shift": "Shift",
       "esc": "ESC"
-    }
+    },
+    "close": "Fechar"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "Site oficial",
     "join_community": "Entrar na comunidade",
     "support_website": "Apoiar o site",
-    "stats": "Estatísticas Pessoais"
+    "stats": "Estatísticas Pessoais",
+    "skip_to_content": "Pular para o conteúdo"
   },
   "meta": {
     "title": "Rastreador de Ressonância e companheiro de estilo do Infinity Nikki",
@@ -1199,10 +1201,11 @@
     "prop_search_placeholder": "Buscar decorações",
     "item_piece_filter": {
       "outfit": "Peças de traje",
-      "individual": "Peças individuais"
+      "individual": "Peças avulsas"
     },
     "makeup_kind_filter": {
-      "individual": "Maquiagem individual"
+      "full": "Looks completos",
+      "individual": "Peças avulsas"
     },
     "variation_filter": {
       "all_evos": "Todas as evos"
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "Ocultar status de posse"
     },
     "advanced_filters": "Filtros avançados",
+    "more_filters": "Mais filtros",
+    "ownership_placeholder": "Posse",
+    "set_filter_placeholder": "Conjuntos e avulsas",
+    "variation_placeholder": "Variações",
+    "variation_base_only": "Só base",
     "advanced_filters_empty": "Não há filtros avançados disponíveis para este slot.",
     "advanced_filter_placeholder": "Selecionar {field}",
     "uncategorized": "Sem categoria",
@@ -1262,7 +1270,8 @@
       "limited": "Banners Limitados",
       "pear": "Item Premium da Loja da Pera-miga",
       "permanent": "Banner Permanente"
-    }
+    },
+    "view_larger_image": "Ver imagem maior"
   },
   "search_page": {
     "title": "Pesquisa de caprichos",

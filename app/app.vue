@@ -200,6 +200,10 @@
       errorColorHover: '#F87171', // Red-400
       errorColorPressed: '#DC2626', // Red-600
       errorColorSuppl: '#F87171', // Red-400
+
+      // Match the dark surface palette used by cards (Card.color) instead of
+      // Naive's neutral grey; drives Modal, Dialog, Drawer and in-modal Cards.
+      ...(isDark.value ? { modalColor: '#1E2035' } : {}),
     },
     AutoComplete: {
       peers: {

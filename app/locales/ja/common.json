@@ -108,7 +108,8 @@
       "enter": "Enter",
       "shift": "Shift",
       "esc": "ESC"
-    }
+    },
+    "close": "閉じる"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "公式サイト",
     "join_community": "コミュニティに参加",
     "support_website": "サイトを支援",
-    "stats": "個人統計"
+    "stats": "個人統計",
+    "skip_to_content": "本文へスキップ"
   },
   "meta": {
     "title": "ニキ共鳴録 - インフィニティニキ 共鳴記録＆コーデ助手",
@@ -1202,6 +1204,7 @@
       "individual": "単品パーツ"
     },
     "makeup_kind_filter": {
+      "full": "フルメイクセット",
       "individual": "単品メイク"
     },
     "variation_filter": {
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "所有状況を非表示"
     },
     "advanced_filters": "詳細フィルター",
+    "more_filters": "その他のフィルター",
+    "ownership_placeholder": "所持状況",
+    "set_filter_placeholder": "セット/単品",
+    "variation_placeholder": "バリエーション",
+    "variation_base_only": "ベースのみ",
     "advanced_filters_empty": "この部位で利用可能な詳細フィルターはありません。",
     "advanced_filter_placeholder": "{field}を選択",
     "uncategorized": "未分類",
@@ -1262,7 +1270,8 @@
       "limited": "限定バナー",
       "pear": "ビアリーモール特選品",
       "permanent": "常設バナー"
-    }
+    },
+    "view_larger_image": "大きな画像を表示"
   },
   "search_page": {
     "title": "奇想検索",

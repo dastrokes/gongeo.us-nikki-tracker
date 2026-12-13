@@ -71,16 +71,39 @@
         </template>
       </BannerWishlistToolbar>
       <div
-        class="min-w-0"
+        ref="bannerRailRef"
+        class="relative min-w-0"
         @focusin="revealBannerRail"
         @pointerenter="revealBannerRail"
         @touchstart.passive="revealBannerRail"
       >
+        <button
+          v-if="bannerRailCanScroll.left"
+          type="button"
+          class="absolute top-8 left-1 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-rose-400"
+          :aria-label="t('common.previous')"
+          @click="scrollBannerRail(-1)"
+        >
+          <n-icon size="14"><ChevronLeft /></n-icon>
+        </button>
+        <button
+          v-if="bannerRailCanScroll.right"
+          type="button"
+          class="absolute top-8 right-1 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-rose-400"
+          :aria-label="t('common.next')"
+          @click="scrollBannerRail(1)"
+        >
+          <n-icon size="14"><ChevronRight /></n-icon>
+        </button>
         <n-scrollbar
           x-scrollable
           class="pb-2"
+          @scroll="updateBannerRailScroll"
         >
-          <div class="flex min-w-max flex-row gap-2 pb-2">
+          <div
+            ref="bannerRailContentRef"
+            class="flex min-w-max flex-row gap-2 pb-2"
+          >
             <template
               v-for="(banner, bannerIndex) in displayedRailBanners"
               :key="banner.bannerId"
@@ -131,6 +154,13 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <!-- Loads newer banners when scrolling up from a deep return. -->
+      <div
+        v-if="hasMoreAbove"
+        ref="topObserverTarget"
+        aria-hidden="true"
+        class="h-1"
+      ></div>
       <div
         v-if="wishlistOnly && !wishlistReady && !wishlistError"
         class="p-6 text-center text-sm text-slate-500"
@@ -198,9 +228,14 @@
             :type="getBannerTypeColor(banner.bannerType)"
           >
             <template #icon>
+              <!-- Decorative: only tints the timeline dot, so keep it out of
+                   the tab order and away from screen readers. -->
               <n-button
                 text
                 :type="getBannerTypeColor(banner.bannerType)"
+                :focusable="false"
+                tabindex="-1"
+                aria-hidden="true"
               >
                 <n-icon size="20">
                   <CalendarDay />
@@ -447,8 +482,11 @@
     SortAmountDown,
     AlignRight,
     ChartLine,
+    ChevronLeft,
+    ChevronRight,
     History,
   } from '@vicons/fa'
+  import { useResizeObserver } from '@vueuse/core'
   import { BANNER_DATA } from '~~/data/banners'
   import { LATEST_BANNER_ID } from '~~/data/config'
 
@@ -658,6 +696,38 @@
   const revealBannerRail = () => {
     isBannerRailExpanded.value = true
   }
+
+  // Track whether the thumbnail rail can scroll further either way, so the
+  // edge arrows only show where there is more to see.
+  const bannerRailRef = ref<HTMLElement | null>(null)
+  const bannerRailContentRef = ref<HTMLElement | null>(null)
+  const bannerRailCanScroll = reactive({ left: false, right: false })
+  const getBannerRailContainer = () =>
+    bannerRailRef.value?.querySelector<HTMLElement>('.n-scrollbar-container') ??
+    null
+  const updateBannerRailScroll = () => {
+    const container = getBannerRailContainer()
+    if (!container) return
+    const maxScroll = container.scrollWidth - container.clientWidth
+    bannerRailCanScroll.left = container.scrollLeft > 1
+    bannerRailCanScroll.right = container.scrollLeft < maxScroll - 1
+  }
+  const scrollBannerRail = (direction: 1 | -1) => {
+    const container = getBannerRailContainer()
+    if (!container) return
+    revealBannerRail()
+    container.scrollBy({
+      left: direction * container.clientWidth * 0.8,
+      behavior: 'smooth',
+    })
+  }
+  // Watch the content too: its width settles after the scrollbar lays out,
+  // which does not resize the outer wrapper.
+  useResizeObserver(
+    [bannerRailRef, bannerRailContentRef],
+    updateBannerRailScroll
+  )
+  watch(displayedRailBanners, () => nextTick(updateBannerRailScroll))
   const isTierlistDisabled = computed(
     () => filteredBanners.value.length > TIER_ENTRY_LIMIT
   )
@@ -733,12 +803,21 @@
   }
 
   // Initialize banner loading composable
-  const { displayedBanners, reset, loadUntilBanner, observerTarget } =
-    useBannerLoad({
-      allBanners: filteredBanners,
-      batchSize: BANNER_LOAD_BATCH_SIZE,
-      initialBatchSize: 2,
-    })
+  const {
+    displayedBanners,
+    reset,
+    loadAroundBanner,
+    observerTarget,
+    topObserverTarget,
+    hasMoreAbove,
+  } = useBannerLoad({
+    allBanners: filteredBanners,
+    batchSize: BANNER_LOAD_BATCH_SIZE,
+    initialBatchSize: 2,
+    getRowElements: () => [
+      ...document.querySelectorAll<HTMLElement>('.n-timeline-item[id]'),
+    ],
+  })
   const firstRerunBannerId = computed(
     () =>
       filteredBanners.value.find(isRerunForSelectedVersion)?.bannerId ?? null
@@ -761,6 +840,8 @@
 
   onMounted(() => {
     syncListingRoute()
+    updateBannerRailScroll()
+    requestAnimationFrame(updateBannerRailScroll)
   })
 
   watch(routeQualityFilter, (quality) => {
@@ -790,8 +871,8 @@
     )
 
     if (!isLoaded) {
-      // Load banners up to the target banner
-      await loadUntilBanner(bannerId)
+      // Load the rows around the target banner
+      await loadAroundBanner(bannerId)
     }
 
     selectedBannerId.value = bannerId
@@ -839,8 +920,8 @@
       const bannerId = Number(hash.slice(1))
       if (isNaN(bannerId)) return
 
-      // Load banners up to the target banner
-      await loadUntilBanner(bannerId)
+      // Load the rows around the target banner
+      await loadAroundBanner(bannerId)
 
       // Then scroll to it
       await scrollToBanner(bannerId, {
@@ -850,6 +931,74 @@
     },
     { immediate: true }
   )
+
+  // Back from a banner, outfit or stats page should land on the banner row the
+  // user left from. The layout scrolls every new page to the top, so remember
+  // the row when leaving and, if the browser comes straight back, load down to
+  // it and scroll it into view. Vue Router stores the page we came back from
+  // in history.state.forward.
+  const bannerReturn = useState<{
+    bannerId: number
+    /** Page the list was left for, or null when sent here to show a row. */
+    leftTo: string | null
+  } | null>('banner-history-return', () => null)
+
+  const getReturnBannerId = () => {
+    const focusedRow = document.activeElement?.closest<HTMLElement>(
+      '.n-timeline-item[id]'
+    )
+    const row =
+      focusedRow ??
+      // Otherwise the row at the middle of the screen, or failing that the
+      // first row still visible below the fixed header.
+      [...document.querySelectorAll<HTMLElement>('.n-timeline-item[id]')].find(
+        (element) => {
+          const rect = element.getBoundingClientRect()
+          const middle = window.innerHeight / 2
+          return rect.top <= middle && rect.bottom >= middle
+        }
+      ) ??
+      [...document.querySelectorAll<HTMLElement>('.n-timeline-item[id]')].find(
+        (element) => element.getBoundingClientRect().bottom > 80
+      )
+    const bannerId = Number(row?.id)
+    return Number.isFinite(bannerId) && bannerId > 0 ? bannerId : null
+  }
+
+  onBeforeRouteLeave((to) => {
+    const bannerId = getReturnBannerId()
+    bannerReturn.value = bannerId ? { bannerId, leftTo: to.fullPath } : null
+  })
+
+  // Decide during setup whether this visit returns to a banner row.
+  const takeBannerReturn = () => {
+    if (!import.meta.client) return null
+    const record = bannerReturn.value
+    bannerReturn.value = null
+    if (!record || route.hash) return null
+    if (
+      record.leftTo !== null &&
+      window.history.state?.forward !== record.leftTo
+    ) {
+      return null
+    }
+    return record
+  }
+  const pendingBannerReturn = takeBannerReturn()
+  // The list shows straight away; once the rows down to the banner are
+  // loaded, glide to it so the move reads as "back to where you were".
+  onMounted(async () => {
+    const record = pendingBannerReturn
+    if (!record) return
+    await loadAroundBanner(record.bannerId)
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+    await scrollToBanner(record.bannerId, {
+      behavior: reduceMotion ? 'instant' : 'smooth',
+      wait: 'frame',
+    })
+  })
 
   const getBannerVersionListLocation = (version: string) => {
     const slug = resolveSeoBannerVersionSlug(version)

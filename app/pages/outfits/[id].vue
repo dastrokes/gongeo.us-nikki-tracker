@@ -1,5 +1,9 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <CompendiumBrowseNav
+      entity="outfit"
+      :entity-id="outfitId"
+    />
     <!-- Loading State -->
     <n-card
       v-if="loading"
@@ -106,7 +110,7 @@
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-[auto_1fr] lg:gap-6">
           <!-- Outfit Image -->
           <div class="flex items-start justify-center lg:justify-start">
-            <div class="w-50 max-w-full shrink-0">
+            <div class="group relative w-50 max-w-full shrink-0">
               <OutfitCard
                 :outfit-id="outfit.id"
                 :quality="outfit.quality"
@@ -114,6 +118,13 @@
                 size="md"
                 :show-info="false"
                 class="w-full shadow-lg"
+              />
+              <CatalogImageViewer
+                :src="getImageSrc('outfit', outfit.id)"
+                :alt="outfitName"
+                :quality="outfit.quality"
+                :width="448"
+                :height="656"
               />
             </div>
           </div>

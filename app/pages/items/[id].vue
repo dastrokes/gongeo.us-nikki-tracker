@@ -1,5 +1,9 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <CompendiumBrowseNav
+      entity="item"
+      :entity-id="itemId"
+    />
     <!-- Loading State -->
     <n-card
       v-if="loading"
@@ -116,6 +120,14 @@
                   fit="cover"
                   loading="eager"
                   sizes="200px"
+                />
+
+                <CatalogImageViewer
+                  :src="getImageSrc('item', item.id)"
+                  :alt="itemName"
+                  :quality="item.quality"
+                  :width="520"
+                  :height="724"
                 />
 
                 <!-- Toggle Button -->
@@ -538,13 +550,14 @@
         </div>
       </n-card>
 
-      <!-- Variations, Banner, and Outfits Grid (side by side on desktop) -->
-      <div class="grid grid-cols-1 gap-2 sm:gap-4 lg:grid-cols-2">
+      <!-- Variations, Outfits and Banner. On desktop they share one row and
+           each card is only as wide as its content needs. -->
+      <div class="flex flex-col gap-2 sm:gap-4 lg:flex-row lg:items-stretch">
         <!-- Item Variations Section -->
         <n-card
           v-if="itemVariations.length > 1"
           size="small"
-          class="rounded-xl p-0 sm:p-2"
+          class="rounded-xl p-0 sm:p-2 lg:min-w-0 lg:flex-1"
           content-class="p-2 sm:p-4"
         >
           <div class="mb-3 flex items-center justify-between">
@@ -609,13 +622,23 @@
           v-if="relatedOutfits.length > 0"
           size="small"
           class="rounded-xl p-0 sm:p-2"
+          :class="
+            relatedOutfits.length > 3
+              ? 'lg:min-w-0 lg:flex-1'
+              : 'lg:w-auto lg:flex-none'
+          "
           content-class="p-2 sm:p-4"
         >
           <h2 class="mb-3 text-lg font-bold">
             {{ $t('common.outfit') }}
           </h2>
           <div
-            class="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-4 xl:grid-cols-5"
+            class="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6"
+            :class="
+              relatedOutfits.length > 3
+                ? 'lg:grid-cols-4 xl:grid-cols-5'
+                : 'lg:auto-cols-[6.5rem] lg:grid-flow-col lg:grid-cols-none'
+            "
           >
             <div
               v-for="outfit in relatedOutfits"
@@ -647,7 +670,7 @@
         <n-card
           v-if="inBanner"
           size="small"
-          class="flex h-full flex-col rounded-xl p-0 sm:p-2"
+          class="flex h-full flex-col rounded-xl p-0 sm:p-2 lg:h-auto lg:w-80 lg:flex-none"
           content-class="p-2 sm:p-4 flex flex-col h-full"
         >
           <h2 class="mb-3 text-lg font-bold">

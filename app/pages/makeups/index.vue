@@ -14,6 +14,7 @@
     :tierlist-disabled="isTierlistDisabled"
     :selected-count="selectedMakeupIds.size"
     :show-clear-filters="hasFilters"
+    :secondary-filter-count="secondaryFilterCount"
     @toggle-edit-mode="toggleEditMode"
     @open-tierlist="goToTierlist"
     @retry="retryFetch"
@@ -23,18 +24,22 @@
     @mark-unowned="applyBatchOwnership(false)"
     @clear-selection="clearSelection"
   >
-    <template #filter-controls>
+    <template #section>
       <n-select
         :value="compendiumSection"
         :options="compendiumSectionOptions"
+        :consistent-menu-width="false"
+        :aria-label="t('navigation.compendium')"
         :render-label="renderCompendiumSectionOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-14 self-start"
         :show-checkmark="false"
         :clearable="false"
         @update:value="handleCompendiumSectionChange"
       />
+    </template>
 
+    <template #filter-controls>
       <CompendiumQualityFilter
         v-model:value="qualityFilter"
         :quality-options="makeupQualityOptions"
@@ -42,14 +47,18 @@
       />
 
       <n-select
-        v-model:value="wardrobeFilter"
+        :value="wardrobeFilter"
         :options="wardrobeFilterOptions"
+        :aria-label="t('compendium.ownership_placeholder')"
         :render-label="renderWardrobeFilterOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-full self-start sm:w-32"
+        :consistent-menu-width="false"
         :show-checkmark="false"
-        :clearable="false"
+        :clearable="wardrobeFilter !== 'all'"
+        :class="{ 'compendium-filter-default': wardrobeFilter === 'all' }"
         :disabled="!isWardrobeReady"
+        @update:value="(value) => (wardrobeFilter = value ?? 'all')"
       />
 
       <CatalogVariationToggle
@@ -59,18 +68,21 @@
       />
 
       <n-select
-        v-model:value="makeupKindFilter"
+        :value="makeupKindFilter"
         :options="makeupKindFilterOptions"
-        :render-label="renderIconSelectOptionLabel"
+        :aria-label="t('compendium.set_filter_placeholder')"
         size="small"
         class="w-full self-start sm:w-40"
+        :consistent-menu-width="false"
         :show-checkmark="false"
-        :clearable="false"
+        :clearable="makeupKindFilter !== 'all'"
+        :class="{ 'compendium-filter-default': makeupKindFilter === 'all' }"
+        @update:value="(value) => (makeupKindFilter = value ?? 'all')"
       />
     </template>
 
     <template #filter-row>
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <n-select
           v-model:value="slotFilter"
           :options="slotOptions"
@@ -267,22 +279,6 @@
                 {{ entry.styleLabel }}
               </n-tag>
             </div>
-            <div
-              v-if="showEntryMeta && entry.labelTags.length"
-              class="relative z-10 mt-1 flex flex-wrap gap-0.5"
-            >
-              <n-tag
-                v-for="label in entry.labelTags"
-                :key="label.text"
-                size="tiny"
-                type="default"
-                :color="label.theme"
-                round
-                class="text-xs font-semibold"
-              >
-                {{ label.text }}
-              </n-tag>
-            </div>
           </div>
         </div>
       </component>
@@ -292,7 +288,6 @@
 
 <script setup lang="ts">
   import {
-    UserEdit,
     Tshirt,
     ListAlt,
     PaintBrush,
@@ -599,6 +594,16 @@
     twitterDescription: () => description.value,
   })
 
+  const secondaryFilterCount = computed(
+    () =>
+      [
+        slotFilter.value,
+        versionFilter.value,
+        styleFilter.value,
+        sourceTreeFilter.value,
+      ].filter((value) => value !== null).length
+  )
+
   const hasFilters = computed(
     () =>
       slotFilter.value !== null ||
@@ -781,12 +786,13 @@
         type: entry.type ? t(`type.${entry.type}`) : activeSlotLabel.value,
         styleLabel: entry.style ? t(entry.style) : null,
         styleKey: entry.style ? resolveStyleKeyFromI18nKey(entry.style) : null,
-        labelTags: (entry.labels || []).map((label: string) => ({
-          text: t(label),
-          theme: getLabelTagTheme(label),
-        })),
       }
     })
+  })
+  useCompendiumBrowseSource({
+    entity: 'makeup',
+    pageIds: () => entries.value.map((entry) => entry.id),
+    fetchIds: () => fetchMatchingMakeupIds(),
   })
   const loading = computed(() =>
     isListingInitialLoading({
@@ -904,14 +910,6 @@
     }
     const options: IconSelectOption[] = [
       {
-        label: t('common.all'),
-        value: 'all',
-        icon: DotCircle,
-        class: listingFacetOptionClass(
-          !makeupFacetsReady.value || facetEntries.length > 0
-        ),
-      },
-      {
         label: t('wardrobe.status.owned'),
         value: 'owned',
         icon: CheckCircle,
@@ -947,6 +945,12 @@
           !wardrobeInitialized.value ||
           facetEntries.some((entry) => statusFor(entry) === 'missing')
       ),
+    })
+
+    options.unshift({
+      label: t('common.all'),
+      value: 'all',
+      icon: DotCircle,
     })
 
     return options
@@ -1460,19 +1464,11 @@
         )
       : new Set<number>()
   )
-  const makeupKindFilterOptions = computed<IconSelectOption[]>(() => [
+  const makeupKindFilterOptions = computed<SelectOption[]>(() => [
+    { label: t('compendium.set_filter_placeholder'), value: 'all' },
     {
-      label: t('common.all'),
-      value: 'all',
-      icon: DotCircle,
-      class: listingFacetOptionClass(
-        !makeupFacetsReady.value || getMakeupFacetEntries('kind').length > 0
-      ),
-    },
-    {
-      label: t('common.makeups'),
+      label: t('compendium.makeup_kind_filter.full'),
       value: 'full',
-      icon: PaintBrush,
       class: listingFacetOptionClass(
         !makeupFacetsReady.value ||
           (getMakeupFacetEntries('kind') as ItemListEntry[]).some((entry) =>
@@ -1488,7 +1484,6 @@
     {
       label: t('compendium.makeup_kind_filter.individual'),
       value: 'individual',
-      icon: UserEdit,
       class: listingFacetOptionClass(
         !makeupFacetsReady.value ||
           (getMakeupFacetEntries('kind') as ItemListEntry[]).some((entry) =>

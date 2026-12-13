@@ -1,5 +1,14 @@
 <template>
   <n-layout position="absolute">
+    <!-- First tab stop: jumps keyboard users past the header navigation. -->
+    <a
+      href="#main-content"
+      class="sr-only rounded-lg bg-white px-4 py-2 text-sm font-semibold text-rose-600 shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:outline-2 focus:outline-rose-400 dark:bg-slate-900 dark:text-rose-300"
+      @click.prevent="skipToContent"
+    >
+      {{ $t('navigation.skip_to_content') }}
+    </a>
+
     <n-layout-header
       class="fixed inset-x-0 top-0 z-50 h-14 border-b border-white/20 bg-transparent bg-[linear-gradient(to_right,rgba(232,221,249,0.78),rgba(252,228,236,0.76),rgba(253,237,220,0.74))] backdrop-blur-xl backdrop-saturate-50 dark:border-white/5 dark:bg-[linear-gradient(to_right,rgba(30,27,75,0.82),rgba(88,28,100,0.78),rgba(120,40,70,0.76))]"
     >
@@ -166,9 +175,13 @@
       @scroll="onScroll"
     >
       <div class="flex min-h-[calc(100vh-3.5rem)] flex-col pt-2 sm:pt-4">
-        <div class="flex-1 sm:px-4">
+        <main
+          id="main-content"
+          tabindex="-1"
+          class="flex-1 outline-none sm:px-4"
+        >
           <slot />
-        </div>
+        </main>
 
         <AdSenseSlot />
 
@@ -1000,11 +1013,19 @@
     await navigateTo(localePath(item.to ?? `/${item.key}`))
   }
 
-  const scrollToTop = () => {
+  // Pages that render a window of a long list (banner history) listen for
+  // this to render everything above first, so the scroll reaches the top.
+  const scrollToTop = async () => {
+    window.dispatchEvent(new Event('app:scroll-to-top'))
+    await nextTick()
     scrollbarRef.value?.scrollTo({
       top: 0,
       behavior: 'smooth',
     })
+  }
+
+  const skipToContent = () => {
+    document.getElementById('main-content')?.focus()
   }
 
   const onScroll = (event: Event) => {

@@ -108,7 +108,8 @@
       "enter": "Eingabe",
       "shift": "Umschalttaste",
       "esc": "Esc"
-    }
+    },
+    "close": "Schließen"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "Offizielle Webseite",
     "join_community": "Community beitreten",
     "support_website": "Support-Webseite",
-    "stats": "Persönliche Statistiken"
+    "stats": "Persönliche Statistiken",
+    "skip_to_content": "Zum Inhalt springen"
   },
   "meta": {
     "title": "Infinity Nikki Resonanz-Tracker & Styling-Begleiter",
@@ -1199,10 +1201,11 @@
     "prop_search_placeholder": "Dekorationen durchsuchen",
     "item_piece_filter": {
       "outfit": "Outfit-Stücke",
-      "individual": "Individuelle Stücke"
+      "individual": "Einzelstücke"
     },
     "makeup_kind_filter": {
-      "individual": "Individuelles Make-up"
+      "full": "Make-up-Sets",
+      "individual": "Einzelstücke"
     },
     "variation_filter": {
       "all_evos": "Alle Evos"
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "Besitzstatus ausblenden"
     },
     "advanced_filters": "Erweiterte Filter",
+    "more_filters": "Weitere Filter",
+    "ownership_placeholder": "Besitz",
+    "set_filter_placeholder": "Sets & Einzelstücke",
+    "variation_placeholder": "Variationen",
+    "variation_base_only": "Nur Basis",
     "advanced_filters_empty": "Es sind keine erweiterten Filter für diesen Slot verfügbar.",
     "advanced_filter_placeholder": "{field} auswählen",
     "uncategorized": "Nicht kategorisiert",
@@ -1262,7 +1270,8 @@
       "limited": "Limitierte Banner",
       "pear": "Birnen-Buddy – Premium",
       "permanent": "Permanentes Banner"
-    }
+    },
+    "view_larger_image": "Größeres Bild anzeigen"
   },
   "search_page": {
     "title": "Wunder-Suche",

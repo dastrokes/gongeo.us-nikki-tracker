@@ -23,18 +23,22 @@
     @mark-unowned="applyBatchOwnership(false)"
     @clear-selection="clearSelection"
   >
-    <template #filter-controls>
+    <template #section>
       <n-select
         :value="compendiumSection"
         :options="compendiumSectionOptions"
+        :consistent-menu-width="false"
+        :aria-label="t('navigation.compendium')"
         :render-label="renderCompendiumSectionOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-14 self-start"
         :show-checkmark="false"
         :clearable="false"
         @update:value="handleCompendiumSectionChange"
       />
+    </template>
 
+    <template #filter-controls>
       <CompendiumQualityFilter
         v-model:value="qualityFilter"
         :quality-options="momoQualityOptions"
@@ -42,14 +46,18 @@
       />
 
       <n-select
-        v-model:value="wardrobeFilter"
+        :value="wardrobeFilter"
         :options="wardrobeFilterOptions"
+        :aria-label="t('compendium.ownership_placeholder')"
         :render-label="renderWardrobeFilterOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-full self-start sm:w-32"
+        :consistent-menu-width="false"
         :show-checkmark="false"
-        :clearable="false"
+        :clearable="wardrobeFilter !== 'all'"
+        :class="{ 'compendium-filter-default': wardrobeFilter === 'all' }"
         :disabled="!isWardrobeReady"
+        @update:value="(value) => (wardrobeFilter = value ?? 'all')"
       />
     </template>
 
@@ -233,8 +241,8 @@
     Box,
     CheckCircle,
     TimesCircle,
-    DotCircle,
     Search,
+    DotCircle,
   } from '@vicons/fa'
   import { NIcon } from 'naive-ui'
   import type { SelectOption } from 'naive-ui'
@@ -587,6 +595,11 @@
       version: entry.version ?? null,
     }))
   })
+  useCompendiumBrowseSource({
+    entity: 'momo',
+    pageIds: () => entries.value.map((entry) => entry.id),
+    fetchIds: () => fetchMatchingMomoIds(),
+  })
   const loading = computed(() =>
     isListingInitialLoading({
       error: error.value,
@@ -638,10 +651,6 @@
       label: t('common.all'),
       value: 'all',
       icon: DotCircle,
-      class: listingFacetOptionClass(
-        !momoFacetsReady.value ||
-          getMomoFacetEntries('ownershipMode').length > 0
-      ),
     },
     {
       label: t('wardrobe.status.owned'),

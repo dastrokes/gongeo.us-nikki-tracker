@@ -27,6 +27,8 @@
       <NuxtLinkLocale
         no-prefetch
         :to="getBannerDetailPath(banner.bannerId)"
+        :aria-label="t(`banner.${banner.bannerId}.name`)"
+        :tabindex="slideIndex === activeIndex ? undefined : -1"
         class="relative block h-full w-full overflow-hidden rounded-xl transition-opacity duration-200 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-hidden focus-visible:ring-inset"
         @click.capture="handleSlideClickCapture"
       >

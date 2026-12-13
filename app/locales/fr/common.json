@@ -108,7 +108,8 @@
       "enter": "Entrée",
       "shift": "Maj",
       "esc": "ÉCHAP"
-    }
+    },
+    "close": "Fermer"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "Site officiel",
     "join_community": "Rejoindre la communauté",
     "support_website": "Soutenir le site",
-    "stats": "Statistiques Personnelles"
+    "stats": "Statistiques Personnelles",
+    "skip_to_content": "Aller au contenu"
   },
   "meta": {
     "title": "Suivi de Résonance et compagnon de style d'Infinity Nikki",
@@ -1199,10 +1201,11 @@
     "prop_search_placeholder": "Rechercher des décorations",
     "item_piece_filter": {
       "outfit": "Pièces de tenue",
-      "individual": "Pièces individuelles"
+      "individual": "Pièces seules"
     },
     "makeup_kind_filter": {
-      "individual": "Maquillage individuel"
+      "full": "Looks complets",
+      "individual": "Pièces seules"
     },
     "variation_filter": {
       "all_evos": "Toutes les évos"
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "Masquer le statut de possession"
     },
     "advanced_filters": "Filtres avancés",
+    "more_filters": "Plus de filtres",
+    "ownership_placeholder": "Possession",
+    "set_filter_placeholder": "Ensembles & pièces",
+    "variation_placeholder": "Variantes",
+    "variation_base_only": "Base seule",
     "advanced_filters_empty": "Il n'y a pas de filtres avancés disponibles pour cet emplacement.",
     "advanced_filter_placeholder": "Sélectionner {field}",
     "uncategorized": "Non catégorisé",
@@ -1262,7 +1270,8 @@
       "limited": "Bannières limitées",
       "pear": "Premium de Poir'pote",
       "permanent": "Bannière permanente"
-    }
+    },
+    "view_larger_image": "Agrandir l’image"
   },
   "search_page": {
     "title": "Recherche de chimères",

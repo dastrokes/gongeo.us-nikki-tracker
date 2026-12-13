@@ -47,6 +47,55 @@ const buildItemAttributeMatchParams = (filters: Record<string, unknown>) => {
   return params
 }
 
+// The listing, its facets and the tier list can ask for the same filters at
+// once. In the browser, share one request per parameter set and reuse the
+// answer briefly, so toggling a filter back does not refetch. On the server
+// the module is shared by every request, so nothing is cached there.
+const ATTRIBUTE_MATCH_CACHE_LIMIT = 20
+const ATTRIBUTE_MATCH_CACHE_TTL_MS = 5 * 60 * 1000
+const attributeMatchRequests = new Map<
+  string,
+  { request: Promise<number[]>; expiresAt: number }
+>()
+
+const requestItemAttributeMatchingIds = (params: Record<string, string>) => {
+  const fetchIds = async () => {
+    const response = await $fetch<ItemAttributeMatchesResponse>(
+      getDataApiUrl('/items/attributes'),
+      { params }
+    )
+    return response.ids
+  }
+
+  if (!import.meta.client) return fetchIds()
+
+  const key = JSON.stringify(
+    Object.keys(params)
+      .sort()
+      .map((name) => [name, params[name]])
+  )
+  const now = Date.now()
+  const existing = attributeMatchRequests.get(key)
+  if (existing && existing.expiresAt > now) return existing.request
+
+  const request = fetchIds()
+  const entry = { request, expiresAt: now + ATTRIBUTE_MATCH_CACHE_TTL_MS }
+  request.catch(() => {
+    if (attributeMatchRequests.get(key) === entry) {
+      attributeMatchRequests.delete(key)
+    }
+  })
+
+  // Re-insert so the Map's order stays oldest-first for eviction.
+  attributeMatchRequests.delete(key)
+  attributeMatchRequests.set(key, entry)
+  if (attributeMatchRequests.size > ATTRIBUTE_MATCH_CACHE_LIMIT) {
+    const oldest = attributeMatchRequests.keys().next().value
+    if (oldest !== undefined) attributeMatchRequests.delete(oldest)
+  }
+  return request
+}
+
 const fetchItemAttributeMatchingIds = async (
   filters: Record<string, unknown>
 ) => {
@@ -54,15 +103,12 @@ const fetchItemAttributeMatchingIds = async (
   itemAttributeMatchError.value = null
 
   try {
-    const response = await $fetch<ItemAttributeMatchesResponse>(
-      getDataApiUrl('/items/attributes'),
-      {
-        params: buildItemAttributeMatchParams(filters),
-      }
+    const ids = await requestItemAttributeMatchingIds(
+      buildItemAttributeMatchParams(filters)
     )
 
     itemAttributeMatchStatus.value = 'ready'
-    return response.ids
+    return ids
   } catch (e) {
     const normalizedError = toError(e, 'Failed to fetch item attribute matches')
     itemAttributeMatchStatus.value = 'error'

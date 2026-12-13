@@ -1,5 +1,9 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <CompendiumBrowseNav
+      entity="momo"
+      :entity-id="momoId"
+    />
     <n-card
       v-if="loading"
       size="small"
@@ -108,6 +112,14 @@
                   fit="cover"
                   loading="eager"
                   sizes="200px"
+                />
+                <CatalogImageViewer
+                  :src="getImageSrc('momo', momo.id)"
+                  :alt="momoName"
+                  :quality="momo.quality"
+                  :width="520"
+                  :height="724"
+                  background="/images/momo_bg.webp"
                 />
 
                 <div

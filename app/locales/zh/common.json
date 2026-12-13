@@ -108,7 +108,8 @@
       "enter": "回车",
       "shift": "Shift",
       "esc": "ESC"
-    }
+    },
+    "close": "关闭"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "官方网站",
     "join_community": "加入社区",
     "support_website": "支持本站",
-    "stats": "个人统计"
+    "stats": "个人统计",
+    "skip_to_content": "跳到主要内容"
   },
   "meta": {
     "title": "暖暖共鸣录 - 无限暖暖共鸣记录与搭配助手",
@@ -1202,6 +1204,7 @@
       "individual": "单品部件"
     },
     "makeup_kind_filter": {
+      "full": "全妆妆容",
       "individual": "单品妆容"
     },
     "variation_filter": {
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "隐藏拥有状态"
     },
     "advanced_filters": "高级筛选",
+    "more_filters": "更多筛选",
+    "ownership_placeholder": "拥有状态",
+    "set_filter_placeholder": "套装/单品",
+    "variation_placeholder": "形态",
+    "variation_base_only": "仅初始",
     "advanced_filters_empty": "当前部位没有可用的高级筛选。",
     "advanced_filter_placeholder": "选择{field}",
     "uncategorized": "未分类",
@@ -1262,7 +1270,8 @@
       "limited": "限定卡池",
       "pear": "美鸭梨商城精品",
       "permanent": "常驻卡池"
-    }
+    },
+    "view_larger_image": "查看大图"
   },
   "search_page": {
     "title": "奇想搜索",

@@ -108,7 +108,8 @@
       "enter": "Enter",
       "shift": "Shift",
       "esc": "ESC"
-    }
+    },
+    "close": "Close"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "Official Website",
     "join_community": "Join Community",
     "support_website": "Support Website",
-    "stats": "Personal Stats"
+    "stats": "Personal Stats",
+    "skip_to_content": "Skip to content"
   },
   "meta": {
     "title": "Infinity Nikki Resonance Tracker & Styling Companion",
@@ -1199,10 +1201,11 @@
     "prop_search_placeholder": "Search decorations",
     "item_piece_filter": {
       "outfit": "Outfit Pieces",
-      "individual": "Individual Pieces"
+      "individual": "Standalone Pieces"
     },
     "makeup_kind_filter": {
-      "individual": "Individual Makeup"
+      "full": "Full Makeup Set",
+      "individual": "Standalone Pieces"
     },
     "variation_filter": {
       "all_evos": "All Evos"
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "Hide ownership status"
     },
     "advanced_filters": "Advanced Filters",
+    "more_filters": "More filters",
+    "ownership_placeholder": "Ownership",
+    "set_filter_placeholder": "Sets & Standalone",
+    "variation_placeholder": "Variations",
+    "variation_base_only": "Base Only",
     "advanced_filters_empty": "No advanced filters are available for this slot.",
     "advanced_filter_placeholder": "Select {field}",
     "uncategorized": "Uncategorized",
@@ -1262,7 +1270,8 @@
       "limited": "Limited Banners",
       "pear": "Pear-Pal Premium",
       "permanent": "Permanent Banner"
-    }
+    },
+    "view_larger_image": "View larger image"
   },
   "search_page": {
     "title": "Whim Search",

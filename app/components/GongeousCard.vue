@@ -17,6 +17,7 @@
         href="https://www.reddit.com/r/InfinityNikki/comments/1iemh6m/this_snapshot_changed_my_lifes_trajectory/"
         target="_blank"
         rel="noopener noreferrer"
+        aria-label="Reddit"
         class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[#ff4500] transition-transform duration-200 hover:scale-110"
         @click.stop
       >

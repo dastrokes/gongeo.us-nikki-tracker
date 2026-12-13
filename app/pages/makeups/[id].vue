@@ -1,5 +1,9 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <CompendiumBrowseNav
+      entity="makeup"
+      :entity-id="makeupId"
+    />
     <n-card
       v-if="loading"
       size="small"
@@ -102,6 +106,13 @@
                   loading="eager"
                   sizes="200px"
                 />
+                <CatalogImageViewer
+                  :src="getImageSrc('fullMakeup', makeup.id)"
+                  :alt="makeupName"
+                  :quality="makeup.quality"
+                  :width="520"
+                  :height="724"
+                />
               </div>
               <div
                 v-else
@@ -127,6 +138,13 @@
                   fit="cover"
                   loading="eager"
                   sizes="200px"
+                />
+                <CatalogImageViewer
+                  :src="getImageSrc('item', makeup.id)"
+                  :alt="makeupName"
+                  :quality="makeup.quality"
+                  :width="520"
+                  :height="724"
                 />
                 <div
                   class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100"

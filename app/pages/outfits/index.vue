@@ -14,6 +14,7 @@
     :tierlist-disabled="isTierlistDisabled"
     :selected-count="selectedOutfitIds.size"
     :show-clear-filters="hasFilters"
+    :secondary-filter-count="secondaryFilterCount"
     :mark-owned-menu-options="batchVariationMarkOptions"
     has-custom-image-export
     @toggle-edit-mode="toggleEditMode"
@@ -27,18 +28,22 @@
     @mark-unowned="applyBatchOwnership(false)"
     @clear-selection="clearSelection"
   >
-    <template #filter-controls>
+    <template #section>
       <n-select
         :value="compendiumSection"
         :options="compendiumSectionOptions"
+        :consistent-menu-width="false"
+        :aria-label="t('navigation.compendium')"
         :render-label="renderCompendiumSectionOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-14 self-start"
         :show-checkmark="false"
         :clearable="false"
         @update:value="handleCompendiumSectionChange"
       />
+    </template>
 
+    <template #filter-controls>
       <CompendiumQualityFilter
         v-model:value="qualityFilter"
         :quality-options="outfitQualityOptions"
@@ -46,14 +51,18 @@
       />
 
       <n-select
-        v-model:value="wardrobeFilter"
+        :value="wardrobeFilter"
         :options="wardrobeFilterOptions"
+        :aria-label="t('compendium.ownership_placeholder')"
         :render-label="renderWardrobeFilterOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-full self-start sm:w-32"
+        :consistent-menu-width="false"
         :show-checkmark="false"
-        :clearable="false"
+        :clearable="wardrobeFilter !== 'all'"
+        :class="{ 'compendium-filter-default': wardrobeFilter === 'all' }"
         :disabled="!isWardrobeReady"
+        @update:value="(value) => (wardrobeFilter = value ?? 'all')"
       />
 
       <CatalogVariationToggle
@@ -63,7 +72,7 @@
     </template>
 
     <template #filter-row>
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <n-select
           v-model:value="versionFilter"
           :options="versionOptions"
@@ -126,7 +135,6 @@
           :quality="entry.quality"
           :name="entry.name"
           :style-key="entry.styleKey"
-          :labels="entry.labels"
           :size="outfitCardSize"
           :show-info="true"
           :meta="
@@ -606,6 +614,16 @@
       ? (storageError.value ?? wardrobeModeError.value)
       : wardrobeModeError.value
   )
+  const secondaryFilterCount = computed(
+    () =>
+      [
+        versionFilter.value,
+        styleFilter.value,
+        labelFilter.value,
+        sourceTreeFilter.value,
+      ].filter((value) => value !== null).length
+  )
+
   const hasFilters = computed(
     () =>
       qualityFilter.value !== null ||
@@ -794,12 +812,16 @@
       quality: entry.quality,
       name: t(`outfit.${entry.id}.name`),
       styleKey: entry.style ? resolveStyleKeyFromI18nKey(entry.style) : null,
-      labels: entry.labels || [],
       itemIds: outfitItems[entry.id] ?? [],
       progress: outfitItems[entry.id]
         ? getOutfitProgress(outfitItems[entry.id]!)
         : null,
     }))
+  })
+  useCompendiumBrowseSource({
+    entity: 'outfit',
+    pageIds: () => entries.value.map((entry) => entry.id),
+    fetchIds: () => fetchMatchingOutfitIds(),
   })
   const loading = computed(() =>
     isListingInitialLoading({
@@ -819,10 +841,6 @@
       label: t('common.all'),
       value: 'all',
       icon: DotCircle,
-      class: listingFacetOptionClass(
-        !outfitFacetsReady.value ||
-          getOutfitFacetEntries('ownershipMode').length > 0
-      ),
     },
     ...(['owned', 'partial', 'missing'] as const).map((value) => ({
       label: t(

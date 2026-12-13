@@ -20,6 +20,7 @@
               sizes="60px"
               fit="cover"
               loading="eager"
+              alt=""
               class="h-full w-full transition-transform duration-300 ease-out group-hover:scale-105"
               :style="heroLogoStyle"
             />

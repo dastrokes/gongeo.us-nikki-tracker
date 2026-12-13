@@ -19,9 +19,7 @@
                     text
                     class="shrink-0"
                     :aria-label="t('navigation.banner')"
-                    @click="
-                      navigateTo(`${localePath('/banners')}#${banner.bannerId}`)
-                    "
+                    @click="goToBannerHistory"
                   >
                     <template #icon>
                       <n-icon :depth="3"><CalendarAlt /></n-icon>
@@ -703,6 +701,32 @@
   const requestEvent = useRequestEvent()
 
   const localePath = useLocalePath()
+  const router = useRouter()
+
+  // The banner history button should behave like the browser back button:
+  // when this page was opened from the banner history list, go back to it
+  // (the list restores its own row). Otherwise open the list and ask it to
+  // scroll to this banner, without leaving a #hash in the URL.
+  const bannerHistoryReturn = useState<{
+    bannerId: number
+    leftTo: string | null
+  } | null>('banner-history-return', () => null)
+
+  const isBannerHistoryListPath = (path: string) => {
+    const name = String(router.resolve(path).name ?? '')
+    return name.startsWith('banners') && !name.startsWith('banners-id')
+  }
+
+  const goToBannerHistory = () => {
+    const back = import.meta.client ? window.history.state?.back : null
+    if (typeof back === 'string' && isBannerHistoryListPath(back)) {
+      router.back()
+      return
+    }
+    const bannerId = banner.value?.bannerId
+    bannerHistoryReturn.value = bannerId ? { bannerId, leftTo: null } : null
+    void navigateTo(localePath('/banners'))
+  }
   const bannerDateLocale = useIntlLocale()
   const pullStore = usePullStore()
   const { processedPulls } = storeToRefs(pullStore)

@@ -108,7 +108,8 @@
       "enter": "Enter",
       "shift": "Mayús",
       "esc": "ESC"
-    }
+    },
+    "close": "Cerrar"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "Sitio web oficial",
     "join_community": "Unirse a la comunidad",
     "support_website": "Apoyar el sitio",
-    "stats": "Estadísticas Personales"
+    "stats": "Estadísticas Personales",
+    "skip_to_content": "Saltar al contenido"
   },
   "meta": {
     "title": "Rastreador de resonancia y compañero de estilismo de Infinity Nikki",
@@ -1199,10 +1201,11 @@
     "prop_search_placeholder": "Buscar decoraciones",
     "item_piece_filter": {
       "outfit": "Piezas de atuendo",
-      "individual": "Piezas individuales"
+      "individual": "Piezas sueltas"
     },
     "makeup_kind_filter": {
-      "individual": "Maquillaje individual"
+      "full": "Looks completos",
+      "individual": "Piezas sueltas"
     },
     "variation_filter": {
       "all_evos": "Todas las evos"
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "Ocultar estado de propiedad"
     },
     "advanced_filters": "Filtros avanzados",
+    "more_filters": "Más filtros",
+    "ownership_placeholder": "Posesión",
+    "set_filter_placeholder": "Conjuntos y sueltas",
+    "variation_placeholder": "Variaciones",
+    "variation_base_only": "Solo base",
     "advanced_filters_empty": "No hay filtros avanzados disponibles para esta ranura.",
     "advanced_filter_placeholder": "Seleccionar {field}",
     "uncategorized": "Sin categoría",
@@ -1262,7 +1270,8 @@
       "limited": "Banners limitados",
       "pear": "Objeto premium de la tienda de Amipera",
       "permanent": "Banner permanente"
-    }
+    },
+    "view_larger_image": "Ver imagen más grande"
   },
   "search_page": {
     "title": "Búsqueda de caprichos",

@@ -3,14 +3,44 @@ export interface UseBannerLoadOptions {
   batchSize?: number
   initialBatchSize?: number
   scrollThreshold?: number
+  /**
+   * The rendered rows, in order. Used to keep the visible rows still when
+   * newer banners are added above them.
+   */
+  getRowElements?: () => HTMLElement[]
 }
 
 export interface UseBannerLoadReturn {
-  displayedBanners: Ref<Banner[]>
+  displayedBanners: Readonly<Ref<Banner[]>>
   isLoading: Ref<boolean>
+  hasMoreAbove: Readonly<Ref<boolean>>
   reset: () => void
-  loadUntilBanner: (bannerId: number) => Promise<void>
+  /**
+   * Shows a short window of rows around the banner instead of every row
+   * above it; the rest above load as the user scrolls up.
+   */
+  loadAroundBanner: (bannerId: number) => Promise<void>
   observerTarget: Ref<HTMLElement | null>
+  topObserverTarget: Ref<HTMLElement | null>
+}
+
+// How long to hold off loading rows above after jumping to a banner, so a
+// smooth scroll to it is not interrupted by the position correction.
+const ABOVE_LOAD_HOLD_MS = 1000
+
+const getScrollContainer = (element: HTMLElement): HTMLElement | null => {
+  let current = element.parentElement
+  while (current) {
+    const { overflowY } = getComputedStyle(current)
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll') &&
+      current.scrollHeight > current.clientHeight
+    ) {
+      return current
+    }
+    current = current.parentElement
+  }
+  return (document.scrollingElement as HTMLElement | null) ?? null
 }
 
 export function useBannerLoad(
@@ -21,101 +51,109 @@ export function useBannerLoad(
     batchSize = 4,
     initialBatchSize = batchSize,
     scrollThreshold = 500,
+    getRowElements,
   } = options
 
-  // Reactive state
-  const displayedBanners = ref<Banner[]>([])
+  // The rows shown are allBanners[startIndex, endIndex).
+  const startIndex = ref(0)
+  const endIndex = ref(0)
   const isLoading = ref(false)
-  const hasMore = ref(true)
-  const currentIndex = ref(0)
   const observerTarget = ref<HTMLElement | null>(null)
+  const topObserverTarget = ref<HTMLElement | null>(null)
+  let holdAboveUntil = 0
+  let holdTimer: ReturnType<typeof setTimeout> | null = null
 
-  const waitForRenderFrame = async () => {
-    if (!import.meta.client) {
-      await nextTick()
-      return
-    }
+  const displayedBanners = computed(() =>
+    allBanners.value.slice(startIndex.value, endIndex.value)
+  )
+  const hasMore = computed(() => endIndex.value < allBanners.value.length)
+  const hasMoreAbove = computed(() => startIndex.value > 0)
 
-    await new Promise((resolve) => requestAnimationFrame(resolve))
-  }
-
-  const loadBatch = (size: number) => {
-    if (isLoading.value || !hasMore.value) return
-
-    isLoading.value = true
-
-    const startIndex = currentIndex.value
-    const endIndex = Math.min(startIndex + size, allBanners.value.length)
-
-    const nextBatch = allBanners.value.slice(startIndex, endIndex)
-    displayedBanners.value.push(...nextBatch)
-
-    currentIndex.value = endIndex
-    hasMore.value = endIndex < allBanners.value.length
-    isLoading.value = false
-  }
-
-  // Load more banners
   const loadMore = () => {
-    loadBatch(batchSize)
+    if (isLoading.value || !hasMore.value) return
+    endIndex.value = Math.min(
+      endIndex.value + batchSize,
+      allBanners.value.length
+    )
   }
 
   const loadInitialBatch = () => {
-    if (displayedBanners.value.length > 0 || currentIndex.value > 0) return
-    if (allBanners.value.length === 0) {
-      hasMore.value = false
-      return
-    }
-
-    hasMore.value = true
-    loadBatch(initialBatchSize)
+    if (endIndex.value > 0) return
+    startIndex.value = 0
+    endIndex.value = Math.min(initialBatchSize, allBanners.value.length)
   }
 
-  // Reset state
   const reset = () => {
-    displayedBanners.value = []
-    currentIndex.value = 0
-    hasMore.value = true
-    loadBatch(initialBatchSize)
+    startIndex.value = 0
+    endIndex.value = Math.min(initialBatchSize, allBanners.value.length)
   }
 
-  // Load until specific banner
-  const loadUntilBanner = async (bannerId: number) => {
-    const targetIndex = allBanners.value.findIndex(
-      (banner) => banner.bannerId === bannerId
+  const isNearViewport = (element: HTMLElement | null) => {
+    if (!element) return false
+    const rect = element.getBoundingClientRect()
+    return (
+      rect.bottom >= -scrollThreshold &&
+      rect.top <= window.innerHeight + scrollThreshold
     )
+  }
 
-    if (targetIndex === -1) {
-      return
-    }
-
-    // If already loaded, no need to load more
-    if (targetIndex < displayedBanners.value.length) {
-      return
-    }
-
+  // Prepend the next newer batch, then scroll by however far the first
+  // visible row moved, so nothing on screen jumps. Browsers that already
+  // anchor the scroll position leave that distance at zero.
+  const loadPrevious = async () => {
+    if (isLoading.value || !hasMoreAbove.value) return
+    if (Date.now() < holdAboveUntil) return
     isLoading.value = true
 
-    // Append banners in chunks
-    const startIndex = displayedBanners.value.length
-    currentIndex.value = startIndex
-    const bannersToAppend = allBanners.value.slice(startIndex, targetIndex + 1)
+    const anchor = getRowElements?.().find(
+      (row) => row.getBoundingClientRect().bottom > 0
+    )
+    const anchorTop = anchor?.getBoundingClientRect().top
 
-    for (let i = 0; i < bannersToAppend.length; i += batchSize) {
-      const chunk = bannersToAppend.slice(i, i + batchSize)
-      displayedBanners.value.push(...chunk)
-      currentIndex.value += chunk.length
-      hasMore.value = currentIndex.value < allBanners.value.length
+    startIndex.value = Math.max(0, startIndex.value - batchSize)
+    await nextTick()
 
-      if (i + batchSize < bannersToAppend.length) {
-        await waitForRenderFrame()
-      }
+    if (anchor && anchorTop !== undefined && anchor.isConnected) {
+      const shift = anchor.getBoundingClientRect().top - anchorTop
+      const container = getScrollContainer(anchor)
+      if (container && Math.abs(shift) > 0.5) container.scrollTop += shift
     }
 
     isLoading.value = false
+
+    // The observer only reports changes, so keep going while the top is
+    // still close (short rows, tall screens).
+    if (isNearViewport(topObserverTarget.value)) {
+      requestAnimationFrame(() => void loadPrevious())
+    }
   }
 
-  // Set up intersection observer
+  const holdAboveLoading = () => {
+    holdAboveUntil = Date.now() + ABOVE_LOAD_HOLD_MS
+    if (holdTimer) clearTimeout(holdTimer)
+    holdTimer = setTimeout(() => {
+      holdTimer = null
+      if (isNearViewport(topObserverTarget.value)) void loadPrevious()
+    }, ABOVE_LOAD_HOLD_MS + 50)
+  }
+
+  const loadAroundBanner = async (bannerId: number) => {
+    const targetIndex = allBanners.value.findIndex(
+      (banner) => banner.bannerId === bannerId
+    )
+    if (targetIndex === -1) return
+    if (targetIndex >= startIndex.value && targetIndex < endIndex.value) return
+
+    // One row above for context, a batch below to fill the screen.
+    holdAboveLoading()
+    startIndex.value = Math.max(0, targetIndex - 1)
+    endIndex.value = Math.min(
+      allBanners.value.length,
+      targetIndex + Math.max(batchSize, 2)
+    )
+    await nextTick()
+  }
+
   const { stop } = useIntersectionObserver(
     observerTarget,
     (entries) => {
@@ -130,6 +168,35 @@ export function useBannerLoad(
     }
   )
 
+  // The layout's scroll-to-top button: when rows above are held back, show
+  // the same number of rows from the newest instead of rendering every row
+  // in between. Keeping the count keeps the page height, so the smooth
+  // scroll that follows is not cut short and ends on the newest banner.
+  useEventListener(
+    () => (import.meta.client ? window : null),
+    'app:scroll-to-top',
+    () => {
+      if (startIndex.value === 0) return
+      const count = Math.max(
+        endIndex.value - startIndex.value,
+        initialBatchSize
+      )
+      startIndex.value = 0
+      endIndex.value = Math.min(count, allBanners.value.length)
+    }
+  )
+
+  const { stop: stopTop } = useIntersectionObserver(
+    topObserverTarget,
+    (entries) => {
+      if (entries[0]?.isIntersecting) void loadPrevious()
+    },
+    {
+      rootMargin: `${scrollThreshold}px`,
+      threshold: 0,
+    }
+  )
+
   watch(
     () => allBanners.value.length,
     () => {
@@ -138,16 +205,19 @@ export function useBannerLoad(
     { immediate: true }
   )
 
-  // Cleanup on unmount
   onUnmounted(() => {
     stop()
+    stopTop()
+    if (holdTimer) clearTimeout(holdTimer)
   })
 
   return {
     displayedBanners,
     isLoading,
+    hasMoreAbove,
     reset,
-    loadUntilBanner,
+    loadAroundBanner,
     observerTarget,
+    topObserverTarget,
   }
 }

@@ -10,32 +10,49 @@
         content-class="p-2 sm:p-4"
       >
         <div class="flex flex-col gap-2">
-          <div
-            class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between"
-          >
+          <div class="flex flex-wrap items-start gap-2 sm:flex-nowrap">
             <div
-              class="order-2 grid w-full min-w-0 grid-cols-2 gap-2 sm:order-1 sm:flex sm:w-auto sm:flex-wrap sm:items-center"
+              v-if="$slots.section"
+              class="compendium-section order-1 flex min-h-7 shrink-0 items-center"
+            >
+              <slot name="section" />
+            </div>
+
+            <div
+              class="compendium-filter-controls order-3 grid w-full min-w-0 grid-cols-2 gap-2 sm:order-2 sm:flex sm:w-auto sm:flex-1 sm:flex-wrap sm:items-center"
             >
               <slot name="filter-controls" />
 
               <n-button
-                v-if="showClearFilters"
+                v-if="collapsibleFilterRow"
                 size="small"
-                tertiary
-                type="primary"
-                class="w-full font-medium sm:w-auto"
-                @click="emit('clear-filters')"
+                secondary
+                class="compendium-more-toggle w-full font-medium sm:hidden!"
+                :aria-expanded="filterRowExpanded"
+                :aria-controls="filterRowId"
+                @click="filterRowExpanded = !filterRowExpanded"
               >
-                {{ t('common.clear') }}
+                {{ t('compendium.more_filters') }}
+                <template v-if="secondaryFilterCount"
+                  >&nbsp;({{ secondaryFilterCount }})</template
+                >
+                <template #icon>
+                  <n-icon
+                    class="transition-transform duration-200 motion-reduce:transition-none"
+                    :class="{ 'rotate-180': filterRowExpanded }"
+                  >
+                    <ChevronDown />
+                  </n-icon>
+                </template>
               </n-button>
             </div>
 
             <div
-              class="order-1 flex min-h-8 max-w-full shrink-0 flex-wrap items-center justify-end gap-1 self-end sm:order-2 sm:self-start"
+              class="order-2 ml-auto flex min-h-7 max-w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:order-3"
             >
               <div
                 v-if="exporting"
-                class="inline-flex h-8 items-center gap-2 rounded-lg px-2 text-sm leading-none font-medium text-gray-500 dark:text-gray-300"
+                class="inline-flex h-7 items-center gap-2 rounded-lg px-2 text-sm leading-none font-medium text-gray-500 dark:text-gray-300"
               >
                 <NuxtImg
                   src="images/logo.webp"
@@ -49,6 +66,17 @@
                 <span>{{ t('navigation.title') }}</span>
               </div>
 
+              <n-button
+                v-if="showClearFilters && !exporting"
+                size="small"
+                tertiary
+                type="primary"
+                class="font-medium"
+                @click="emit('clear-filters')"
+              >
+                {{ t('common.clear') }}
+              </n-button>
+
               <n-tooltip
                 v-if="!exporting"
                 :disabled="totalCount <= COMPENDIUM_TIER_ENTRY_LIMIT"
@@ -59,12 +87,15 @@
                     size="small"
                     type="primary"
                     :disabled="!preferencesReady || tierlistDisabled"
+                    :aria-label="t('navigation.tierlist')"
                     @click="emit('open-tierlist')"
                   >
                     <template #icon>
                       <n-icon><SortAmountDown /></n-icon>
                     </template>
-                    {{ t('navigation.tierlist') }}
+                    <span class="hidden sm:inline">{{
+                      t('navigation.tierlist')
+                    }}</span>
                   </n-button>
                 </template>
                 {{
@@ -82,12 +113,15 @@
                 round
                 :disabled="editMode || loading || !!error"
                 aria-haspopup="dialog"
+                :aria-label="t('compendium.image.outfit_poster')"
                 @click="emit('export-image')"
               >
                 <template #icon>
                   <n-icon><ImagesRegular /></n-icon>
                 </template>
-                {{ t('compendium.image.outfit_poster') }}
+                <span class="hidden sm:inline">{{
+                  t('compendium.image.outfit_poster')
+                }}</span>
               </n-button>
 
               <n-tooltip
@@ -208,7 +242,11 @@
 
           <div
             v-if="$slots['filter-row']"
-            class="flex flex-col gap-2"
+            :id="filterRowId"
+            class="compendium-filter-row flex-col gap-2 sm:flex"
+            :class="
+              collapsibleFilterRow && !filterRowExpanded ? 'hidden' : 'flex'
+            "
           >
             <slot name="filter-row" />
           </div>
@@ -405,6 +443,7 @@
 <script setup lang="ts">
   import {
     BookOpen,
+    ChevronDown,
     Cog,
     FileImageRegular,
     ImagesRegular,
@@ -438,8 +477,15 @@
       skeletonAspectClass?: string
       entryKey?: (entry: unknown, index: number) => string | number
       markOwnedMenuOptions?: WardrobeBatchMenuOption[]
+      /**
+       * Active filters inside the filter row. Passing it lets phones fold the
+       * row behind a "More filters (n)" button; leave it out to keep the row
+       * open (e.g. when it holds the search box).
+       */
+      secondaryFilterCount?: number
     }>(),
     {
+      secondaryFilterCount: undefined,
       showClearFilters: false,
       skeletonAspectClass: 'aspect-2/3',
       entryKey: undefined,
@@ -480,6 +526,16 @@
   } = useCompendiumListingViewContext()
   const listingExportRef = ref<HTMLElement | null>(null)
   const exporting = ref(false)
+  const filterRowId = useId()
+  // Shared across sections, so switching section keeps the row as it was.
+  const filterRowExpanded = useState(
+    'compendium-filter-row-expanded',
+    () => false
+  )
+  const slots = useSlots()
+  const collapsibleFilterRow = computed(
+    () => props.secondaryFilterCount !== undefined && !!slots['filter-row']
+  )
 
   const setThumbnailView = (enabled: boolean) => {
     setViewMode(enabled ? 'thumbnail' : 'standard')
@@ -529,3 +585,40 @@
     }
   }
 </script>
+
+<style scoped>
+  /* Filter selects with a value get a rose border, so active filters can be
+     spotted at a glance. Empty ones show a placeholder; selects that show
+     their default value are marked compendium-filter-default. */
+  .compendium-filter-controls
+    :deep(
+      .n-select:not(.compendium-filter-default)
+        .n-base-selection:not(:has(.n-base-selection-placeholder))
+    )
+    .n-base-selection__border,
+  .compendium-filter-row
+    :deep(
+      .n-select:not(.compendium-filter-default)
+        .n-base-selection:not(:has(.n-base-selection-placeholder))
+    )
+    .n-base-selection__border {
+    border-color: rgb(244 63 94 / 0.55);
+  }
+
+  /* On phones the controls sit in a two-column grid. If More filters would
+     end up alone in the last row, let it fill that row. A control with
+     col-span-2 (the six-button rarity group) takes a whole row itself. */
+  @media (width < 40rem) {
+    .compendium-filter-controls:not(:has(> .col-span-2))
+      > .compendium-more-toggle:nth-child(odd),
+    .compendium-filter-controls:has(> .col-span-2)
+      > .compendium-more-toggle:nth-child(even) {
+      grid-column: span 2;
+    }
+  }
+
+  /* The section switch shows only its icon; the menu keeps the full names. */
+  .compendium-section :deep(.n-base-selection-input__content span) {
+    display: none;
+  }
+</style>

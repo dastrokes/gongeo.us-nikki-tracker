@@ -108,7 +108,8 @@
       "enter": "Enter",
       "shift": "Shift",
       "esc": "ESC"
-    }
+    },
+    "close": "닫기"
   },
   "navigation": {
     "title": "gongeo.us",
@@ -145,7 +146,8 @@
     "official_website": "공식 웹사이트",
     "join_community": "커뮤니티 참여",
     "support_website": "사이트 후원",
-    "stats": "개인 통계"
+    "stats": "개인 통계",
+    "skip_to_content": "본문으로 건너뛰기"
   },
   "meta": {
     "title": "니키 공명록 - 인피니티 니키 공명 기록 및 스타일링 도우미",
@@ -1202,6 +1204,7 @@
       "individual": "개별 파츠"
     },
     "makeup_kind_filter": {
+      "full": "풀메이크업 세트",
       "individual": "개별 메이크업"
     },
     "variation_filter": {
@@ -1214,6 +1217,11 @@
       "hide_ownership_status": "보유 상태 숨기기"
     },
     "advanced_filters": "고급 필터",
+    "more_filters": "추가 필터",
+    "ownership_placeholder": "보유 상태",
+    "set_filter_placeholder": "세트/개별",
+    "variation_placeholder": "형태",
+    "variation_base_only": "기본만",
     "advanced_filters_empty": "이 부위에 사용할 수 있는 고급 필터가 없습니다.",
     "advanced_filter_placeholder": "{field} 선택",
     "uncategorized": "미분류",
@@ -1262,7 +1270,8 @@
       "limited": "제한된 배너",
       "pear": "큐티 페어 상점 우수 제품",
       "permanent": "영구 배너"
-    }
+    },
+    "view_larger_image": "큰 이미지 보기"
   },
   "search_page": {
     "title": "상상 검색",

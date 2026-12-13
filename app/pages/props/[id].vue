@@ -1,5 +1,9 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <CompendiumBrowseNav
+      entity="prop"
+      :entity-id="propId"
+    />
     <n-card
       v-if="loading"
       size="small"

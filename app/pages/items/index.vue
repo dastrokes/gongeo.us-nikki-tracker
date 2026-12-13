@@ -14,6 +14,7 @@
     :tierlist-disabled="isTierlistDisabled"
     :selected-count="selectedItemIds.size"
     :show-clear-filters="hasFilters"
+    :secondary-filter-count="secondaryFilterCount"
     :mark-owned-menu-options="batchVariationMarkOptions"
     @toggle-edit-mode="toggleEditMode"
     @open-tierlist="goToTierlist"
@@ -25,33 +26,43 @@
     @mark-unowned="applyBatchOwnership(false)"
     @clear-selection="clearSelection"
   >
-    <template #filter-controls>
+    <template #section>
       <n-select
         :value="compendiumSection"
         :options="compendiumSectionOptions"
+        :consistent-menu-width="false"
+        :aria-label="t('navigation.compendium')"
         :render-label="renderCompendiumSectionOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-14 self-start"
         :show-checkmark="false"
         :clearable="false"
         @update:value="handleCompendiumSectionChange"
       />
+    </template>
 
+    <template #filter-controls>
+      <!-- Six rarity buttons need the full width on phones. -->
       <CompendiumQualityFilter
         v-model:value="qualityFilter"
+        class="col-span-2"
         :quality-options="itemQualityOptions"
         :unavailable-qualities="itemUnavailableQualities"
       />
 
       <n-select
-        v-model:value="wardrobeFilter"
+        :value="wardrobeFilter"
         :options="wardrobeFilterOptions"
+        :aria-label="t('compendium.ownership_placeholder')"
         :render-label="renderWardrobeFilterOptionLabel"
         size="small"
-        class="w-full self-start sm:w-40"
+        class="w-full self-start sm:w-32"
+        :consistent-menu-width="false"
         :show-checkmark="false"
-        :clearable="false"
+        :clearable="wardrobeFilter !== 'all'"
+        :class="{ 'compendium-filter-default': wardrobeFilter === 'all' }"
         :disabled="!isWardrobeReady"
+        @update:value="(value) => (wardrobeFilter = value ?? 'all')"
       />
 
       <CatalogVariationToggle
@@ -60,19 +71,22 @@
       />
 
       <n-select
-        v-model:value="pieceFilter"
+        :value="pieceFilter"
         :options="pieceFilterOptions"
-        :render-label="renderIconSelectOptionLabel"
+        :aria-label="t('compendium.set_filter_placeholder')"
         size="small"
         class="w-full self-start sm:w-40"
+        :consistent-menu-width="false"
         :show-checkmark="false"
-        :clearable="false"
+        :clearable="pieceFilter !== 'all'"
+        :class="{ 'compendium-filter-default': pieceFilter === 'all' }"
+        @update:value="(value) => (pieceFilter = value ?? 'all')"
       />
     </template>
 
     <template #filter-row>
       <div class="flex flex-col gap-2">
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <n-select
             v-model:value="versionFilter"
             :options="versionOptions"
@@ -119,7 +133,7 @@
           />
         </div>
 
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <n-select
             :value="typeFilter"
             :options="typeOptions"
@@ -420,22 +434,6 @@
                 class="text-xs font-semibold shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]"
               >
                 {{ entry.styleLabel }}
-              </n-tag>
-            </div>
-            <div
-              v-if="showEntryMeta && entry.labelTags.length"
-              class="relative z-10 mt-1 hidden flex-wrap gap-0.5 sm:flex"
-            >
-              <n-tag
-                v-for="label in entry.labelTags"
-                :key="label.text"
-                size="tiny"
-                type="default"
-                :color="label.theme"
-                round
-                class="text-xs font-semibold"
-              >
-                {{ label.text }}
               </n-tag>
             </div>
           </div>
@@ -1010,6 +1008,20 @@
       !isListingMissingFilterValue(typeFilter.value) &&
       (!!typeFilter.value || isAdvancedFiltersEnabled.value)
   )
+  const secondaryFilterCount = computed(
+    () =>
+      [
+        versionFilter.value,
+        styleFilter.value,
+        labelFilter.value,
+        sourceTreeFilter.value,
+        typeFilter.value,
+        categoryFilter.value,
+        subcategoryFilter.value,
+      ].filter((value) => value !== null).length +
+      activeAdvancedFilterCount.value
+  )
+
   const hasFilters = computed(
     () =>
       qualityFilter.value !== null ||
@@ -1295,11 +1307,12 @@
       type: entry.type ? t(`type.${entry.type}`) : null,
       styleLabel: entry.style ? t(entry.style) : null,
       styleKey: entry.style ? resolveStyleKeyFromI18nKey(entry.style) : null,
-      labelTags: (entry.labels || []).map((label: string) => ({
-        text: t(label),
-        theme: getLabelTagTheme(label),
-      })),
     }))
+  })
+  useCompendiumBrowseSource({
+    entity: 'item',
+    pageIds: () => entries.value.map((entry) => entry.id),
+    fetchIds: () => fetchMatchingItemIds(),
   })
   const loading = computed(() =>
     isListingInitialLoading({
@@ -1319,10 +1332,6 @@
       label: t('common.all'),
       value: 'all',
       icon: DotCircle,
-      class: listingFacetOptionClass(
-        !itemFacetsReady.value ||
-          getItemFacetEntries('ownershipMode').length > 0
-      ),
     },
     {
       label: t('wardrobe.status.owned'),
@@ -2718,19 +2727,11 @@
       : []),
   ])
 
-  const pieceFilterOptions = computed<IconSelectOption[]>(() => [
-    {
-      label: t('common.all'),
-      value: 'all',
-      icon: DotCircle,
-      class: listingFacetOptionClass(
-        !itemFacetsReady.value || getItemFacetEntries('piece').length > 0
-      ),
-    },
+  const pieceFilterOptions = computed<SelectOption[]>(() => [
+    { label: t('compendium.set_filter_placeholder'), value: 'all' },
     {
       label: t('compendium.item_piece_filter.outfit'),
       value: 'outfit',
-      icon: Tshirt,
       class: listingFacetOptionClass(
         !itemFacetsReady.value ||
           getItemFacetEntries('piece').some((entry) =>
@@ -2741,7 +2742,6 @@
     {
       label: t('compendium.item_piece_filter.individual'),
       value: 'individual',
-      icon: ListAlt,
       class: listingFacetOptionClass(
         !itemFacetsReady.value ||
           getItemFacetEntries('piece').some(

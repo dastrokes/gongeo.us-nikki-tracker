@@ -179,6 +179,11 @@ const matchesQuality = (
   entry: { quality: number },
   filters: Record<string, unknown>
 ) => {
+  // One quality or a list (the tier list's 5★ also matches Star Crown).
+  const value = filters.quality
+  if (Array.isArray(value)) {
+    return value.length === 0 || value.includes(entry.quality)
+  }
   const quality = getNumberFilter(filters, 'quality')
   return quality === null || entry.quality === quality
 }

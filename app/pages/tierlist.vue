@@ -1663,6 +1663,16 @@
         ? [5, 4, 3, 2]
         : [5, 4, 3]
   )
+  // In outfit and item modes the 5★ filter also matches Star Crown entries,
+  // which the catalog stores under their own quality.
+  const includesStarCrownInFiveStar = computed(
+    () => mode.value === 'outfits' || mode.value === 'items'
+  )
+  const listingQualityFilter = computed<number | number[] | null>(() =>
+    qualityFilter.value === 5 && includesStarCrownInFiveStar.value
+      ? [5, STAR_CROWN_QUALITY]
+      : qualityFilter.value
+  )
   const advancedFilterFields = computed(() =>
     mode.value === 'items'
       ? getItemSearchCompendiumAdvancedFields(itemTypeFilter.value)
@@ -1988,7 +1998,7 @@
           : 'item'
   )
   const tierFacetFilters = computed<Record<string, unknown>>(() => ({
-    quality: qualityFilter.value,
+    quality: listingQualityFilter.value,
     type:
       mode.value === 'items' || mode.value === 'makeups'
         ? itemTypeFilter.value
@@ -2100,7 +2110,13 @@
     if (!tierFacetsReady.value) return true
     const entries = getTierFacetEntries(filter)
     if (filter === 'quality') {
-      return hasCatalogQualityFacetValue(entries, Number(value))
+      const quality = Number(value)
+      return (
+        hasCatalogQualityFacetValue(entries, quality) ||
+        (quality === 5 &&
+          includesStarCrownInFiveStar.value &&
+          hasCatalogQualityFacetValue(entries, STAR_CROWN_QUALITY))
+      )
     }
     if (filter === 'version') {
       return hasCatalogVersionFacetValue(entries, value, tierFacetEntity.value)
@@ -2726,7 +2742,7 @@
       await loadStaticTierListing<OutfitListEntry>({
         entity: 'outfit',
         filters: {
-          quality: qualityFilter.value,
+          quality: listingQualityFilter.value,
           version: versionFilter.value,
           style: styleFilter.value,
           label: effectiveLabelFilter.value,
@@ -2764,7 +2780,7 @@
     const { data: items, total } = await loadStaticTierListing<ItemListEntry>({
       entity: 'item',
       filters: {
-        quality: qualityFilter.value,
+        quality: listingQualityFilter.value,
         type: itemTypeFilter.value,
         category: supportsItemSearchCategories.value
           ? itemCategoryFilter.value
@@ -3994,6 +4010,7 @@
       case 6:
         return 'bg-fuchsia-500/5'
       case 5:
+      case STAR_CROWN_QUALITY:
         return 'bg-yellow-500/5'
       case 4:
         return 'bg-blue-500/5'

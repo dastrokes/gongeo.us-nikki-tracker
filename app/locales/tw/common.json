@@ -1296,6 +1296,9 @@
     "lucky_pull_action": "抽取",
     "mode_search_description": "按細節查找物品",
     "mode_random_description": "抽一份驚喜",
+    "search_intro": "依類型、材質、圖案或細節查找物品。",
+    "random_intro": "隨機抽取一件物品，也可以加個提示縮小範圍。",
+    "try_label": "試試：",
     "no_matches": "沒有符合結果",
     "match_score": "匹配度 {score}%",
     "owned_empty_description": "在奇想搜尋或奇想滾滾機中使用「已擁有部件」前，請先將部件加入衣櫥。"

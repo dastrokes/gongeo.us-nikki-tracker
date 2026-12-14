@@ -1296,6 +1296,9 @@
     "lucky_pull_action": "Ziehen",
     "mode_search_description": "Stück nach Details finden",
     "mode_random_description": "Überraschung ziehen",
+    "search_intro": "Finde Stücke nach Typ, Material, Muster oder Detail.",
+    "random_intro": "Ziehe ein zufälliges Stück oder grenze die Auswahl mit einem Hinweis ein.",
+    "try_label": "Probier mal:",
     "no_matches": "Keine Treffer",
     "match_score": "{score}% Treffer",
     "owned_empty_description": "Füge deiner Garderobe zuerst Stücke hinzu, bevor du Stücke im Besitz in der Wunder-Suche oder dem Wunder-O-Mat verwendest."

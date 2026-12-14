@@ -1296,6 +1296,9 @@
     "lucky_pull_action": "Pull",
     "mode_search_description": "Find items by detail",
     "mode_random_description": "Pull a surprise",
+    "search_intro": "Find items by type, material, pattern or detail.",
+    "random_intro": "Pull a random item, or add a hint to narrow it down.",
+    "try_label": "Try:",
     "no_matches": "No matches",
     "match_score": "{score}% match",
     "owned_empty_description": "Add items to your wardrobe before using Owned items in Whim Search or Whim-O-Matic."

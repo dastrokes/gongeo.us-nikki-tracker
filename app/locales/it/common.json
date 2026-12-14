@@ -1296,6 +1296,9 @@
     "lucky_pull_action": "Tira",
     "mode_search_description": "Trova oggetti per dettaglio",
     "mode_random_description": "Pesca una sorpresa",
+    "search_intro": "Trova oggetti per tipo, materiale, motivo o dettaglio.",
+    "random_intro": "Pesca un oggetto a caso, o aggiungi un indizio per restringere la scelta.",
+    "try_label": "Prova:",
     "no_matches": "Nessuna corrispondenza",
     "match_score": "{score}% di corrispondenza",
     "owned_empty_description": "Aggiungi oggetti al tuo guardaroba prima di usare Oggetti posseduti in Ricerca dei capricci o Estromatic."

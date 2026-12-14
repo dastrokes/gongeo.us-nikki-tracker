@@ -37,6 +37,12 @@
               {{ pageHeading }}
             </span>
           </h1>
+          <p
+            v-if="!hasSearched"
+            class="mx-auto mt-3 max-w-xl text-sm text-balance text-slate-500 sm:text-base dark:text-slate-400"
+          >
+            {{ pageDescription }}
+          </p>
         </div>
 
         <div :class="['w-full max-w-2xl xl:shrink-0']">
@@ -355,6 +361,33 @@
                   </span>
                 </span>
               </span>
+            </button>
+          </div>
+
+          <div
+            v-if="!hasSearched && !isSimilarSearchActive"
+            class="mx-auto mt-5 flex w-full max-w-2xl flex-wrap items-center justify-center gap-2 sm:mt-6"
+          >
+            <span
+              v-if="exampleChips.length"
+              class="text-xs font-semibold text-slate-400 dark:text-slate-500"
+            >
+              {{ t('search_page.try_label') }}
+            </span>
+            <button
+              v-for="(example, index) in exampleChips"
+              :key="example"
+              type="button"
+              :class="[
+                index >= (isRandomMode ? 3 : 2) && 'hidden sm:block',
+                'rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors focus-visible:ring-2 focus-visible:outline-hidden sm:text-sm',
+                isRandomMode
+                  ? 'bg-amber-50 text-amber-600 ring-amber-200 hover:bg-amber-100 focus-visible:ring-amber-400 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30 dark:hover:bg-amber-500/20'
+                  : 'bg-rose-50 text-rose-600 ring-rose-200 hover:bg-rose-100 focus-visible:ring-rose-400 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30 dark:hover:bg-rose-500/20',
+              ]"
+              @click="runExample(example)"
+            >
+              {{ example }}
             </button>
           </div>
         </div>
@@ -1039,13 +1072,13 @@
         </div>
 
         <div
-          class="grid max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-3xl bg-white/95 shadow-md backdrop-blur-2xl dark:bg-slate-900/95"
+          class="grid h-[clamp(30rem,calc(100dvh-14rem),44rem)] grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-3xl bg-white/95 shadow-md backdrop-blur-2xl dark:bg-slate-900/95"
         >
           <div
-            class="relative flex min-h-[min(30rem,calc(100dvh-2rem))] items-center justify-center overflow-visible bg-slate-100 p-8 dark:bg-slate-950/50"
+            class="relative flex items-center justify-center overflow-visible bg-slate-100 p-8 dark:bg-slate-950/50"
           >
             <div
-              class="lucky-reveal-card group relative aspect-2/3 w-full max-w-[min(18.5rem,calc((100dvh-6rem)*2/3))] origin-[50%_44%] overflow-visible rounded-3xl shadow-md ring-1 shadow-rose-950/10 ring-black/5 will-change-[transform,opacity,box-shadow] dark:ring-white/10"
+              class="lucky-reveal-card group relative aspect-2/3 w-full max-w-[min(18.5rem,calc((clamp(30rem,calc(100dvh-14rem),44rem)-4rem)*2/3))] origin-[50%_44%] overflow-visible rounded-3xl shadow-md ring-1 shadow-rose-950/10 ring-black/5 will-change-[transform,opacity,box-shadow] dark:ring-white/10"
             >
               <div
                 class="lucky-reveal-surface absolute inset-0 overflow-hidden rounded-3xl bg-white dark:bg-slate-950"
@@ -1888,7 +1921,7 @@
     ['sleeve_style.puff_sleeve', 'category.tops.blouse'],
     ['structure.pleated', 'bottom_length.mini', 'category.bottoms.skirt'],
     ['category.handhelds.handheld', 'category.handhelds.weapon'],
-    ['ornament.bow', 'ornament.tie', 'category.headwear.hair_ornament'],
+    ['ornament.bow', 'category.headwear.headband'],
     [
       'dress_silhouette.mermaid',
       'bottom_length.floor_length',
@@ -1899,24 +1932,81 @@
     ['bangs.wispy_bangs', 'category.hair.twin_tails'],
   ]
 
+  // Single-term hints for Whim-O-Matic: a click pulls from that pool. Each
+  // was checked to return matching items.
+  const RANDOM_CHIP_HINTS: string[][] = [
+    ['category.shoes.heels'],
+    ['subcategory.hairAccessories.hairpin'],
+    ['category.handhelds.weapon'],
+    ['subcategory.dresses.gown'],
+    ['category.hair.twin_tails'],
+    ['category.gloves.gloves'],
+    ['category.earrings.earring'],
+    ['category.backpieces.wings'],
+    ['material.lace'],
+    ['material.fur'],
+    ['ornament.pearl'],
+  ]
+  const exampleChipPaths = ref<string[][]>([])
+  const MERMAID_EXAMPLE_INDEX = 4
+  const SEARCH_CHIP_LIMIT = 3
+  const RANDOM_CHIP_LIMIT = 5
+
+  const shuffle = <T,>(values: T[]) => {
+    const copy = [...values]
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[copy[i], copy[j]] = [copy[j]!, copy[i]!]
+    }
+    return copy
+  }
+
+  const formatExample = (paths: string[]) => {
+    const isCJK = ['zh', 'tw', 'ja', 'ko'].includes(locale.value)
+    return paths.map((path) => t(`filter.${path}`)).join(isCJK ? '' : ' ')
+  }
+
   // The page HTML is CDN-cached, so an SSR pick would be frozen for every visitor.
   // Render no placeholder until mount, then pick once: a single empty -> text change.
   const exampleIndex = ref<number | null>(null)
   const currentExample = computed(() => {
     if (exampleIndex.value === null) return ''
-    const isCJK = ['zh', 'tw', 'ja', 'ko'].includes(locale.value)
-    return (PLACEHOLDER_EXAMPLES[exampleIndex.value] ?? [])
-      .map((path) => t(`filter.${path}`))
-      .join(isCJK ? '' : ' ')
+    return formatExample(PLACEHOLDER_EXAMPLES[exampleIndex.value] ?? [])
   })
+  const exampleChips = computed(() =>
+    exampleChipPaths.value
+      .slice(0, isRandomMode.value ? RANDOM_CHIP_LIMIT : SEARCH_CHIP_LIMIT)
+      .map(formatExample)
+  )
+
+  const pageDescription = computed(() =>
+    isRandomMode.value
+      ? t('search_page.random_intro')
+      : t('search_page.search_intro')
+  )
+  const runExample = (example: string) => {
+    searchQuery.value = example
+    handlePrimarySubmit()
+  }
   const searchPlaceholder = computed(() =>
     currentExample.value
       ? t('search_page.placeholder', { example: currentExample.value })
       : ''
   )
 
+  // Example chips are picked at random on mount, like the placeholder.
+  // Search chips skip the example already shown in the placeholder and the
+  // long mermaid gown one, so they stay on one row (two on phones).
   onMounted(() => {
     exampleIndex.value = Math.floor(Math.random() * PLACEHOLDER_EXAMPLES.length)
+    exampleChipPaths.value = isRandomMode.value
+      ? shuffle(RANDOM_CHIP_HINTS)
+      : shuffle(
+          PLACEHOLDER_EXAMPLES.filter(
+            (_, index) =>
+              index !== exampleIndex.value && index !== MERMAID_EXAMPLE_INDEX
+          )
+        )
   })
 
   let activeSearch: ActiveSearch | null = null

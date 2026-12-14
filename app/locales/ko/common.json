@@ -1296,6 +1296,9 @@
     "lucky_pull_action": "뽑기",
     "mode_search_description": "상세 내용으로 아이템 찾기",
     "mode_random_description": "깜짝 뽑기",
+    "search_intro": "종류, 소재, 패턴, 디테일로 아이템을 찾아보세요.",
+    "random_intro": "아이템을 무작위로 뽑아요. 힌트를 넣으면 범위를 좁힐 수 있어요.",
+    "try_label": "예시:",
     "no_matches": "검색 결과 없음",
     "match_score": "{score}% 일치",
     "owned_empty_description": "상상 검색 또는 상상 가챠에서 보유 아이템을 사용하기 전에 옷장에 아이템을 먼저 추가하세요."

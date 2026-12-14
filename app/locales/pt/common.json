@@ -1296,6 +1296,9 @@
     "lucky_pull_action": "Puxar",
     "mode_search_description": "Encontrar itens por detalhe",
     "mode_random_description": "Tirar uma surpresa",
+    "search_intro": "Encontre itens por tipo, material, estampa ou detalhe.",
+    "random_intro": "Tire um item aleatório ou adicione uma dica para filtrar.",
+    "try_label": "Experimente:",
     "no_matches": "Sem correspondências",
     "match_score": "{score}% de correspondência",
     "owned_empty_description": "Adicione itens ao seu guarda-roupa antes de usar Itens possuídos na Pesquisa de caprichos ou no Gira-encantos."

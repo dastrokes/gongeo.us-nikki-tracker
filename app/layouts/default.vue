@@ -1055,6 +1055,10 @@
       mobileDrawerOpen.value = false
       expandedMobileGroup.value = activeNavGroupKey.value
 
+      // i18n's preserveScrollOnLocaleSwitch marks locale switches with
+      // scrollToTop: false; keep the content scroll position for those.
+      if (route.meta.scrollToTop === false) return
+
       if (scrollbarRef.value) {
         scrollbarRef.value.scrollTo({
           top: 0,

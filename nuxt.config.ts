@@ -140,6 +140,7 @@ export default defineNuxtConfig({
     experimental: {
       httpCacheDuration: 86400,
       compactRoutes: true,
+      preserveScrollOnLocaleSwitch: true,
     },
   },
 
@@ -315,12 +316,25 @@ export default defineNuxtConfig({
   },
 
   fonts: {
+    // The font stack lives in --font-family-default, so let @nuxt/fonts inject
+    // its metric-matched fallback there too.
+    processCSSVariables: true,
     families: [
       {
         name: 'Outfit',
         provider: 'google',
         weights: ['400 700'],
         styles: ['normal'],
+        preload: { subsets: ['latin'] },
+        // Explicit so the emoji families in the CSS stack are not used as
+        // metric fallbacks for Latin text.
+        fallbacks: [
+          'Segoe UI',
+          'Helvetica Neue',
+          'Arial',
+          'Noto Sans',
+          'Liberation Sans',
+        ],
       },
     ],
   },

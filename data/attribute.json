@@ -3837,6 +3837,11 @@
   {
     "field": "subcategory",
     "itemType": "handhelds",
+    "value": "lyre"
+  },
+  {
+    "field": "subcategory",
+    "itemType": "handhelds",
     "value": "maracas"
   },
   {

@@ -45,6 +45,7 @@ export const ITEM_SEARCH_SUBCATEGORY_PARENT_BY_TYPE = {
     harmonica: 'instrument',
     hoe: 'tool',
     ice_cream: 'food',
+    lyre: 'instrument',
     maracas: 'instrument',
     mug: 'drinkware',
     musket: 'weapon',

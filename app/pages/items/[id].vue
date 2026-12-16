@@ -550,14 +550,13 @@
         </div>
       </n-card>
 
-      <!-- Variations, Outfits and Banner. On desktop they share one row and
-           each card is only as wide as its content needs. -->
-      <div class="flex flex-col gap-2 sm:gap-4 lg:flex-row lg:items-stretch">
+      <!-- Variations, Banner, and Outfits Grid (side by side on desktop) -->
+      <div class="grid grid-cols-1 gap-2 sm:gap-4 lg:grid-cols-2">
         <!-- Item Variations Section -->
         <n-card
           v-if="itemVariations.length > 1"
           size="small"
-          class="rounded-xl p-0 sm:p-2 lg:min-w-0 lg:flex-1"
+          class="rounded-xl p-0 sm:p-2"
           content-class="p-2 sm:p-4"
         >
           <div class="mb-3 flex items-center justify-between">
@@ -622,23 +621,13 @@
           v-if="relatedOutfits.length > 0"
           size="small"
           class="rounded-xl p-0 sm:p-2"
-          :class="
-            relatedOutfits.length > 3
-              ? 'lg:min-w-0 lg:flex-1'
-              : 'lg:w-auto lg:flex-none'
-          "
           content-class="p-2 sm:p-4"
         >
           <h2 class="mb-3 text-lg font-bold">
             {{ $t('common.outfit') }}
           </h2>
           <div
-            class="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6"
-            :class="
-              relatedOutfits.length > 3
-                ? 'lg:grid-cols-4 xl:grid-cols-5'
-                : 'lg:auto-cols-[6.5rem] lg:grid-flow-col lg:grid-cols-none'
-            "
+            class="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-4 xl:grid-cols-5"
           >
             <div
               v-for="outfit in relatedOutfits"
@@ -670,7 +659,7 @@
         <n-card
           v-if="inBanner"
           size="small"
-          class="flex h-full flex-col rounded-xl p-0 sm:p-2 lg:h-auto lg:w-80 lg:flex-none"
+          class="flex h-full flex-col rounded-xl p-0 sm:p-2"
           content-class="p-2 sm:p-4 flex flex-col h-full"
         >
           <h2 class="mb-3 text-lg font-bold">

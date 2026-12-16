@@ -313,6 +313,28 @@
                       {{ link.label }}
                     </n-tooltip>
                   </div>
+                  <n-tooltip
+                    v-for="shop in itemShops"
+                    :key="shop.id"
+                    trigger="hover"
+                  >
+                    <template #trigger>
+                      <n-tag
+                        type="default"
+                        :bordered="false"
+                        round
+                        size="small"
+                      >
+                        <template #icon>
+                          <n-icon :aria-label="t('compendium.source.merchant')">
+                            <Store />
+                          </n-icon>
+                        </template>
+                        {{ shop.label }}
+                      </n-tag>
+                    </template>
+                    {{ t('compendium.source.merchant') }}
+                  </n-tooltip>
                 </div>
 
                 <div
@@ -770,6 +792,7 @@
     MapMarkedAlt,
     PencilAlt,
     Search,
+    Store,
   } from '@vicons/fa'
   import type { DropdownOption } from 'naive-ui'
 
@@ -833,6 +856,8 @@
     useWardrobeSettings()
   const { catalog: itemSketchCatalog, load: loadItemSketchCatalog } =
     useItemSketchCatalog()
+  const { catalog: itemShopCatalog, load: loadItemShopCatalog } =
+    useItemShopCatalog()
   const pearpalRegionPromptOpen = ref(false)
   const pendingPearpalLocation = ref<ItemSketchChestLocation | null>(null)
   const pearpalRegionOptions = computed(() => {
@@ -860,6 +885,9 @@
   if (import.meta.client) {
     void catalogIndex.load(['items']).catch(() => undefined)
     void catalogIndex.loadItemDyes().catch(() => undefined)
+    void loadItemShopCatalog().catch((error) => {
+      console.warn(`Failed to load item shop catalog: ${toErrorMessage(error)}`)
+    })
   }
 
   const itemSketch = computed(
@@ -1265,6 +1293,18 @@
           query: { source: obtainType },
         }
   })
+
+  // A shop already named by the item's source label is not repeated.
+  const itemShops = computed(() =>
+    (itemShopCatalog.value?.items[String(itemId.value)] ?? []).flatMap(
+      (shopId) => {
+        const key = `shop.${shopId}.name`
+        if (!te(key)) return []
+        const label = t(key)
+        return label === itemObtainLabel.value ? [] : [{ id: shopId, label }]
+      }
+    )
+  )
 
   // Get item description from database (if available in item_translations)
   const itemDescription = computed(() => {

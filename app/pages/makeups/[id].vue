@@ -257,6 +257,28 @@
                       {{ makeupObtainLabel }}
                     </n-tag>
                   </NuxtLinkLocale>
+                  <n-tooltip
+                    v-for="shop in makeupShops"
+                    :key="shop.id"
+                    trigger="hover"
+                  >
+                    <template #trigger>
+                      <n-tag
+                        type="default"
+                        :bordered="false"
+                        round
+                        size="small"
+                      >
+                        <template #icon>
+                          <n-icon :aria-label="t('compendium.source.merchant')">
+                            <Store />
+                          </n-icon>
+                        </template>
+                        {{ shop.label }}
+                      </n-tag>
+                    </template>
+                    {{ t('compendium.source.merchant') }}
+                  </n-tooltip>
                 </div>
 
                 <div
@@ -490,7 +512,7 @@
 </template>
 
 <script setup lang="ts">
-  import { Images } from '@vicons/fa'
+  import { Images, Store } from '@vicons/fa'
 
   definePageMeta({ key: (route) => `makeup-detail-${route.params.id}` })
 
@@ -520,8 +542,13 @@
   } = useEntityDetailRoute(makeupSlugHelpers)
 
   await redirectToCanonicalSlug()
+  const { catalog: itemShopCatalog, load: loadItemShopCatalog } =
+    useItemShopCatalog()
   if (import.meta.client) {
     void catalogIndex.load(['makeups']).catch(() => undefined)
+    void loadItemShopCatalog().catch((error) => {
+      console.warn(`Failed to load item shop catalog: ${toErrorMessage(error)}`)
+    })
   }
 
   const makeupVariationIds = computed(() =>
@@ -599,6 +626,17 @@
     const translated = t(key)
     return translated !== key ? translated : `${obtainType}`
   })
+  // A shop already named by the makeup's source label is not repeated.
+  const makeupShops = computed(() =>
+    (itemShopCatalog.value?.items[String(makeupId.value)] ?? []).flatMap(
+      (shopId) => {
+        const key = `shop.${shopId}.name`
+        if (!te(key)) return []
+        const label = t(key)
+        return label === makeupObtainLabel.value ? [] : [{ id: shopId, label }]
+      }
+    )
+  )
   const makeupSourceListLocation = computed(() => {
     const obtainType = makeupObtainType.value
     if (obtainType === null || obtainType === undefined) return '/makeups'

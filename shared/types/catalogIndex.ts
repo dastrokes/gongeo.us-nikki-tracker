@@ -10,7 +10,8 @@ export type CatalogIndexPartKey =
   | 'makeupOutfits'
   | 'momoOutfits'
 
-export type CatalogIndexFileKey = CatalogIndexPartKey | 'palettes' | 'sketches'
+export type CatalogIndexFileKey =
+  CatalogIndexPartKey | 'palettes' | 'sketches' | 'shops'
 
 export type ItemDyeUnlockGroups = [
   number[],

@@ -257,28 +257,21 @@
                       {{ makeupObtainLabel }}
                     </n-tag>
                   </NuxtLinkLocale>
-                  <n-tooltip
+                  <n-tag
                     v-for="shop in makeupShops"
                     :key="shop.id"
-                    trigger="hover"
+                    type="default"
+                    :bordered="false"
+                    round
+                    size="small"
                   >
-                    <template #trigger>
-                      <n-tag
-                        type="default"
-                        :bordered="false"
-                        round
-                        size="small"
-                      >
-                        <template #icon>
-                          <n-icon :aria-label="t('compendium.source.merchant')">
-                            <Store />
-                          </n-icon>
-                        </template>
-                        {{ shop.label }}
-                      </n-tag>
+                    <template #icon>
+                      <n-icon aria-hidden="true">
+                        <Store />
+                      </n-icon>
                     </template>
-                    {{ t('compendium.source.merchant') }}
-                  </n-tooltip>
+                    {{ t('compendium.source.merchant') }}: {{ shop.label }}
+                  </n-tag>
                 </div>
 
                 <div

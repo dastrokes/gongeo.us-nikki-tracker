@@ -243,7 +243,11 @@
                     </n-tag>
                   </NuxtLinkLocale>
                   <NuxtLinkLocale
-                    v-if="makeupObtainLabel && makeupObtainType != null"
+                    v-if="
+                      makeupObtainLabel &&
+                      makeupObtainType != null &&
+                      !makeupShops.length
+                    "
                     :to="makeupSourceListLocation"
                     class="transition-opacity hover:opacity-80"
                   >
@@ -257,21 +261,55 @@
                       {{ makeupObtainLabel }}
                     </n-tag>
                   </NuxtLinkLocale>
-                  <n-tag
+                  <div
                     v-for="shop in makeupShops"
                     :key="shop.id"
-                    type="default"
-                    :bordered="false"
-                    round
-                    size="small"
+                    class="flex items-center gap-1"
                   >
-                    <template #icon>
-                      <n-icon aria-hidden="true">
-                        <Store />
-                      </n-icon>
-                    </template>
-                    {{ t('compendium.source.merchant') }}: {{ shop.label }}
-                  </n-tag>
+                    <n-tag
+                      type="default"
+                      :bordered="false"
+                      round
+                      size="small"
+                    >
+                      <template #icon>
+                        <n-icon aria-hidden="true">
+                          <Store />
+                        </n-icon>
+                      </template>
+                      {{ shop.label }}
+                    </n-tag>
+                    <n-tooltip
+                      v-for="link in shop.mapLinks"
+                      :key="link.key"
+                      trigger="hover"
+                    >
+                      <template #trigger>
+                        <a
+                          :href="link.href"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          :aria-label="t('common.sources.pearpal_website')"
+                          class="inline-flex size-6 shrink-0 items-center justify-center self-center rounded-full opacity-70 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
+                          @click="
+                            handlePearpalMapClick(
+                              $event,
+                              link.location,
+                              PEARPAL_CLOTHING_STORE_CATALOG_ID
+                            )
+                          "
+                        >
+                          <n-icon
+                            :size="15"
+                            class="block leading-none"
+                          >
+                            <MapMarkedAlt />
+                          </n-icon>
+                        </a>
+                      </template>
+                      {{ t('common.sources.pearpal_website') }}
+                    </n-tooltip>
+                  </div>
                 </div>
 
                 <div
@@ -501,11 +539,34 @@
         </template>
       </n-result>
     </n-card>
+
+    <n-modal
+      v-model:show="pearpalRegionPromptOpen"
+      preset="card"
+      :title="t('wardrobe.onboarding.region_title')"
+      class="mx-auto w-[calc(100vw-2rem)] max-w-md"
+      :auto-focus="false"
+    >
+      <n-button-group
+        size="medium"
+        class="w-full"
+      >
+        <n-button
+          v-for="option in pearpalRegionOptions"
+          :key="option.value"
+          class="flex-1 justify-center"
+          secondary
+          @click="selectPearpalRegion(option.value)"
+        >
+          {{ option.label }}
+        </n-button>
+      </n-button-group>
+    </n-modal>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { Images, Store } from '@vicons/fa'
+  import { Images, MapMarkedAlt, Store } from '@vicons/fa'
 
   definePageMeta({ key: (route) => `makeup-detail-${route.params.id}` })
 
@@ -537,6 +598,13 @@
   await redirectToCanonicalSlug()
   const { catalog: itemShopCatalog, load: loadItemShopCatalog } =
     useItemShopCatalog()
+  const {
+    regionPromptOpen: pearpalRegionPromptOpen,
+    regionOptions: pearpalRegionOptions,
+    getMapHref: getPearpalMapHref,
+    handleMapClick: handlePearpalMapClick,
+    selectRegion: selectPearpalRegion,
+  } = usePearpalMapLink()
   if (import.meta.client) {
     void catalogIndex.load(['makeups']).catch(() => undefined)
     void loadItemShopCatalog().catch((error) => {
@@ -619,14 +687,21 @@
     const translated = t(key)
     return translated !== key ? translated : `${obtainType}`
   })
-  // A shop already named by the makeup's source label is not repeated.
+  // Shops replace the makeup's source tag, so it is hidden when any are listed.
   const makeupShops = computed(() =>
     (itemShopCatalog.value?.items[String(makeupId.value)] ?? []).flatMap(
       (shopId) => {
         const key = `shop.${shopId}.name`
         if (!te(key)) return []
         const label = t(key)
-        return label === makeupObtainLabel.value ? [] : [{ id: shopId, label }]
+        const locations =
+          itemShopCatalog.value?.stores?.[String(shopId)]?.locations ?? []
+        const mapLinks = locations.map((location) => ({
+          key: `${location.worldId}:${location.spawnerId}`,
+          href: getPearpalMapHref(location, PEARPAL_CLOTHING_STORE_CATALOG_ID),
+          location,
+        }))
+        return [{ id: shopId, label, mapLinks }]
       }
     )
   )

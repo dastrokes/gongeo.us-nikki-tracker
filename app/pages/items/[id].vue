@@ -271,7 +271,11 @@
                     </n-tag>
                   </NuxtLinkLocale>
                   <div
-                    v-if="itemObtainLabel && itemObtainType != null"
+                    v-if="
+                      itemObtainLabel &&
+                      itemObtainType != null &&
+                      !itemShops.length
+                    "
                     class="flex items-center gap-1"
                   >
                     <NuxtLinkLocale
@@ -313,21 +317,55 @@
                       {{ link.label }}
                     </n-tooltip>
                   </div>
-                  <n-tag
+                  <div
                     v-for="shop in itemShops"
                     :key="shop.id"
-                    type="default"
-                    :bordered="false"
-                    round
-                    size="small"
+                    class="flex items-center gap-1"
                   >
-                    <template #icon>
-                      <n-icon aria-hidden="true">
-                        <Store />
-                      </n-icon>
-                    </template>
-                    {{ t('compendium.source.merchant') }}: {{ shop.label }}
-                  </n-tag>
+                    <n-tag
+                      type="default"
+                      :bordered="false"
+                      round
+                      size="small"
+                    >
+                      <template #icon>
+                        <n-icon aria-hidden="true">
+                          <Store />
+                        </n-icon>
+                      </template>
+                      {{ shop.label }}
+                    </n-tag>
+                    <n-tooltip
+                      v-for="link in shop.mapLinks"
+                      :key="link.key"
+                      trigger="hover"
+                    >
+                      <template #trigger>
+                        <a
+                          :href="link.href"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          :aria-label="t('common.sources.pearpal_website')"
+                          class="inline-flex size-6 shrink-0 items-center justify-center self-center rounded-full opacity-70 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
+                          @click="
+                            handlePearpalMapClick(
+                              $event,
+                              link.location,
+                              PEARPAL_CLOTHING_STORE_CATALOG_ID
+                            )
+                          "
+                        >
+                          <n-icon
+                            :size="15"
+                            class="block leading-none"
+                          >
+                            <MapMarkedAlt />
+                          </n-icon>
+                        </a>
+                      </template>
+                      {{ t('common.sources.pearpal_website') }}
+                    </n-tooltip>
+                  </div>
                 </div>
 
                 <div
@@ -845,27 +883,17 @@
   const showFeedbackModal = ref(false)
   const showExpandedCurrentTags = ref(false)
   const showIcon = ref(false)
-  const { activeRegionScope, hasActiveRegionScope, setActiveRegionScope } =
-    useWardrobeSettings()
   const { catalog: itemSketchCatalog, load: loadItemSketchCatalog } =
     useItemSketchCatalog()
   const { catalog: itemShopCatalog, load: loadItemShopCatalog } =
     useItemShopCatalog()
-  const pearpalRegionPromptOpen = ref(false)
-  const pendingPearpalLocation = ref<ItemSketchChestLocation | null>(null)
-  const pearpalRegionOptions = computed(() => {
-    const globalOption = {
-      label: t('wardrobe.region.global'),
-      value: 'global' as const,
-    }
-    const cnOption = {
-      label: t('import.regions.china'),
-      value: 'cn' as const,
-    }
-    return locale.value === 'zh'
-      ? [cnOption, globalOption]
-      : [globalOption, cnOption]
-  })
+  const {
+    regionPromptOpen: pearpalRegionPromptOpen,
+    regionOptions: pearpalRegionOptions,
+    getMapHref: getPearpalMapHref,
+    handleMapClick: handlePearpalMapClick,
+    selectRegion: selectPearpalRegion,
+  } = usePearpalMapLink()
   const {
     initialized: wardrobeInitialized,
     saving: wardrobeSaving,
@@ -891,37 +919,11 @@
 
     return locations.map((location) => ({
       key: `${location.worldId}:${location.spawnerId}`,
-      href: createPearpalMapUrl(location, activeRegionScope.value),
+      href: getPearpalMapHref(location),
       label: t('compendium.go_to_pearpal'),
       location,
     }))
   })
-
-  const handlePearpalMapClick = (
-    event: MouseEvent,
-    location: ItemSketchChestLocation
-  ) => {
-    if (hasActiveRegionScope.value) return
-
-    event.preventDefault()
-    pendingPearpalLocation.value = location
-    pearpalRegionPromptOpen.value = true
-  }
-
-  const selectPearpalRegion = (regionScope: CatalogRegionScope) => {
-    const location = pendingPearpalLocation.value
-    setActiveRegionScope(regionScope)
-    pearpalRegionPromptOpen.value = false
-    pendingPearpalLocation.value = null
-
-    if (location) {
-      window.open(
-        createPearpalMapUrl(location, regionScope),
-        '_blank',
-        'noopener,noreferrer'
-      )
-    }
-  }
 
   const itemVariationIds = computed(
     () =>
@@ -1287,14 +1289,21 @@
         }
   })
 
-  // A shop already named by the item's source label is not repeated.
+  // Shops replace the item's source tag, so it is hidden when any are listed.
   const itemShops = computed(() =>
     (itemShopCatalog.value?.items[String(itemId.value)] ?? []).flatMap(
       (shopId) => {
         const key = `shop.${shopId}.name`
         if (!te(key)) return []
         const label = t(key)
-        return label === itemObtainLabel.value ? [] : [{ id: shopId, label }]
+        const locations =
+          itemShopCatalog.value?.stores?.[String(shopId)]?.locations ?? []
+        const mapLinks = locations.map((location) => ({
+          key: `${location.worldId}:${location.spawnerId}`,
+          href: getPearpalMapHref(location, PEARPAL_CLOTHING_STORE_CATALOG_ID),
+          location,
+        }))
+        return [{ id: shopId, label, mapLinks }]
       }
     )
   )

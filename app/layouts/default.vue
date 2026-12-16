@@ -31,7 +31,12 @@
             no-prefetch
             to="/"
             class="flex min-w-0 items-center gap-2 pl-1 text-inherit no-underline sm:gap-2.5"
-            @click="closeAllMenus"
+            @click="
+              () => {
+                closeAllMenus()
+                handleHomeLinkClick()
+              }
+            "
           >
             <div
               class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-white/60 p-1 shadow-xs ring-1 ring-black/5 backdrop-blur-xs dark:bg-slate-800/40 dark:ring-white/5"
@@ -503,7 +508,12 @@
                 no-prefetch
                 to="/"
                 class="flex min-w-0 items-center gap-2 pl-1 text-inherit no-underline sm:gap-2.5"
-                @click="mobileDrawerOpen = false"
+                @click="
+                  () => {
+                    mobileDrawerOpen = false
+                    handleHomeLinkClick()
+                  }
+                "
               >
                 <div
                   class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-white/60 p-1 shadow-xs ring-1 ring-black/5 backdrop-blur-xs dark:bg-slate-800/40 dark:ring-white/5"
@@ -1022,6 +1032,18 @@
       top: 0,
       behavior: 'smooth',
     })
+  }
+
+  const stripTrailingSlash = (path: string) => path.replace(/\/+$/, '') || '/'
+
+  // The header logo links to the landing page; when already there, the link
+  // is a no-op, so scroll the content back to the top instead.
+  const handleHomeLinkClick = () => {
+    if (
+      stripTrailingSlash(route.path) === stripTrailingSlash(localePath('/'))
+    ) {
+      void scrollToTop()
+    }
   }
 
   const skipToContent = () => {

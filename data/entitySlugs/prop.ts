@@ -133,6 +133,7 @@ export const ENTITY_SLUG_DATA = [
   [1280010149, 'blossoms-return'],
   [1280010150, 'reflections-of-rebirth'],
   [1280010151, 'memory-trove'],
+  [1280010152, 'inside-the-drapes-radiance'],
   [1280010153, 'sweet-not-tame'],
   [1280030001, 'flower-lantern'],
   [1280040001, 'luminous-bloom'],

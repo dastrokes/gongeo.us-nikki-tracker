@@ -84,6 +84,8 @@ const BANNER_FOCAL_POINTS: Record<number, number> = {
   82: 0.52,
   83: 0.58,
   84: 0.58,
+  85: 0.51,
+  86: 0.52,
 }
 
 export const getBannerFocalPointStyle = (bannerId: number) => {

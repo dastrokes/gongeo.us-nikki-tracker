@@ -1286,4 +1286,32 @@ export const BANNER_DATA: BannerData = {
       },
     ],
   },
+  85: {
+    bannerId: 85,
+    bannerType: 3,
+    outfit4StarId: ['10367'],
+    outfit5StarId: [],
+    runs: [
+      {
+        version: '3.0.2',
+        start: '2026-12-15',
+        end: '2027-01-05',
+      },
+    ],
+    rewardIds: ['2020600200', '2020720277', '2029200111'],
+  },
+  86: {
+    bannerId: 86,
+    bannerType: 3,
+    outfit4StarId: ['10372'],
+    outfit5StarId: [],
+    runs: [
+      {
+        version: '3.0.2',
+        start: '2026-12-15',
+        end: '2027-01-05',
+      },
+    ],
+    rewardIds: ['2020740338', '2029940004', '2020300303'],
+  },
 }

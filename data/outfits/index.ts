@@ -98,6 +98,8 @@ import Outfit_10361 from './10361'
 import Outfit_10362 from './10362'
 import Outfit_10364 from './10364'
 import Outfit_10366 from './10366'
+import Outfit_10367 from './10367'
+import Outfit_10372 from './10372'
 import Outfit_10374 from './10374'
 import Outfit_10377 from './10377'
 import Outfit_10378 from './10378'
@@ -226,6 +228,8 @@ const OUTFIT_DATA = {
   '10362': Outfit_10362,
   '10364': Outfit_10364,
   '10366': Outfit_10366,
+  '10367': Outfit_10367,
+  '10372': Outfit_10372,
   '10374': Outfit_10374,
   '10377': Outfit_10377,
   '10378': Outfit_10378,

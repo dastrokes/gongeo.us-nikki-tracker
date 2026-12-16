@@ -85,4 +85,6 @@ export const ENTITY_SLUG_DATA = [
   [82, 'for-the-first-snow'],
   [83, 'stars-once-more'],
   [84, 'a-knock-at-her-dawn'],
+  [85, 'a-wind-from-within'],
+  [86, 'night-hidden-in-the-coffer'],
 ] as const

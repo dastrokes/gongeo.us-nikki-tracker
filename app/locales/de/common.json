@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "Event",
-      "quest": "Auftrag",
-      "merchant": "Klamottenladen",
-      "miracrown": "Mira-Krone",
       "miracle": "Wunder-Outfits",
-      "home": "Zuhause",
-      "cadenceborn": "Geschenk des Kadenzgeborenen",
-      "course": "Kurse",
-      "journey": "Mira-Reise",
       "limited": "Limitierte Banner",
       "pear": "Birnen-Buddy – Premium",
-      "permanent": "Permanentes Banner"
+      "management": "Management"
     },
-    "view_larger_image": "Größeres Bild anzeigen"
+    "view_larger_image": "Größeres Bild anzeigen",
+    "source_detail": {
+      "level": "St. {level}",
+      "topup_points": "{points} Aufladepunkte",
+      "quest_main": "Hauptaufgabe",
+      "quest_world": "Weltaufgabe",
+      "quest_random": "Zufallsaufgabe",
+      "quest_exclusive": "Exklusive Aufgabe",
+      "building_gift": "Gebäudegeschenk",
+      "baby_titan": "Behemoth-Welpe",
+      "affinity_level": "Affinität St. {level}",
+      "evolution_of": "Evolution von",
+      "anomaly": "Anomalie beseitigt",
+      "crystal": "Kristalle des Segens",
+      "topup_full_outfit": "Komplettes Outfit: {points} Aufladepunkte",
+      "topup_with_outfit": "{points} Aufladepunkte · komplettes Outfit {outfit}",
+      "momo_fishing": "Momo-Angeln",
+      "defeat": "{monster} besiegen"
+    },
+    "source_sub": {
+      "topup": "Kumulative Käufe",
+      "packs": "Bezahlpakete",
+      "reputation": "Regionaler Ruf",
+      "minigames": "Minispiele",
+      "anomaly": "Anomalien",
+      "buildings": "Itzaland-Gebäude"
+    },
+    "chest_location": "Truhenstandort"
   },
   "search_page": {
     "title": "Wunder-Suche",

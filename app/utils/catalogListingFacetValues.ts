@@ -64,9 +64,7 @@ export const hasCatalogSourceFacetValue = (
       return isListingMissingFilterValue(value) ? !group : group === value
     }
 
-    const group = resolveObtainGroupKeyFromIds(
-      obtainType === null || obtainType === undefined ? [] : [obtainType]
-    )
+    const group = resolveItemObtainGroupKey(entry.id, obtainType)
     return isListingMissingFilterValue(value) ? !group : group === value
   })
 

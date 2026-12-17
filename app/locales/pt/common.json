@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "Evento",
-      "quest": "Missão",
-      "merchant": "Loja de Roupas",
-      "miracrown": "Coroa Milágria",
       "miracle": "Looks Milagrosos",
-      "home": "Lar",
-      "cadenceborn": "Presente de Dragobardo",
-      "course": "Cursos",
-      "journey": "Jornada Milágria",
       "limited": "Banners Limitados",
       "pear": "Item Premium da Loja da Pera-miga",
-      "permanent": "Banner Permanente"
+      "management": "Gestão"
     },
-    "view_larger_image": "Ver imagem maior"
+    "view_larger_image": "Ver imagem maior",
+    "source_detail": {
+      "level": "Nv. {level}",
+      "topup_points": "{points} pontos de recarga",
+      "quest_main": "Missão Principal",
+      "quest_world": "Missão de Mundo",
+      "quest_random": "Missão Aleatória",
+      "quest_exclusive": "Missão Exclusiva",
+      "building_gift": "Presente do edifício",
+      "baby_titan": "Filhote de Behemoth",
+      "affinity_level": "Afinidade nv. {level}",
+      "evolution_of": "Evolução de",
+      "anomaly": "Anomalia resolvida",
+      "crystal": "Cristais da Bênção",
+      "topup_full_outfit": "Look completo: {points} pontos de recarga",
+      "topup_with_outfit": "{points} pontos de recarga · look completo {outfit}",
+      "momo_fishing": "Pescaria do Momo",
+      "defeat": "Derrote {monster}"
+    },
+    "source_sub": {
+      "topup": "Recarga cumulativa",
+      "packs": "Pacotes pagos",
+      "reputation": "Reputação regional",
+      "minigames": "Minijogos",
+      "anomaly": "Anomalias",
+      "buildings": "Edifícios de Itzaland"
+    },
+    "chest_location": "Local do baú"
   },
   "search_page": {
     "title": "Pesquisa de caprichos",

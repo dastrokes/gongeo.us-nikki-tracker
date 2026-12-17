@@ -1,4 +1,5 @@
-export type PropSource = 'event' | 'home' | 'resonance' | 'starlit' | 'store'
+export type PropSource =
+  'event' | 'home' | 'resonance' | 'starlit' | 'store' | 'treasured'
 
 export interface PropCatalogEntry {
   id: number

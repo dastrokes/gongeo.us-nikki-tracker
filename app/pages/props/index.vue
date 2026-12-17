@@ -89,9 +89,10 @@
           :placeholder="t('compendium.filter_version')"
         />
 
-        <n-select
-          v-model:value="sourceFilter"
-          :options="sourceOptions"
+        <n-tree-select
+          v-model:value="sourceTreeFilter"
+          :options="sourceTreeOptions"
+          :render-label="renderListingSourceTreeLabel"
           size="small"
           class="min-w-0 sm:col-span-2"
           clearable
@@ -252,7 +253,7 @@
     DotCircle,
   } from '@vicons/fa'
   import { NIcon } from 'naive-ui'
-  import type { SelectOption } from 'naive-ui'
+  import type { SelectOption, TreeSelectOption } from 'naive-ui'
 
   definePageMeta({ key: 'props-listing' })
 
@@ -346,6 +347,29 @@
   const searchQuery = ref(resolveStringQuery(route.query.search))
   const versionFilter = ref<string | null>(resolveRouteVersionFilter())
   const sourceFilter = ref<string | null>(resolveRouteSourceFilter())
+  const resolveRouteSourceDetailFilter = (source: string | null) =>
+    resolveSourceDetailFilterValue(
+      route.query.sourceDetail?.toString() ?? null,
+      source,
+      'prop'
+    )
+  const { ready: sourceGroupsReady } = useSourceGroupCatalog()
+  const sourceDetailFilter = ref<string | null>(
+    resolveRouteSourceDetailFilter(sourceFilter.value)
+  )
+  const sourceTreeFilter = computed({
+    get: () =>
+      getSourceTreeFilterValue(
+        sourceFilter.value,
+        sourceDetailFilter.value,
+        'prop'
+      ),
+    set: (value: string | null) => {
+      const next = parseSourceTreeFilterValue(value, 'prop')
+      sourceFilter.value = resolveSourceQuery(next.source)
+      sourceDetailFilter.value = next.sourceDetail
+    },
+  })
   const qualityFilter = ref<number | null>(resolveRouteQualityFilter())
   const ownershipFilter = ref<OwnershipFilter>(
     resolveEnumQuery(
@@ -463,6 +487,22 @@
       return false
     }
     if (
+      omittedFilter !== 'source' &&
+      sourceDetailFilter.value !== null &&
+      // Reading the flag keeps this reactive to the sub-category file loading.
+      (!sourceGroupsReady.value ||
+        !matchesSourceDetailFilter(
+          entry,
+          {
+            source: sourceFilter.value,
+            sourceDetail: sourceDetailFilter.value,
+          },
+          'prop'
+        ))
+    ) {
+      return false
+    }
+    if (
       omittedFilter !== 'ownership' &&
       ownershipFilter.value === 'owned' &&
       !isPropOwned(entry.id)
@@ -543,9 +583,12 @@
       label
     )
   }
-  const sourceOptions = computed(() => {
+  const sourceTreeOptions = computed<TreeSelectOption[]>(() => {
+    const sourceEntries = getPropFacetEntries('source')
     const availableSources = new Set(
-      getPropFacetEntries('source').flatMap((entry) => entry.sources ?? [])
+      sourceEntries
+        .flatMap((entry) => entry.sources ?? [])
+        .map((source) => resolveObtainGroupKeyFromPropSource(source))
     )
     const options = PROP_SOURCES.map((source) => {
       const labelKey = resolvePropSourceLabelKey(source)
@@ -554,7 +597,6 @@
       return {
         label: labelKey && translated !== labelKey ? translated : value,
         value,
-        class: listingFacetOptionClass(availableSources.has(source)),
       }
     })
 
@@ -563,9 +605,30 @@
         label: t('compendium.missing_value'),
         value: LISTING_MISSING_FILTER_VALUE,
       })
+      availableSources.add(LISTING_MISSING_FILTER_VALUE)
     }
 
-    return options
+    const availableDetails = sourceGroupsReady.value
+      ? new Set(
+          getSourceDetails('prop')
+            .filter((detail) =>
+              sourceEntries.some((entry) =>
+                matchesSourceDetailFilter(
+                  entry,
+                  { source: detail.source, sourceDetail: detail.key },
+                  'prop'
+                )
+              )
+            )
+            .map((detail) => `${detail.source}:${detail.key}`)
+        )
+      : null
+
+    return decorateListingSourceTreeOptions(
+      createSourceTreeFilterOptions(options, t, 'prop'),
+      availableSources,
+      availableDetails
+    )
   })
   const filteredEntries = computed(() =>
     entries.value.filter((entry) => matchesPropEntry(entry))
@@ -587,6 +650,7 @@
       qualityFilter.value !== null ||
       versionFilter.value !== null ||
       sourceFilter.value !== null ||
+      sourceDetailFilter.value !== null ||
       ownershipFilter.value !== 'all'
   )
   const TIER_ENTRY_LIMIT = 200
@@ -604,6 +668,8 @@
       quality: qualityFilter.value,
       version: versionFilter.value,
       source: sourceFilter.value,
+      sourceDetail: sourceDetailFilter.value,
+      sourceGroups: sourceGroupsReady.value,
       wardrobe: ownershipFilter.value,
       page: currentPage.value,
     })
@@ -642,6 +708,7 @@
     qualityFilter.value = null
     versionFilter.value = null
     sourceFilter.value = null
+    sourceDetailFilter.value = null
     ownershipFilter.value = 'all'
   }
   const toggleEditMode = () => {
@@ -718,6 +785,9 @@
     ...(qualityFilter.value !== null && { quality: qualityFilter.value }),
     ...(versionFilter.value && { version: versionFilter.value }),
     ...(sourceFilter.value && { source: sourceFilter.value }),
+    ...(sourceDetailFilter.value && {
+      sourceDetail: sourceDetailFilter.value,
+    }),
   })
   const goToTierlist = () => {
     if (isTierlistDisabled.value) return
@@ -756,6 +826,9 @@
         versionFilter.value && { version: versionFilter.value }),
       ...(primaryFilter !== 'source' &&
         sourceFilter.value && { source: sourceFilter.value }),
+      ...(sourceDetailFilter.value && {
+        sourceDetail: sourceDetailFilter.value,
+      }),
       ...(ownershipFilter.value !== 'all' && {
         wardrobe: ownershipFilter.value,
       }),
@@ -783,6 +856,10 @@
     if (qualityFilter.value !== nextQuality) qualityFilter.value = nextQuality
     if (versionFilter.value !== nextVersion) versionFilter.value = nextVersion
     if (sourceFilter.value !== nextSource) sourceFilter.value = nextSource
+    const nextSourceDetail = resolveRouteSourceDetailFilter(nextSource)
+    if (sourceDetailFilter.value !== nextSourceDetail) {
+      sourceDetailFilter.value = nextSourceDetail
+    }
     if (ownershipFilter.value !== nextOwnership) {
       ownershipFilter.value = nextOwnership
     }
@@ -797,7 +874,14 @@
   }
 
   watch(
-    [searchQuery, qualityFilter, versionFilter, sourceFilter, ownershipFilter],
+    [
+      searchQuery,
+      qualityFilter,
+      versionFilter,
+      sourceFilter,
+      sourceDetailFilter,
+      ownershipFilter,
+    ],
     () => {
       if (applyingRouteQuery) return
       currentPage.value = 1

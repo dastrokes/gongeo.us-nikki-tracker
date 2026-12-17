@@ -88,9 +88,10 @@
           :placeholder="t('compendium.filter_version')"
         />
 
-        <n-select
-          v-model:value="obtainFilter"
-          :options="obtainOptions"
+        <n-tree-select
+          v-model:value="sourceTreeFilter"
+          :options="sourceTreeOptions"
+          :render-label="renderListingSourceTreeLabel"
           size="small"
           class="min-w-0 sm:col-span-2"
           clearable
@@ -245,7 +246,7 @@
     DotCircle,
   } from '@vicons/fa'
   import { NIcon } from 'naive-ui'
-  import type { SelectOption } from 'naive-ui'
+  import type { SelectOption, TreeSelectOption } from 'naive-ui'
 
   definePageMeta({
     key: 'momo-listing',
@@ -340,6 +341,7 @@
   }
 
   const momoApplicableSources = shallowRef<Set<string> | null>(null)
+  const momoApplicableSourceDetails = shallowRef<Set<string> | null>(null)
   const allObtainOptions = computed(() => [
     ...createMomoSourceFilterOptions(t),
     ...(SHOW_LISTING_MISSING_FILTER_OPTIONS
@@ -351,11 +353,11 @@
         ]
       : []),
   ])
-  const obtainOptions = computed(() =>
-    decorateListingFacetOptions(
-      allObtainOptions.value,
-      (value) =>
-        !momoApplicableSources.value || momoApplicableSources.value.has(value)
+  const sourceTreeOptions = computed<TreeSelectOption[]>(() =>
+    decorateListingSourceTreeOptions(
+      createSourceTreeFilterOptions(allObtainOptions.value, t, 'momo'),
+      momoApplicableSources.value,
+      momoApplicableSourceDetails.value
     )
   )
   const availableObtainValues = computed(() =>
@@ -378,6 +380,12 @@
     resolveObtain(
       (route.query.source ?? route.query.obtain)?.toString() ?? null
     )
+  const resolveRouteSourceDetailFilter = (source: string | null) =>
+    resolveSourceDetailFilterValue(
+      route.query.sourceDetail?.toString() ?? null,
+      source,
+      'momo'
+    )
   const resolveRouteQualityFilter = () => parseQuality(route.query.quality)
 
   const currentPage = ref(parsePage(route.query.page))
@@ -395,6 +403,23 @@
   const qualityFilter = ref<number | null>(resolveRouteQualityFilter())
   const versionFilter = ref<string | null>(resolveRouteVersionFilter())
   const obtainFilter = ref<string | null>(resolveRouteSourceFilter())
+  const { ready: sourceGroupsReady } = useSourceGroupCatalog()
+  const sourceDetailFilter = ref<string | null>(
+    resolveRouteSourceDetailFilter(obtainFilter.value)
+  )
+  const sourceTreeFilter = computed({
+    get: () =>
+      getSourceTreeFilterValue(
+        obtainFilter.value,
+        sourceDetailFilter.value,
+        'momo'
+      ),
+    set: (value: string | null) => {
+      const next = parseSourceTreeFilterValue(value, 'momo')
+      obtainFilter.value = resolveObtain(next.source)
+      sourceDetailFilter.value = next.sourceDetail
+    },
+  })
   const wardrobeFilter = ref<MomoWardrobeFilter>(
     resolveWardrobeFilter(route.query.wardrobe?.toString() ?? null)
   )
@@ -476,6 +501,7 @@
       qualityFilter.value !== null ||
       versionFilter.value !== null ||
       obtainFilter.value !== null ||
+      sourceDetailFilter.value !== null ||
       wardrobeFilter.value !== 'all'
   )
 
@@ -483,7 +509,9 @@
     () =>
       `momo-${locale.value}-${searchQuery.value.trim()}-${qualityFilter.value ?? 'all'}-${
         versionFilter.value ?? 'all'
-      }-${obtainFilter.value ?? 'all'}-${wardrobeFilter.value}-${
+      }-${obtainFilter.value ?? 'all'}-${sourceDetailFilter.value ?? 'all'}-${
+        sourceGroupsReady.value
+      }-${wardrobeFilter.value}-${
         activeRegionScope.value
       }-${getListingWardrobeCacheKey(
         wardrobeFilter.value,
@@ -506,6 +534,7 @@
         quality: qualityFilter.value,
         version: versionFilter.value,
         source: obtainFilter.value,
+        sourceDetail: sourceDetailFilter.value,
       },
       page: currentPage.value,
       pageSize: pageSize.value,
@@ -529,6 +558,8 @@
       quality: qualityFilter.value,
       version: versionFilter.value,
       source: obtainFilter.value,
+      sourceDetail: sourceDetailFilter.value,
+      sourceGroups: sourceGroupsReady.value,
       wardrobe: wardrobeFilter.value,
       wardrobeReady: wardrobeInitialized.value,
       wardrobeVersion: wardrobeMutationVersion.value,
@@ -545,6 +576,7 @@
           quality: qualityFilter.value,
           version: versionFilter.value,
           source: obtainFilter.value,
+          sourceDetail: sourceDetailFilter.value,
         },
         page: 1,
         pageSize: Number.MAX_SAFE_INTEGER,
@@ -552,7 +584,13 @@
         regionScope: activeRegionScope.value,
         wardrobe: { ownedMomoIds: ownedMomoIds.value },
       }),
-      filterKeys: ['quality', 'version', 'source', 'ownershipMode'],
+      filterKeys: [
+        'quality',
+        'version',
+        'source',
+        'sourceDetail',
+        'ownershipMode',
+      ],
     })
 
   const getMomoFacetEntries = (filter: string) =>
@@ -560,8 +598,24 @@
   watchEffect(() => {
     if (!momoFacetsReady.value) {
       momoApplicableSources.value = null
+      momoApplicableSourceDetails.value = null
       return
     }
+
+    const detailEntries = getMomoFacetEntries('sourceDetail')
+    momoApplicableSourceDetails.value = new Set(
+      getSourceDetails('momo')
+        .filter((detail) =>
+          detailEntries.some((entry) =>
+            matchesSourceDetailFilter(
+              entry,
+              { source: detail.source, sourceDetail: detail.key },
+              'momo'
+            )
+          )
+        )
+        .map((detail) => `${detail.source}:${detail.key}`)
+    )
 
     const entries = getMomoFacetEntries('source')
     momoApplicableSources.value = new Set(
@@ -628,6 +682,7 @@
       quality: qualityFilter.value,
       version: versionFilter.value,
       obtain: obtainFilter.value,
+      sourceDetail: sourceDetailFilter.value,
       wardrobe: wardrobeFilter.value,
     })
   )
@@ -694,6 +749,9 @@
       versionFilter.value && { version: versionFilter.value }),
     ...(primaryFilter !== 'source' &&
       obtainFilter.value && { source: obtainFilter.value }),
+    ...(sourceDetailFilter.value && {
+      sourceDetail: sourceDetailFilter.value,
+    }),
     ...(wardrobeFilter.value !== 'all' && { wardrobe: wardrobeFilter.value }),
     ...(includePage && currentPage.value > 1 && { page: currentPage.value }),
   })
@@ -702,6 +760,9 @@
     ...(qualityFilter.value !== null && { quality: qualityFilter.value }),
     ...(versionFilter.value && { version: versionFilter.value }),
     ...(obtainFilter.value && { source: obtainFilter.value }),
+    ...(sourceDetailFilter.value && {
+      sourceDetail: sourceDetailFilter.value,
+    }),
   })
 
   const buildListingLocation = () => {
@@ -922,6 +983,14 @@
   })
   watch(obtainFilter, () => {
     currentPage.value = 1
+    sourceDetailFilter.value = resolveSourceDetailFilterValue(
+      sourceDetailFilter.value,
+      obtainFilter.value,
+      'momo'
+    )
+  })
+  watch(sourceDetailFilter, () => {
+    currentPage.value = 1
   })
   watch(wardrobeFilter, () => {
     currentPage.value = 1
@@ -957,11 +1026,20 @@
     }
   })
   watch(
-    [routeSourceFilter, () => route.query.source, () => route.query.obtain],
+    [
+      routeSourceFilter,
+      () => route.query.source,
+      () => route.query.obtain,
+      () => route.query.sourceDetail,
+    ],
     () => {
       const nextSource = resolveRouteSourceFilter()
       if (nextSource !== obtainFilter.value) {
         obtainFilter.value = nextSource
+      }
+      const nextSourceDetail = resolveRouteSourceDetailFilter(nextSource)
+      if (nextSourceDetail !== sourceDetailFilter.value) {
+        sourceDetailFilter.value = nextSourceDetail
       }
     }
   )
@@ -982,6 +1060,7 @@
       qualityFilter,
       versionFilter,
       obtainFilter,
+      sourceDetailFilter,
       wardrobeFilter,
       currentPage,
     ],
@@ -999,6 +1078,7 @@
     qualityFilter.value = null
     versionFilter.value = null
     obtainFilter.value = null
+    sourceDetailFilter.value = null
     wardrobeFilter.value = 'all'
     currentPage.value = 1
   }

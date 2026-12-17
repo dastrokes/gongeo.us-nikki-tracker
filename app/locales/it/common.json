@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "Evento",
-      "quest": "Missione",
-      "merchant": "Negozio di vestiti",
-      "miracrown": "Miracorona",
       "miracle": "Completi Mirabilia",
-      "home": "Casa",
-      "cadenceborn": "Dono del Cantore Celeste",
-      "course": "Corsi",
-      "journey": "Miraviaggio",
       "limited": "Banner limitati",
       "pear": "Oggetto premium del Negozio Pa-Pero",
-      "permanent": "Banner permanente"
+      "management": "Gestione"
     },
-    "view_larger_image": "Visualizza immagine più grande"
+    "view_larger_image": "Visualizza immagine più grande",
+    "source_detail": {
+      "level": "Liv. {level}",
+      "topup_points": "{points} punti ricarica",
+      "quest_main": "Missione principale",
+      "quest_world": "Missione nel mondo",
+      "quest_random": "Missione casuale",
+      "quest_exclusive": "Missione esclusiva",
+      "building_gift": "Regalo dell'edificio",
+      "baby_titan": "Cucciolo di Behemoth",
+      "affinity_level": "Affinità liv. {level}",
+      "evolution_of": "Evoluzione di",
+      "anomaly": "Anomalia risolta",
+      "crystal": "Cristalli della Benedizione",
+      "topup_full_outfit": "Completo intero: {points} punti ricarica",
+      "topup_with_outfit": "{points} punti ricarica · completo intero {outfit}",
+      "momo_fishing": "Pesca di Momo",
+      "defeat": "Sconfiggi {monster}"
+    },
+    "source_sub": {
+      "topup": "Ricarica cumulativa",
+      "packs": "Pacchetti a pagamento",
+      "reputation": "Reputazione regionale",
+      "minigames": "Minigiochi",
+      "anomaly": "Anomalie",
+      "buildings": "Edifici di Itzaland"
+    },
+    "chest_location": "Posizione dello scrigno"
   },
   "search_page": {
     "title": "Ricerca dei capricci",

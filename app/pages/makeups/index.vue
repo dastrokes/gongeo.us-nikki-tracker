@@ -383,6 +383,7 @@
     getLocaleMessageNumericIds(messages.value, 'obtain')
   )
   const makeupApplicableSources = shallowRef<Set<string> | null>(null)
+  const makeupApplicableSourceDetails = shallowRef<Set<string> | null>(null)
   const allObtainOptions = computed(() => [
     ...createObtainFilterOptions(availableObtains.value, t, {
       includeGroup: isObtainGroupVisibleInMakeups,
@@ -401,7 +402,7 @@
     decorateListingSourceTreeOptions(
       createSourceTreeFilterOptions(allObtainOptions.value, t, 'makeup'),
       makeupApplicableSources.value,
-      null
+      makeupApplicableSourceDetails.value
     )
   )
   const availableObtainValues = computed(() =>
@@ -497,6 +498,7 @@
   const versionFilter = ref<string | null>(resolveRouteVersionFilter())
   const styleFilter = ref<string | null>(resolveRouteStyleFilter())
   const obtainFilter = ref<string | null>(resolveRouteSourceFilter())
+  const { ready: sourceGroupsReady } = useSourceGroupCatalog()
   const sourceDetailFilter = ref<string | null>(
     resolveRouteSourceDetailFilter(obtainFilter.value)
   )
@@ -623,7 +625,7 @@
         styleFilter.value ?? 'all'
       }-${versionFilter.value ?? 'all'}-${obtainFilter.value ?? 'all'}-${
         sourceDetailFilter.value ?? 'all'
-      }-${
+      }-${sourceGroupsReady.value}-${
         makeupKindFilter.value
       }-${variationFilter.value}-${wardrobeFilter.value}-${activeRegionScope.value}-${getListingWardrobeCacheKey(
         wardrobeFilter.value,
@@ -676,6 +678,7 @@
       wardrobeReady: wardrobeInitialized.value,
       wardrobeVersion: wardrobeMutationVersion.value,
       region: activeRegionScope.value,
+      sourceGroups: sourceGroupsReady.value,
     })
   )
   const { entriesByFilter: makeupFacetEntries, ready: makeupFacetsReady } =
@@ -699,6 +702,7 @@
         'version',
         'style',
         'source',
+        'sourceDetail',
         'kind',
         'variations',
         'ownershipMode',
@@ -710,8 +714,24 @@
   watchEffect(() => {
     if (!makeupFacetsReady.value) {
       makeupApplicableSources.value = null
+      makeupApplicableSourceDetails.value = null
       return
     }
+
+    const detailEntries = getMakeupFacetEntries('sourceDetail')
+    makeupApplicableSourceDetails.value = new Set(
+      getSourceDetails('makeup')
+        .filter((detail) =>
+          detailEntries.some((entry) =>
+            matchesSourceDetailFilter(
+              entry,
+              { source: detail.source, sourceDetail: detail.key },
+              'makeup'
+            )
+          )
+        )
+        .map((detail) => `${detail.source}:${detail.key}`)
+    )
 
     const candidates = allObtainOptions.value.map(
       (option) => option.value as string

@@ -11,7 +11,12 @@ export type CatalogIndexPartKey =
   | 'momoOutfits'
 
 export type CatalogIndexFileKey =
-  CatalogIndexPartKey | 'palettes' | 'sketches' | 'shops'
+  | CatalogIndexPartKey
+  | 'palettes'
+  | 'sketches'
+  | 'shops'
+  | 'sources'
+  | 'sourceGroups'
 
 export type ItemDyeUnlockGroups = [
   number[],

@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "이벤트",
-      "quest": "퀘스트",
-      "merchant": "상점",
-      "miracrown": "기적의 왕관",
       "miracle": "기적 세트",
-      "home": "홈",
-      "cadenceborn": "바드 블루 드래곤의 선물",
-      "course": "과제",
-      "journey": "기적의 여행",
       "limited": "제한된 배너",
       "pear": "큐티 페어 상점 우수 제품",
-      "permanent": "영구 배너"
+      "management": "경영"
     },
-    "view_larger_image": "큰 이미지 보기"
+    "view_larger_image": "큰 이미지 보기",
+    "source_detail": {
+      "level": "Lv.{level}",
+      "topup_points": "충전 {points}포인트",
+      "quest_main": "메인 임무",
+      "quest_world": "일화 임무",
+      "quest_random": "견문 임무",
+      "quest_exclusive": "풍물 임무",
+      "building_gift": "건물 선물",
+      "baby_titan": "어린 맹수",
+      "affinity_level": "호감도 Lv.{level}",
+      "evolution_of": "진화 원본:",
+      "anomaly": "이상 현상 해결",
+      "crystal": "기도의 눈물 결정",
+      "topup_full_outfit": "세트: 충전 {points}포인트",
+      "topup_with_outfit": "충전 {points}포인트 · 세트 {outfit}포인트",
+      "momo_fishing": "모모 낚시",
+      "defeat": "{monster} 처치"
+    },
+    "source_sub": {
+      "topup": "누적 충전",
+      "packs": "유료 패키지",
+      "reputation": "지역 평판",
+      "minigames": "미니 게임",
+      "anomaly": "이상 현상",
+      "buildings": "이잔 건축물"
+    },
+    "chest_location": "상자 위치"
   },
   "search_page": {
     "title": "상상 검색",

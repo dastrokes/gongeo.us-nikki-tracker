@@ -4,6 +4,7 @@ export const PROP_SOURCES = [
   'store',
   'event',
   'home',
+  'treasured',
 ] as const satisfies readonly PropSource[]
 
 const PROP_SOURCE_GROUP_KEYS: Record<PropSource, string> = {
@@ -12,6 +13,7 @@ const PROP_SOURCE_GROUP_KEYS: Record<PropSource, string> = {
   resonance: 'limited',
   starlit: 'starlit',
   store: 'pear',
+  treasured: 'treasured',
 }
 
 const PROP_SOURCE_BY_GROUP_KEY = new Map(

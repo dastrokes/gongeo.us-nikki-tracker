@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "イベント",
-      "quest": "クエスト",
-      "merchant": "ブティック",
-      "miracrown": "クラウン",
       "miracle": "ミラクル",
-      "home": "ホーム",
-      "cadenceborn": "吟遊青竜のプレゼント",
-      "course": "ステップアップ課題",
-      "journey": "ミラクルツアー",
       "limited": "限定バナー",
       "pear": "ビアリーモール特選品",
-      "permanent": "常設バナー"
+      "management": "経営"
     },
-    "view_larger_image": "大きな画像を表示"
+    "view_larger_image": "大きな画像を表示",
+    "source_detail": {
+      "level": "Lv.{level}",
+      "topup_points": "チャージ {points} pt",
+      "quest_main": "メインクエスト",
+      "quest_world": "逸話クエスト",
+      "quest_random": "見聞クエスト",
+      "quest_exclusive": "風物クエスト",
+      "building_gift": "建物のプレゼント",
+      "baby_titan": "小獣",
+      "affinity_level": "好感度Lv.{level}",
+      "evolution_of": "進化元：",
+      "anomaly": "異界の調査完了",
+      "crystal": "祈りのティアクリスタル",
+      "topup_full_outfit": "全身：チャージ {points} pt",
+      "topup_with_outfit": "チャージ {points} pt · 全身 {outfit} pt",
+      "momo_fishing": "モモの釣り",
+      "defeat": "{monster}を撃破"
+    },
+    "source_sub": {
+      "topup": "累計チャージ",
+      "packs": "有料パック",
+      "reputation": "地域の名声",
+      "minigames": "ミニゲーム",
+      "anomaly": "異界",
+      "buildings": "イザンの建物"
+    },
+    "chest_location": "宝箱の場所"
   },
   "search_page": {
     "title": "奇想検索",

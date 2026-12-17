@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "Evento",
-      "quest": "Misión",
-      "merchant": "Boutique",
-      "miracrown": "Maravicorona",
       "miracle": "Atuendos Milagrosos",
-      "home": "Hogar",
-      "cadenceborn": "Regalo del Dragocadencioso",
-      "course": "Cursos",
-      "journey": "Maraviviaje",
       "limited": "Banners limitados",
       "pear": "Objeto premium de la tienda de Amipera",
-      "permanent": "Banner permanente"
+      "management": "Gestión"
     },
-    "view_larger_image": "Ver imagen más grande"
+    "view_larger_image": "Ver imagen más grande",
+    "source_detail": {
+      "level": "Niv. {level}",
+      "topup_points": "{points} puntos de recarga",
+      "quest_main": "Misión principal",
+      "quest_world": "Misión de mundo",
+      "quest_random": "Misión aleatoria",
+      "quest_exclusive": "Misión exclusiva",
+      "building_gift": "Obsequio del edificio",
+      "baby_titan": "Pequeño Coloso",
+      "affinity_level": "Afinidad niv. {level}",
+      "evolution_of": "Evolución de",
+      "anomaly": "Anomalía resuelta",
+      "crystal": "Cristales de la bendición",
+      "topup_full_outfit": "Atuendo completo: {points} puntos de recarga",
+      "topup_with_outfit": "{points} puntos de recarga · atuendo completo {outfit}",
+      "momo_fishing": "Pesca de Momo",
+      "defeat": "Derrota a {monster}"
+    },
+    "source_sub": {
+      "topup": "Recargas acumuladas",
+      "packs": "Paquetes de pago",
+      "reputation": "Reputación regional",
+      "minigames": "Minijuegos",
+      "anomaly": "Anomalías",
+      "buildings": "Edificios de Itzalanda"
+    },
+    "chest_location": "Ubicación del cofre"
   },
   "search_page": {
     "title": "Búsqueda de caprichos",

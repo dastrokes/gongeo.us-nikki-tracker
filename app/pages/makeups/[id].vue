@@ -243,11 +243,7 @@
                     </n-tag>
                   </NuxtLinkLocale>
                   <NuxtLinkLocale
-                    v-if="
-                      makeupObtainLabel &&
-                      makeupObtainType != null &&
-                      !makeupShops.length
-                    "
+                    v-if="makeupObtainLabel && makeupObtainType != null"
                     :to="makeupSourceListLocation"
                     class="transition-opacity hover:opacity-80"
                   >
@@ -261,12 +257,26 @@
                       {{ makeupObtainLabel }}
                     </n-tag>
                   </NuxtLinkLocale>
-                  <div
+                  <template
                     v-for="shop in makeupShops"
                     :key="shop.id"
-                    class="flex items-center gap-1"
                   >
+                    <MapLinkTag
+                      v-for="link in shop.mapLinks"
+                      :key="link.key"
+                      :href="link.href"
+                      :label="shop.label"
+                      :tooltip="t('common.sources.pearpal_website')"
+                      @click="
+                        handlePearpalMapClick(
+                          $event,
+                          link.location,
+                          PEARPAL_CLOTHING_STORE_CATALOG_ID
+                        )
+                      "
+                    />
                     <n-tag
+                      v-if="!shop.mapLinks.length"
                       type="default"
                       :bordered="false"
                       round
@@ -279,37 +289,8 @@
                       </template>
                       {{ shop.label }}
                     </n-tag>
-                    <n-tooltip
-                      v-for="link in shop.mapLinks"
-                      :key="link.key"
-                      trigger="hover"
-                    >
-                      <template #trigger>
-                        <a
-                          :href="link.href"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          :aria-label="t('common.sources.pearpal_website')"
-                          class="inline-flex size-6 shrink-0 items-center justify-center self-center rounded-full opacity-70 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
-                          @click="
-                            handlePearpalMapClick(
-                              $event,
-                              link.location,
-                              PEARPAL_CLOTHING_STORE_CATALOG_ID
-                            )
-                          "
-                        >
-                          <n-icon
-                            :size="15"
-                            class="block leading-none"
-                          >
-                            <MapMarkedAlt />
-                          </n-icon>
-                        </a>
-                      </template>
-                      {{ t('common.sources.pearpal_website') }}
-                    </n-tooltip>
-                  </div>
+                  </template>
+                  <SourceDetailTags :lines="makeupSourceLines" />
                 </div>
 
                 <div
@@ -566,7 +547,7 @@
 </template>
 
 <script setup lang="ts">
-  import { Images, MapMarkedAlt, Store } from '@vicons/fa'
+  import { Images, Store } from '@vicons/fa'
 
   definePageMeta({ key: (route) => `makeup-detail-${route.params.id}` })
 
@@ -598,6 +579,7 @@
   await redirectToCanonicalSlug()
   const { catalog: itemShopCatalog, load: loadItemShopCatalog } =
     useItemShopCatalog()
+  const { load: loadItemSourceCatalog, getSourceLines } = useItemSourceDetails()
   const {
     regionPromptOpen: pearpalRegionPromptOpen,
     regionOptions: pearpalRegionOptions,
@@ -610,7 +592,13 @@
     void loadItemShopCatalog().catch((error) => {
       console.warn(`Failed to load item shop catalog: ${toErrorMessage(error)}`)
     })
+    void loadItemSourceCatalog().catch((error) => {
+      console.warn(
+        `Failed to load item source catalog: ${toErrorMessage(error)}`
+      )
+    })
   }
+  const makeupSourceLines = computed(() => getSourceLines(makeupId.value))
 
   const makeupVariationIds = computed(() =>
     getCatalogGroupIds(catalogIndex.index.value, 'makeup', makeupId.value)
@@ -680,14 +668,39 @@
           query: { version: makeupVersion.value },
         }
   })
+  // The quest log tab the makeup comes from, named like the source filter.
+  const { ready: sourceGroupsReady, settled: sourceGroupsSettled } =
+    useSourceGroupCatalog()
+  const makeupSourceDetail = computed(() => {
+    if (!sourceGroupsReady.value) return null
+    const obtainType = makeupObtainType.value
+    if (obtainType === null || obtainType === undefined) return null
+    return resolveTaggedSourceDetail(
+      resolveItemObtainGroupKey(makeupId.value, obtainType),
+      makeupId.value,
+      'makeup'
+    )
+  })
   const makeupObtainLabel = computed(() => {
     const obtainType = makeupObtainType.value
     if (obtainType === null || obtainType === undefined) return null
+    // A quest tag waits for the quest tabs instead of showing the theme name
+    // first; it falls back to the theme name if they fail to load.
+    if (
+      !sourceGroupsSettled.value &&
+      isTaggedSourceGroup(resolveItemObtainGroupKey(makeupId.value, obtainType))
+    ) {
+      return null
+    }
+    if (makeupSourceDetail.value) return t(makeupSourceDetail.value.labelKey)
+    const movedKey = resolveMovedObtainGroupLabelKey(makeupId.value, obtainType)
+    if (movedKey) return t(movedKey)
     const key = `obtain.${obtainType}.name`
     const translated = t(key)
     return translated !== key ? translated : `${obtainType}`
   })
-  // Shops replace the makeup's source tag, so it is hidden when any are listed.
+  // A clothing store's name is the makeup's detailed source, shown after its
+  // source tag.
   const makeupShops = computed(() =>
     (itemShopCatalog.value?.items[String(makeupId.value)] ?? []).flatMap(
       (shopId) => {
@@ -708,8 +721,14 @@
   const makeupSourceListLocation = computed(() => {
     const obtainType = makeupObtainType.value
     if (obtainType === null || obtainType === undefined) return '/makeups'
-    const groupKey = resolveObtainGroupKey(obtainType)
+    const groupKey = resolveItemObtainGroupKey(makeupId.value, obtainType)
     const slug = resolveSeoItemSourceSlug(groupKey)
+    if (slug && makeupSourceDetail.value) {
+      return {
+        path: `/makeups/source/${slug}`,
+        query: { sourceDetail: makeupSourceDetail.value.key },
+      }
+    }
     return slug
       ? `/makeups/source/${slug}`
       : {

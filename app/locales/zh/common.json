@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "活动",
-      "quest": "任务",
-      "merchant": "服装商店",
-      "miracrown": "奇迹之冠",
       "miracle": "奇迹套装",
-      "home": "家园",
-      "cadenceborn": "唱诗蓝龙的赠礼",
-      "course": "搭配师课题",
-      "journey": "奇迹之旅",
       "limited": "限定卡池",
       "pear": "美鸭梨商城精品",
-      "permanent": "常驻卡池"
+      "management": "经营"
     },
-    "view_larger_image": "查看大图"
+    "view_larger_image": "查看大图",
+    "source_detail": {
+      "level": "{level}级",
+      "topup_points": "累充 {points} 点",
+      "quest_main": "主线任务",
+      "quest_world": "逸事任务",
+      "quest_random": "见闻任务",
+      "quest_exclusive": "风物任务",
+      "building_gift": "建筑赠礼",
+      "baby_titan": "小巨兽",
+      "affinity_level": "好感度{level}级",
+      "evolution_of": "进化自",
+      "anomaly": "异象清除",
+      "crystal": "祷祝泪晶",
+      "topup_full_outfit": "整套：累充 {points} 点",
+      "topup_with_outfit": "累充 {points} 点 · 整套 {outfit} 点",
+      "momo_fishing": "大喵钓鱼",
+      "defeat": "击败{monster}"
+    },
+    "source_sub": {
+      "topup": "累充",
+      "packs": "付费礼包",
+      "reputation": "区域声望",
+      "minigames": "小游戏",
+      "anomaly": "异象",
+      "buildings": "伊赞建筑"
+    },
+    "chest_location": "宝箱位置"
   },
   "search_page": {
     "title": "奇想搜索",

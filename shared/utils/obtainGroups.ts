@@ -9,6 +9,8 @@ export type ObtainGroupDefinition = {
   key: string
   labelKey: string
   ids: number[]
+  /** Items in this group although their compendium theme is in another. */
+  itemIds?: number[]
   outfit?: boolean
   makeup?: boolean
 }
@@ -41,6 +43,50 @@ for (const group of OBTAIN_GROUPS) {
 
 export const resolveObtainGroupKey = (id: number): string | null => {
   return GROUP_KEY_BY_ID.get(id) ?? null
+}
+
+const GROUP_KEY_BY_ITEM_ID = new Map<number, string>(
+  OBTAIN_GROUPS.flatMap((group) =>
+    (group.itemIds ?? []).map((itemId) => [itemId, group.key] as const)
+  )
+)
+
+/**
+ * The source group of an item or makeup: its own group when the generated
+ * data lists it as an exception, otherwise its compendium theme's group.
+ */
+export const resolveItemObtainGroupKey = (
+  itemId: number | null | undefined,
+  obtainType: number | null | undefined
+): string | null =>
+  (itemId == null ? undefined : GROUP_KEY_BY_ITEM_ID.get(itemId)) ??
+  (obtainType == null ? null : resolveObtainGroupKey(obtainType))
+
+/**
+ * The label of the group an item, outfit or makeup was moved to, when the
+ * generated data moves it out of its compendium theme's group. The theme's
+ * own name would point to the wrong group.
+ */
+export const resolveMovedObtainGroupLabelKey = (
+  id: number | null | undefined,
+  obtainType: number | null | undefined
+): string | null => {
+  const ownGroup = id == null ? undefined : GROUP_KEY_BY_ITEM_ID.get(id)
+  if (!ownGroup) return null
+  if (obtainType != null && resolveObtainGroupKey(obtainType) === ownGroup)
+    return null
+  return GROUP_BY_KEY.get(ownGroup)?.labelKey ?? null
+}
+
+/** Whether a listing entry belongs to the source group of the given IDs. */
+export const matchesObtainIds = (
+  entry: { id?: number; obtain_type?: number | null },
+  obtainIds: readonly number[]
+) => {
+  const ownGroup =
+    entry.id == null ? undefined : GROUP_KEY_BY_ITEM_ID.get(entry.id)
+  if (ownGroup) return ownGroup === resolveObtainGroupKeyFromIds([...obtainIds])
+  return entry.obtain_type != null && obtainIds.includes(entry.obtain_type)
 }
 
 export const resolveObtainGroupLabelKey = (

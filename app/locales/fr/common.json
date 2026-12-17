@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "Événement",
-      "quest": "Quête",
-      "merchant": "Magasin de vêtements",
-      "miracrown": "Couronne de Mira",
       "miracle": "Tenues miraculeuses",
-      "home": "Maison",
-      "cadenceborn": "Cadeau de la kadence",
-      "course": "Formations",
-      "journey": "Voyage de Mira",
       "limited": "Bannières limitées",
       "pear": "Premium de Poir'pote",
-      "permanent": "Bannière permanente"
+      "management": "Gestion"
     },
-    "view_larger_image": "Agrandir l’image"
+    "view_larger_image": "Agrandir l’image",
+    "source_detail": {
+      "level": "Niv. {level}",
+      "topup_points": "{points} points de recharge",
+      "quest_main": "Quête principale",
+      "quest_world": "Quête du monde",
+      "quest_random": "Quête aléatoire",
+      "quest_exclusive": "Quête exclusive",
+      "building_gift": "Cadeau du bâtiment",
+      "baby_titan": "Mastocéros",
+      "affinity_level": "Amitié niv. {level}",
+      "evolution_of": "Évolution de",
+      "anomaly": "Anomalie résolue",
+      "crystal": "Cristaux de bénédiction",
+      "topup_full_outfit": "Tenue complète : {points} points de recharge",
+      "topup_with_outfit": "{points} points de recharge · tenue complète {outfit}",
+      "momo_fishing": "Pêche de Momo",
+      "defeat": "Vaincre {monster}"
+    },
+    "source_sub": {
+      "topup": "Recharge cumulée",
+      "packs": "Packs payants",
+      "reputation": "Renommée régionale",
+      "minigames": "Mini-jeux",
+      "anomaly": "Anomalies",
+      "buildings": "Bâtiments d'Itzalis"
+    },
+    "chest_location": "Emplacement du coffre"
   },
   "search_page": {
     "title": "Recherche de chimères",

@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "活動",
-      "quest": "任務",
-      "merchant": "服裝商店",
-      "miracrown": "奇迹之冠",
       "miracle": "奇迹套裝",
-      "home": "家園",
-      "cadenceborn": "唱詩藍龍的贈禮",
-      "course": "搭配師課題",
-      "journey": "奇迹之旅",
       "limited": "限定卡池",
       "pear": "美鴨梨商城精品",
-      "permanent": "常駐卡池"
+      "management": "經營"
     },
-    "view_larger_image": "查看大圖"
+    "view_larger_image": "查看大圖",
+    "source_detail": {
+      "level": "{level}級",
+      "topup_points": "累儲 {points} 點",
+      "quest_main": "主線任務",
+      "quest_world": "逸事任務",
+      "quest_random": "見聞任務",
+      "quest_exclusive": "風物任務",
+      "building_gift": "建築贈禮",
+      "baby_titan": "小巨獸",
+      "affinity_level": "好感度{level}級",
+      "evolution_of": "進化自",
+      "anomaly": "異象清除",
+      "crystal": "禱祝淚晶",
+      "topup_full_outfit": "整套：累儲 {points} 點",
+      "topup_with_outfit": "累儲 {points} 點 · 整套 {outfit} 點",
+      "momo_fishing": "大喵釣魚",
+      "defeat": "擊敗{monster}"
+    },
+    "source_sub": {
+      "topup": "累儲",
+      "packs": "付費禮包",
+      "reputation": "區域聲望",
+      "minigames": "小遊戲",
+      "anomaly": "異象",
+      "buildings": "伊贊建築"
+    },
+    "chest_location": "寶箱位置"
   },
   "search_page": {
     "title": "奇想搜尋",

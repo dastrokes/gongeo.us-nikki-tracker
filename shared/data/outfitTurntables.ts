@@ -105,6 +105,8 @@ const OUTFIT_TURNTABLE_IDS: ReadonlySet<string> = new Set([
   '10360',
   '10361',
   '10362',
+  '10367',
+  '10372',
   '10374',
   '10377',
   '10378',

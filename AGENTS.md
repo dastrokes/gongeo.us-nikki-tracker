@@ -6,7 +6,6 @@ Agent-facing entry point for `gongeo.us-nikki-tracker`. Keep this file limited t
 
 - Human intent and repo-local files are the source of truth. Inspect the relevant implementation before changing behavior.
 - Keep diffs focused. Do not bundle unrelated cleanup with requested work.
-- Prefix shell commands with `rtk`; wrap PowerShell cmdlets as `rtk powershell -Command ...`.
 - Use npm for dependency installation and package scripts. Do not use pnpm.
 - Use MCP tools only when the user explicitly requests them.
 - Keep secrets, keys, and tokens in runtime configuration or environment variables.

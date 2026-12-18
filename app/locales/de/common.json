@@ -167,7 +167,7 @@
       "tierlist": "Erstelle und teile eine Infinity Nikki Rangliste für Banner, Outfits und Stücke mit Drag-and-Drop Bewertung, Filtern und einfachem Bildexport.",
       "creation_hub": "Erstelle stilvolle Infinity Nikki Outfit-Karten und persönliche Banner-Ranglisten mit responsiven Werkzeugen und Bildexport.",
       "outfits": "Durchstöbere alle Infinity Nikki Outfits mit Filtern nach Qualität, Evolution, Verschönerung, Stil-Tags und Statuswerten. Schau dir die kompletten Outfit-Komponenten an und entdecke jedes Outfit.",
-      "makeups": "Durchstöbere alle Infinity Nikki Make-ups, einschließlich voller Make-ups und einzelner Make-up-Stücke, mit Filtern nach Slot, Qualität, Stil, Version und Herkunft.",
+      "makeups": "Durchstöbere alle Infinity Nikki Make-ups, einschließlich kompletter Make-ups und einzelner Make-up-Stücke, mit Filtern nach Slot, Qualität, Stil, Version und Herkunft.",
       "outfit_detail": "Schau dir detaillierte Informationen über das Outfit {name} an, einschließlich Qualität, Stücken, Evolution und Verschönerung, Make-ups, Statuswerten und verwandten Resonanz-Bannern.",
       "items": "Durchstöbere alle Infinity Nikki Stücke mit Filtern nach Slot, Qualität, Status-Boni und verwandten Outfits oder Bannern. Finde, vergleiche und verfolge jedes Stück ganz leicht.",
       "props": "Durchstöbere und verfolge Dekorationen in Infinity Nikki mit Filtern nach Qualität, Version und Herkunft sowie Artwork und Varianten.",
@@ -1204,7 +1204,7 @@
       "individual": "Einzelstücke"
     },
     "makeup_kind_filter": {
-      "full": "Make-up-Sets",
+      "full": "Komplette Make-up-Sets",
       "individual": "Einzelstücke"
     },
     "variation_filter": {
@@ -1291,7 +1291,7 @@
       "anomaly": "Anomalien",
       "buildings": "Itzaland-Gebäude"
     },
-    "chest_location": "Truhenstandort"
+    "chest_location": "Truhenfundort"
   },
   "search_page": {
     "title": "Wunder-Suche",

@@ -257,6 +257,40 @@
                       {{ makeupObtainLabel }}
                     </n-tag>
                   </NuxtLinkLocale>
+                  <template
+                    v-for="shop in makeupShops"
+                    :key="shop.id"
+                  >
+                    <MapLinkTag
+                      v-for="link in shop.mapLinks"
+                      :key="link.key"
+                      :href="link.href"
+                      :label="shop.label"
+                      :tooltip="t('common.sources.pearpal_website')"
+                      @click="
+                        handlePearpalMapClick(
+                          $event,
+                          link.location,
+                          PEARPAL_CLOTHING_STORE_CATALOG_ID
+                        )
+                      "
+                    />
+                    <n-tag
+                      v-if="!shop.mapLinks.length"
+                      type="default"
+                      :bordered="false"
+                      round
+                      size="small"
+                    >
+                      <template #icon>
+                        <n-icon aria-hidden="true">
+                          <Store />
+                        </n-icon>
+                      </template>
+                      {{ shop.label }}
+                    </n-tag>
+                  </template>
+                  <SourceDetailTags :lines="makeupSourceLines" />
                 </div>
 
                 <div
@@ -486,11 +520,34 @@
         </template>
       </n-result>
     </n-card>
+
+    <n-modal
+      v-model:show="pearpalRegionPromptOpen"
+      preset="card"
+      :title="t('wardrobe.onboarding.region_title')"
+      class="mx-auto w-[calc(100vw-2rem)] max-w-md"
+      :auto-focus="false"
+    >
+      <n-button-group
+        size="medium"
+        class="w-full"
+      >
+        <n-button
+          v-for="option in pearpalRegionOptions"
+          :key="option.value"
+          class="flex-1 justify-center"
+          secondary
+          @click="selectPearpalRegion(option.value)"
+        >
+          {{ option.label }}
+        </n-button>
+      </n-button-group>
+    </n-modal>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { Images } from '@vicons/fa'
+  import { Images, Store } from '@vicons/fa'
 
   definePageMeta({ key: (route) => `makeup-detail-${route.params.id}` })
 
@@ -520,9 +577,28 @@
   } = useEntityDetailRoute(makeupSlugHelpers)
 
   await redirectToCanonicalSlug()
+  const { catalog: itemShopCatalog, load: loadItemShopCatalog } =
+    useItemShopCatalog()
+  const { load: loadItemSourceCatalog, getSourceLines } = useItemSourceDetails()
+  const {
+    regionPromptOpen: pearpalRegionPromptOpen,
+    regionOptions: pearpalRegionOptions,
+    getMapHref: getPearpalMapHref,
+    handleMapClick: handlePearpalMapClick,
+    selectRegion: selectPearpalRegion,
+  } = usePearpalMapLink()
   if (import.meta.client) {
     void catalogIndex.load(['makeups']).catch(() => undefined)
+    void loadItemShopCatalog().catch((error) => {
+      console.warn(`Failed to load item shop catalog: ${toErrorMessage(error)}`)
+    })
+    void loadItemSourceCatalog().catch((error) => {
+      console.warn(
+        `Failed to load item source catalog: ${toErrorMessage(error)}`
+      )
+    })
   }
+  const makeupSourceLines = computed(() => getSourceLines(makeupId.value))
 
   const makeupVariationIds = computed(() =>
     getCatalogGroupIds(catalogIndex.index.value, 'makeup', makeupId.value)
@@ -592,18 +668,67 @@
           query: { version: makeupVersion.value },
         }
   })
+  // The quest log tab the makeup comes from, named like the source filter.
+  const { ready: sourceGroupsReady, settled: sourceGroupsSettled } =
+    useSourceGroupCatalog()
+  const makeupSourceDetail = computed(() => {
+    if (!sourceGroupsReady.value) return null
+    const obtainType = makeupObtainType.value
+    if (obtainType === null || obtainType === undefined) return null
+    return resolveTaggedSourceDetail(
+      resolveItemObtainGroupKey(makeupId.value, obtainType),
+      makeupId.value,
+      'makeup'
+    )
+  })
   const makeupObtainLabel = computed(() => {
     const obtainType = makeupObtainType.value
     if (obtainType === null || obtainType === undefined) return null
+    // A quest tag waits for the quest tabs instead of showing the theme name
+    // first; it falls back to the theme name if they fail to load.
+    if (
+      !sourceGroupsSettled.value &&
+      isTaggedSourceGroup(resolveItemObtainGroupKey(makeupId.value, obtainType))
+    ) {
+      return null
+    }
+    if (makeupSourceDetail.value) return t(makeupSourceDetail.value.labelKey)
+    const movedKey = resolveMovedObtainGroupLabelKey(makeupId.value, obtainType)
+    if (movedKey) return t(movedKey)
     const key = `obtain.${obtainType}.name`
     const translated = t(key)
     return translated !== key ? translated : `${obtainType}`
   })
+  // A clothing store's name is the makeup's detailed source, shown after its
+  // source tag.
+  const makeupShops = computed(() =>
+    (itemShopCatalog.value?.items[String(makeupId.value)] ?? []).flatMap(
+      (shopId) => {
+        const key = `shop.${shopId}.name`
+        if (!te(key)) return []
+        const label = t(key)
+        const locations =
+          itemShopCatalog.value?.stores?.[String(shopId)]?.locations ?? []
+        const mapLinks = locations.map((location) => ({
+          key: `${location.worldId}:${location.spawnerId}`,
+          href: getPearpalMapHref(location, PEARPAL_CLOTHING_STORE_CATALOG_ID),
+          location,
+        }))
+        return [{ id: shopId, label, mapLinks }]
+      }
+    )
+  )
   const makeupSourceListLocation = computed(() => {
     const obtainType = makeupObtainType.value
     if (obtainType === null || obtainType === undefined) return '/makeups'
-    const groupKey = resolveObtainGroupKey(obtainType)
+    const groupKey = resolveItemObtainGroupKey(makeupId.value, obtainType)
     const slug = resolveSeoItemSourceSlug(groupKey)
+    if (slug && makeupSourceDetail.value) {
+      return {
+        path: `/makeups/source/${slug}`,
+        query: { sourceDetail: makeupSourceDetail.value.key },
+      }
+    }
     return slug
       ? `/makeups/source/${slug}`
       : {

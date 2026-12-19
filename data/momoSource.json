@@ -1,12 +1,12 @@
 [
   {
     "key": "cadenceborn",
-    "labelKey": "compendium.source.cadenceborn",
+    "labelKey": "obtain.10007.name",
     "ids": [12]
   },
   {
     "key": "course",
-    "labelKey": "compendium.source.course",
+    "labelKey": "source.label.course.name",
     "ids": [20]
   },
   {
@@ -16,32 +16,37 @@
   },
   {
     "key": "journey",
-    "labelKey": "compendium.source.journey",
+    "labelKey": "source.label.journey.name",
     "ids": [21]
   },
   {
     "key": "limited",
-    "labelKey": "compendium.source.limited",
+    "labelKey": "import.banner_groups.limited_banners",
     "ids": [3]
   },
   {
     "key": "merchant",
-    "labelKey": "compendium.source.merchant",
+    "labelKey": "source.label.merchant.name",
     "ids": [10]
   },
   {
     "key": "pear",
-    "labelKey": "compendium.source.pear",
-    "ids": [4, 27, 30]
+    "labelKey": "obtain.10014.name",
+    "ids": [4, 27]
   },
   {
     "key": "permanent",
-    "labelKey": "compendium.source.permanent",
+    "labelKey": "import.banner_groups.permanent_banners",
     "ids": [2]
   },
   {
     "key": "quest",
-    "labelKey": "compendium.source.quest",
+    "labelKey": "source.label.quest.name",
     "ids": [7, 8, 28]
+  },
+  {
+    "key": "treasured",
+    "labelKey": "obtain.50014.name",
+    "ids": [30]
   }
 ]

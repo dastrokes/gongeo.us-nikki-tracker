@@ -226,25 +226,17 @@ const matchesVersion = (
 }
 
 const matchesSource = (
-  entry: { obtain_type?: number | null },
+  entry: { id?: number; obtain_type?: number | null },
   filters: Record<string, unknown>
 ) => {
   const source = getStringFilter(filters, 'source')
   if (!source) return true
   if (isListingMissingFilterValue(source)) {
-    return (
-      entry.obtain_type === null ||
-      entry.obtain_type === undefined ||
-      !resolveObtainGroupKeyFromIds([entry.obtain_type])
-    )
+    return !resolveItemObtainGroupKey(entry.id, entry.obtain_type)
   }
 
   const sourceIds = resolveObtainIdsFromValue(source)
-  return Boolean(
-    entry.obtain_type !== null &&
-    entry.obtain_type !== undefined &&
-    sourceIds?.includes(entry.obtain_type)
-  )
+  return Boolean(sourceIds && matchesObtainIds(entry, sourceIds))
 }
 
 const matchesMomoVersion = (
@@ -972,6 +964,7 @@ const filterStaticMomoIds = ({
         matchesQuality(momo, query.filters) &&
         matchesMomoVersion(momo, query.filters) &&
         matchesMomoSource(momo, query.filters) &&
+        matchesSourceDetailFilter(momo, query.filters, 'momo') &&
         isCatalogEntryAvailableInScope(
           'momo',
           momo.id,

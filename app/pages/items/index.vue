@@ -755,6 +755,7 @@
   const styleFilter = ref<string | null>(resolveRouteStyleFilter())
   const labelFilter = ref<string | null>(resolveRouteLabelFilter())
   const obtainFilter = ref<string | null>(resolveRouteSourceFilter())
+  const { ready: sourceGroupsReady } = useSourceGroupCatalog()
   const sourceDetailFilter = ref<string | null>(
     resolveRouteSourceDetailFilter(obtainFilter.value)
   )
@@ -816,7 +817,7 @@
   }
   const getSourceDetailFilterLabel = (sourceDetail?: string | null) => {
     if (!sourceDetail) return null
-    const detail = getLimitedBannerSourceDetails('item').find(
+    const detail = getSourceDetails('item').find(
       (entry) => entry.key === sourceDetail
     )
     return detail ? t(detail.labelKey) : null
@@ -1096,7 +1097,7 @@
         styleFilter.value ?? 'all'
       }-${labelFilter.value ?? 'all'}-${versionFilter.value ?? 'all'}-${
         obtainFilter.value ?? 'all'
-      }-${sourceDetailFilter.value ?? 'all'}-${pieceFilter.value}-${variationFilter.value}-${
+      }-${sourceDetailFilter.value ?? 'all'}-${sourceGroupsReady.value}-${pieceFilter.value}-${variationFilter.value}-${
         wardrobeFilter.value
       }-${activeRegionScope.value}-${getListingWardrobeCacheKey(
         wardrobeFilter.value,
@@ -1206,6 +1207,7 @@
       wardrobeReady: wardrobeInitialized.value,
       wardrobeVersion: wardrobeMutationVersion.value,
       region: activeRegionScope.value,
+      sourceGroups: sourceGroupsReady.value,
     })
   )
   const { entriesByFilter: itemFacetEntries, ready: itemFacetsReady } =
@@ -1254,7 +1256,7 @@
     )
     const detailEntries = getItemFacetEntries('sourceDetail')
     itemApplicableSourceDetails.value = new Set(
-      getLimitedBannerSourceDetails('item')
+      getSourceDetails('item')
         .filter((detail) =>
           detailEntries.some((entry) =>
             matchesSourceDetailFilter(

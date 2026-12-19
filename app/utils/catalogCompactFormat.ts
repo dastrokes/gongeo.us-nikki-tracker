@@ -246,7 +246,8 @@ const decodeCompactPropRows = (rows: unknown[][]): PropCatalogEntry[] =>
               source === 'home' ||
               source === 'resonance' ||
               source === 'starlit' ||
-              source === 'store'
+              source === 'store' ||
+              source === 'treasured'
           ),
         }
       : {}),

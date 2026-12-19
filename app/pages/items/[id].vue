@@ -272,7 +272,7 @@
                   </NuxtLinkLocale>
                   <div
                     v-if="itemObtainLabel && itemObtainType != null"
-                    class="flex items-center gap-1"
+                    class="flex items-center"
                   >
                     <NuxtLinkLocale
                       :to="itemSourceListLocation"
@@ -288,31 +288,49 @@
                         {{ itemObtainLabel }}
                       </n-tag>
                     </NuxtLinkLocale>
-                    <n-tooltip
-                      v-for="link in pearpalMapLinks"
-                      :key="link.key"
-                      trigger="hover"
-                    >
-                      <template #trigger>
-                        <a
-                          :href="link.href"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          :aria-label="link.label"
-                          class="inline-flex size-6 shrink-0 items-center justify-center self-center rounded-full opacity-70 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
-                          @click="handlePearpalMapClick($event, link.location)"
-                        >
-                          <n-icon
-                            :size="15"
-                            class="block leading-none"
-                          >
-                            <MapMarkedAlt />
-                          </n-icon>
-                        </a>
-                      </template>
-                      {{ link.label }}
-                    </n-tooltip>
                   </div>
+                  <MapLinkTag
+                    v-for="link in pearpalMapLinks"
+                    :key="link.key"
+                    :href="link.href"
+                    :label="t('compendium.chest_location')"
+                    :tooltip="link.label"
+                    @click="handlePearpalMapClick($event, link.location)"
+                  />
+                  <template
+                    v-for="shop in itemShops"
+                    :key="shop.id"
+                  >
+                    <MapLinkTag
+                      v-for="link in shop.mapLinks"
+                      :key="link.key"
+                      :href="link.href"
+                      :label="shop.label"
+                      :tooltip="t('common.sources.pearpal_website')"
+                      @click="
+                        handlePearpalMapClick(
+                          $event,
+                          link.location,
+                          PEARPAL_CLOTHING_STORE_CATALOG_ID
+                        )
+                      "
+                    />
+                    <n-tag
+                      v-if="!shop.mapLinks.length"
+                      type="default"
+                      :bordered="false"
+                      round
+                      size="small"
+                    >
+                      <template #icon>
+                        <n-icon aria-hidden="true">
+                          <Store />
+                        </n-icon>
+                      </template>
+                      {{ shop.label }}
+                    </n-tag>
+                  </template>
+                  <SourceDetailTags :lines="itemSourceLines" />
                 </div>
 
                 <div
@@ -550,14 +568,13 @@
         </div>
       </n-card>
 
-      <!-- Variations, Outfits and Banner. On desktop they share one row and
-           each card is only as wide as its content needs. -->
-      <div class="flex flex-col gap-2 sm:gap-4 lg:flex-row lg:items-stretch">
+      <!-- Variations, Banner, and Outfits Grid (side by side on desktop) -->
+      <div class="grid grid-cols-1 gap-2 sm:gap-4 lg:grid-cols-2">
         <!-- Item Variations Section -->
         <n-card
           v-if="itemVariations.length > 1"
           size="small"
-          class="rounded-xl p-0 sm:p-2 lg:min-w-0 lg:flex-1"
+          class="rounded-xl p-0 sm:p-2"
           content-class="p-2 sm:p-4"
         >
           <div class="mb-3 flex items-center justify-between">
@@ -622,23 +639,13 @@
           v-if="relatedOutfits.length > 0"
           size="small"
           class="rounded-xl p-0 sm:p-2"
-          :class="
-            relatedOutfits.length > 3
-              ? 'lg:min-w-0 lg:flex-1'
-              : 'lg:w-auto lg:flex-none'
-          "
           content-class="p-2 sm:p-4"
         >
           <h2 class="mb-3 text-lg font-bold">
             {{ $t('common.outfit') }}
           </h2>
           <div
-            class="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6"
-            :class="
-              relatedOutfits.length > 3
-                ? 'lg:grid-cols-4 xl:grid-cols-5'
-                : 'lg:auto-cols-[6.5rem] lg:grid-flow-col lg:grid-cols-none'
-            "
+            class="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-4 xl:grid-cols-5"
           >
             <div
               v-for="outfit in relatedOutfits"
@@ -670,7 +677,7 @@
         <n-card
           v-if="inBanner"
           size="small"
-          class="flex h-full flex-col rounded-xl p-0 sm:p-2 lg:h-auto lg:w-80 lg:flex-none"
+          class="flex h-full flex-col rounded-xl p-0 sm:p-2"
           content-class="p-2 sm:p-4 flex flex-col h-full"
         >
           <h2 class="mb-3 text-lg font-bold">
@@ -778,9 +785,9 @@
     CaretUp,
     ClipboardList,
     Images,
-    MapMarkedAlt,
     PencilAlt,
     Search,
+    Store,
   } from '@vicons/fa'
   import type { DropdownOption } from 'naive-ui'
 
@@ -840,25 +847,18 @@
   const showFeedbackModal = ref(false)
   const showExpandedCurrentTags = ref(false)
   const showIcon = ref(false)
-  const { activeRegionScope, hasActiveRegionScope, setActiveRegionScope } =
-    useWardrobeSettings()
   const { catalog: itemSketchCatalog, load: loadItemSketchCatalog } =
     useItemSketchCatalog()
-  const pearpalRegionPromptOpen = ref(false)
-  const pendingPearpalLocation = ref<ItemSketchChestLocation | null>(null)
-  const pearpalRegionOptions = computed(() => {
-    const globalOption = {
-      label: t('wardrobe.region.global'),
-      value: 'global' as const,
-    }
-    const cnOption = {
-      label: t('import.regions.china'),
-      value: 'cn' as const,
-    }
-    return locale.value === 'zh'
-      ? [cnOption, globalOption]
-      : [globalOption, cnOption]
-  })
+  const { catalog: itemShopCatalog, load: loadItemShopCatalog } =
+    useItemShopCatalog()
+  const { load: loadItemSourceCatalog, getSourceLines } = useItemSourceDetails()
+  const {
+    regionPromptOpen: pearpalRegionPromptOpen,
+    regionOptions: pearpalRegionOptions,
+    getMapHref: getPearpalMapHref,
+    handleMapClick: handlePearpalMapClick,
+    selectRegion: selectPearpalRegion,
+  } = usePearpalMapLink()
   const {
     initialized: wardrobeInitialized,
     saving: wardrobeSaving,
@@ -871,7 +871,21 @@
   if (import.meta.client) {
     void catalogIndex.load(['items']).catch(() => undefined)
     void catalogIndex.loadItemDyes().catch(() => undefined)
+    void loadItemShopCatalog().catch((error) => {
+      console.warn(`Failed to load item shop catalog: ${toErrorMessage(error)}`)
+    })
+    void loadItemSourceCatalog().catch((error) => {
+      console.warn(
+        `Failed to load item source catalog: ${toErrorMessage(error)}`
+      )
+    })
   }
+  const itemSourceLines = computed(() =>
+    getSourceLines(
+      itemId.value,
+      outfitItemSets.value[0]?.outfitItems.map((outfitItem) => outfitItem.id)
+    )
+  )
 
   const itemSketch = computed(
     () => itemSketchCatalog.value?.items[String(itemId.value)] ?? null
@@ -881,37 +895,11 @@
 
     return locations.map((location) => ({
       key: `${location.worldId}:${location.spawnerId}`,
-      href: createPearpalMapUrl(location, activeRegionScope.value),
+      href: getPearpalMapHref(location),
       label: t('compendium.go_to_pearpal'),
       location,
     }))
   })
-
-  const handlePearpalMapClick = (
-    event: MouseEvent,
-    location: ItemSketchChestLocation
-  ) => {
-    if (hasActiveRegionScope.value) return
-
-    event.preventDefault()
-    pendingPearpalLocation.value = location
-    pearpalRegionPromptOpen.value = true
-  }
-
-  const selectPearpalRegion = (regionScope: CatalogRegionScope) => {
-    const location = pendingPearpalLocation.value
-    setActiveRegionScope(regionScope)
-    pearpalRegionPromptOpen.value = false
-    pendingPearpalLocation.value = null
-
-    if (location) {
-      window.open(
-        createPearpalMapUrl(location, regionScope),
-        '_blank',
-        'noopener,noreferrer'
-      )
-    }
-  }
 
   const itemVariationIds = computed(
     () =>
@@ -1239,7 +1227,7 @@
         if (
           obtainType === null ||
           obtainType === undefined ||
-          resolveObtainGroupKey(obtainType) !== 'chest'
+          resolveItemObtainGroupKey(itemId.value, obtainType) !== 'chest'
         ) {
           return
         }
@@ -1254,9 +1242,33 @@
     )
   }
 
+  // The quest log tab the item comes from, named like the source filter.
+  const { ready: sourceGroupsReady, settled: sourceGroupsSettled } =
+    useSourceGroupCatalog()
+  const itemSourceDetail = computed(() => {
+    if (!sourceGroupsReady.value) return null
+    const obtainType = itemObtainType.value
+    if (obtainType === null || obtainType === undefined) return null
+    return resolveTaggedSourceDetail(
+      resolveItemObtainGroupKey(itemId.value, obtainType),
+      itemId.value,
+      'item'
+    )
+  })
   const itemObtainLabel = computed(() => {
     const obtainType = itemObtainType.value
     if (obtainType === null || obtainType === undefined) return null
+    // A quest tag waits for the quest tabs instead of showing the theme name
+    // first; it falls back to the theme name if they fail to load.
+    if (
+      !sourceGroupsSettled.value &&
+      isTaggedSourceGroup(resolveItemObtainGroupKey(itemId.value, obtainType))
+    ) {
+      return null
+    }
+    if (itemSourceDetail.value) return t(itemSourceDetail.value.labelKey)
+    const movedKey = resolveMovedObtainGroupLabelKey(itemId.value, obtainType)
+    if (movedKey) return t(movedKey)
     const key = `obtain.${obtainType}.name`
     const translated = t(key)
     return translated !== key ? translated : `${obtainType}`
@@ -1267,8 +1279,14 @@
       return '/items'
     }
 
-    const groupKey = resolveObtainGroupKey(obtainType)
+    const groupKey = resolveItemObtainGroupKey(itemId.value, obtainType)
     const slug = resolveSeoItemSourceSlug(groupKey)
+    if (slug && itemSourceDetail.value) {
+      return {
+        path: `/items/source/${slug}`,
+        query: { sourceDetail: itemSourceDetail.value.key },
+      }
+    }
     return slug
       ? `/items/source/${slug}`
       : {
@@ -1276,6 +1294,26 @@
           query: { source: obtainType },
         }
   })
+
+  // A clothing store's name is the item's detailed source, shown after its
+  // source tag.
+  const itemShops = computed(() =>
+    (itemShopCatalog.value?.items[String(itemId.value)] ?? []).flatMap(
+      (shopId) => {
+        const key = `shop.${shopId}.name`
+        if (!te(key)) return []
+        const label = t(key)
+        const locations =
+          itemShopCatalog.value?.stores?.[String(shopId)]?.locations ?? []
+        const mapLinks = locations.map((location) => ({
+          key: `${location.worldId}:${location.spawnerId}`,
+          href: getPearpalMapHref(location, PEARPAL_CLOTHING_STORE_CATALOG_ID),
+          location,
+        }))
+        return [{ id: shopId, label, mapLinks }]
+      }
+    )
+  )
 
   // Get item description from database (if available in item_translations)
   const itemDescription = computed(() => {

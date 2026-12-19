@@ -1346,7 +1346,8 @@
       ? createSourceTreeFilterOptions(
           allObtainOptions.value,
           t,
-          sourceDetailEntity.value
+          sourceDetailEntity.value,
+          { limitedOnly: true }
         )
       : allObtainOptions.value.map((option) => ({
           ...option,
@@ -1359,7 +1360,7 @@
     )
     const details = sourceDetailEntity.value
       ? new Set(
-          getLimitedBannerSourceDetails(sourceDetailEntity.value)
+          getSourceDetails(sourceDetailEntity.value, { limitedOnly: true })
             .filter((detail) =>
               getTierFacetEntries('sourceDetail').some((entry) =>
                 matchesSourceDetailFilter(

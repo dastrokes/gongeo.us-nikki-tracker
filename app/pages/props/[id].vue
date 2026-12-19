@@ -184,6 +184,7 @@
                     {{ source.label }}
                   </n-tag>
                 </NuxtLinkLocale>
+                <SourceDetailTags :lines="propSourceLines" />
               </div>
             </div>
           </div>
@@ -315,6 +316,16 @@
   } = useEntityDetailRoute(propSlugHelpers)
 
   await redirectToCanonicalSlug()
+
+  const { load: loadItemSourceCatalog, getSourceLines } = useItemSourceDetails()
+  if (import.meta.client) {
+    void loadItemSourceCatalog().catch((error) => {
+      console.warn(
+        `Failed to load item source catalog: ${toErrorMessage(error)}`
+      )
+    })
+  }
+  const propSourceLines = computed(() => getSourceLines(propId.value))
 
   const knownPropIds = new Set(getPropSlugIds().map(Number))
   const isKnownPropId = computed(

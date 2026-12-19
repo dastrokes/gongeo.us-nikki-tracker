@@ -1259,19 +1259,39 @@
     },
     "source": {
       "event": "Event",
-      "quest": "Quest",
-      "merchant": "Clothing Store",
-      "miracrown": "Mira Crown",
       "miracle": "Miracle Outfits",
-      "home": "Home",
-      "cadenceborn": "Cadenceborn's Gift",
-      "course": "Courses",
-      "journey": "Mira Journey",
       "limited": "Limited Banners",
       "pear": "Pear-Pal Premium",
-      "permanent": "Permanent Banner"
+      "management": "Management"
     },
-    "view_larger_image": "View larger image"
+    "view_larger_image": "View larger image",
+    "source_detail": {
+      "level": "Lv. {level}",
+      "topup_points": "{points} top-up points",
+      "quest_main": "Main Quest",
+      "quest_world": "World Quest",
+      "quest_random": "Random Quest",
+      "quest_exclusive": "Exclusive Quest",
+      "building_gift": "Building gift",
+      "baby_titan": "Behemoth Fawnling",
+      "affinity_level": "Affinity Lv. {level}",
+      "evolution_of": "Evolution of",
+      "anomaly": "Anomaly cleared",
+      "crystal": "Crystals of Blessing",
+      "topup_full_outfit": "Full outfit: {points} top-up points",
+      "topup_with_outfit": "{points} top-up points · full outfit {outfit}",
+      "momo_fishing": "Momo Fishing",
+      "defeat": "Defeat {monster}"
+    },
+    "source_sub": {
+      "topup": "Cumulative top-up",
+      "packs": "Paid packs",
+      "reputation": "Regional reputation",
+      "minigames": "Mini-games",
+      "anomaly": "Anomalies",
+      "buildings": "Itzaland Buildings"
+    },
+    "chest_location": "Chest location"
   },
   "search_page": {
     "title": "Whim Search",

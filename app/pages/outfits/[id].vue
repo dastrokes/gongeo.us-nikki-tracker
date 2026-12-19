@@ -258,6 +258,7 @@
                       {{ outfitObtainLabel }}
                     </n-tag>
                   </NuxtLinkLocale>
+                  <SourceDetailTags :lines="outfitSourceLines" />
                 </div>
 
                 <div
@@ -527,10 +528,17 @@
   } = useWardrobe()
   const ownedItemIdSet = computed(() => new Set(ownedItemIds.value))
 
+  const { load: loadItemSourceCatalog, getOutfitSourceLines } =
+    useItemSourceDetails()
   if (import.meta.client) {
     void catalogIndex
       .load(['items', 'outfits', 'outfitItems'])
       .catch(() => undefined)
+    void loadItemSourceCatalog().catch((error) => {
+      console.warn(
+        `Failed to load item source catalog: ${toErrorMessage(error)}`
+      )
+    })
   }
 
   const outfitVariationIds = computed(() =>
@@ -567,6 +575,9 @@
     item.type ? getItemType(item.type) : getItemType(item.id)
 
   // Computed component items sorted by category order
+  const outfitSourceLines = computed(() =>
+    getOutfitSourceLines(outfitItems.value.map((item) => item.id))
+  )
   const outfitItems = computed(() => {
     if (!outfit.value?.outfit_items) return []
     const items = outfit.value.outfit_items.map((oi) => oi.items)
@@ -762,9 +773,38 @@
     return (outfit.value as OutfitWithItems).obtain_type
   })
 
+  // The quest log tab the outfit comes from, named like the source filter.
+  const { ready: sourceGroupsReady, settled: sourceGroupsSettled } =
+    useSourceGroupCatalog()
+  const outfitSourceDetail = computed(() => {
+    if (!sourceGroupsReady.value) return null
+    const obtainType = outfitObtainType.value
+    if (obtainType === null || obtainType === undefined) return null
+    return resolveTaggedSourceDetail(
+      resolveItemObtainGroupKey(outfit.value?.id, obtainType),
+      outfit.value?.id,
+      'outfit'
+    )
+  })
   const outfitObtainLabel = computed(() => {
     const obtainType = outfitObtainType.value
     if (obtainType === null || obtainType === undefined) return null
+    // A quest tag waits for the quest tabs instead of showing the theme name
+    // first; it falls back to the theme name if they fail to load.
+    if (
+      !sourceGroupsSettled.value &&
+      isTaggedSourceGroup(
+        resolveItemObtainGroupKey(outfit.value?.id, obtainType)
+      )
+    ) {
+      return null
+    }
+    if (outfitSourceDetail.value) return t(outfitSourceDetail.value.labelKey)
+    const movedKey = resolveMovedObtainGroupLabelKey(
+      outfit.value?.id,
+      obtainType
+    )
+    if (movedKey) return t(movedKey)
     const key = `obtain.${obtainType}.name`
     const translated = t(key)
     return translated !== key ? translated : `${obtainType}`
@@ -775,11 +815,17 @@
       return '/outfits'
     }
 
-    const groupKey = resolveObtainGroupKey(obtainType)
+    const groupKey = resolveItemObtainGroupKey(outfit.value?.id, obtainType)
     const slug =
       groupKey && isObtainGroupVisibleInOutfits(groupKey)
         ? resolveSeoOutfitSourceSlug(groupKey)
         : null
+    if (slug && outfitSourceDetail.value) {
+      return {
+        path: `/outfits/source/${slug}`,
+        query: { sourceDetail: outfitSourceDetail.value.key },
+      }
+    }
     return slug
       ? `/outfits/source/${slug}`
       : {

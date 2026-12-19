@@ -216,6 +216,7 @@
                     {{ momoObtainLabel }}
                   </n-tag>
                 </NuxtLinkLocale>
+                <SourceDetailTags :lines="momoSourceLines" />
               </div>
 
               <div
@@ -334,6 +335,16 @@
   } = useEntityDetailRoute(momoSlugHelpers)
 
   await redirectToCanonicalSlug()
+
+  const { load: loadItemSourceCatalog, getSourceLines } = useItemSourceDetails()
+  if (import.meta.client) {
+    void loadItemSourceCatalog().catch((error) => {
+      console.warn(
+        `Failed to load item source catalog: ${toErrorMessage(error)}`
+      )
+    })
+  }
+  const momoSourceLines = computed(() => getSourceLines(momoId.value))
   const momoKey = computed(() => `momo-detail-${momoId.value}-${locale.value}`)
 
   const {

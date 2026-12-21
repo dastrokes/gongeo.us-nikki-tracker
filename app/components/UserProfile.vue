@@ -7,7 +7,7 @@
     <n-button
       text
       size="tiny"
-      class="flex h-7 w-7 items-center justify-center rounded-full bg-black/3 text-slate-600 transition-colors duration-200 hover:bg-black/5 hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:outline-hidden motion-reduce:transition-none dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-slate-100"
+      class="flex h-7 w-7 items-center justify-center rounded-full bg-black/3 text-slate-600 transition-colors duration-200 hover:bg-black/5 hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:outline-hidden motion-reduce:transition-none max-lg:size-11! max-lg:bg-transparent dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-slate-100 dark:max-lg:bg-transparent"
       :aria-label="$t('default.accessibility.user_profile_menu')"
     >
       <template #icon>

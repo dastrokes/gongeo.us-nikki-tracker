@@ -1,17 +1,23 @@
 <template>
-  <n-button
-    text
-    size="tiny"
-    :loading="showSearch && !dialogReady"
+  <button
+    type="button"
+    :aria-busy="showSearch && !dialogReady"
     :aria-label="$t('common.search')"
     :title="$t('default.search.helper')"
-    class="lg:hidden"
+    class="flex size-11 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 lg:hidden dark:text-slate-300 dark:hover:bg-white/8"
     @click.stop="openSearch"
   >
-    <n-icon>
+    <n-spin
+      v-if="showSearch && !dialogReady"
+      :size="18"
+    />
+    <n-icon
+      v-else
+      :size="18"
+    >
       <Search />
     </n-icon>
-  </n-button>
+  </button>
 
   <button
     type="button"

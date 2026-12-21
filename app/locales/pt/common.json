@@ -857,6 +857,8 @@
       "median_completion_pulls": "Mediana para concluir",
       "overall_pull_distribution": "Distribuição de pulls",
       "completion_pull_distribution": "Distribuição de pulls para conclusão",
+      "group_pulls_by": "Agrupar por",
+      "pull_interval": "{count} pull | {count} pulls",
       "fifth_item_distribution": "Distribuição do 5º item",
       "item_luck": "Sorte de itens",
       "item_luck_tooltip": "Avalia quão raros foram seus quatro primeiros itens do traje. Não está relacionada à contagem de pulls ou ao pity.",

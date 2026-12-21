@@ -50,9 +50,17 @@
                 class="opacity-50"
               />
               <kbd
-                class="hidden rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-400 sm:inline-block dark:border-slate-700 dark:bg-slate-800"
+                class="hidden rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-400 lg:inline-block dark:border-slate-700 dark:bg-slate-800"
                 >{{ $t('common.keys.esc') }}</kbd
               >
+              <button
+                type="button"
+                class="-my-2 -mr-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 lg:hidden dark:text-slate-300 dark:hover:bg-white/10"
+                :aria-label="$t('common.close')"
+                @click="closeSearch"
+              >
+                <n-icon :size="18"><Times /></n-icon>
+              </button>
             </div>
           </div>
 
@@ -314,7 +322,7 @@
 </template>
 
 <script setup lang="ts">
-  import { Gift, Search } from '@vicons/fa'
+  import { Gift, Search, Times } from '@vicons/fa'
 
   const props = defineProps<{ trigger: HTMLElement | null }>()
   const emit = defineEmits<{ ready: [] }>()

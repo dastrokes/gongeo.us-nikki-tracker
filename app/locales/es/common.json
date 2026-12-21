@@ -857,6 +857,8 @@
       "median_completion_pulls": "Mediana para completar",
       "overall_pull_distribution": "Distribución de extracciones",
       "completion_pull_distribution": "Distribución para completar set",
+      "group_pulls_by": "Agrupar por",
+      "pull_interval": "{count} tirada | {count} tiradas",
       "fifth_item_distribution": "Distribución del 5.º artículo",
       "item_luck": "Suerte de piezas",
       "item_luck_tooltip": "Evalúa qué tan raras fueron tus primeras cuatro piezas del atuendo. No está relacionada con el número de pulls ni con el pity.",

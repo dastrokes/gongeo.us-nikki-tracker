@@ -22,7 +22,7 @@
             :aria-label="$t('default.accessibility.toggle_menu')"
             @click="openMobileDrawer"
           >
-            <n-icon>
+            <n-icon :size="20">
               <Bars />
             </n-icon>
           </n-button>
@@ -157,11 +157,11 @@
           </div>
         </div>
 
-        <div class="ml-auto flex items-center gap-1.5 sm:gap-3">
+        <div class="ml-auto flex shrink-0 items-center gap-1 lg:gap-3">
           <SearchBar />
 
           <div
-            class="flex items-center gap-1.5 border-l border-slate-400/80 pl-1.5 sm:gap-3 sm:pl-3 dark:border-white/25"
+            class="hidden items-center gap-3 border-l border-slate-400/80 pl-3 lg:flex dark:border-white/25"
           >
             <LanguageSwitcher />
             <ThemeSwitcher />
@@ -482,7 +482,7 @@
     <n-drawer
       v-model:show="mobileDrawerOpen"
       placement="left"
-      :width="320"
+      width="min(320px, 100vw)"
     >
       <n-drawer-content
         :closable="false"
@@ -496,10 +496,10 @@
               <n-button
                 text
                 class="h-12 w-12 shrink-0 transition-transform hover:scale-110"
-                :aria-label="$t('default.accessibility.toggle_menu')"
+                :aria-label="$t('common.close')"
                 @click="mobileDrawerOpen = false"
               >
-                <n-icon>
+                <n-icon :size="20">
                   <Times />
                 </n-icon>
               </n-button>
@@ -538,7 +538,7 @@
             </div>
           </div>
 
-          <n-scrollbar class="flex-1 px-3 pt-2 pb-4">
+          <n-scrollbar class="min-h-0 flex-1 px-3 pt-2 pb-4">
             <div class="space-y-1">
               <div
                 v-for="group in navigationGroups"
@@ -608,6 +608,15 @@
               </div>
             </div>
           </n-scrollbar>
+
+          <div
+            class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 px-5 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] text-sm font-medium lg:hidden dark:border-white/10"
+          >
+            <LanguageSwitcher drawer />
+            <label class="flex min-h-11 cursor-pointer items-center px-2">
+              <ThemeSwitcher />
+            </label>
+          </div>
         </div>
       </n-drawer-content>
     </n-drawer>

@@ -18,7 +18,7 @@
           :class="
             slots.controls
               ? slots['title-actions']
-                ? 'grid-cols-[auto_minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
+                ? 'grid-cols-1 @lg:grid-cols-[auto_minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
                 : 'grid-cols-1 @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
               : 'grid-cols-[1.5rem_minmax(0,1fr)_1.5rem]'
           "
@@ -28,7 +28,7 @@
             :class="
               slots.controls
                 ? slots['title-actions']
-                  ? 'col-span-2 row-start-1 @3xl:col-span-1 @3xl:col-start-2'
+                  ? 'col-span-full row-start-1 @3xl:col-span-1 @3xl:col-start-2'
                   : '@3xl:col-start-2'
                 : 'col-start-2'
             "
@@ -48,7 +48,7 @@
           </div>
           <div
             v-if="slots['title-actions']"
-            class="col-start-1 flex min-w-0 items-center justify-start gap-2"
+            class="col-start-1 flex min-w-0 items-center justify-center gap-2 empty:hidden @lg:justify-start"
             :class="
               slots.controls ? 'row-start-2 @3xl:row-start-1' : 'row-start-1'
             "
@@ -61,7 +61,7 @@
             :class="
               slots.controls
                 ? slots['title-actions']
-                  ? 'col-start-2 row-start-2 @3xl:col-start-3 @3xl:row-start-1'
+                  ? '@lg:col-start-2 @lg:row-start-2 @3xl:col-start-3 @3xl:row-start-1'
                   : '@3xl:col-start-3'
                 : 'col-start-3'
             "

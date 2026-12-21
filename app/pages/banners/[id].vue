@@ -7,17 +7,19 @@
     >
       <div>
         <div class="flex flex-col gap-2">
-          <div class="flex flex-col justify-between gap-2 sm:flex-row">
+          <div
+            class="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] max-sm:items-center sm:flex sm:justify-between sm:gap-2"
+          >
             <!-- Banner Navigation -->
             <div
-              class="flex min-w-0 items-center justify-start gap-2 sm:flex-1"
+              class="contents sm:flex sm:min-w-0 sm:flex-1 sm:items-center sm:gap-2"
             >
               <n-tooltip trigger="hover">
                 <template #trigger>
                   <n-button
                     size="small"
                     text
-                    class="shrink-0"
+                    class="col-start-1 row-start-2 size-11! shrink-0 rounded-lg hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 sm:size-8! dark:hover:bg-white/10"
                     :aria-label="t('navigation.banner')"
                     @click="goToBannerHistory"
                   >
@@ -29,54 +31,32 @@
                 {{ t('navigation.banner') }}
               </n-tooltip>
 
-              <!-- Previous Banner Navigation -->
-              <n-button
-                v-if="prevBanner"
-                size="small"
-                text
-                class="shrink-0"
-                :aria-label="t('common.previous')"
-                @click="
-                  navigateTo(
-                    localePath(getBannerDetailPath(prevBanner.bannerId))
-                  )
+              <BannerNavigation
+                class="col-span-full row-start-1"
+                :previous="
+                  prevBanner
+                    ? localePath(getBannerDetailPath(prevBanner.bannerId))
+                    : undefined
+                "
+                :next="
+                  nextBanner
+                    ? localePath(getBannerDetailPath(nextBanner.bannerId))
+                    : undefined
                 "
               >
-                <template #icon>
-                  <n-icon :depth="3"><ChevronLeft /></n-icon>
-                </template>
-              </n-button>
-
-              <n-gradient-text
-                :size="18"
-                class="m-0 min-w-0 font-medium wrap-break-word whitespace-normal!"
-                :type="banner.bannerType === 2 ? 'warning' : 'info'"
-              >
-                {{ t(`banner.${banner.bannerId}.name`) }}
-              </n-gradient-text>
-
-              <!-- Next Banner Navigation -->
-              <n-button
-                v-if="nextBanner"
-                size="small"
-                text
-                class="shrink-0"
-                :aria-label="t('common.next')"
-                @click="
-                  navigateTo(
-                    localePath(getBannerDetailPath(nextBanner.bannerId))
-                  )
-                "
-              >
-                <template #icon>
-                  <n-icon :depth="3"><ChevronRight /></n-icon>
-                </template>
-              </n-button>
+                <n-gradient-text
+                  :size="18"
+                  class="col-start-2 row-start-1 m-0 min-w-0 font-medium wrap-break-word whitespace-normal! max-sm:text-center"
+                  :type="banner.bannerType === 2 ? 'warning' : 'info'"
+                >
+                  {{ t(`banner.${banner.bannerId}.name`) }}
+                </n-gradient-text>
+              </BannerNavigation>
             </div>
 
             <!-- Controls -->
             <div
-              class="flex min-h-8 shrink-0 flex-wrap items-center justify-end gap-1"
+              class="col-span-2 col-start-2 row-start-2 flex min-h-8 shrink-0 flex-wrap items-center justify-end gap-1 max-sm:[&>button]:size-11!"
             >
               <!-- Edit Button -->
               <n-tooltip trigger="hover">
@@ -468,29 +448,26 @@
                     </div>
                   </div>
 
-                  <button
+                  <NuxtLink
                     v-if="bannerStatsPath"
-                    type="button"
-                    class="w-full cursor-pointer rounded-lg border border-gray-200/70 px-3 py-2 text-left transition-colors hover:border-pink-200 hover:bg-pink-50/40 focus-visible:ring-2 focus-visible:ring-pink-300/60 focus-visible:outline-none dark:border-gray-700/70 dark:hover:border-pink-900/50 dark:hover:bg-pink-950/10"
-                    @click="navigateTo(bannerStatsPath)"
+                    no-prefetch
+                    :to="bannerStatsPath"
+                    class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-rose-700 no-underline transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 sm:min-h-9 dark:text-rose-300 dark:hover:bg-white/5"
                   >
-                    <div
-                      class="flex w-full items-center justify-between gap-3 text-sm font-medium text-gray-500 transition-colors"
-                    >
-                      <span class="flex min-w-0 items-center gap-2">
-                        <n-icon :depth="3"><ChartLine /></n-icon>
-                        <span class="truncate">{{
-                          t('navigation.global')
-                        }}</span>
-                      </span>
-                      <n-icon
-                        :depth="3"
-                        class="shrink-0"
-                      >
-                        <ChevronRight />
-                      </n-icon>
-                    </div>
-                  </button>
+                    <n-icon
+                      :size="16"
+                      class="shrink-0"
+                      ><ChartLine
+                    /></n-icon>
+                    <span class="min-w-0 wrap-break-word">{{
+                      t('navigation.global')
+                    }}</span>
+                    <n-icon
+                      :size="12"
+                      class="ml-auto shrink-0"
+                      ><ChevronRight
+                    /></n-icon>
+                  </NuxtLink>
                 </div>
               </div>
             </div>
@@ -689,7 +666,6 @@
     FileImport,
     Star,
     CalendarDay,
-    ChevronLeft,
     ChevronRight,
     ChartLine,
   } from '@vicons/fa'

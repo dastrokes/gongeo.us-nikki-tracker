@@ -10,10 +10,10 @@
         content-class="p-2 sm:p-4"
       >
         <div
-          class="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_18rem] md:items-center lg:grid-cols-[minmax(0,1fr)_20rem_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_28rem_minmax(0,1fr)]"
+          class="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_18rem] md:items-center lg:grid-cols-[minmax(0,1fr)_20rem_18rem] xl:grid-cols-[minmax(0,1fr)_28rem_20rem]"
         >
-          <div class="flex items-center gap-2">
-            <n-skeleton class="h-12 w-24 rounded-md sm:h-14 sm:w-28" />
+          <div class="flex min-w-0 items-center gap-2">
+            <n-skeleton class="h-9 w-18 rounded-md sm:h-12 sm:w-24" />
             <div class="space-y-2">
               <n-skeleton
                 height="20px"
@@ -104,26 +104,20 @@
             "
           >
             <div
-              class="grid items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
-              :class="
-                i === 2 ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'
-              "
+              class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
             >
               <n-skeleton
                 height="24px"
                 width="220px"
-                class="mx-auto max-w-full lg:col-start-2"
-                :class="{ 'col-span-2 row-start-1 lg:col-span-1': i === 2 }"
+                class="col-span-2 row-start-1 mx-auto max-w-full lg:col-span-1 lg:col-start-2"
               />
               <n-skeleton
-                v-if="i === 2"
-                height="16px"
-                width="16px"
+                :height="i === 1 ? '32px' : '16px'"
+                :width="i === 1 ? '96px' : '16px'"
                 class="col-start-1 row-start-2 lg:row-start-1"
               />
               <div
-                class="flex items-center justify-end gap-2 lg:col-start-3"
-                :class="{ 'col-start-2 row-start-2 lg:row-start-1': i === 2 }"
+                class="col-start-2 row-start-2 flex items-center justify-end gap-2 lg:col-start-3 lg:row-start-1"
               >
                 <n-skeleton
                   height="32px"
@@ -165,77 +159,62 @@
         content-class="p-2 sm:p-4"
       >
         <div
-          class="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_18rem] md:items-center lg:grid-cols-[minmax(0,1fr)_20rem_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_28rem_minmax(0,1fr)]"
+          class="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_18rem] md:items-center lg:grid-cols-[minmax(0,1fr)_20rem_18rem] xl:grid-cols-[minmax(0,1fr)_28rem_20rem]"
         >
-          <div class="flex min-w-0 items-center gap-1 sm:gap-2">
-            <n-tooltip trigger="hover">
-              <template #trigger>
-                <n-button
-                  size="small"
-                  text
-                  @click="navigateTo(localePath('/global'))"
-                >
-                  <template #icon>
-                    <n-icon :depth="3"><Globe /></n-icon>
-                  </template>
-                </n-button>
-              </template>
-              {{ t('navigation.global') }}
-            </n-tooltip>
-            <n-button
-              v-if="prevBanner"
-              size="small"
-              text
-              @click="navigateTo(createGlobalStatsPath(prevBanner.bannerId))"
+          <BannerNavigation
+            :previous="
+              prevBanner
+                ? createGlobalStatsPath(prevBanner.bannerId)
+                : undefined
+            "
+            :next="
+              nextBanner
+                ? createGlobalStatsPath(nextBanner.bannerId)
+                : undefined
+            "
+          >
+            <NuxtLinkLocale
+              :to="getBannerDetailPath(banner.bannerId)"
+              :title="t('navigation.banner_detail')"
+              class="flex min-w-0 items-center justify-center gap-2 rounded-md text-left no-underline transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-rose-500"
             >
-              <template #icon>
-                <n-icon :depth="3"><ChevronLeft /></n-icon>
-              </template>
-            </n-button>
+              <NuxtImg
+                :src="getImageSrc('bannerThumb', banner.bannerId)"
+                alt=""
+                class="h-9 w-18 shrink-0 rounded-md object-cover sm:h-12 sm:w-24"
+                preset="bannerThumb"
+                fit="cover"
+                sizes="100px"
+              />
+              <div class="min-w-0">
+                <n-gradient-text
+                  class="block text-base font-medium wrap-break-word whitespace-normal! sm:text-lg"
+                  :type="banner.bannerType === 2 ? 'warning' : 'info'"
+                >
+                  {{ bannerName }}
+                </n-gradient-text>
+                <div class="text-sm text-slate-600 dark:text-slate-300">
+                  {{ t('global.banner_stats.title') }}
+                </div>
+              </div>
+            </NuxtLinkLocale>
+          </BannerNavigation>
+
+          <div
+            class="flex min-w-0 items-center gap-2 md:col-start-2 md:row-start-1 lg:col-start-3"
+          >
             <n-tooltip trigger="hover">
               <template #trigger>
                 <NuxtLinkLocale
-                  :to="getBannerDetailPath(banner.bannerId)"
-                  class="shrink-0 transition-opacity hover:opacity-80"
+                  to="/global"
+                  class="flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 sm:size-8 dark:text-slate-300 dark:hover:bg-white/10"
+                  :aria-label="t('navigation.global')"
                 >
-                  <NuxtImg
-                    :src="getImageSrc('bannerThumb', banner.bannerId)"
-                    :alt="bannerName"
-                    class="h-12 w-24 rounded-md object-cover sm:h-14 sm:w-28"
-                    preset="bannerThumb"
-                    fit="cover"
-                    sizes="100px"
-                  />
+                  <n-icon :size="16"><Globe /></n-icon>
                 </NuxtLinkLocale>
               </template>
-              {{ t('navigation.banner_detail') }}
+              {{ t('navigation.global') }}
             </n-tooltip>
-            <div class="min-w-0">
-              <n-gradient-text
-                class="block truncate text-base font-medium sm:text-lg"
-                :type="banner.bannerType === 2 ? 'warning' : 'info'"
-              >
-                {{ bannerName }}
-              </n-gradient-text>
-              <div class="truncate text-sm text-gray-400">
-                {{ t('global.banner_stats.title') }}
-              </div>
-            </div>
-            <n-button
-              v-if="nextBanner"
-              size="small"
-              text
-              @click="navigateTo(createGlobalStatsPath(nextBanner.bannerId))"
-            >
-              <template #icon>
-                <n-icon :depth="3"><ChevronRight /></n-icon>
-              </template>
-            </n-button>
-          </div>
-
-          <div
-            class="flex w-full flex-wrap items-center justify-end gap-2 md:col-start-2 md:row-start-1 lg:col-start-3"
-          >
             <n-tree-select
               v-if="scopeTreeOptions.length > 0"
               v-model:value="selectedScopeValue"
@@ -247,7 +226,7 @@
               filterable
               :indent="16"
               size="small"
-              class="w-full md:w-72"
+              class="min-w-0 flex-1"
               @update:show="handleScopeDropdownShow"
               @update:value="handleScopeSelect"
             />
@@ -439,15 +418,23 @@
           >
             <div :class="chartHeightClass('pullDistribution')">
               <div
-                class="grid grid-cols-1 items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+                class="grid grid-cols-[min(6rem,38%)_minmax(0,1fr)] items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
               >
+                <n-select
+                  v-model:value="pullInterval"
+                  :options="pullIntervalOptions"
+                  :consistent-menu-width="false"
+                  :aria-label="t('global.banner_stats.group_pulls_by')"
+                  size="small"
+                  class="col-start-1 row-start-2 max-w-24 min-w-0 lg:row-start-1"
+                />
                 <h2
-                  class="min-w-0 text-center text-base leading-6 font-semibold lg:col-start-2"
+                  class="row-start-1 min-w-0 text-center text-base leading-6 font-semibold max-lg:col-span-full lg:col-start-2"
                 >
                   {{ selectedPullDistributionOption?.title }}
                 </h2>
                 <div
-                  class="flex min-w-0 items-center justify-end gap-2 lg:col-start-3"
+                  class="col-start-2 row-start-2 flex min-w-0 items-center justify-end gap-2 lg:col-start-3 lg:row-start-1"
                 >
                   <n-select
                     v-if="pullDistributionOptions.length > 1"
@@ -552,13 +539,7 @@
 
 <script setup lang="ts">
   import type { SelectOption, TreeSelectOption } from 'naive-ui'
-  import {
-    ChevronLeft,
-    ChevronRight,
-    CompressAlt,
-    ExpandAlt,
-    Globe,
-  } from '@vicons/fa'
+  import { CompressAlt, ExpandAlt, Globe } from '@vicons/fa'
   import { breakpointsTailwind } from '@vueuse/core'
   import { NButton, NIcon } from 'naive-ui'
   import { QualityLabel } from '#components'
@@ -721,6 +702,8 @@
   const selectedScopeValue = ref<string | null>(null)
   const expandedScopeKeys = ref<string[]>([])
   const selectedPullDistributionValue = ref('')
+  const defaultPullInterval = 5
+  const pullInterval = ref(defaultPullInterval)
   const selectedItemDistributionValue = ref('')
   const maximizedChart = ref<ChartId | null>(null)
   const hoveredCompletionLevel = ref<number | null>(null)
@@ -944,6 +927,7 @@
   )
 
   watch(bannerId, () => {
+    pullInterval.value = defaultPullInterval
     selectedPullDistributionValue.value = ''
     selectedItemDistributionValue.value = ''
   })
@@ -1407,7 +1391,7 @@
 
   const createPullDistributionBins = (
     histogram: GlobalBannerHistogram | undefined,
-    mobile: boolean
+    binSize: number
   ) => {
     const entries = Object.entries(histogram ?? {})
       .map(([key, count]) => [Number(key), count] as const)
@@ -1421,11 +1405,9 @@
       .sort(([left], [right]) => left - right)
     const firstEntry = entries[0]
     const lastEntry = entries[entries.length - 1]
-    if (!firstEntry || !lastEntry) return { bins: [], binSize: 1, total: 0 }
+    if (!firstEntry || !lastEntry) return { bins: [], binSize, total: 0 }
 
     const total = entries.reduce((sum, [, count]) => sum + count, 0)
-    const span = lastEntry[0] - firstEntry[0] + 1
-    const binSize = mobile && span > 24 ? Math.ceil(span / 24 / 5) * 5 : 1
     if (binSize === 1) {
       return {
         bins: entries.map(([pulls, count]) => ({
@@ -1468,8 +1450,20 @@
       selected?.type === 'completion' && selected.scopeKey
         ? statsData.value?.scopes[selected.scopeKey]?.completionPullDistribution
         : statsData.value?.overallPullDistribution
-    return createPullDistributionBins(histogram, isMobile.value)
+    return createPullDistributionBins(histogram, pullInterval.value)
   })
+
+  const pullIntervalOptions = computed(() => [
+    {
+      type: 'group' as const,
+      key: 'pull-interval',
+      label: t('global.banner_stats.group_pulls_by'),
+      children: [1, 5, 10].map((value) => ({
+        value,
+        label: t('global.banner_stats.pull_interval', value),
+      })),
+    },
+  ])
 
   const createHistogramChartOption = (
     color: string,
@@ -1570,7 +1564,8 @@
       series: [
         {
           type: 'bar',
-          barMaxWidth: isMobile.value ? 26 : 16,
+          barCategoryGap: '20%',
+          barMaxWidth: 56,
           data: bins.map((bin) => ({
             ...bin,
             value: [(bin.start + bin.end) / 2, bin.count],

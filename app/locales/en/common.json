@@ -857,6 +857,8 @@
       "median_completion_pulls": "Median Completion",
       "overall_pull_distribution": "Pull Distribution",
       "completion_pull_distribution": "Completed Set Pull Distribution",
+      "group_pulls_by": "Group pulls by",
+      "pull_interval": "{count} pull | {count} pulls",
       "fifth_item_distribution": "5th Item Distribution",
       "item_luck": "Item Luck",
       "item_luck_tooltip": "Rates how rare your first four outfit items were. Not related to pull count or pity.",

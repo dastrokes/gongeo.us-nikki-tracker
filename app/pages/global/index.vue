@@ -95,10 +95,8 @@
         >
           <template #title-actions>
             <n-skeleton
-              v-for="i in 2"
-              :key="i"
-              height="16px"
-              width="16px"
+              height="32px"
+              width="128px"
             />
           </template>
           <template #controls>
@@ -399,13 +397,17 @@
           <template #title-actions>
             <n-tooltip
               v-if="showTooltip"
+              :trigger="isMobile ? 'click' : 'hover'"
               :width="200"
             >
               <template #trigger>
                 <n-button
                   size="tiny"
                   text
-                  class="shrink-0"
+                  class="shrink-0 max-sm:-mx-1 max-sm:-my-1.5 max-sm:size-11!"
+                  :aria-label="
+                    t('global.charts.first_item_distribution_tooltip')
+                  "
                 >
                   <template #icon>
                     <n-icon :depth="3">
@@ -416,23 +418,19 @@
               </template>
               {{ t('global.charts.first_item_distribution_tooltip') }}
             </n-tooltip>
-            <n-tooltip v-if="bannerStatsPath">
-              <template #trigger>
-                <n-button
-                  size="tiny"
-                  text
-                  class="shrink-0"
-                  @click="goToSelectedBannerStats"
-                >
-                  <template #icon>
-                    <n-icon :depth="3">
-                      <ChartLine />
-                    </n-icon>
-                  </template>
-                </n-button>
-              </template>
+            <button
+              v-if="bannerStatsPath"
+              type="button"
+              class="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 sm:min-h-8 dark:text-rose-300 dark:hover:bg-white/5"
+              @click="goToSelectedBannerStats"
+            >
+              <n-icon
+                :size="16"
+                class="shrink-0"
+                ><ChartLine
+              /></n-icon>
               {{ t('global.banner_stats.title') }}
-            </n-tooltip>
+            </button>
           </template>
           <template #controls>
             <n-tree-select
@@ -620,7 +618,7 @@
   const firstItemDistributionCount = ref(0)
   const firstItemDistributionChartHeight = computed(() =>
     isMobile.value
-      ? `${Math.max(320, firstItemDistributionCount.value * 48 + 96)}px`
+      ? `${Math.max(368, firstItemDistributionCount.value * 48 + 144)}px`
       : '280px'
   )
 

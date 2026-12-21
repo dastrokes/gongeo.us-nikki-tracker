@@ -4,7 +4,22 @@
     trigger="click"
     @select="handleLanguageSelect"
   >
+    <button
+      v-if="drawer"
+      :title="$t('default.accessibility.language_switcher')"
+      type="button"
+      class="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left hover:bg-black/3 focus-visible:ring-2 focus-visible:ring-rose-500/80 dark:hover:bg-white/8"
+    >
+      <n-icon :size="18">
+        <SvgIcon name="language" />
+      </n-icon>
+      <span class="truncate text-slate-600 dark:text-slate-300">
+        {{ localeProperties.name }}
+      </span>
+      <n-icon :size="12"><CaretDown /></n-icon>
+    </button>
     <n-button
+      v-else
       :aria-label="$t('default.accessibility.language_switcher')"
       text
       size="tiny"
@@ -18,9 +33,12 @@
 </template>
 
 <script setup lang="ts">
+  import { CaretDown } from '@vicons/fa'
   import type { SupportedLocaleCode } from '~/locales/locales'
 
-  const { locales, setLocale, t } = useI18n()
+  defineProps<{ drawer?: boolean }>()
+
+  const { locales, localeProperties, setLocale, t } = useI18n()
 
   const languageOptions = computed(() => {
     const localeOptions = (

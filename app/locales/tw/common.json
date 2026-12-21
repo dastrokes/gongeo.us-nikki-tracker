@@ -857,6 +857,8 @@
       "median_completion_pulls": "完成抽數中位數",
       "overall_pull_distribution": "抽數分佈",
       "completion_pull_distribution": "套裝完成抽數分佈",
+      "group_pulls_by": "抽數分組",
+      "pull_interval": "{count} 抽",
       "fifth_item_distribution": "第 5 件部件分佈",
       "item_luck": "部件運氣",
       "item_luck_tooltip": "評估你最初 4 件套裝部件的稀有程度。與抽數或保底無關。",

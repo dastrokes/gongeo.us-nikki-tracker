@@ -857,6 +857,8 @@
       "median_completion_pulls": "완성 뽑기 중앙값",
       "overall_pull_distribution": "뽑기 분포",
       "completion_pull_distribution": "세트 완성 뽑기 분포",
+      "group_pulls_by": "그룹 기준",
+      "pull_interval": "{count}회",
       "fifth_item_distribution": "5번째 아이템 분포",
       "item_luck": "아이템 운",
       "item_luck_tooltip": "처음 얻은 의상 아이템 4개의 희귀도를 평가합니다. 뽑기 횟수나 천장과는 관련이 없습니다.",

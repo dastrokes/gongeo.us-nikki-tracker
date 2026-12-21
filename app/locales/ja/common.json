@@ -857,6 +857,8 @@
       "median_completion_pulls": "完成プル中央値",
       "overall_pull_distribution": "プル分布",
       "completion_pull_distribution": "セット完成プル分布",
+      "group_pulls_by": "グループ単位",
+      "pull_interval": "{count}回",
       "fifth_item_distribution": "5個目アイテム分布",
       "item_luck": "アイテム運",
       "item_luck_tooltip": "最初の4個の衣装アイテムがどれだけレアだったかを評価します。共鳴回数や天井とは関係ありません。",

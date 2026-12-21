@@ -857,6 +857,8 @@
       "median_completion_pulls": "Médiane de complétion",
       "overall_pull_distribution": "Distribution des tirages",
       "completion_pull_distribution": "Distribution des tirages de complétion",
+      "group_pulls_by": "Regrouper par",
+      "pull_interval": "{count} tirage | {count} tirages",
       "fifth_item_distribution": "Distribution du 5e article",
       "item_luck": "Chance des pièces",
       "item_luck_tooltip": "Évalue la rareté de tes quatre premières pièces de tenue. Sans rapport avec le nombre de tirages ou la pity.",

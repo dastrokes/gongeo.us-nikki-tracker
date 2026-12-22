@@ -530,6 +530,12 @@ export default defineNuxtConfig({
         'sortablejs',
         'fuse.js',
         'pinyin-pro',
+        // Naive UI is served file by file in dev; without these its libraries
+        // add over a thousand requests to every page load.
+        'naive-ui > date-fns',
+        'naive-ui > date-fns/locale',
+        'naive-ui > date-fns-tz',
+        'naive-ui > lodash-es',
       ],
     },
   },

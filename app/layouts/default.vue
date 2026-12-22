@@ -270,6 +270,7 @@
                       >
                         <NuxtImg
                           :src="getImageSrc('emote', 'hi')"
+                          loading="lazy"
                           preset="iconSm"
                           sizes="60px"
                           class="relative h-[80%] w-[80%] rotate-[-5deg] object-contain transition-transform duration-300 group-hover:-rotate-10"
@@ -299,6 +300,7 @@
                       >
                         <NuxtImg
                           :src="getImageSrc('emote', 'love')"
+                          loading="lazy"
                           preset="iconSm"
                           sizes="60px"
                           class="relative h-[93%] w-[93%] object-contain transition-transform duration-300 group-hover:-translate-y-0.5"
@@ -328,6 +330,7 @@
                       >
                         <NuxtImg
                           :src="getImageSrc('emote', 'news')"
+                          loading="lazy"
                           preset="iconSm"
                           sizes="60px"
                           class="relative h-[80%] w-[80%] object-contain transition-transform duration-300 group-hover:-translate-x-0.5"

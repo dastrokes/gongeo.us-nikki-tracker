@@ -1,15 +1,25 @@
-import { createClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
-let clientInstance: ReturnType<typeof createClient> | null = null
+let clientPromise: Promise<SupabaseClient> | null = null
 
+/**
+ * Returns a getter for the shared client. The library is large and nothing on
+ * screen waits for it, so it loads on first use instead of with the page.
+ */
 export const useSupabaseClient = () => {
-  const config = useRuntimeConfig()
+  const { supabaseUrl, supabasePublishableKey } = useRuntimeConfig().public
 
-  if (!clientInstance) {
-    clientInstance = createClient(
-      config.public.supabaseUrl,
-      config.public.supabasePublishableKey
-    )
+  return () => {
+    clientPromise ??= import('@supabase/supabase-js')
+      .then(({ createClient }) =>
+        createClient(supabaseUrl, supabasePublishableKey)
+      )
+      .catch((error) => {
+        // Let the next call try again after a failed download.
+        clientPromise = null
+        throw error
+      })
+
+    return clientPromise
   }
-  return clientInstance
 }

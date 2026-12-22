@@ -36,7 +36,7 @@ Read this guide for server endpoints, caching, locale resolution, Supabase, SQL,
 
 ## Supabase clients
 
-- App/client code uses `useSupabaseClient` from `app/composables/useSupabaseClient.ts`.
+- App/client code uses `useSupabaseClient` from `app/composables/useSupabaseClient.ts`. It returns an async getter so the library stays out of the startup bundle; do not import `@supabase/supabase-js` values statically in `app/`.
 - Server code uses the auto-imported `useSupabaseServerClient` from `server/utils/supabaseClient.ts`.
 - Server code must not import Supabase helpers from `app/composables`.
 - Use `withSupabaseRetry` and `isTransientSupabaseError` for transient Supabase or network failures.

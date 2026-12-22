@@ -25,7 +25,7 @@
       >
         <div
           class="stage-card absolute"
-          :style="getDissolve(getOffset(index))"
+          :style="{ clipPath: getClipPath(getOffset(index)) }"
         >
           <div class="stage-arch stage-frame h-full w-full p-1.5">
             <div
@@ -208,8 +208,11 @@
   // ── Position ───────────────────────────────────
   // One number drives every window: 1.5 is halfway between looks 1 and 2. It
   // keeps counting past the ends, so the row loops in both directions.
-  const position = ref(0)
-  const target = ref(0)
+  // Not reactive on purpose: a move changes it every frame, and rendering the
+  // component that often drops frames on phones. `setPosition` writes the
+  // styles itself; a render in between reads the same current values.
+  let position = 0
+  let target = 0
   let velocity = 0
 
   const modulo = (value: number, total: number) =>
@@ -217,7 +220,7 @@
 
   const getOffset = (index: number) => {
     const total = props.looks.length
-    return modulo(index - position.value + total / 2, total) - total / 2
+    return modulo(index - position + total / 2, total) - total / 2
   }
 
   // Values for a window 0, 1, 2 and 3 places from the middle.
@@ -233,17 +236,15 @@
   }
 
   // Two neighbours trade depth halfway between places. As they get close, the
-  // front one's edge dissolves over the overlap; at the halfway point either
-  // order looks the same, so the swap does not flash.
-  const getDissolve = (offset: number) => {
+  // front one's edge draws back to the middle of the overlap; at the halfway
+  // point either order looks the same, so the swap does not flash. A clip is
+  // much cheaper to change every frame than a mask.
+  const getClipPath = (offset: number) => {
     const distance = Math.abs(offset)
     const isInFront = distance < 0.5 || (distance === 0.5 && offset > 0)
-    if (!isInFront || distance <= 0.2) return {}
-
-    const progress = (distance - 0.2) / 0.3
-    return {
-      maskImage: `linear-gradient(to ${offset < 0 ? 'right' : 'left'}, #000 calc(100% - var(--bleed) - var(--overlap)), rgb(0 0 0 / ${(1 - progress).toFixed(3)}) calc(100% - var(--bleed)))`,
-    }
+    const progress = isInFront ? Math.max(0, (distance - 0.2) / 0.3) : 0
+    const cut = `calc((var(--bleed) + var(--overlap) / 2) * ${progress.toFixed(4)})`
+    return offset < 0 ? `inset(0 ${cut} 0 0)` : `inset(0 0 0 ${cut})`
   }
 
   const getWindowStyle = (look: LandingLook, index: number) => {
@@ -263,8 +264,27 @@
       '--front': front.toFixed(4),
       '--rise': WIDE_OUTFITS.has(look.outfitId) ? 0 : front.toFixed(4),
       // Fine steps, so the trade happens exactly halfway.
-      zIndex: Math.round(4000 - distance * 1000) + (offset > 0 ? 1 : 0),
+      'z-index': Math.round(4000 - distance * 1000) + (offset > 0 ? 1 : 0),
     }
+  }
+
+  const setPosition = (next: number) => {
+    position = next
+
+    const windows =
+      stageRef.value?.querySelectorAll<HTMLElement>('.stage-window') ?? []
+    windows.forEach((element, index) => {
+      const look = props.looks[index]
+      if (!look) return
+
+      const offset = getOffset(index)
+      element.dataset.distance = String(Math.round(Math.abs(offset)))
+      for (const [name, value] of Object.entries(getWindowStyle(look, index))) {
+        element.style.setProperty(name, String(value))
+      }
+      const card = element.querySelector<HTMLElement>('.stage-card')
+      if (card) card.style.clipPath = getClipPath(offset)
+    })
   }
 
   // ── Movement ───────────────────────────────────
@@ -277,31 +297,32 @@
   const { pause: stopSpring, resume: startSpring } = useRafFn(
     ({ delta }) => {
       const seconds = Math.min(delta, 32) / 1000 / 4
+      let next = position
       for (let tick = 0; tick < 4; tick++) {
-        const pull = (target.value - position.value) * STIFFNESS
+        const pull = (target - next) * STIFFNESS
         velocity += (pull - velocity * DAMPING) * seconds
-        position.value += velocity * seconds
+        next += velocity * seconds
       }
 
       // Stopping any earlier shows as a small jump on the last frame.
       const isSettled =
-        Math.abs(target.value - position.value) < 0.00002 &&
-        Math.abs(velocity) < 0.0002
+        Math.abs(target - next) < 0.00002 && Math.abs(velocity) < 0.0002
       if (isSettled) {
-        position.value = target.value
+        next = target
         velocity = 0
         stopSpring()
       }
+      setPosition(next)
     },
     { immediate: false }
   )
 
   const moveTo = (next: number) => {
-    target.value = next
+    target = next
     activeIndex.value = modulo(next, props.looks.length)
 
     if (reducedMotion.value === 'reduce') {
-      position.value = next
+      setPosition(next)
       return
     }
     startSpring()
@@ -309,13 +330,13 @@
 
   const step = (direction: 1 | -1) => {
     if (props.looks.length < 2) return
-    moveTo(target.value + direction)
+    moveTo(target + direction)
   }
 
   const goTo = (index: number) => {
     const total = props.looks.length
-    const distance = modulo(index - target.value + total / 2, total) - total / 2
-    moveTo(target.value + Math.round(distance))
+    const distance = modulo(index - target + total / 2, total) - total / 2
+    moveTo(target + Math.round(distance))
   }
 
   // ── Dragging ───────────────────────────────────
@@ -325,8 +346,10 @@
     startX: number
     startY: number
     startPosition: number
+    startTarget: number
+    maxSteps: number
     stepWidth: number
-    lastX: number
+    lastPosition: number
     lastTime: number
   } | null = null
   let didDrag = false
@@ -336,19 +359,46 @@
     stageRef.value?.style.setProperty('--pointer-y', y.toFixed(3))
   }
 
+  // Pixels before a drag starts. Fingers wobble more than a mouse does.
+  const MOUSE_SLOP = 6
+  const TOUCH_SLOP = 12
+  // A slow drag goes to the nearest look. A flick changes it sooner: places per
+  // second, and places moved.
+  const FLICK_SPEED = 3
+  const FLICK_DISTANCE = 0.2
+
+  const clamp = (value: number, limit: number) =>
+    Math.max(-limit, Math.min(limit, value))
+
+  // Past the last place a drag may reach, the row gives a little, then holds.
+  const resist = (value: number, limit: number) => {
+    const extra = Math.abs(value) - limit
+    if (extra <= 0) return value
+    return Math.sign(value) * (limit + 0.15 * (1 - Math.exp(-extra * 2)))
+  }
+
   const handlePointerDown = (event: PointerEvent) => {
     didDrag = false
     if (event.button !== 0 || !event.isPrimary || props.looks.length < 2) return
 
-    const windowWidth =
-      stageRef.value?.querySelector<HTMLElement>('.stage-window')?.offsetWidth
+    const stageWindow =
+      stageRef.value?.querySelector<HTMLElement>('.stage-window')
+    const windowWidth = stageWindow?.offsetWidth ?? 200
+    const spread = stageWindow
+      ? Number(getComputedStyle(stageWindow).getPropertyValue('--spread')) || 1
+      : 1
+    const isMouse = event.pointerType === 'mouse'
     drag = {
       id: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      startPosition: position.value,
-      stepWidth: (windowWidth ?? 200) * 0.76,
-      lastX: event.clientX,
+      startPosition: position,
+      startTarget: target,
+      // One swipe, one look.
+      maxSteps: isMouse ? props.looks.length : 1,
+      // The middle window stays under the finger.
+      stepWidth: (windowWidth * SHIFT[1]! * spread) / 100,
+      lastPosition: position,
       lastTime: event.timeStamp,
     }
   }
@@ -375,7 +425,10 @@
 
       const moveX = Math.abs(event.clientX - drag.startX)
       const moveY = Math.abs(event.clientY - drag.startY)
-      if (moveX < 6 || moveX < moveY) return
+      const isMouse = event.pointerType === 'mouse'
+      // A slanted touch is more likely a page scroll.
+      if (moveX < (isMouse ? MOUSE_SLOP : TOUCH_SLOP)) return
+      if (moveX < moveY * (isMouse ? 1 : 1.5)) return
 
       stopSpring()
       velocity = 0
@@ -383,43 +436,57 @@
       didDrag = true
       // Start from here, so passing the threshold does not cause a jump.
       drag.startX = event.clientX
-      drag.startPosition = position.value
-      drag.lastX = event.clientX
+      drag.startPosition = position
+      drag.lastPosition = position
+      drag.lastTime = event.timeStamp
       stageRef.value.setPointerCapture(event.pointerId)
       return
     }
 
     const elapsed = Math.max(1, event.timeStamp - drag.lastTime) / 1000
-    const speed = (drag.lastX - event.clientX) / drag.stepWidth / elapsed
+    setPosition(
+      drag.startPosition +
+        resist((drag.startX - event.clientX) / drag.stepWidth, drag.maxSteps)
+    )
+    const speed = (position - drag.lastPosition) / elapsed
     velocity = velocity * 0.6 + speed * 0.4
-    drag.lastX = event.clientX
+    drag.lastPosition = position
     drag.lastTime = event.timeStamp
 
-    position.value =
-      drag.startPosition + (drag.startX - event.clientX) / drag.stepWidth
-    activeIndex.value = modulo(Math.round(position.value), props.looks.length)
+    // A touch moves one place at most, so its caption waits for the release.
+    if (event.pointerType === 'mouse') {
+      activeIndex.value = modulo(Math.round(position), props.looks.length)
+    }
   }
 
   const handlePointerEnd = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.id) return
 
-    const { startPosition, lastTime } = drag
+    const { startPosition, startTarget, maxSteps, lastTime } = drag
     drag = null
     if (!isDragging.value) return
     isDragging.value = false
 
     // Held still before letting go: no flick.
     if (event.timeStamp - lastTime > 80) velocity = 0
-    velocity = Math.max(-8, Math.min(8, velocity))
+    velocity = clamp(velocity, 8)
 
-    const start = Math.round(startPosition)
-    const landing = position.value + velocity * 0.15
-    const travelled = landing - start
-    const steps =
-      Math.abs(travelled) > 0.2 && Math.abs(travelled) < 1
-        ? Math.sign(travelled)
-        : Math.round(travelled)
-    moveTo(start + steps)
+    // The browser took over, usually to scroll the page: put the look back.
+    if (event.type === 'pointercancel') {
+      velocity = 0
+      moveTo(startTarget)
+      return
+    }
+
+    const travelled = position - startPosition
+    const distance = Math.abs(travelled)
+    const direction = Math.sign(travelled)
+    const isFlick =
+      distance > FLICK_DISTANCE && velocity * direction > FLICK_SPEED
+    const steps = isFlick
+      ? Math.max(1, Math.round(distance))
+      : Math.round(distance)
+    moveTo(startTarget + direction * Math.min(steps, maxSteps))
   }
 
   // A drag that ends over a link must not follow it.

@@ -34,8 +34,7 @@
             class="h-full w-full object-cover transition-[scale] duration-500 ease-out will-change-transform motion-safe:group-hover:scale-[1.02]"
             preset="bannerHero"
             fit="cover"
-            :loading="slideIndex === activeIndex ? 'eager' : 'lazy'"
-            :fetchpriority="getSlideFetchPriority(slideIndex)"
+            loading="lazy"
             sizes="300px sm:600px"
           />
           <div
@@ -116,7 +115,6 @@
   const props = defineProps<{
     banners: Banner[]
     targetTime: Date
-    priority?: boolean
   }>()
 
   const { t, locale } = useI18n()
@@ -154,9 +152,6 @@
     index === activeIndex.value ||
     loadedSlideIndexes.value.includes(index) ||
     (isMounted.value && index === normalizeIndex(activeIndex.value + 1))
-
-  const getSlideFetchPriority = (index: number) =>
-    props.priority && index === activeIndex.value ? 'high' : 'auto'
 
   const next = () => {
     if (!hasMultipleSlides.value) return

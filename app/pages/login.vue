@@ -306,6 +306,7 @@
     signUp,
     resetPassword,
   } = useAuth()
+  const getSupabase = useSupabaseClient()
 
   const router = useRouter()
   const route = useRoute()
@@ -496,7 +497,7 @@
       await recoveryFormRef.value?.validate()
       recoveryLoading.value = true
 
-      const supabase = useSupabaseClient()
+      const supabase = await getSupabase()
       const { error } = await supabase.auth.updateUser({
         password: recoveryFormData.value.newPassword,
       })

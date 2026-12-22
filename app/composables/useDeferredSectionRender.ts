@@ -8,6 +8,9 @@ export const useDeferredSectionRender = (
   options: DeferredSectionRenderOptions = {}
 ) => {
   const shouldRender = ref(false)
+  // The page scrolls inside the layout, and a margin only counts for the
+  // observer's own root, not for a scroller inside the window.
+  const root = shallowRef<HTMLElement | null>(null)
   let stopObserver: (() => void) | null = null
 
   const renderNow = () => {
@@ -25,6 +28,7 @@ export const useDeferredSectionRender = (
       }
     },
     {
+      root,
       rootMargin: options.rootMargin ?? '400px',
       threshold: options.threshold ?? 0,
     }
@@ -32,6 +36,9 @@ export const useDeferredSectionRender = (
   stopObserver = stop
 
   onMounted(() => {
+    root.value =
+      target.value?.closest<HTMLElement>('.app-layout-native-scrollbar') ?? null
+
     if (!('IntersectionObserver' in window)) {
       renderNow()
     }

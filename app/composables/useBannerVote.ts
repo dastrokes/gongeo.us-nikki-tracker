@@ -24,7 +24,7 @@ export const useBannerVote = (
   const season = BANNER_VOTE_SEASONS[seasonId]
   const { getImageSrc } = imageProvider()
   const fingerprint = useVoterFingerprint()
-  const nuxtApp = useNuxtApp()
+  const getVoteSupabase = useVoteSupabaseClient()
   const snapshot = useState<BannerRankingSnapshot | null>(
     `banner-ranking:${seasonId}`,
     () => null
@@ -123,15 +123,15 @@ export const useBannerVote = (
       !fingerprint.voterFingerprint.value
     )
       throw new Error('FINGERPRINT_UNAVAILABLE')
-    const { data, error } = await nuxtApp.runWithContext(() =>
-      useVoteSupabaseClient().rpc('process_vote', {
-        p_banner_id_1: banner1,
-        p_banner_id_2: banner2,
-        p_winner_id: winner,
-        p_voter_fingerprint: fingerprint.voterFingerprint.value,
-        p_request_id: requestId,
-      } as never)
-    )
+    const { data, error } = await (
+      await getVoteSupabase()
+    ).rpc('process_vote', {
+      p_banner_id_1: banner1,
+      p_banner_id_2: banner2,
+      p_winner_id: winner,
+      p_voter_fingerprint: fingerprint.voterFingerprint.value,
+      p_request_id: requestId,
+    } as never)
     if (error?.message === 'RATE_LIMIT') {
       return { success: false, retry_after_ms: Number(error.details) }
     }

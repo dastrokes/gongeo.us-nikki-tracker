@@ -1,4 +1,6 @@
 export const useUserBannerStats = () => {
+  const getSupabase = useSupabaseClient()
+
   const sendUserBannerStats = async (
     processedPulls: Record<string, ProcessedBanner>
   ) => {
@@ -77,7 +79,7 @@ export const useUserBannerStats = () => {
   ) => {
     if (!data.length) return { success: true }
 
-    const supabase = useSupabaseClient()
+    const supabase = await getSupabase()
     const {
       data: { session },
     } = await supabase.auth.getSession()

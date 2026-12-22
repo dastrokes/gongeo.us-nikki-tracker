@@ -14,7 +14,7 @@ export interface SyncResult {
 }
 
 export const useDataSync = () => {
-  const supabase = useSupabaseClient()
+  const getSupabase = useSupabaseClient()
   const { user } = useAuth()
   const { loadData, loadWardrobe, loadBannerWishlist } = useIndexedDB()
   const { activeSlot, slots, setLastSync } = useProfileSlots()
@@ -81,6 +81,7 @@ export const useDataSync = () => {
 
     try {
       const filePath = getUserDataPath(user.value.id, slot)
+      const supabase = await getSupabase()
       const { error: uploadError } = await supabase.storage
         .from(BUCKET_NAME)
         .upload(filePath, compressData(syncData), {
@@ -109,6 +110,7 @@ export const useDataSync = () => {
     }
 
     try {
+      const supabase = await getSupabase()
       const { data, error } = await supabase.storage
         .from(BUCKET_NAME)
         .list(user.value.id, { limit: 10 })
@@ -154,6 +156,7 @@ export const useDataSync = () => {
 
       // The object URL stays the same across uploads, so the browser can serve
       // an old cached copy. Tie the cache key to the file's last update.
+      const supabase = await getSupabase()
       const { data } = await supabase.storage
         .from(BUCKET_NAME)
         .download(getUserDataPath(user.value.id, slot), {
@@ -199,6 +202,7 @@ export const useDataSync = () => {
       }
 
       // Delete from Supabase Storage
+      const supabase = await getSupabase()
       const { error } = await supabase.storage
         .from(BUCKET_NAME)
         .remove([filePath])

@@ -264,3 +264,29 @@ body {
   --n-text-color-pressed: var(--secondary-text-active, var(--secondary-text));
   --n-text-color-focus: var(--secondary-text-active, var(--secondary-text));
 }
+
+/* Sections that fade in on scroll; see useScrollReveal. */
+[data-reveal='waiting'] {
+  opacity: 0;
+  translate: 0 2.5rem;
+}
+
+[data-reveal='shown'] {
+  transition:
+    opacity 800ms ease-out,
+    translate 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A plain fade, without the movement. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal='waiting'] {
+    translate: none;
+  }
+}
+
+/* Side by side on desktop, the second column follows the first. */
+@media (min-width: 1024px) {
+  [data-reveal='shown'] + [data-reveal='shown'] {
+    transition-delay: 120ms;
+  }
+}

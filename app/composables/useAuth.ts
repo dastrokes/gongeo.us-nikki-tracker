@@ -8,7 +8,7 @@ const globalAuthState = () => ({
 })
 
 export const useAuth = () => {
-  const supabase = useSupabaseClient()
+  const getSupabase = useSupabaseClient()
   const router = useRouter()
   const route = useRoute()
   const localePath = useLocalePath()
@@ -50,6 +50,7 @@ export const useAuth = () => {
         return
       }
 
+      const supabase = await getSupabase()
       const {
         data: { session },
       } = await supabase.auth.getSession()
@@ -81,6 +82,7 @@ export const useAuth = () => {
     loading.value = true
 
     try {
+      const supabase = await getSupabase()
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: 'discord',
         options: {
@@ -106,6 +108,7 @@ export const useAuth = () => {
     loading.value = true
 
     try {
+      const supabase = await getSupabase()
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -134,6 +137,7 @@ export const useAuth = () => {
     loading.value = true
 
     try {
+      const supabase = await getSupabase()
       const { error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -156,6 +160,7 @@ export const useAuth = () => {
     loading.value = true
 
     try {
+      const supabase = await getSupabase()
       const { error: authError } = await supabase.auth.signUp({
         email,
         password,
@@ -184,6 +189,7 @@ export const useAuth = () => {
     loading.value = true
 
     try {
+      const supabase = await getSupabase()
       const { error: authError } = await supabase.auth.resetPasswordForEmail(
         email,
         {
@@ -208,6 +214,7 @@ export const useAuth = () => {
     loading.value = true
 
     try {
+      const supabase = await getSupabase()
       const { error: authError } = await supabase.auth.signOut()
 
       if (authError) {

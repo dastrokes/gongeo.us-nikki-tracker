@@ -211,6 +211,8 @@
   const props = defineProps<{
     currentBanners: Banner[]
   }>()
+  const emit = defineEmits<{ ready: [] }>()
+  onMounted(() => emit('ready'))
 
   const { t } = useI18n()
   const { getImageSrc } = imageProvider()

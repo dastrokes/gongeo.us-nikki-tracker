@@ -10,9 +10,10 @@ type FetchFeedbackParams = {
 }
 
 export const useFeedback = () => {
-  const supabase = useSupabaseClient()
+  const getSupabase = useSupabaseClient()
 
   const getAuthHeaders = async () => {
+    const supabase = await getSupabase()
     const {
       data: { session },
     } = await supabase.auth.getSession()

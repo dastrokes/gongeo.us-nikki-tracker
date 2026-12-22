@@ -144,7 +144,6 @@
     "about": "Über gongeo.us",
     "contact": "Kontaktiere uns",
     "official_website": "Offizielle Webseite",
-    "join_community": "Community beitreten",
     "support_website": "Support-Webseite",
     "stats": "Persönliche Statistiken",
     "skip_to_content": "Zum Inhalt springen"
@@ -207,15 +206,7 @@
         "upload_success": "Daten erfolgreich in die Cloud hochgeladen!",
         "upload_error": "Daten konnten nicht hochgeladen werden.",
         "sync_success": "Daten erfolgreich synchronisiert!",
-        "sync_error": "Datensynchronisierung fehlgeschlagen.",
-        "confirm_sync": {
-          "content": "Dies wird Resonanzdaten aus der Cloud mit dem lokalen Profil zusammenführen und dessen lokalen Garderoben-, und Heureka-Besitz mit der Cloud-Kopie ersetzen. Fortfahren?"
-        },
-        "missing_profiles": {
-          "title": "Fehlende Profile erstellen",
-          "content": "Wir haben Cloud-Daten für {profiles} gefunden. Erstelle diese Profile lokal vor der Synchronisierung?",
-          "confirm": "Profile erstellen"
-        }
+        "sync_error": "Datensynchronisierung fehlgeschlagen."
       },
       "clear_cloud_success": "Cloud-Daten wurden erfolgreich gelöscht!",
       "clear_cloud_error": "Löschen der Cloud-Daten fehlgeschlagen.",
@@ -232,7 +223,11 @@
       "theme_switcher": "Thema wechseln",
       "user_profile_menu": "Benutzerprofil-Menü",
       "scroll_to_top": "Zum Seitenanfang",
-      "luck_stats": "Glücksstatistiken angucken"
+      "luck_stats": "Glücksstatistiken angucken",
+      "expand_chart": "{chart} vergrößern",
+      "collapse_chart": "{chart} verkleinern",
+      "switch_image": "Zwischen Symbol und vollständigem Bild wechseln",
+      "quality_filter": "Nach Qualität filtern"
     },
     "language_switcher": {
       "help_translate": "Hilf bei der Übersetzung"
@@ -240,7 +235,10 @@
     "search": {
       "placeholder": "Nach Namen oder Details suchen",
       "helper": "Suche nach Namen, Aliassen und Fähigkeiten oder beschreibe, wonach du suchst.",
-      "for_query": "für \"{query}\""
+      "for_query": "für \"{query}\"",
+      "no_matches": "Keine Treffer für \"{query}\"",
+      "no_matches_hint": "Versuche eine andere Schreibweise oder beschreibe das Stück in der Wunder-Suche.",
+      "try_whim_search": "Wunder-Suche ausprobieren"
     },
     "social": {
       "discord": "Werde Teil unserer Discord-Community",
@@ -251,7 +249,7 @@
   },
   "profile": {
     "title": "Profil",
-    "subtitle": "Verwalte Profile, Cloud-Daten und lokale Daten.",
+    "subtitle": "Verwalte Profile und Backups.",
     "account_label": "Konto",
     "all_profiles": "Alle Profile",
     "default_profile": "Standard",
@@ -288,8 +286,10 @@
     },
     "metrics": {
       "pulls": "Resonanz-Einträge",
+      "manual": "Manuelle Einträge",
       "wardrobe": "Garderoben-Stücke",
-      "eureka": "Heureka-Farben"
+      "eureka": "Heureka-Farben",
+      "wishlist": "Wunschliste"
     },
     "dialogs": {
       "type_to_confirm": "Gib „{text}“ ein, um zu bestätigen."
@@ -297,7 +297,7 @@
     "upload": {
       "title": "In die Cloud hochladen",
       "intro": "Dein Cloud-Backup wird durch die Daten auf diesem Gerät ersetzt.",
-      "risky_intro": "Dieses Gerät hat weniger Daten als dein Cloud-Backup. Beim Hochladen werden sie aus der Cloud entfernt. Nutze stattdessen Synchronisieren, um beides zusammenzuführen.",
+      "risky_intro": "Auf diesem Gerät sind weniger Daten als in deinem Cloud-Backup. Synchronisiere zuerst, um beides zu behalten.",
       "column_local": "Dieses Gerät",
       "column_cloud": "Cloud",
       "confirm": "Hochladen",
@@ -305,8 +305,7 @@
     },
     "sync": {
       "title": "Aus der Cloud synchronisieren",
-      "confirm": "Aus der Cloud zusammenführen",
-      "content_all": "Resonanzdaten aus der Cloud werden mit {profiles} auf diesem Gerät zusammengeführt, und deren lokaler Garderoben- und Heureka-Besitz wird durch die Cloud-Kopien ersetzt. Fortfahren?"
+      "confirm": "Synchronisieren"
     },
     "clear_local": {
       "content": "Dadurch werden alle Daten von {profile} auf diesem Gerät entfernt: Resonanzverlauf, Garderobe, Heureka-Besitz und Wunschliste.",
@@ -330,7 +329,36 @@
       "sign_in_required": "Melde dich an, um das Cloud-Backup zu nutzen.",
       "unexpected": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
     },
-    "account_sign_in_hint": "Melde dich an, um deine Profile zu synchronisieren und zu sichern."
+    "account_sign_in_hint": "Melde dich an, um deine Profile zu synchronisieren und zu sichern.",
+    "file": {
+      "title": "Datei-Backup",
+      "save": "Backup speichern",
+      "save_first": "Erst Backup speichern",
+      "saved": "Backup gespeichert.",
+      "restore": "Backup wiederherstellen",
+      "link": "Sichern oder wiederherstellen",
+      "not_included": "Ohne Ranglisten, Rankings und Einstellungen.",
+      "nothing_to_save": "Nichts zu sichern.",
+      "invalid": "Kein gültiges gongeo.us-Backup."
+    },
+    "restore": {
+      "into_profile": "In {profile}",
+      "from_profile": "Aus {profile}",
+      "saved_at": "Gespeichert: {date}",
+      "new_profile": "Neues Profil",
+      "column_backup": "Backup",
+      "column_after": "Danach",
+      "not_included": "Nicht enthalten",
+      "mode_label": "Art der Wiederherstellung",
+      "combine": "Kombinieren",
+      "combine_hint": "Ergänzt nur fehlende Daten.",
+      "replace": "Ersetzen",
+      "replace_hint": "Überschreibt mit dem Backup.",
+      "shrink_warning": "Einige Daten werden entfernt.",
+      "confirm": "Wiederherstellen",
+      "success": "Backup wiederhergestellt.",
+      "failed": "Wiederherstellung fehlgeschlagen. Nichts wurde geändert."
+    }
   },
   "wardrobe": {
     "storage_unavailable": "Garderobenspeicher ist nicht verfügbar.",
@@ -375,14 +403,6 @@
     "import_empty": "Es waren keine Tracker-Garderobeneinträge zum Importieren verfügbar.",
     "import_no_new": "Tracker-Daten enthalten {found} Garderobeneinträge, aber sie sind bereits im Besitz.",
     "import_error": "Tracker-Garderobeneinträge konnten nicht importiert werden.",
-    "file_import_success": "Daten erfolgreich importiert.",
-    "file_import_error": "Datendatei konnte nicht importiert werden.",
-    "export": {
-      "in_progress": "Datendatei wird vorbereitet...",
-      "success": "Daten exportiert.",
-      "empty": "Keine Tracker- oder Garderobendaten zum Exportieren.",
-      "error": "Datendatei konnte nicht exportiert werden."
-    },
     "continue_title": "Tracking fortsetzen",
     "progress_title": "Fortschrittsübersicht",
     "by_quality": "Nach Qualität",
@@ -422,7 +442,7 @@
         "dress": "Lieblingskleid",
         "hair": "Lieblingshaare",
         "item": "Lieblingsstück",
-        "momo": "Lieblings-Momos Mantel"
+        "momo": "Lieblingsmantel"
       },
       "slot_descriptions": {
         "banner_five_star": "Wähle ein 5★-Banner für den Bannerbereich.",
@@ -535,12 +555,9 @@
     "watch_on_youtube": "Auf YouTube schauen",
     "watch_on_bilibili": "Auf Bilibili schauen",
     "choose_method": "Wähle Importmethode",
-    "choose_method_desc": "Wähle aus, wie du deinen Resonanzverlauf importieren willst.",
+    "choose_backup": "Backup auswählen",
     "import_from_game": "Aus Spiel importieren",
-    "import_from_file": "Aus Datei importieren",
     "import_from_pearpal": "Aus Whim-Log importieren",
-    "file_import": "Aus Datei importieren",
-    "file_import_desc": "Importiere aus einer zuvor exportierten Profildatendatei.",
     "select_file": "Datei auswählen",
     "select_region": "Region auswählen",
     "select_region_desc": "Wähle deine Serverregion aus.",
@@ -610,7 +627,6 @@
       "import_eurekas": "Heureka-Daten importieren",
       "eureka_partial_notice": "Whim-Log importiert nur 4- und 5-Sterne-Heureka.",
       "submit_global_stats": "Für globale Statistiken übermitteln",
-      "submit_button": "Übermitteln und Importieren",
       "fetching": "Resonanz-Daten werden gesammelt, bitte warten…"
     },
     "progress": {
@@ -642,8 +658,6 @@
       "stats_submit_failed": "Globale Statistiken konnten nicht übermittelt werden",
       "fetch_history_failed": "Resonanzverlauf konnte nicht gesammelt werden",
       "invalid_form": "Ungültige Angaben",
-      "import_success": "Daten wurden erfolgreich importiert!",
-      "import_failed": "Datei konnte nicht importiert werden",
       "pearpal_tracker_success": "Pear-Pal-Daten wurden erfolgreich importiert!",
       "pearpal_tracker_failed": "Pear-Pal-Daten konnten nicht importiert werden.",
       "wardrobe_updated": "{items} Kleidungsstücke, {makeups} Make-up, {momo} Momos Mäntel und {props} Dekorationen hinzugefügt.",
@@ -676,10 +690,6 @@
     "load_failed": "Der Heureka-Tracker konnte nicht geladen werden",
     "save_failed": "Der Heureka-Besitz konnte nicht gespeichert werden.",
     "manage_title": "Heureka verwalten",
-    "actions": {
-      "export_data": "Daten exportieren",
-      "import_data": "Daten importieren"
-    },
     "filters": {
       "position": "Position",
       "status": "Besitz"
@@ -759,7 +769,6 @@
     },
     "export": {
       "png": "Bild exp.",
-      "json": "Datei exp.",
       "generated_from": "Generiert von",
       "in_progress": "Wird exportiert, bitte warten…",
       "success": "Daten wurden erfolgreich exportiert!",
@@ -768,6 +777,7 @@
     "no_data": {
       "title": "Kein Resonanzverlauf",
       "subtitle": "Bitte importiere zuerst deine Resonanz-Daten.",
+      "example": "Beispiel dafür, was du hier sehen wirst",
       "error": "Daten konnten nicht geladen werden. Bitte versuche es erneut."
     }
   },
@@ -875,6 +885,7 @@
     "run_gap": "Lücke: {days} Tage",
     "max_zoom": "Auf max. vergrößern",
     "reset_zoom": "Vergrößerung zurücksetzen",
+    "view_banner": "Banner ansehen",
     "sort": {
       "label": "Zeitleiste sortieren",
       "longest_gap": "Größte Lücke",
@@ -906,11 +917,11 @@
       },
       "data_storage": {
         "question": "Wo werden meine Daten gespeichert und wie sollte ich sie sichern?",
-        "answer": "Standardmäßig bleiben dein Resonanzverlauf, dein Garderoben- und Heureka-Besitz, deine Profile, Ranglisten und Einstellungen in deinem Browser. Du kannst den Zugriff darauf verlieren, wenn du Webseite-Daten löschst, den privaten Modus verwendest, deinen Browser neu installierst oder zu einem anderen Browser oder Gerät wechselst. Exportiere deshalb regelmäßig ein JSON-Backup oder nutze das optionale Cloud-Backup. PNG-Exporte und Teilen-Karten können deine Daten nicht wiederherstellen."
+        "answer": "Standardmäßig bleiben dein Resonanzverlauf, dein Garderoben- und Heureka-Besitz, deine Profile, Ranglisten und Einstellungen in deinem Browser. Du kannst den Zugriff darauf verlieren, wenn du Webseite-Daten löschst, den privaten Modus verwendest, deinen Browser neu installierst oder zu einem anderen Browser oder Gerät wechselst. Speichere deshalb regelmäßig eine Backup-Datei über deine Profilseite oder nutze das optionale Cloud-Backup. Ranglisten und Einstellungen sind in beiden nicht enthalten. PNG-Exporte und Teilen-Karten können deine Daten nicht wiederherstellen."
       },
       "cloud_sync": {
         "question": "Brauche ich ein Konto und wie funktioniert das Cloud-Backup?",
-        "answer": "Für die wichtigsten persönlichen Werkzeuge brauchst du kein Konto. Wenn du dich anmeldest, ersetzt „In die Cloud hochladen“ das Cloud-Backup des ausgewählten Profils durch die Daten, die derzeit in deinem Browser gespeichert sind. „Aus der Cloud synchronisieren“ führt die Resonanzeinträge aus dem Backup mit deinem lokalen Tracker zusammen, ersetzt aber deinen lokalen Garderoben- und Heureka-Besitz durch die Cloud-Kopie. Lies die Bestätigung sorgfältig und exportiere vorher ein JSON-Backup, wenn du unsicher bist."
+        "answer": "Für die wichtigsten persönlichen Werkzeuge brauchst du kein Konto. Wenn du dich anmeldest, ersetzt „In die Cloud hochladen“ das Cloud-Backup des ausgewählten Profils durch die Daten, die derzeit in deinem Browser gespeichert sind. Mit „Aus der Cloud synchronisieren“ kannst du das Backup mit den Daten in deinem Browser kombinieren oder sie ersetzen."
       },
       "ban_risk": {
         "question": "Kann die Nutzung von gongeo.us mein Spielkonto beeinflussen?",

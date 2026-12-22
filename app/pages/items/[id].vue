@@ -62,6 +62,7 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <h1 class="sr-only">{{ $t('compendium.error_title') }}</h1>
       <n-result
         size="small"
         status="error"
@@ -114,7 +115,7 @@
                   :class="
                     showIcon
                       ? 'object-contain p-8'
-                      : 'object-cover group-hover:scale-110'
+                      : 'object-cover group-hover:scale-105'
                   "
                   :preset="showIcon ? 'iconLg' : 'tallLg'"
                   fit="cover"
@@ -132,10 +133,13 @@
 
                 <!-- Toggle Button -->
                 <div
-                  class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
                 >
                   <button
                     class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    type="button"
+                    :aria-label="t('default.accessibility.switch_image')"
+                    :aria-pressed="showIcon"
                     @click="showIcon = !showIcon"
                   >
                     <n-icon size="14"><Images /></n-icon>
@@ -370,61 +374,59 @@
               </div>
             </div>
 
-            <n-collapse v-if="itemDyeGroups.length > 0">
-              <n-collapse-item
-                :title="`${t('common.dye_palette')} (${itemDyePaletteCount})`"
-                name="dye-information"
-              >
-                <div class="space-y-4">
-                  <section
-                    v-for="group in itemDyeGroups"
-                    :key="group.labelKey"
-                    class="space-y-2"
+            <CollapseSection
+              v-if="itemDyeGroups.length > 0"
+              :title="`${t('common.dye_palette')} (${itemDyePaletteCount})`"
+            >
+              <div class="space-y-4">
+                <section
+                  v-for="group in itemDyeGroups"
+                  :key="group.labelKey"
+                  class="space-y-2"
+                >
+                  <h3
+                    class="text-xs font-semibold tracking-wide uppercase opacity-65"
                   >
-                    <h3
-                      class="text-xs font-semibold tracking-wide uppercase opacity-65"
-                    >
-                      {{ t(group.labelKey) }}
-                    </h3>
+                    {{ t(group.labelKey) }}
+                  </h3>
+                  <div
+                    class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-3"
+                  >
                     <div
-                      class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-3"
+                      v-for="palette in group.palettes"
+                      :key="palette.id"
+                      role="group"
+                      :aria-label="palette.name"
+                      class="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2 sm:p-2.5 dark:border-slate-700/80 dark:bg-slate-900/50"
                     >
-                      <div
-                        v-for="palette in group.palettes"
-                        :key="palette.id"
-                        role="group"
-                        :aria-label="palette.name"
-                        class="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2 sm:p-2.5 dark:border-slate-700/80 dark:bg-slate-900/50"
-                      >
-                        <div class="mb-2 flex min-w-0 items-baseline gap-2">
-                          <span
-                            class="shrink-0 text-base font-semibold tabular-nums opacity-45"
-                          >
-                            {{ String(palette.order).padStart(2, '0') }}
-                          </span>
-                          <span
-                            class="min-w-0 text-sm leading-snug font-semibold"
-                          >
-                            {{ palette.name }}
-                          </span>
-                        </div>
-                        <div
-                          class="mx-auto grid w-fit grid-cols-4 gap-1 sm:gap-1.5"
+                      <div class="mb-2 flex min-w-0 items-baseline gap-2">
+                        <span
+                          class="shrink-0 text-base font-semibold tabular-nums opacity-45"
                         >
-                          <span
-                            v-for="(color, colorIndex) in palette.colors"
-                            :key="`${palette.id}-${colorIndex}`"
-                            aria-hidden="true"
-                            class="size-6 rounded-full border border-black/10 shadow-sm sm:size-10 dark:border-white/15"
-                            :style="{ backgroundColor: color }"
-                          ></span>
-                        </div>
+                          {{ String(palette.order).padStart(2, '0') }}
+                        </span>
+                        <span
+                          class="min-w-0 text-sm leading-snug font-semibold"
+                        >
+                          {{ palette.name }}
+                        </span>
+                      </div>
+                      <div
+                        class="mx-auto grid w-fit grid-cols-4 gap-1 sm:gap-1.5"
+                      >
+                        <span
+                          v-for="(color, colorIndex) in palette.colors"
+                          :key="`${palette.id}-${colorIndex}`"
+                          aria-hidden="true"
+                          class="size-6 rounded-full border border-black/10 shadow-sm sm:size-10 dark:border-white/15"
+                          :style="{ backgroundColor: color }"
+                        ></span>
                       </div>
                     </div>
-                  </section>
-                </div>
-              </n-collapse-item>
-            </n-collapse>
+                  </div>
+                </section>
+              </div>
+            </CollapseSection>
 
             <div>
               <div
@@ -432,41 +434,38 @@
                 :key="outfitSet.id"
                 class="space-y-2"
               >
-                <n-collapse>
-                  <n-collapse-item
-                    v-if="outfitSet.outfitItems.length > 0"
-                    :title="
-                      outfitItemSets.length > 1
-                        ? `${$t('common.items')} (${outfitSet.outfitItems.length}) - ${outfitSet.name}`
-                        : `${$t('common.items')} (${outfitSet.outfitItems.length})`
-                    "
-                    :name="`items-${outfitSet.id}`"
+                <CollapseSection
+                  v-if="outfitSet.outfitItems.length > 0"
+                  :title="
+                    outfitItemSets.length > 1
+                      ? `${$t('common.items')} (${outfitSet.outfitItems.length}) - ${outfitSet.name}`
+                      : `${$t('common.items')} (${outfitSet.outfitItems.length})`
+                  "
+                >
+                  <div
+                    class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
                   >
-                    <div
-                      class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
-                    >
-                      <ItemCard
-                        v-for="outfitItem in outfitSet.outfitItems"
-                        :key="outfitItem.id"
-                        :class="
-                          outfitItem.id === itemId
-                            ? 'pointer-events-none rounded-md'
-                            : ''
-                        "
-                        :style="
-                          outfitItem.id === itemId
-                            ? getQualityRingStyle(outfitItem.quality)
-                            : ''
-                        "
-                        :item-id="outfitItem.id"
-                        :quality="outfitItem.quality"
-                        :type="resolveItemType(outfitItem)"
-                        :name="$t(`item.${outfitItem.id}.name`)"
-                        size="sm"
-                      />
-                    </div>
-                  </n-collapse-item>
-                </n-collapse>
+                    <ItemCard
+                      v-for="outfitItem in outfitSet.outfitItems"
+                      :key="outfitItem.id"
+                      :class="
+                        outfitItem.id === itemId
+                          ? 'pointer-events-none rounded-md'
+                          : ''
+                      "
+                      :style="
+                        outfitItem.id === itemId
+                          ? getQualityRingStyle(outfitItem.quality)
+                          : ''
+                      "
+                      :item-id="outfitItem.id"
+                      :quality="outfitItem.quality"
+                      :type="resolveItemType(outfitItem)"
+                      :name="$t(`item.${outfitItem.id}.name`)"
+                      size="sm"
+                    />
+                  </div>
+                </CollapseSection>
               </div>
             </div>
 
@@ -532,6 +531,8 @@
                     secondary
                     circle
                     size="small"
+                    :aria-label="t('wardrobe.show_more')"
+                    :aria-expanded="showExpandedCurrentTags"
                     @click="showExpandedCurrentTags = !showExpandedCurrentTags"
                   >
                     <span class="flex items-center gap-1">
@@ -717,6 +718,7 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <h1 class="sr-only">{{ t('compendium.not_found_item') }}</h1>
       <n-result
         size="small"
         status="info"

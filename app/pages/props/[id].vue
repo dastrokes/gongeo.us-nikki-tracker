@@ -53,6 +53,7 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <h1 class="sr-only">{{ t('compendium.error_title') }}</h1>
       <n-result
         size="small"
         status="error"
@@ -93,7 +94,7 @@
                   v-if="!imageFailed"
                   :src="getImageSrc('prop', prop.id)"
                   :alt="propName"
-                  class="absolute inset-0 z-10 h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-110"
+                  class="absolute inset-0 z-10 h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
                   preset="squareLg"
                   fit="contain"
                   loading="eager"

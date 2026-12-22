@@ -171,7 +171,8 @@
 
   const palette = usePalette()
 
-  // Theme overrides for both light and dark modes
+  // Theme overrides for both light and dark modes. The --accent-text-* text
+  // shades live in global.css and switch with the theme class.
   const themeOverrides = computed<GlobalThemeOverrides>(() => ({
     common: {
       borderRadius: '16px',
@@ -204,6 +205,9 @@
       // Match the dark surface palette used by cards (Card.color) instead of
       // Naive's neutral grey; drives Modal, Dialog, Drawer and in-modal Cards.
       ...(isDark.value ? { modalColor: '#1E2035' } : {}),
+
+      // Naive's default placeholder is too faint for label-less filters
+      placeholderColor: isDark.value ? '#94A3B8' : '#7C8BA1',
     },
     AutoComplete: {
       peers: {
@@ -218,16 +222,67 @@
       textColorPressedPrimary: palette.light,
       textColorFocusPrimary: palette.light,
       textColorDisabledPrimary: palette.light,
+      textColorTextPrimary: 'var(--accent-text-primary)',
+      textColorTextHoverPrimary: 'var(--accent-text-primary-hover)',
+      textColorTextFocusPrimary: 'var(--accent-text-primary-hover)',
+      textColorTextPressedPrimary: 'var(--accent-text-primary-hover)',
     },
     Card: {
       color: isDark.value ? '#1E2035' : '#F5F0FA',
       borderColor: isDark.value ? '#3A3858' : '#DDD2E8',
+    },
+    Empty: {
+      textColor: isDark.value ? '#94A3B8' : '#64748B',
+    },
+    Skeleton: {
+      color: isDark.value ? '#2A2C48' : '#E9E0F3',
+      colorEnd: isDark.value ? '#353858' : '#F3E3F0',
+    },
+    GradientText: isDark.value
+      ? {
+          colorStartInfo: '#818CF8', // Indigo-400
+          colorEndInfo: '#A5B4FC', // Indigo-300
+          colorStartWarning: '#F59E0B', // Amber-500
+          colorEndWarning: '#FBBF24', // Amber-400
+        }
+      : {
+          colorStartInfo: '#8B8DF6',
+          colorEndInfo: '#6366F1', // Indigo-500
+          colorStartWarning: '#F5A623',
+          colorEndWarning: '#EA8A06',
+        },
+    InternalSelectMenu: {
+      optionTextColorActive: 'var(--accent-text-primary)',
+      optionTextColorPressed: 'var(--accent-text-primary-hover)',
     },
     Menu: {
       itemTextColorActive: isDark.value ? palette.light : palette.dark,
       itemTextColorActiveHover: isDark.value ? palette.light : palette.dark,
       itemColorActive: isDark.value ? palette.dark : palette.light,
       itemColorActiveHover: isDark.value ? palette.dark : palette.light,
+    },
+    Pagination: {
+      itemTextColorActive: 'var(--accent-text-primary)',
+    },
+    // Radio button groups are segmented controls: match the solid rose of a
+    // selected primary button in both themes.
+    Radio: {
+      buttonColor: 'transparent',
+      buttonColorActive: '#F43F5E',
+      buttonBorderColorActive: '#F43F5E',
+      buttonTextColorActive: palette.light,
+    },
+    Tabs: {
+      tabTextColorActiveLine: 'var(--accent-text-primary)',
+      tabTextColorActiveBar: 'var(--accent-text-primary)',
+      tabTextColorActiveCard: 'var(--accent-text-primary)',
+    },
+    Tag: {
+      textColorPrimary: 'var(--accent-text-primary)',
+      textColorInfo: 'var(--accent-text-info)',
+      textColorSuccess: 'var(--accent-text-success)',
+      textColorWarning: 'var(--accent-text-warning)',
+      textColorError: 'var(--accent-text-error)',
     },
     Tooltip: {
       peers: {

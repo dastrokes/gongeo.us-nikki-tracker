@@ -1,5 +1,6 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <h1 class="sr-only">{{ t('navigation.banner') }}</h1>
     <n-card
       size="small"
       class="rounded-xl"
@@ -163,7 +164,7 @@
       ></div>
       <div
         v-if="wishlistOnly && !wishlistReady && !wishlistError"
-        class="p-6 text-center text-sm text-slate-500"
+        class="p-6 text-center text-sm text-slate-500 dark:text-slate-400"
         role="status"
       >
         {{ t('common.loading') }}
@@ -218,7 +219,7 @@
               </h2>
             </template>
             <template #default>
-              <p class="pb-6 text-sm text-gray-500 dark:text-gray-400">
+              <p class="pb-6 text-sm text-slate-500 dark:text-slate-400">
                 {{ getVersionFilterLabel(versionFilter) }}
               </p>
             </template>

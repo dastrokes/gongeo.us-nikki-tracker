@@ -1,5 +1,6 @@
 <template>
   <div class="mx-auto max-w-5xl space-y-2 sm:space-y-3">
+    <h1 class="sr-only">{{ t('quiz.title') }}</h1>
     <n-card
       size="small"
       class="rounded-xl p-0 sm:p-2"
@@ -29,7 +30,7 @@
               >
                 <div class="flex items-center justify-between gap-2 px-2">
                   <span
-                    class="tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                    class="tracking-wide text-slate-500 uppercase dark:text-slate-400"
                     >{{ $t('quiz.round') }}</span
                   >
                   <span
@@ -39,7 +40,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-2 px-2">
                   <span
-                    class="tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                    class="tracking-wide text-slate-500 uppercase dark:text-slate-400"
                     >{{ $t('quiz.score') }}</span
                   >
                   <span
@@ -49,7 +50,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-2 px-2">
                   <span
-                    class="tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                    class="tracking-wide text-slate-500 uppercase dark:text-slate-400"
                     >{{ $t('quiz.streak') }}</span
                   >
                   <span
@@ -64,10 +65,11 @@
                 >
                   <template #trigger>
                     <n-button
-                      size="small"
-                      text
+                      quaternary
                       circle
-                      class="text-gray-500"
+                      size="small"
+                      class="text-slate-500 dark:text-slate-400"
+                      :aria-label="t('common.customize')"
                     >
                       <template #icon>
                         <n-icon><Cog /></n-icon>
@@ -77,7 +79,7 @@
                   <div class="w-40 space-y-3 p-1">
                     <div class="space-y-1">
                       <p
-                        class="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                        class="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400"
                       >
                         {{ t('quiz.answer_mode') }}
                       </p>
@@ -89,7 +91,7 @@
                     </div>
                     <div class="space-y-1">
                       <p
-                        class="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                        class="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400"
                       >
                         {{ t('quiz.reveal_direction') }}
                       </p>
@@ -101,7 +103,7 @@
                     </div>
                     <div class="space-y-1">
                       <p
-                        class="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                        class="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400"
                       >
                         {{ t('quiz.blur') }}
                       </p>
@@ -167,7 +169,7 @@
                 </div>
                 <div
                   v-else-if="!currentOutfitId"
-                  class="absolute inset-0 flex items-center justify-center rounded-xl border-2 border-dashed border-gray-300 px-4 py-3 text-center text-sm text-gray-500 dark:border-gray-600 dark:text-gray-400"
+                  class="absolute inset-0 flex items-center justify-center rounded-xl border-2 border-dashed border-gray-300 px-4 py-3 text-center text-sm text-slate-500 dark:border-gray-600 dark:text-slate-400"
                 >
                   <div
                     v-if="gameState === 'idle'"
@@ -188,7 +190,7 @@
                 <template v-else>
                   <div
                     v-if="isImageLoading"
-                    class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-xl text-gray-500 dark:text-gray-300"
+                    class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-xl text-slate-500 dark:text-slate-300"
                   >
                     <n-spin size="large" />
                     <span class="text-xs tracking-widest uppercase">{{
@@ -250,7 +252,7 @@
                   class="rounded-lg bg-white/80 px-3 py-2 dark:bg-gray-900/40"
                 >
                   <p
-                    class="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                    class="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400"
                   >
                     {{ $t('quiz.best_streak') }}
                   </p>
@@ -264,7 +266,7 @@
                   class="rounded-lg bg-white/80 px-3 py-2 dark:bg-gray-900/40"
                 >
                   <p
-                    class="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                    class="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400"
                   >
                     {{ $t('quiz.rounds') }}
                   </p>
@@ -278,7 +280,7 @@
                   class="rounded-lg bg-white/80 px-3 py-2 dark:bg-gray-900/40"
                 >
                   <p
-                    class="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                    class="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400"
                   >
                     {{ $t('quiz.right') }}
                   </p>
@@ -292,7 +294,7 @@
                   class="rounded-lg bg-white/80 px-3 py-2 dark:bg-gray-900/40"
                 >
                   <p
-                    class="text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400"
+                    class="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400"
                   >
                     {{ $t('quiz.wrong') }}
                   </p>
@@ -321,7 +323,14 @@
                     :key="`option-skeleton-${index}`"
                     class="flex min-h-12 items-center justify-center rounded-lg border border-gray-200/60 px-3 py-2 sm:min-h-14 dark:border-gray-700/60"
                   >
+                    <span
+                      v-if="gameState === 'idle'"
+                      class="font-semibold text-slate-400 dark:text-slate-500"
+                      aria-hidden="true"
+                      >?</span
+                    >
                     <n-skeleton
+                      v-else
                       text
                       height="16px"
                       width="80px"
@@ -354,7 +363,7 @@
               </template>
               <template v-else>
                 <div class="col-span-full space-y-2">
-                  <template v-if="!isImageReady">
+                  <template v-if="gameState !== 'idle' && !isImageReady">
                     <div class="flex h-8 items-center justify-center">
                       <n-skeleton
                         height="16px"
@@ -366,14 +375,16 @@
                     v-else
                     v-model:value="searchQuery"
                     :options="searchOptions"
-                    :disabled="roundResult !== 'unanswered'"
+                    :disabled="
+                      gameState === 'idle' || roundResult !== 'unanswered'
+                    "
                     :placeholder="$t('common.search')"
                     @select="submitSearchGuess"
                     @keyup.enter="submitSearchGuess()"
                   />
                   <p
                     v-if="roundResult === 'wrong' || roundResult === 'revealed'"
-                    class="text-xs text-gray-500 dark:text-gray-400"
+                    class="text-xs text-slate-500 dark:text-slate-400"
                   >
                     {{ $t('quiz.correct_answer') }}: {{ currentOutfitName }}
                   </p>

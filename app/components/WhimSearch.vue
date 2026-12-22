@@ -22,20 +22,20 @@
             :class="[
               'bg-linear-to-br from-[#c084fc] via-[#f472b6] to-[#fb923c] bg-clip-text font-bold text-transparent drop-shadow-xs',
               hasSearched
-                ? 'cursor-pointer text-2xl opacity-95 sm:text-3xl'
+                ? 'text-2xl opacity-95 sm:text-3xl'
                 : 'text-5xl sm:text-7xl',
             ]"
-            :role="hasSearched ? 'button' : undefined"
-            :tabindex="hasSearched ? 0 : undefined"
-            @click="hasSearched && clearSearch()"
-            @keydown.enter="hasSearched && clearSearch()"
           >
-            <span
+            <component
+              :is="hasSearched ? 'button' : 'span'"
               :key="mode"
-              class="animate-fade-in-up inline-block bg-linear-to-br from-[#c084fc] via-[#f472b6] to-[#fb923c] bg-clip-text text-transparent motion-reduce:animate-none"
+              :type="hasSearched ? 'button' : undefined"
+              class="animate-fade-in-up inline-block rounded-md bg-linear-to-br from-[#c084fc] via-[#f472b6] to-[#fb923c] bg-clip-text text-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-500 motion-reduce:animate-none"
+              :class="{ 'cursor-pointer': hasSearched }"
+              @click="hasSearched && clearSearch()"
             >
               {{ pageHeading }}
-            </span>
+            </component>
           </h1>
           <p
             v-if="!hasSearched"
@@ -107,7 +107,7 @@
                   autocomplete="off"
                   autocapitalize="off"
                   spellcheck="false"
-                  class="w-full min-w-0 border-none bg-transparent py-3 text-slate-800 placeholder-slate-400 focus:outline-hidden sm:py-4 dark:text-slate-200 dark:placeholder-slate-500"
+                  class="w-full min-w-0 border-none bg-transparent py-3 text-slate-800 placeholder-slate-500 focus:outline-hidden sm:py-4 dark:text-slate-200 dark:placeholder-slate-400"
                   @focus="openAutocomplete"
                   @input="handleSearchInput"
                   @compositionstart="handleSearchCompositionStart"
@@ -122,7 +122,7 @@
                     circle
                     strong
                     size="medium"
-                    class="text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
+                    class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                     :aria-label="t('search_page.clear_query')"
                     @click="clearSearchQuery"
                   >
@@ -137,7 +137,7 @@
                       circle
                       strong
                       size="medium"
-                      class="text-slate-400 hover:text-rose-500 dark:text-slate-500 dark:hover:text-rose-300"
+                      class="text-slate-500 hover:text-rose-500 dark:text-slate-400 dark:hover:text-rose-300"
                       :aria-label="t('search_page.filters_title')"
                       @click="openFilterModal"
                     >
@@ -193,7 +193,7 @@
                       :aria-label="t('search_page.autocomplete_names')"
                     >
                       <p
-                        class="px-3 py-1 text-xs font-bold tracking-widest text-slate-400 uppercase"
+                        class="px-3 py-1 text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400"
                       >
                         {{ t('search_page.autocomplete_names') }}
                       </p>
@@ -252,7 +252,9 @@
                           <span class="block truncate font-medium">
                             {{ item.name }}
                           </span>
-                          <span class="block truncate text-xs text-slate-400">
+                          <span
+                            class="block truncate text-xs text-slate-500 dark:text-slate-400"
+                          >
                             {{ getAutocompleteEntityMetaLabel(item) }}
                           </span>
                         </span>
@@ -265,7 +267,7 @@
                       :aria-label="t('search_page.autocomplete_terms')"
                     >
                       <p
-                        class="px-3 py-1 text-xs font-bold tracking-widest text-slate-400 uppercase"
+                        class="px-3 py-1 text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400"
                       >
                         {{ t('search_page.autocomplete_terms') }}
                       </p>
@@ -308,7 +310,9 @@
                           <span class="block truncate font-medium">
                             {{ term.value }}
                           </span>
-                          <span class="block truncate text-xs text-slate-400">
+                          <span
+                            class="block truncate text-xs text-slate-500 dark:text-slate-400"
+                          >
                             {{
                               t('search_page.autocomplete_add_term', {
                                 term: term.value,
@@ -348,8 +352,8 @@
                     :class="[
                       'block text-sm leading-tight font-bold sm:text-base',
                       option.mode === 'random'
-                        ? 'text-amber-500'
-                        : 'text-rose-500',
+                        ? 'text-quality-5'
+                        : 'text-rose-600 dark:text-rose-400',
                     ]"
                   >
                     {{ option.title }}
@@ -370,7 +374,7 @@
           >
             <span
               v-if="exampleChips.length"
-              class="text-xs font-semibold text-slate-400 dark:text-slate-500"
+              class="text-xs font-semibold text-slate-500 dark:text-slate-400"
             >
               {{ t('search_page.try_label') }}
             </span>
@@ -401,11 +405,16 @@
       class="w-[calc(100vw-2rem)] max-w-xl"
     >
       <div class="grid gap-2">
-        <n-button-group class="w-full">
+        <n-button-group
+          class="w-full"
+          role="group"
+          :aria-label="t('search_page.filters_title')"
+        >
           <n-button
             size="small"
             :type="draftOwnershipMode === 'all' ? 'primary' : 'default'"
             class="flex-1"
+            :aria-pressed="draftOwnershipMode === 'all'"
             @click="draftOwnershipMode = 'all'"
           >
             {{ t('search_page.scope_all') }}
@@ -414,6 +423,7 @@
             size="small"
             :type="draftOwnershipMode === 'owned' ? 'primary' : 'default'"
             class="flex-1"
+            :aria-pressed="draftOwnershipMode === 'owned'"
             @click="draftOwnershipMode = 'owned'"
           >
             {{ t('search_page.scope_owned') }}
@@ -644,7 +654,7 @@
                       v-if="item.imageSrc"
                       :src="item.imageSrc"
                       :alt="item.itemName"
-                      class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-110"
+                      class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
                       preset="tallLg"
                       fit="cover"
                       loading="lazy"
@@ -837,6 +847,7 @@
               <button
                 type="button"
                 class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                :aria-label="t('default.accessibility.switch_image')"
                 :aria-pressed="isResultIconImage(activeResult)"
                 @click.stop="toggleResultIconImage(activeResult)"
               >
@@ -904,6 +915,7 @@
                   <button
                     type="button"
                     class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    :aria-label="t('default.accessibility.switch_image')"
                     :aria-pressed="isResultIconImage(activeResult)"
                     @click.stop="toggleResultIconImage(activeResult)"
                   >
@@ -1140,6 +1152,7 @@
                   <button
                     type="button"
                     class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    :aria-label="t('default.accessibility.switch_image')"
                     :aria-pressed="isResultIconImage(luckyDisplayResult)"
                     @click.stop="toggleResultIconImage(luckyDisplayResult)"
                   >
@@ -1478,6 +1491,7 @@
                     <button
                       type="button"
                       class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                      :aria-label="t('default.accessibility.switch_image')"
                       :aria-pressed="isResultIconImage(luckyDisplayResult)"
                       @click.stop="toggleResultIconImage(luckyDisplayResult)"
                     >

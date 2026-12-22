@@ -2,6 +2,8 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Animations */
+
 @theme {
   --animate-button-shimmer: button-shimmer 4s infinite;
   --animate-fade-in-up: fade-in-up 0.5s ease-out
@@ -100,11 +102,59 @@
   }
 }
 
+/*
+ * Text shades. Rarity text is available as text-quality-*; use getQualityColor
+ * or the 500 steps for fills, rings, icons, and charts.
+ */
+
+@theme inline {
+  --text-color-quality-8: var(--quality-text-8);
+  --text-color-quality-6: var(--quality-text-6);
+  --text-color-quality-5: var(--quality-text-5);
+  --text-color-quality-4: var(--quality-text-4);
+  --text-color-quality-3: var(--quality-text-3);
+  --text-color-quality-2: var(--quality-text-2);
+}
+
 :root {
   --font-family-default:
     'Outfit', ui-sans-serif, system-ui, sans-serif, 'Noto Color Emoji',
     'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+
+  /* Rarity text: the bright hue, one notch firmer than the fill */
+  --quality-text-8: var(--color-violet-500);
+  --quality-text-6: var(--color-fuchsia-700);
+  --quality-text-5: #ea8a06;
+  --quality-text-4: #0b96d8;
+  --quality-text-3: var(--color-teal-600);
+  --quality-text-2: var(--color-slate-500);
+
+  /* Semantic text on neutral or tinted surfaces; also read by app.vue */
+  --accent-text-primary: var(--color-rose-600);
+  --accent-text-primary-hover: var(--color-rose-500);
+  --accent-text-info: var(--color-indigo-500);
+  --accent-text-success: var(--color-emerald-600);
+  --accent-text-warning: var(--color-amber-600);
+  --accent-text-error: var(--color-red-600);
 }
+
+.dark {
+  --quality-text-8: var(--color-violet-400);
+  --quality-text-6: var(--color-fuchsia-400);
+  --quality-text-5: var(--color-amber-400);
+  --quality-text-4: var(--color-sky-400);
+  --quality-text-3: var(--color-teal-400);
+  --quality-text-2: var(--color-slate-400);
+
+  --accent-text-primary: var(--color-rose-400);
+  --accent-text-primary-hover: var(--color-rose-300);
+  --accent-text-info: var(--color-indigo-300);
+  --accent-text-success: var(--color-emerald-400);
+  --accent-text-warning: var(--color-amber-400);
+  --accent-text-error: var(--color-red-400);
+}
+
+/* Page shell */
 
 html,
 body,
@@ -118,36 +168,99 @@ body {
 }
 
 .app-layout-native-scrollbar {
-  scrollbar-color: rgb(0 0 0 / 0.25) transparent;
+  --scrollbar-thumb: rgb(0 0 0 / 0.25);
+  --scrollbar-thumb-hover: rgb(0 0 0 / 0.4);
+
+  scrollbar-color: var(--scrollbar-thumb) transparent;
   scrollbar-width: thin;
-}
 
-.app-layout-native-scrollbar::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
+  &::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
 
-.app-layout-native-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-.app-layout-native-scrollbar::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background-color: rgb(0 0 0 / 0.25);
-}
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--scrollbar-thumb);
+  }
 
-.app-layout-native-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(0 0 0 / 0.4);
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
 }
 
 .dark .app-layout-native-scrollbar {
-  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  --scrollbar-thumb: rgb(255 255 255 / 0.25);
+  --scrollbar-thumb-hover: rgb(255 255 255 / 0.4);
 }
 
-.dark .app-layout-native-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgb(255 255 255 / 0.25);
+/* Page titles, see "Titles, Segments and Tabs" in DESIGN.md */
+
+@layer components {
+  .page-title {
+    @apply text-2xl/tight font-bold text-slate-900 sm:text-3xl/tight dark:text-slate-50;
+  }
 }
 
-.dark .app-layout-native-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(255 255 255 / 0.4);
+/*
+ * Fades the bottom of a listing card's artwork into black so its name stays
+ * readable. Put the backdrop on the card and the mask on its artwork layer.
+ */
+@utility card-fade-backdrop {
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-slate-100) 60%,
+    #000 80%
+  );
+}
+
+@utility card-fade-mask {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 68%,
+    rgb(0 0 0 / 0.9) 74%,
+    rgb(0 0 0 / 0.7) 82%,
+    rgb(0 0 0 / 0.42) 90%,
+    rgb(0 0 0 / 0.1) 100%
+  );
+}
+
+/*
+ * Naive has no theme token for secondary button text and derives it from the
+ * fill color; use the text shades instead.
+ */
+.n-button--primary-type {
+  --secondary-text: var(--accent-text-primary);
+  --secondary-text-active: var(--accent-text-primary-hover);
+}
+
+.n-button--info-type {
+  --secondary-text: var(--accent-text-info);
+}
+
+.n-button--success-type {
+  --secondary-text: var(--accent-text-success);
+}
+
+.n-button--warning-type {
+  --secondary-text: var(--accent-text-warning);
+}
+
+.n-button--error-type {
+  --secondary-text: var(--accent-text-error);
+}
+
+.n-button--secondary.n-button:not(
+    .n-button--default-type,
+    .n-button--tertiary-type,
+    .n-button--disabled
+  ) {
+  --n-text-color: var(--secondary-text);
+  --n-text-color-hover: var(--secondary-text-active, var(--secondary-text));
+  --n-text-color-pressed: var(--secondary-text-active, var(--secondary-text));
+  --n-text-color-focus: var(--secondary-text-active, var(--secondary-text));
 }

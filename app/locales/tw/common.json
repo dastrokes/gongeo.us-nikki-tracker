@@ -144,7 +144,6 @@
     "about": "關於本站",
     "contact": "聯絡我們",
     "official_website": "官方網站",
-    "join_community": "加入社群",
     "support_website": "支持本站",
     "stats": "個人統計",
     "skip_to_content": "跳到主要內容"
@@ -207,15 +206,7 @@
         "upload_success": "資料已成功上傳到雲端！",
         "upload_error": "上傳資料失敗。",
         "sync_success": "資料同步成功！",
-        "sync_error": "資料同步失敗。",
-        "confirm_sync": {
-          "content": "這會將雲端共鳴資料合併到本機的 {profile} 設定檔，並以雲端副本取代本機的衣櫥與祝福閃光持有資料。要繼續嗎？"
-        },
-        "missing_profiles": {
-          "title": "建立缺失設定檔",
-          "content": "偵測到雲端存在 {profiles} 的資料。是否在同步前先在本機建立這些設定檔？",
-          "confirm": "建立設定檔"
-        }
+        "sync_error": "資料同步失敗。"
       },
       "clear_cloud_success": "雲端資料清除成功！",
       "clear_cloud_error": "清除雲端資料失敗。",
@@ -232,7 +223,11 @@
       "theme_switcher": "切換主題",
       "user_profile_menu": "使用者資料選單",
       "scroll_to_top": "回到頂部",
-      "luck_stats": "查看運氣統計"
+      "luck_stats": "查看運氣統計",
+      "expand_chart": "放大{chart}",
+      "collapse_chart": "縮小{chart}",
+      "switch_image": "切換圖示與完整圖片",
+      "quality_filter": "按品質篩選"
     },
     "language_switcher": {
       "help_translate": "幫助翻譯"
@@ -240,7 +235,10 @@
     "search": {
       "placeholder": "按名稱或細節搜尋",
       "helper": "搜尋名稱、花名或能力，也可以描述你想找的物品。",
-      "for_query": "搜尋 “{query}”"
+      "for_query": "搜尋 “{query}”",
+      "no_matches": "找不到符合 “{query}” 的結果",
+      "no_matches_hint": "試試其他寫法，或在奇想搜尋中描述你想找的物品。",
+      "try_whim_search": "試試奇想搜尋"
     },
     "social": {
       "discord": "加入我們的 Discord 社群",
@@ -251,7 +249,7 @@
   },
   "profile": {
     "title": "設定檔",
-    "subtitle": "管理設定檔、雲端資料與本機資料。",
+    "subtitle": "管理設定檔與備份。",
     "account_label": "帳號",
     "all_profiles": "全部設定檔",
     "default_profile": "預設",
@@ -288,8 +286,10 @@
     },
     "metrics": {
       "pulls": "抽卡紀錄",
+      "manual": "手動紀錄",
       "wardrobe": "衣櫥物品",
-      "eureka": "祝福閃光顏色"
+      "eureka": "祝福閃光顏色",
+      "wishlist": "願望清單"
     },
     "dialogs": {
       "type_to_confirm": "輸入「{text}」以確認。"
@@ -297,7 +297,7 @@
     "upload": {
       "title": "上傳到雲端",
       "intro": "這會以此裝置上的資料取代你的雲端備份。",
-      "risky_intro": "此裝置上的資料比雲端備份少。上傳會將這些資料從雲端移除。如需合併兩邊資料，請改用同步。",
+      "risky_intro": "此裝置上的資料比雲端備份少。如需保留兩邊資料，請先同步。",
       "column_local": "此裝置",
       "column_cloud": "雲端",
       "confirm": "上傳",
@@ -305,8 +305,7 @@
     },
     "sync": {
       "title": "從雲端同步",
-      "confirm": "從雲端合併",
-      "content_all": "這會將雲端共鳴資料合併到此裝置上的 {profiles}，並以雲端副本取代它們本機的衣櫥與祝福閃光持有資料。要繼續嗎？"
+      "confirm": "同步"
     },
     "clear_local": {
       "content": "這會移除此裝置上 {profile} 的所有資料：共鳴紀錄、衣櫥、祝福閃光持有資料和願望清單。",
@@ -330,7 +329,36 @@
       "sign_in_required": "登入後才能使用雲端備份。",
       "unexpected": "發生錯誤，請再試一次。"
     },
-    "account_sign_in_hint": "登入以同步和備份你的設定檔。"
+    "account_sign_in_hint": "登入以同步和備份你的設定檔。",
+    "file": {
+      "title": "檔案備份",
+      "save": "儲存備份",
+      "save_first": "先儲存備份",
+      "saved": "備份已儲存。",
+      "restore": "還原備份",
+      "link": "備份或還原",
+      "not_included": "不含排行榜單、排名和設定。",
+      "nothing_to_save": "沒有可備份的資料。",
+      "invalid": "不是有效的暖暖共鳴錄備份。"
+    },
+    "restore": {
+      "into_profile": "還原到 {profile}",
+      "from_profile": "來自 {profile}",
+      "saved_at": "儲存於 {date}",
+      "new_profile": "新設定檔",
+      "column_backup": "備份",
+      "column_after": "還原後",
+      "not_included": "未包含",
+      "mode_label": "還原方式",
+      "combine": "合併",
+      "combine_hint": "僅補上缺少的資料。",
+      "replace": "取代",
+      "replace_hint": "以備份覆寫。",
+      "shrink_warning": "部分資料將被移除。",
+      "confirm": "還原",
+      "success": "備份已還原。",
+      "failed": "還原失敗，資料未變更。"
+    }
   },
   "wardrobe": {
     "storage_unavailable": "衣櫥儲存不可用。",
@@ -375,14 +403,6 @@
     "import_empty": "抽卡記錄中沒有可匯入的衣櫥項目。",
     "import_no_new": "抽卡記錄中找到 {found} 個衣櫥項目，但這些項目都已擁有。",
     "import_error": "匯入抽卡記錄中的衣櫥項目失敗。",
-    "file_import_success": "資料已成功匯入。",
-    "file_import_error": "匯入資料檔案失敗。",
-    "export": {
-      "in_progress": "正在準備資料檔案...",
-      "success": "資料已匯出。",
-      "empty": "沒有可匯出的抽卡記錄或衣櫥資料。",
-      "error": "匯出資料檔案失敗。"
-    },
     "continue_title": "繼續追蹤",
     "progress_title": "進度概覽",
     "by_quality": "按品質",
@@ -422,7 +442,7 @@
         "dress": "最喜歡的連衣裙",
         "hair": "最喜歡的髮型",
         "item": "最喜歡的部件",
-        "momo": "最喜歡的大喵斗篷"
+        "momo": "最喜歡的斗篷"
       },
       "slot_descriptions": {
         "banner_five_star": "為卡池區域選擇一個 5★ 卡池。",
@@ -535,12 +555,9 @@
     "watch_on_youtube": "在 YouTube 觀看",
     "watch_on_bilibili": "在 Bilibili 觀看",
     "choose_method": "選擇匯入方式",
-    "choose_method_desc": "選擇您想要匯入抽卡歷史的方式。",
+    "choose_backup": "選擇備份",
     "import_from_game": "從遊戲匯入",
-    "import_from_file": "從檔案匯入",
     "import_from_pearpal": "從奇想手賬匯入",
-    "file_import": "檔案匯入",
-    "file_import_desc": "從之前匯出的個人檔案資料匯入。",
     "select_file": "選擇檔案",
     "select_region": "選擇伺服器",
     "select_region_desc": "選擇您的遊戲伺服器區域。",
@@ -610,7 +627,6 @@
       "import_eurekas": "匯入祝福閃光資料",
       "eureka_partial_notice": "奇想手賬僅匯入四星及五星祝福閃光。",
       "submit_global_stats": "提交資料用於社群統計",
-      "submit_button": "提交併匯入抽卡歷史",
       "fetching": "正在獲取共鳴資料，請稍候…"
     },
     "progress": {
@@ -642,8 +658,6 @@
       "stats_submit_failed": "提交全域統計資料失敗",
       "fetch_history_failed": "獲取抽卡歷史記錄失敗",
       "invalid_form": "表單資料無效",
-      "import_success": "資料匯入成功！",
-      "import_failed": "匯入檔案失敗",
       "pearpal_tracker_success": "奇想手賬資料匯入成功！",
       "pearpal_tracker_failed": "匯入奇想手賬資料失敗。",
       "wardrobe_updated": "已新增 {items} 件服裝、{makeups} 個妝容、{momo} 件大喵斗篷和 {props} 個擺件。",
@@ -676,10 +690,6 @@
     "load_failed": "無法載入祝福閃光",
     "save_failed": "無法儲存祝福閃光擁有狀態。",
     "manage_title": "管理祝福閃光",
-    "actions": {
-      "export_data": "匯出資料",
-      "import_data": "匯入資料"
-    },
     "filters": {
       "position": "部位",
       "status": "擁有狀態"
@@ -759,7 +769,6 @@
     },
     "export": {
       "png": "匯出圖片",
-      "json": "匯出檔案",
       "generated_from": "生成自",
       "in_progress": "匯出中，請稍後…",
       "success": "記錄匯出成功！",
@@ -768,6 +777,7 @@
     "no_data": {
       "title": "暫無共鳴記錄",
       "subtitle": "請先匯入您的共鳴資料。",
+      "example": "匯入後的顯示範例",
       "error": "載入失敗，請重試。"
     }
   },
@@ -875,6 +885,7 @@
     "run_gap": "間隔：{days}天",
     "max_zoom": "縮放到最大",
     "reset_zoom": "重設縮放",
+    "view_banner": "查看卡池",
     "sort": {
       "label": "時間軸排序",
       "longest_gap": "間隔最長優先",
@@ -906,11 +917,11 @@
       },
       "data_storage": {
         "question": "我的資料儲存在哪裡？應該如何備份？",
-        "answer": "預設情況下，你的共鳴紀錄、衣櫥與祝福閃光持有情況、設定檔、排行榜單和偏好設定都保存在瀏覽器中。清除網站資料、使用私密瀏覽、重新安裝瀏覽器，或更換瀏覽器與裝置，都可能讓你無法再存取這些資料。建議定期匯出 JSON 備份，或使用選用的雲端備份。PNG 匯出圖片與分享卡片無法用來還原資料。"
+        "answer": "預設情況下，你的共鳴紀錄、衣櫥與祝福閃光持有情況、設定檔、排行榜單和偏好設定都保存在瀏覽器中。清除網站資料、使用私密瀏覽、重新安裝瀏覽器，或更換瀏覽器與裝置，都可能讓你無法再存取這些資料。建議定期在設定檔頁面儲存備份檔案，或使用選用的雲端備份。兩者都不包含排行榜單和偏好設定。PNG 匯出圖片與分享卡片無法用來還原資料。"
       },
       "cloud_sync": {
         "question": "需要註冊帳號嗎？雲端備份如何運作？",
-        "answer": "主要的個人工具不需要帳號即可使用。登入後，「上傳至雲端」會以瀏覽器中的目前資料取代所選設定檔的雲端備份；「從雲端同步」會將備份中的共鳴紀錄合併到本機追蹤器，但本機的衣櫥與祝福閃光持有情況會被雲端副本取代。請仔細閱讀確認提示；如果不確定，建議先匯出 JSON 備份。"
+        "answer": "主要的個人工具不需要帳號即可使用。登入後，「上傳到雲端」會以瀏覽器中的目前資料取代所選設定檔的雲端備份；「從雲端同步」可將備份與瀏覽器中的資料合併，或直接取代。"
       },
       "ban_risk": {
         "question": "使用暖暖共鳴錄會影響我的遊戲帳號嗎？",

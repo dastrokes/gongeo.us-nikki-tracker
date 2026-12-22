@@ -1,13 +1,19 @@
 <template>
-  <n-card
-    size="small"
-    class="rounded-xl p-0 shadow-none sm:p-2"
-  >
-    <div class="mb-4 min-h-11">
-      <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">
+  <div>
+    <div
+      class="mb-3 flex flex-wrap items-center justify-between gap-x-4 sm:mb-4"
+    >
+      <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-50">
         {{ $t('default.community_stats') }}
       </h2>
-      <span class="mt-2 block w-5 rounded-full border-t-2 border-rose-500" />
+      <NuxtLinkLocale
+        no-prefetch
+        to="/global"
+        class="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-rose-600 transition-colors duration-300 ease-out hover:text-rose-500 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden dark:text-rose-300 dark:hover:text-rose-200"
+      >
+        {{ $t('default.view_all_stats') }}
+        <n-icon size="12"><ChevronRight /></n-icon>
+      </NuxtLinkLocale>
     </div>
     <div
       class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)] lg:items-stretch"
@@ -17,10 +23,10 @@
           class="grid grid-cols-2 gap-3 text-center lg:flex lg:flex-1 lg:flex-col"
         >
           <div
-            class="flex min-h-24 flex-col justify-center rounded-xl border border-black/5 bg-slate-50/70 p-4 ring-1 ring-white/60 ring-inset lg:flex-1 dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4"
+            class="flex min-h-24 flex-col justify-center rounded-2xl border border-[#DDD2E8] bg-[#F5F0FA] p-4 lg:flex-1 dark:border-[#3A3858] dark:bg-[#1E2035]"
           >
             <div
-              class="mb-1 flex items-center justify-center gap-1.5 text-sm font-medium text-gray-600 dark:text-gray-300"
+              class="mb-1 flex items-center justify-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300"
             >
               <n-icon
                 size="14"
@@ -50,10 +56,10 @@
             </div>
           </div>
           <div
-            class="flex min-h-24 flex-col justify-center rounded-xl border border-black/5 bg-slate-50/70 p-4 ring-1 ring-white/60 ring-inset lg:flex-1 dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4"
+            class="flex min-h-24 flex-col justify-center rounded-2xl border border-[#DDD2E8] bg-[#F5F0FA] p-4 lg:flex-1 dark:border-[#3A3858] dark:bg-[#1E2035]"
           >
             <div
-              class="mb-1 flex items-center justify-center gap-1.5 text-sm font-medium text-gray-600 dark:text-gray-300"
+              class="mb-1 flex items-center justify-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300"
             >
               <n-icon
                 size="14"
@@ -83,26 +89,53 @@
             </div>
           </div>
         </div>
-        <div class="flex justify-center">
-          <n-button
-            type="primary"
-            quaternary
-            size="medium"
-            class="min-w-40 lg:w-full"
-            @click="navigateTo(localePath('/global'))"
-          >
-            <template #icon>
-              <n-icon><ChartBar /></n-icon>
-            </template>
-            {{ $t('default.view_all_stats') }}
-          </n-button>
-        </div>
       </div>
       <div
-        class="rounded-xl border border-black/5 bg-slate-50/70 p-2 ring-1 ring-white/60 ring-inset lg:p-3 dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4"
+        class="rounded-2xl border border-[#DDD2E8] bg-[#F5F0FA] p-2 lg:p-3 dark:border-[#3A3858] dark:bg-[#1E2035]"
       >
+        <div class="@container mb-3 px-1">
+          <div
+            class="grid grid-cols-1 items-center gap-2 @lg:grid-cols-[auto_minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+          >
+            <h3
+              id="community-chart-title"
+              class="col-span-full min-w-0 text-center text-base leading-6 font-semibold text-slate-900 @3xl:col-span-1 @3xl:col-start-2 dark:text-slate-100"
+            >
+              {{ $t('global.charts.first_item_distribution') }}
+            </h3>
+            <NuxtLinkLocale
+              no-prefetch
+              :to="bannerStatsPath"
+              class="flex min-h-11 min-w-0 items-center gap-2 justify-self-center rounded-lg px-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 sm:min-h-8 @lg:justify-self-start @3xl:col-start-1 @3xl:row-start-1 dark:text-rose-300 dark:hover:bg-white/5"
+            >
+              <n-icon
+                size="16"
+                class="shrink-0"
+              >
+                <ChartLine />
+              </n-icon>
+              {{ $t('global.banner_stats.title') }}
+            </NuxtLinkLocale>
+            <div
+              role="group"
+              aria-labelledby="community-chart-title"
+              class="w-full @lg:max-w-56 @lg:justify-self-end @3xl:col-start-3"
+            >
+              <n-select
+                v-model:value="selectedBannerId"
+                size="small"
+                :options="bannerOptions"
+                :loading="isSwitchingBanner"
+                :consistent-menu-width="false"
+              />
+            </div>
+          </div>
+        </div>
         <div
           v-if="globalStats"
+          class="transition-opacity duration-200"
+          :class="{ 'opacity-40': isSwitchingBanner }"
+          :aria-busy="isSwitchingBanner"
           :style="{ height: communityFirstItemChartHeight }"
         >
           <StatsChart :option="communityFirstItemChartOption" />
@@ -152,14 +185,14 @@
         </div>
       </div>
     </div>
-  </n-card>
+  </div>
 </template>
 
 <script setup lang="ts">
-  import { ChartBar, Star, Users } from '@vicons/fa'
+  import { ChevronRight, ChartLine, Star, Users } from '@vicons/fa'
   import { breakpointsTailwind } from '@vueuse/core'
   import { BANNER_DATA } from '~~/data/banners'
-  import { LATEST_BANNER_ID } from '~~/data/config'
+  import { LATEST_BANNER_ID, LATEST_FIVE_STAR_BANNER_ID } from '~~/data/config'
   import OUTFIT_DATA, { type OutfitKey } from '~~/data/outfits'
 
   interface ChartFormatterParam {
@@ -176,7 +209,7 @@
   }
 
   const props = defineProps<{
-    featuredCurrentBanners: Banner[]
+    currentBanners: Banner[]
   }>()
 
   const { t } = useI18n()
@@ -187,19 +220,58 @@
   const themeVars = useThemeVars()
   const breakpoints = useBreakpoints(breakpointsTailwind)
   const isMobile = computed(() => !breakpoints.greater('sm').value)
-  const localePath = useLocalePath()
 
   const communityFirstItemSkeletonHeights = [
     80, 80, 80, 80, 60, 60, 60, 60, 40, 40,
   ] as const
   const communityFirstItemMobileMinChartHeight =
     communityFirstItemSkeletonHeights.length * 48 + 16
-  const fetchGlobalData = () => getGlobalLandingStats(LATEST_BANNER_ID)
+
+  // Banners newer than LATEST_BANNER_ID have no community stats yet.
+  const selectableBanners = props.currentBanners.filter(
+    (banner) => banner.bannerId <= LATEST_BANNER_ID
+  )
+  const selectedBannerId = ref(
+    selectableBanners.some(
+      (banner) => banner.bannerId === LATEST_FIVE_STAR_BANNER_ID
+    )
+      ? LATEST_FIVE_STAR_BANNER_ID
+      : (selectableBanners[0]?.bannerId ?? LATEST_FIVE_STAR_BANNER_ID)
+  )
+  const getBannerOptionLabel = (banner: Banner) => {
+    const name = t(`banner.${banner.bannerId}.name`)
+    return banner.runs.length > 1 ? `${name} (${t('default.rerun')})` : name
+  }
+  const bannerOptions = computed(() =>
+    [
+      { type: 2, label: t('global.charts.five_star_banners') },
+      { type: 3, label: t('global.charts.four_star_banners') },
+    ]
+      .map(({ type, label }) => ({
+        type: 'group' as const,
+        key: `type-${type}`,
+        label,
+        children: selectableBanners
+          .filter((banner) => banner.bannerType === type)
+          .map((banner) => ({
+            label: getBannerOptionLabel(banner),
+            value: banner.bannerId,
+          })),
+      }))
+      .filter((group) => group.children.length > 0)
+  )
+
+  const bannerStatsPath = computed(
+    () => `/global/${getBannerSlug(selectedBannerId.value)}`
+  )
+
+  const fetchGlobalData = () => getGlobalLandingStats(selectedBannerId.value)
 
   const globalDataOptions = {
     default: () => null,
     server: false,
     lazy: true,
+    watch: [selectedBannerId],
   }
 
   const { data: globalStats, status: globalStatsStatus } =
@@ -209,23 +281,18 @@
       globalDataOptions
     )
 
+  // Loaded bars stay up while the next banner loads.
+  const isSwitchingBanner = computed(
+    () => Boolean(globalStats.value) && globalStatsStatus.value === 'pending'
+  )
+
   const hasOutfit = (id: string): id is OutfitKey =>
     Object.prototype.hasOwnProperty.call(OUTFIT_DATA, id)
 
-  const communityFirstItemBanner = computed(() => {
-    const bootstrapBannerId = globalStats.value?.bannerId
-    if (bootstrapBannerId) {
-      const matchingBanner = props.featuredCurrentBanners.find(
-        (banner) => banner.bannerId === bootstrapBannerId
-      )
-      if (matchingBanner) return matchingBanner
-
-      const bootstrapBanner = BANNER_DATA[bootstrapBannerId]
-      if (bootstrapBanner) return bootstrapBanner
-    }
-
-    return props.featuredCurrentBanners[0] ?? null
-  })
+  // Follow the loaded data so the bars keep their own pieces while switching.
+  const communityFirstItemBanner = computed(
+    () => BANNER_DATA[globalStats.value?.bannerId ?? selectedBannerId.value]
+  )
 
   const communitySelectedOutfit = computed<SelectedBannerOutfit | null>(() => {
     const banner = communityFirstItemBanner.value

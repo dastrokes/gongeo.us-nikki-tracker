@@ -10,9 +10,7 @@
           class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between"
         >
           <div class="flex min-w-0 flex-col gap-2">
-            <h1
-              class="text-2xl leading-tight font-bold text-slate-900 dark:text-white"
-            >
+            <h1 class="page-title">
               {{ t('navigation.lookbook') }}
             </h1>
             <p

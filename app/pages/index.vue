@@ -1,209 +1,199 @@
 <template>
-  <div class="landing-page mx-auto max-w-7xl space-y-4 sm:space-y-8">
+  <div
+    class="landing-page mx-auto max-w-7xl space-y-10 pb-6 sm:space-y-14 sm:pb-8"
+  >
     <!-- ═══ Hero Section ═══ -->
     <section
-      class="hero-section relative overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(252,231,243,0.74)_0%,rgba(237,233,254,0.46)_48%,transparent_74%)] px-4 py-8 text-center sm:py-12 dark:bg-[radial-gradient(ellipse_at_center,rgba(88,28,100,0.34)_0%,rgba(30,27,75,0.34)_50%,transparent_74%)]"
+      class="relative grid items-center gap-7 overflow-x-clip px-4 py-6 text-center sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-4 lg:gap-y-0 lg:overflow-visible lg:px-0 lg:text-left"
     >
-      <div class="mb-5 flex flex-row items-center justify-center gap-3">
-        <button
-          type="button"
-          :aria-label="$t('navigation.title')"
-          class="group h-12 w-12 shrink-0 cursor-help rounded-2xl focus-visible:ring-2 focus-visible:ring-purple-500/70 focus-visible:outline-hidden sm:h-16 sm:w-16"
-          @click="handleHeroLogoClick"
+      <!-- The selected look's banner art lights the hero -->
+      <div
+        aria-hidden="true"
+        class="hero-light pointer-events-none absolute inset-0 opacity-45 dark:opacity-55"
+      >
+        <div
+          v-for="bannerId in litBannerIds"
+          :key="bannerId"
+          class="absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none"
+          :class="bannerId === activeBannerId ? 'opacity-100' : 'opacity-0'"
         >
-          <span
-            class="flex h-full w-full items-center justify-center rounded-2xl bg-white/75 p-2 shadow-[0_10px_26px_rgba(109,40,217,0.14)] ring-1 ring-purple-200/50 backdrop-blur-xs transition-all duration-300 group-active:translate-y-0 group-active:scale-95 motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none dark:bg-slate-900/60 dark:shadow-[0_8px_22px_rgba(0,0,0,0.3)] dark:ring-purple-800/20"
+          <NuxtImg
+            :src="getImageSrc('bannerThumb', bannerId)"
+            preset="bannerThumb"
+            sizes="200px"
+            fit="cover"
+            alt=""
+            class="hero-light-image"
+          />
+        </div>
+      </div>
+
+      <div class="hero-copy relative lg:self-end">
+        <div
+          class="mb-5 flex items-center justify-center gap-3 lg:justify-start"
+        >
+          <button
+            type="button"
+            :aria-label="$t('navigation.title')"
+            class="group h-12 w-12 shrink-0 cursor-help rounded-2xl focus-visible:ring-2 focus-visible:ring-purple-500/70 focus-visible:outline-hidden"
+            @click="handleHeroLogoClick"
           >
-            <NuxtImg
-              src="images/logo.webp"
-              preset="iconSm"
-              sizes="60px"
-              fit="cover"
-              loading="eager"
-              alt=""
-              class="h-full w-full transition-transform duration-300 ease-out group-hover:scale-105"
-              :style="heroLogoStyle"
-            />
-          </span>
-        </button>
-        <div class="text-left">
-          <p
-            class="text-xs font-semibold tracking-widest text-rose-500/80 uppercase dark:text-rose-300/80"
-          >
-            {{ $t('meta.game_title') }}
-          </p>
-          <p class="text-2xl leading-tight font-bold sm:text-3xl">
+            <span
+              class="flex h-full w-full items-center justify-center rounded-2xl bg-white/75 p-2 shadow-[0_10px_26px_rgba(109,40,217,0.14)] ring-1 ring-purple-200/50 backdrop-blur-xs transition-all duration-300 group-active:scale-95 dark:bg-slate-900/60 dark:shadow-[0_8px_22px_rgba(0,0,0,0.3)] dark:ring-purple-800/20"
+            >
+              <NuxtImg
+                src="images/logo.webp"
+                preset="iconSm"
+                sizes="60px"
+                fit="cover"
+                loading="eager"
+                alt=""
+                class="h-full w-full transition-[scale] duration-300 ease-out will-change-transform motion-safe:group-hover:scale-105"
+                :style="heroLogoStyle"
+              />
+            </span>
+          </button>
+          <p class="text-2xl leading-tight font-bold">
             {{ $t('navigation.title') }}
           </p>
         </div>
-      </div>
-      <h1
-        class="bg-linear-to-r from-[#d946ef] via-[#f472b6] to-[#fb7185] bg-clip-text pb-4 text-3xl leading-tight font-bold text-balance whitespace-pre-line text-transparent sm:text-4xl dark:from-[#f0abfc] dark:via-[#f9a8d4] dark:to-[#fb7185]"
-      >
-        {{ $t('navigation.subtitle') }}
-      </h1>
-      <p
-        class="mx-auto mb-7 max-w-2xl text-base font-medium text-slate-600 sm:text-lg dark:text-slate-200"
-      >
-        {{ $t('default.description') }}
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <button
-          type="button"
-          class="group h-10 min-w-36 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:ring-offset-2 focus-visible:outline-hidden dark:focus-visible:ring-offset-slate-950"
-          @click="navigateTo(localePath('/tracker'))"
+        <h1
+          class="hero-title bg-linear-to-r from-[#d946ef] via-[#f472b6] to-[#fb7185] bg-clip-text pb-3 font-bold whitespace-pre text-transparent dark:from-[#f0abfc] dark:via-[#f9a8d4] dark:to-[#fb7185]"
+          :style="{ '--title-em': heroTitle.em }"
         >
-          <span
-            class="after:animate-button-shimmer relative flex h-full w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-rose-500 px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(244,63,94,0.20)] transition-all duration-300 group-hover:bg-rose-400 group-hover:shadow-[0_12px_26px_rgba(244,63,94,0.25)] group-active:translate-y-0 group-active:bg-rose-600 after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/18 after:to-transparent after:content-[''] motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:after:animate-none"
+          {{ heroTitle.text }}
+        </h1>
+        <p
+          class="mx-auto mb-7 max-w-lg text-base text-pretty text-slate-600 sm:text-lg/relaxed lg:mx-0 dark:text-slate-200"
+        >
+          {{ $t('meta.description.default') }}
+        </p>
+        <div
+          class="flex flex-wrap items-center justify-center gap-4 lg:justify-start"
+        >
+          <NuxtLinkLocale
+            no-prefetch
+            to="/tracker"
+            class="group inline-block h-11 min-w-40 rounded-full focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:ring-offset-2 focus-visible:outline-hidden dark:focus-visible:ring-offset-slate-950"
           >
-            <n-icon><Book /></n-icon>
-            <span>{{ $t('default.your_data') }}</span>
-          </span>
-        </button>
-        <button
-          type="button"
-          class="group h-10 min-w-36 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:ring-offset-2 focus-visible:outline-hidden dark:focus-visible:ring-offset-slate-950"
-          @click="navigateTo(localePath('/global'))"
-        >
-          <span
-            class="flex h-full w-full items-center justify-center gap-2 rounded-full border border-rose-300/50 bg-rose-50 px-5 text-sm font-semibold text-rose-600 shadow-[0_6px_16px_rgba(244,63,94,0.12)] transition-all duration-300 group-hover:bg-rose-100 group-hover:shadow-[0_10px_22px_rgba(244,63,94,0.18)] group-active:translate-y-0 group-active:bg-rose-200 motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none dark:border-rose-300/15 dark:bg-rose-950/40 dark:text-rose-300 dark:group-hover:bg-rose-950/65"
+            <span
+              class="after:animate-button-shimmer relative flex h-full w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-rose-500 px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(244,63,94,0.20)] transition-all duration-300 group-hover:bg-rose-400 group-hover:shadow-[0_12px_26px_rgba(244,63,94,0.25)] group-active:bg-rose-600 after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/18 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
+            >
+              <n-icon><Book /></n-icon>
+              <span>{{ $t('default.your_data') }}</span>
+            </span>
+          </NuxtLinkLocale>
+          <NuxtLinkLocale
+            no-prefetch
+            to="/global"
+            class="group inline-block h-11 min-w-40 rounded-full focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:ring-offset-2 focus-visible:outline-hidden dark:focus-visible:ring-offset-slate-950"
           >
-            <n-icon><Globe /></n-icon>
-            <span>{{ $t('navigation.global') }}</span>
-          </span>
-        </button>
-      </div>
-      <div
-        class="mx-auto mt-6 grid max-w-md grid-cols-2 gap-2 sm:flex sm:max-w-full sm:flex-wrap sm:justify-center"
-      >
-        <button
-          type="button"
-          class="inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md transition-colors duration-300 ease-out hover:border-rose-200 hover:bg-white hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden sm:px-4 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:hover:border-rose-300/25 dark:hover:bg-slate-900/60"
-          @click="navigateTo(localePath('/wardrobe'))"
+            <span
+              class="flex h-full w-full items-center justify-center gap-2 rounded-full border border-rose-300/50 bg-rose-50 px-5 text-sm font-semibold text-rose-600 shadow-[0_6px_16px_rgba(244,63,94,0.12)] transition-all duration-300 group-hover:bg-rose-100 group-hover:shadow-[0_10px_22px_rgba(244,63,94,0.18)] group-active:bg-rose-200 dark:border-rose-300/15 dark:bg-rose-950/40 dark:text-rose-300 dark:group-hover:bg-rose-950/65"
+            >
+              <n-icon><Globe /></n-icon>
+              <span>{{ $t('navigation.global') }}</span>
+            </span>
+          </NuxtLinkLocale>
+        </div>
+
+        <!-- Kept out of the grid: its placeholder would add an empty row -->
+        <n-modal
+          :show="showGongeousEasterEgg"
+          class="pointer-events-auto mx-auto w-full max-w-sm"
+          :mask-closable="true"
+          :auto-focus="false"
+          @update:show="handleGongeousModalShow"
         >
-          <n-icon><SvgIcon name="wardrobe" /></n-icon>
-          {{ $t('navigation.wardrobe') }}
-        </button>
-        <button
-          type="button"
-          class="inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md transition-colors duration-300 ease-out hover:border-rose-200 hover:bg-white hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden sm:px-4 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:hover:border-rose-300/25 dark:hover:bg-slate-900/60"
-          @click="navigateTo(localePath('/banners'))"
-        >
-          <n-icon><CalendarAlt /></n-icon>
-          {{ $t('navigation.banner') }}
-        </button>
-        <button
-          type="button"
-          class="inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md transition-colors duration-300 ease-out hover:border-rose-200 hover:bg-white hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden sm:px-4 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:hover:border-rose-300/25 dark:hover:bg-slate-900/60"
-          @click="navigateTo(localePath('/items'))"
-        >
-          <n-icon><ListAlt /></n-icon>
-          {{ $t('navigation.compendium') }}
-        </button>
-        <button
-          type="button"
-          class="inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md transition-colors duration-300 ease-out hover:border-rose-200 hover:bg-white hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden sm:px-4 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:hover:border-rose-300/25 dark:hover:bg-slate-900/60"
-          @click="navigateTo(localePath('/search'))"
-        >
-          <n-icon><Search /></n-icon>
-          {{ $t('search_page.title') }}
-        </button>
+          <GongeousCard />
+        </n-modal>
       </div>
 
-      <n-modal
-        :show="showGongeousEasterEgg"
-        class="pointer-events-auto mx-auto w-full max-w-sm"
-        :mask-closable="true"
-        :auto-focus="false"
-        @update:show="handleGongeousModalShow"
+      <LandingOutfitStage
+        v-model:active-index="activeLookIndex"
+        class="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        :looks="looks"
+      />
+
+      <div
+        class="relative mx-auto grid w-full max-w-md grid-cols-2 gap-2 sm:flex sm:max-w-full sm:flex-wrap sm:justify-center lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-6 lg:justify-start lg:self-start"
       >
-        <GongeousCard />
-      </n-modal>
+        <NuxtLinkLocale
+          v-for="quickLink in quickLinks"
+          :key="quickLink.path"
+          no-prefetch
+          :to="quickLink.path"
+          class="inline-flex min-w-0 items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md transition-colors duration-300 ease-out hover:border-rose-200 hover:bg-white hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden sm:px-4 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:hover:border-rose-300/25 dark:hover:bg-slate-900/60"
+        >
+          <n-icon>
+            <component
+              :is="quickLink.icon"
+              v-if="quickLink.icon"
+            />
+            <SvgIcon
+              v-else
+              name="wardrobe"
+            />
+          </n-icon>
+          {{ $t(quickLink.label) }}
+        </NuxtLinkLocale>
+      </div>
     </section>
 
     <!-- ═══ Current Banners ═══ -->
     <section
       ref="bannersSectionRef"
-      class="scroll-mt-16"
+      class="scroll-mt-16 px-4 sm:px-0"
     >
-      <n-card
-        size="small"
-        class="rounded-xl p-0 shadow-none sm:p-2"
+      <div
+        class="mb-3 flex flex-wrap items-center justify-between gap-x-4 sm:mb-4"
       >
-        <div class="mb-4 flex min-h-11 items-start justify-between gap-4">
-          <div>
-            <h2
-              class="text-xl font-semibold text-slate-900 dark:text-slate-100"
-            >
-              {{ $t('default.current_banners') }}
-            </h2>
-            <span
-              class="mt-2 block w-5 rounded-full border-t-2 border-rose-500"
-            />
-          </div>
-          <NuxtLinkLocale
-            no-prefetch
-            to="/banners"
-            class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-rose-500 transition-colors duration-300 ease-out hover:text-rose-600 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden dark:text-rose-300 dark:hover:text-rose-200"
-          >
-            {{ $t('navigation.banner') }}
-            <n-icon size="12"><ChevronRight /></n-icon>
-          </NuxtLinkLocale>
-        </div>
-        <div
-          v-if="displayedBannerGroups.length > 0"
-          class="flex flex-col gap-4 sm:flex-row"
+        <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-50">
+          {{ $t('default.current_banners') }}
+        </h2>
+        <NuxtLinkLocale
+          no-prefetch
+          to="/banners"
+          class="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-rose-600 transition-colors duration-300 ease-out hover:text-rose-500 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden dark:text-rose-300 dark:hover:text-rose-200"
         >
-          <div
-            v-for="group in displayedBannerGroups"
-            :key="group.key"
-            class="aspect-2/1 w-full sm:w-1/2"
-            :class="displayedBannerGroups.length === 1 ? 'sm:mx-auto' : ''"
-          >
-            <BannerCarousel
-              :banners="group.banners"
-              :target-time="group.targetTime"
-              :priority="group.key === primaryBannerGroupKey"
-            />
-          </div>
+          {{ $t('navigation.banner') }}
+          <n-icon size="12"><ChevronRight /></n-icon>
+        </NuxtLinkLocale>
+      </div>
+      <div
+        v-if="displayedBannerGroups.length > 0"
+        class="flex flex-col gap-4 sm:flex-row lg:gap-6"
+      >
+        <div
+          v-for="group in displayedBannerGroups"
+          :key="group.key"
+          class="aspect-2/1 w-full sm:w-1/2"
+          :class="displayedBannerGroups.length === 1 ? 'sm:mx-auto' : ''"
+        >
+          <BannerCarousel
+            :banners="group.banners"
+            :target-time="group.targetTime"
+            :priority="group.key === primaryBannerGroupKey"
+          />
         </div>
-      </n-card>
+      </div>
     </section>
 
     <!-- ═══ Compendium and Explore More ═══ -->
     <section
       ref="compendiumSectionRef"
-      class="grid scroll-mt-16 gap-4 xl:grid-cols-[0.9fr_1.1fr] xl:items-stretch"
+      class="grid scroll-mt-16 gap-10 px-4 sm:gap-14 sm:px-0 lg:grid-cols-2 lg:gap-6"
     >
-      <n-card
-        size="small"
-        class="rounded-xl p-0 shadow-none sm:p-2 xl:h-full"
-        content-class="xl:flex xl:h-full xl:flex-col"
-      >
-        <div class="mb-4 flex min-h-11 items-start justify-between gap-4">
-          <div>
-            <h2
-              class="text-xl font-semibold text-slate-900 dark:text-slate-100"
-            >
-              {{ $t('navigation.compendium') }}
-            </h2>
-            <span
-              class="mt-2 block w-5 rounded-full border-t-2 border-rose-500"
-            />
-          </div>
-          <NuxtLinkLocale
-            no-prefetch
-            to="/items"
-            class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-rose-500 transition-colors duration-300 ease-out hover:text-rose-600 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden dark:text-rose-300 dark:hover:text-rose-200"
-          >
-            {{ $t('common.view_compendium') }}
-            <n-icon size="12"><ChevronRight /></n-icon>
-          </NuxtLinkLocale>
+      <div class="flex min-w-0 flex-col">
+        <div class="mb-3 flex min-h-11 items-center sm:mb-4">
+          <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-50">
+            {{ $t('navigation.compendium') }}
+          </h2>
         </div>
 
         <button
           type="button"
-          class="mb-4 flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-[#DDD2E8] bg-white/80 px-3 py-2.5 text-left text-sm text-slate-500 transition-colors hover:border-rose-300 hover:bg-white focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden dark:border-[#3A3858] dark:bg-slate-950/30 dark:text-slate-400 dark:hover:border-rose-300/30 dark:hover:bg-slate-900/45"
+          class="mb-4 flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-[#DDD2E8] bg-white/80 px-3 py-2.5 text-left text-sm text-slate-600 transition-colors hover:border-rose-300 hover:bg-white focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden dark:border-[#3A3858] dark:bg-slate-950/30 dark:text-slate-400 dark:hover:border-rose-300/30 dark:hover:bg-slate-900/45"
           :aria-label="$t('default.search.placeholder')"
           aria-haspopup="dialog"
           aria-controls="global-search-overlay"
@@ -221,118 +211,175 @@
           </span>
           <kbd
             aria-hidden="true"
-            class="hidden shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-semibold text-slate-400 sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+            class="hidden shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-semibold text-slate-600 sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
           >
             /
           </kbd>
         </button>
 
-        <!-- Compendium Grid -->
-        <div class="grid grid-cols-4 gap-2 sm:gap-3 xl:flex-1">
-          <div
+        <!-- One card is always open: the hovered one, or Outfits at rest.
+             Five in a row are too narrow on phones, so they get two rows. -->
+        <div
+          class="compendium-cards grid auto-rows-[10.5rem] grid-cols-6 gap-2 sm:flex sm:aspect-5/2 sm:gap-3 lg:aspect-auto lg:flex-1"
+          @pointerleave="openCompendiumKey = 'outfits'"
+          @focusout="openCompendiumKey = 'outfits'"
+        >
+          <NuxtLinkLocale
             v-for="column in compendiumColumns"
             :key="column.key"
-            class="min-w-0 xl:flex xl:flex-col"
+            no-prefetch
+            :to="column.path"
+            class="compendium-card group relative col-span-2 flex min-w-0 flex-col overflow-hidden rounded-xl bg-[#F5F0FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 sm:rounded-2xl dark:bg-[#1E2035]"
+            :class="{
+              'is-open': openCompendiumKey === column.key,
+              'max-sm:col-span-3':
+                column.key === 'outfits' || column.key === 'items',
+            }"
+            @pointerenter="handleCompendiumEnter($event, column.key)"
+            @focus="openCompendiumKey = column.key"
           >
-            <NuxtLinkLocale
-              no-prefetch
-              :to="column.path"
-              class="group block min-h-20 rounded-lg text-center focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden xl:flex-1"
+            <span
+              class="relative min-h-0 flex-1 overflow-hidden bg-slate-100 bg-[url('/images/bg.webp')] bg-cover bg-center dark:bg-slate-800"
+            >
+              <!-- The art keeps the open card's width, so opening only reveals more.
+                   Outfit art is a full figure; zoom it to match the portraits.
+                   focusY keeps each face whole when the art area is short. -->
+              <span
+                class="compendium-art absolute inset-y-0"
+                :class="
+                  column.key === 'outfits' ? 'origin-top scale-[1.12]' : ''
+                "
+              >
+                <NuxtImg
+                  v-if="column.imageId"
+                  :src="getImageSrc(column.imageType, column.imageId)"
+                  alt=""
+                  :preset="column.transparent ? 'tallLg' : undefined"
+                  :fit="column.transparent ? 'cover' : undefined"
+                  :width="column.transparent ? undefined : 200"
+                  loading="lazy"
+                  class="h-full w-full"
+                  :class="
+                    column.imageType === 'prop'
+                      ? 'object-contain'
+                      : 'object-cover'
+                  "
+                  :style="{ objectPosition: `50% ${column.focusY}%` }"
+                  sizes="100px sm:300px"
+                />
+                <n-skeleton
+                  v-else
+                  class="h-full w-full rounded-none"
+                />
+              </span>
+            </span>
+            <!-- Below the art: on it, the label reads as that piece's name -->
+            <span
+              class="relative flex min-w-0 shrink-0 justify-center bg-linear-to-b px-1 pt-4.5 pb-2 text-xs font-semibold text-slate-700 sm:text-[13px] dark:text-slate-200"
+              :class="column.stripClass"
             >
               <span
-                class="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-lg border border-black/5 bg-white/70 px-1 py-2 ring-1 ring-white/60 transition-all duration-300 ring-inset group-hover:border-rose-200 group-hover:bg-white motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none sm:gap-2 sm:px-2 sm:py-3 xl:h-full dark:border-white/8 dark:bg-slate-950/25 dark:ring-white/4 dark:group-hover:border-rose-300/20 dark:group-hover:bg-slate-900/45"
+                class="absolute top-0 left-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_2px_6px_rgb(15_23_42/0.12)] ring-1 dark:bg-[#2A2B45]"
+                :class="column.badgeClass"
               >
-                <n-icon
-                  :size="24"
-                  class="text-rose-500 transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transform-none dark:text-rose-300"
-                >
+                <n-icon size="14">
                   <component :is="column.icon" />
                 </n-icon>
-                <span
-                  class="max-w-full truncate text-xs leading-tight font-semibold whitespace-nowrap text-slate-700 sm:text-sm dark:text-slate-200"
-                >
-                  {{ $t(column.label) }}
-                </span>
               </span>
-            </NuxtLinkLocale>
-
-            <NuxtLinkLocale
-              no-prefetch
-              :to="column.preview.path"
-              class="group relative mt-2 block aspect-2/3 w-full overflow-hidden rounded-lg bg-slate-100 bg-[url('/images/bg.webp')] bg-cover bg-center transition-colors duration-300 ease-out focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:outline-hidden focus-visible:ring-inset dark:bg-slate-800"
-              :aria-label="column.preview.linkLabel"
-            >
-              <NuxtImg
-                v-if="column.preview.imageId"
-                :src="
-                  getImageSrc(column.preview.imageType, column.preview.imageId)
-                "
-                :alt="column.preview.imageAlt"
-                :preset="column.preview.transparent ? 'tallLg' : undefined"
-                :fit="column.preview.transparent ? 'cover' : undefined"
-                :width="column.preview.transparent ? undefined : 200"
-                loading="lazy"
-                class="h-full w-full transition-[filter] duration-300 ease-out group-hover:brightness-105"
-                :class="
-                  column.preview.transparent
-                    ? 'object-cover object-top'
-                    : 'object-cover object-center'
-                "
-                sizes="100px sm:200px"
-              />
-              <n-skeleton
-                v-else
-                class="h-full w-full rounded-none"
-              />
-              <span
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-0 z-10 rounded-lg ring-1 ring-slate-300/80 transition-colors duration-300 ease-out ring-inset group-hover:ring-rose-200 dark:ring-white/15 dark:group-hover:ring-rose-300/25"
-              />
-            </NuxtLinkLocale>
-          </div>
+              <span class="max-w-full truncate">{{ $t(column.label) }}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-black/8 transition-colors duration-300 ring-inset group-hover:ring-rose-300 sm:rounded-2xl dark:ring-white/15 dark:group-hover:ring-rose-300/50"
+            />
+          </NuxtLinkLocale>
         </div>
-      </n-card>
+      </div>
 
-      <n-card
-        size="small"
-        class="rounded-xl p-0 shadow-none sm:p-2 xl:h-full"
-        content-class="xl:flex xl:h-full xl:flex-col"
-      >
-        <div class="mb-4 min-h-11">
-          <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">
+      <div class="flex min-w-0 flex-col">
+        <div class="mb-3 flex min-h-11 items-center sm:mb-4">
+          <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-50">
             {{ $t('navigation.explore') }}
           </h2>
-          <span
-            class="mt-2 block w-5 rounded-full border-t-2 border-rose-500"
-          />
         </div>
 
-        <!-- Feature Row -->
+        <!-- Feature tiles: every preview is drawn inside the same 96px height -->
         <div
           ref="featureRowRef"
-          class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:flex-1 xl:grid-rows-2"
+          class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:flex-1 lg:grid-rows-2"
         >
-          <!-- Eureka Tracker -->
           <NuxtLinkLocale
+            v-for="tile in featureTiles"
+            :key="tile.key"
             no-prefetch
-            class="group order-4 block h-44 w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden xl:h-auto xl:min-h-44"
-            :to="'/eurekas'"
+            :to="tile.path"
+            class="feature-tile group flex min-h-38 flex-col overflow-hidden rounded-2xl border bg-linear-to-b transition-[border-color,box-shadow] duration-300 ease-out hover:shadow-[0_6px_18px_rgb(15_23_42/0.08)] focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden"
+            :class="tile.surfaceClass"
+            @pointerenter="isLeverPulling ||= tile.key === 'random'"
           >
-            <div
-              class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-slate-50/70 ring-1 ring-white/60 transition-all duration-300 ring-inset group-hover:border-rose-200/70 group-hover:bg-white/80 group-hover:shadow-[0_8px_20px_rgba(244,63,94,0.12)] motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4 dark:group-hover:border-rose-300/20 dark:group-hover:bg-slate-900/45"
+            <span
+              aria-hidden="true"
+              class="flex min-h-26 flex-1 items-center justify-center pt-2"
+              :class="
+                tile.key === 'random'
+                  ? ''
+                  : 'transition-[scale] duration-300 ease-out will-change-transform motion-safe:group-hover:scale-[1.04]'
+              "
             >
-              <div
-                v-if="shouldRenderFeatureAssets"
-                aria-hidden="true"
-                class="absolute inset-x-2 top-2 bottom-11 flex origin-center transform-gpu items-center justify-center gap-1.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [will-change:transform] [backface-visibility:hidden] motion-safe:group-hover:scale-[1.03] motion-reduce:transform-none"
-              >
-                <div
-                  v-for="(variant, index) in eurekaPreviewVariants"
-                  :key="`eureka-preview-${index}`"
-                  class="flex size-14 items-center justify-center overflow-hidden rounded-lg bg-white/90 ring-1 ring-black/5 dark:bg-slate-900/90 dark:ring-white/10"
+              <template v-if="shouldRenderFeatureAssets">
+                <span
+                  v-if="tile.key === 'create'"
+                  class="grid h-24 w-20 grid-cols-3 gap-1"
+                >
+                  <span
+                    v-for="index in 9"
+                    :key="index"
+                    class="flex items-center justify-center rounded-md"
+                    :class="
+                      creationPreviewCardClasses[
+                        (index - 1 + Math.floor((index - 1) / 3)) %
+                          creationPreviewCardClasses.length
+                      ]
+                    "
+                  >
+                    <n-icon size="13"><Tshirt /></n-icon>
+                  </span>
+                </span>
+
+                <LazyGachaponMachineSvg
+                  v-else-if="tile.key === 'random'"
+                  variant="compact"
+                  :pulling="isLeverPulling"
+                  class="h-24 w-20 shrink-0"
+                  @animationend="isLeverPulling = false"
+                />
+
+                <span
+                  v-else-if="tile.key === 'tierlist'"
+                  class="flex h-24 flex-col justify-between"
+                >
+                  <span
+                    v-for="(row, rowIndex) in tierPreviewRows"
+                    :key="rowIndex"
+                    class="flex gap-1"
+                  >
+                    <span
+                      v-for="(chipClass, chipIndex) in row"
+                      :key="chipIndex"
+                      class="size-3 rounded-[3px]"
+                      :class="chipClass"
+                    />
+                  </span>
+                </span>
+
+                <span
+                  v-else-if="tile.key === 'eurekas'"
+                  class="flex gap-2.5"
                 >
                   <n-icon
-                    size="32"
+                    v-for="(variant, index) in eurekaPreviewVariants"
+                    :key="index"
+                    size="36"
                     :class="variant.iconClass"
                   >
                     <SvgIcon
@@ -340,355 +387,75 @@
                       :gradient="variant.gradient"
                     />
                   </n-icon>
-                </div>
-              </div>
-              <div
-                v-else
-                class="absolute inset-x-2 top-2 bottom-11 flex items-center justify-center gap-1.5"
-              >
-                <n-skeleton
-                  v-for="index in 3"
-                  :key="`eureka-preview-skeleton-${index}`"
-                  class="size-14 rounded-lg"
-                />
-              </div>
+                </span>
 
-              <div class="absolute right-2 bottom-2 left-2 z-10">
-                <div
-                  class="pointer-events-none flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200/60 bg-white/90 px-3 py-1.5 text-sm font-semibold text-rose-600 shadow-none backdrop-blur-sm dark:border-white/8 dark:bg-slate-950/80 dark:text-rose-300"
+                <span
+                  v-else-if="tile.key === 'lookbook'"
+                  class="flex h-24 flex-col items-center justify-between"
                 >
-                  <n-icon><SvgIcon name="sparkles" /></n-icon>
-                  <span>{{ $t('navigation.eurekas') }}</span>
-                </div>
-              </div>
-            </div>
-          </NuxtLinkLocale>
-
-          <!-- Lookbook Preview -->
-          <NuxtLinkLocale
-            no-prefetch
-            class="group order-5 block h-44 w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden xl:h-auto xl:min-h-44"
-            :to="'/lookbook'"
-          >
-            <div
-              class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-slate-50/70 ring-1 ring-white/60 transition-all duration-300 ring-inset group-hover:border-rose-200/70 group-hover:bg-white/80 group-hover:shadow-[0_8px_20px_rgba(244,63,94,0.12)] motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4 dark:group-hover:border-rose-300/20 dark:group-hover:bg-slate-900/45"
-            >
-              <div
-                v-if="shouldRenderFeatureAssets"
-                aria-hidden="true"
-                class="absolute inset-x-2 top-2 bottom-11 flex origin-center transform-gpu flex-col items-center justify-center gap-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [will-change:transform] [backface-visibility:hidden] motion-safe:group-hover:scale-[1.03] motion-reduce:transform-none"
-              >
-                <div
-                  class="flex h-6 w-[82%] items-center rounded-lg bg-white/90 px-2.5 shadow-xs ring-1 ring-black/5 dark:bg-slate-900/90 dark:ring-white/10"
-                >
-                  <span class="size-1.5 shrink-0 rounded-full bg-sky-400" />
                   <span
-                    class="ml-2 truncate font-mono text-[9px] font-semibold tracking-[0.16em] text-slate-500 dark:text-slate-300"
+                    class="flex h-6 items-center gap-1.5 rounded-full bg-white/90 px-2.5 font-mono text-[10px] font-semibold tracking-wider text-slate-600 dark:bg-slate-950/60 dark:text-slate-300"
                   >
+                    <span class="size-1.5 rounded-full bg-sky-400" />
                     gongeous#
                   </span>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <div
-                    v-for="(row, rowIndex) in lookbookPreviewRows"
-                    :key="`lookbook-preview-row-${rowIndex}`"
-                    class="flex gap-1.5"
-                  >
-                    <div
-                      v-for="(squareClass, squareIndex) in row"
-                      :key="`lookbook-preview-square-${rowIndex}-${squareIndex}`"
-                      class="size-4 rounded-[3px] shadow-xs"
+                  <span class="grid grid-cols-5 gap-1.5">
+                    <span
+                      v-for="(squareClass, index) in lookbookPreviewSquares"
+                      :key="index"
+                      class="size-4 rounded-[3px]"
                       :class="squareClass"
                     />
-                  </div>
-                </div>
-              </div>
-              <div
-                v-else
-                class="absolute inset-x-2 top-2 bottom-11 flex flex-col items-center justify-center gap-2"
-              >
-                <n-skeleton class="h-6 w-[82%] rounded-lg" />
-                <div class="flex flex-col gap-1.5">
-                  <div
-                    v-for="(row, rowIndex) in lookbookPreviewRows"
-                    :key="`lookbook-preview-skeleton-row-${rowIndex}`"
-                    class="flex gap-1.5"
-                  >
-                    <n-skeleton
-                      v-for="(_, squareIndex) in row"
-                      :key="`lookbook-preview-skeleton-${rowIndex}-${squareIndex}`"
-                      class="size-4 rounded-[3px]"
-                    />
-                  </div>
-                </div>
-              </div>
+                  </span>
+                </span>
 
-              <div class="absolute right-2 bottom-2 left-2 z-10">
-                <div
-                  class="pointer-events-none flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200/60 bg-white/90 px-3 py-1.5 text-sm font-semibold text-rose-600 shadow-none backdrop-blur-sm dark:border-white/8 dark:bg-slate-950/80 dark:text-rose-300"
-                >
-                  <n-icon><Th /></n-icon>
-                  <span>{{ $t('navigation.lookbook') }}</span>
-                </div>
-              </div>
-            </div>
-          </NuxtLinkLocale>
-
-          <!-- Creation Hub -->
-          <NuxtLinkLocale
-            no-prefetch
-            class="group order-1 block h-44 w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden xl:h-auto xl:min-h-44"
-            :to="'/create'"
-          >
-            <div
-              class="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-slate-50/70 ring-1 ring-white/60 transition-all duration-300 ring-inset group-hover:border-rose-200/70 group-hover:bg-white/80 group-hover:shadow-[0_8px_20px_rgba(244,63,94,0.12)] motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4 dark:group-hover:border-rose-300/20 dark:group-hover:bg-slate-900/45"
-            >
-              <!-- Decorative outfit card preview -->
-              <div
-                v-if="shouldRenderFeatureAssets"
-                aria-hidden="true"
-                class="flex min-h-0 w-full flex-1 origin-center transform-gpu items-center justify-center p-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [will-change:transform] [backface-visibility:hidden] motion-safe:group-hover:scale-[1.03] motion-reduce:transform-none"
-              >
-                <div
-                  class="flex aspect-4/5 h-full max-h-32 shrink-0 flex-col gap-1.5"
-                >
-                  <div class="flex shrink-0 items-center gap-1">
-                    <n-icon
-                      size="10"
-                      class="text-rose-400 dark:text-rose-300"
-                      ><PaintBrush
-                    /></n-icon>
-                    <span
-                      class="h-1 min-w-0 flex-1 rounded-full bg-slate-200 dark:bg-slate-600"
-                    />
-                  </div>
-                  <div
-                    class="grid min-h-0 flex-1 grid-cols-3 grid-rows-3 gap-1"
-                  >
-                    <div
-                      v-for="index in 9"
-                      :key="`creation-preview-card-${index}`"
-                      class="flex flex-col items-center justify-center gap-1 rounded-[3px]"
-                      :class="
-                        creationPreviewCardClasses[
-                          (index - 1 + Math.floor((index - 1) / 3)) %
-                            creationPreviewCardClasses.length
-                        ]
-                      "
-                    >
-                      <n-icon size="12"><Tshirt /></n-icon>
-                      <span
-                        class="h-0.5 w-3 rounded-full bg-current opacity-30"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                v-else
-                aria-hidden="true"
-                class="flex min-h-0 w-full flex-1 items-center justify-center p-2"
-              >
-                <div
-                  class="flex aspect-4/5 h-full max-h-32 shrink-0 flex-col gap-1.5"
-                >
-                  <div class="flex shrink-0 items-center gap-1">
-                    <n-skeleton class="size-2.5 rounded-xs" />
-                    <n-skeleton class="h-1 min-w-0 flex-1 rounded-full" />
-                  </div>
-                  <div
-                    class="grid min-h-0 flex-1 grid-cols-3 grid-rows-3 gap-1"
-                  >
-                    <n-skeleton
-                      v-for="index in 9"
-                      :key="`creation-preview-skeleton-${index}`"
-                      class="h-full w-full rounded-[3px]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div class="z-10 w-full shrink-0 px-2 pb-2">
-                <div
-                  class="pointer-events-none flex min-h-8 w-full items-center justify-center gap-1 rounded-lg border border-slate-200/60 bg-white/90 px-2 py-1.5 text-sm font-semibold text-rose-600 shadow-none backdrop-blur-sm dark:border-white/8 dark:bg-slate-950/80 dark:text-rose-300"
-                >
-                  <n-icon class="shrink-0"><PaintBrush /></n-icon>
-                  <span class="min-w-0 text-center leading-snug">{{
-                    $t('navigation.creation_hub')
-                  }}</span>
-                </div>
-              </div>
-            </div>
-          </NuxtLinkLocale>
-
-          <!-- Whim-O-Matic -->
-          <NuxtLinkLocale
-            no-prefetch
-            class="group order-2 block h-44 w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden xl:h-auto xl:min-h-44"
-            :to="'/random'"
-          >
-            <div
-              class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-slate-50/70 ring-1 ring-white/60 transition-all duration-300 ring-inset group-hover:border-rose-200/70 group-hover:bg-white/80 group-hover:shadow-[0_8px_20px_rgba(244,63,94,0.12)] motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4 dark:group-hover:border-rose-300/20 dark:group-hover:bg-slate-900/45"
-            >
-              <!-- GachaponMachineSvg bg -->
-              <div
-                v-if="shouldRenderFeatureAssets"
-                class="absolute inset-x-2 top-2 bottom-11 flex origin-center transform-gpu items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [will-change:transform] [backface-visibility:hidden] motion-safe:group-hover:scale-[1.03] motion-reduce:transform-none"
-              >
-                <LazyGachaponMachineSvg
-                  variant="compact"
-                  class="h-30 w-24 shrink-0 drop-shadow-sm"
-                  aria-hidden="true"
+                <NuxtImg
+                  v-else
+                  :src="getImageSrc('outfit', featuredOutfitId)"
+                  preset="tallSm"
+                  sizes="100px"
+                  fit="cover"
+                  loading="lazy"
+                  alt=""
+                  class="tile-silhouette h-24 w-auto [--glow:rgb(139_92_246/0.4)] dark:[--glow:rgb(255_255_255/0.3)]"
                 />
-              </div>
-              <div
-                v-else
-                class="absolute inset-x-2 top-2 bottom-11 flex items-center justify-center"
-              >
-                <n-skeleton class="h-30 w-24 rounded-2xl" />
-              </div>
+              </template>
+            </span>
 
-              <div class="absolute right-2 bottom-2 left-2 z-10">
-                <div
-                  class="pointer-events-none flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200/60 bg-white/90 px-3 py-1.5 text-sm font-semibold text-rose-600 shadow-none backdrop-blur-sm dark:border-white/8 dark:bg-slate-950/80 dark:text-rose-300"
-                >
-                  <n-icon><Gift /></n-icon>
-                  <span>{{ $t('search_page.lucky_machine_title') }}</span>
-                </div>
-              </div>
-            </div>
-          </NuxtLinkLocale>
-
-          <!-- Tier List Preview -->
-          <NuxtLinkLocale
-            no-prefetch
-            class="group order-3 block h-44 w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden xl:h-auto xl:min-h-44"
-            :to="'/tierlist'"
-          >
-            <div
-              class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-slate-50/70 ring-1 ring-white/60 transition-all duration-300 ring-inset group-hover:border-rose-200/70 group-hover:bg-white/80 group-hover:shadow-[0_8px_20px_rgba(244,63,94,0.12)] motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4 dark:group-hover:border-rose-300/20 dark:group-hover:bg-slate-900/45"
+            <span
+              class="px-2 pt-1.5 pb-3 text-center text-sm/snug font-semibold text-slate-800 dark:text-slate-100"
             >
-              <div
-                v-if="shouldRenderFeatureAssets"
-                class="absolute inset-x-2 top-2 bottom-11 flex items-center justify-center rounded-md backdrop-blur-[1px]"
-              >
-                <div
-                  class="flex origin-center transform-gpu flex-col gap-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [will-change:transform] [backface-visibility:hidden] motion-safe:group-hover:scale-[1.03] motion-reduce:transform-none"
-                >
-                  <div
-                    v-for="(row, rowIndex) in tierPreviewRows"
-                    :key="`tier-preview-row-${rowIndex}`"
-                    class="flex items-center"
-                  >
-                    <div class="flex gap-1.5">
-                      <div
-                        v-for="(chipClass, chipIndex) in row"
-                        :key="`tier-preview-chip-${rowIndex}-${chipIndex}`"
-                        class="h-4 w-4 shrink-0 rounded-[3px]"
-                        :class="chipClass"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                v-else
-                class="absolute inset-x-2 top-2 bottom-11 flex items-center justify-center rounded-md"
-              >
-                <div class="flex flex-col gap-1">
-                  <div
-                    v-for="(row, rowIndex) in tierPreviewRows"
-                    :key="`tier-preview-skeleton-row-${rowIndex}`"
-                    class="flex items-center"
-                  >
-                    <div class="flex gap-1.5">
-                      <n-skeleton
-                        v-for="(_, chipIndex) in row"
-                        :key="`tier-preview-skeleton-${rowIndex}-${chipIndex}`"
-                        class="size-4 shrink-0 rounded-[3px]"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="absolute right-2 bottom-2 left-2">
-                <div
-                  class="pointer-events-none flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200/60 bg-white/90 px-3 py-1.5 text-sm font-semibold text-rose-600 shadow-none backdrop-blur-sm dark:border-white/8 dark:bg-slate-950/80 dark:text-rose-300"
-                >
-                  <n-icon><SortAmountDown /></n-icon>
-                  <span>{{ $t('navigation.tierlist') }}</span>
-                </div>
-              </div>
-            </div>
-          </NuxtLinkLocale>
-
-          <!-- Outfit Silhouette Quiz -->
-          <NuxtLinkLocale
-            no-prefetch
-            class="group order-6 block h-44 w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden xl:h-auto xl:min-h-44"
-            :to="'/quiz'"
-          >
-            <div
-              class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-slate-50/70 ring-1 ring-white/60 transition-all duration-300 ring-inset group-hover:border-rose-200/70 group-hover:bg-white/80 group-hover:shadow-[0_8px_20px_rgba(244,63,94,0.12)] motion-safe:transform-gpu motion-safe:group-hover:-translate-y-0.5 motion-reduce:transform-none dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4 dark:group-hover:border-rose-300/20 dark:group-hover:bg-slate-900/45"
-            >
-              <div
-                v-if="shouldRenderFeatureAssets"
-                class="absolute inset-x-0 top-0 bottom-3 flex origin-center transform-gpu items-center justify-center overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [will-change:transform] [backface-visibility:hidden] motion-safe:group-hover:scale-[1.03] motion-reduce:transform-none"
-              >
-                <div class="aspect-2/3 h-[calc(100%+10px)] shrink-0 p-1">
-                  <NuxtImg
-                    :src="getImageSrc('outfit', featuredOutfitId)"
-                    preset="tallSm"
-                    sizes="100px"
-                    quality="1"
-                    fit="cover"
-                    loading="lazy"
-                    class="h-full w-full max-w-full object-cover"
-                    :style="silhouetteStyle"
-                  />
-                </div>
-              </div>
-              <div
-                v-else
-                class="absolute inset-x-2 top-2 bottom-11 flex items-center justify-center"
-              >
-                <n-skeleton class="h-30 w-24 rounded-2xl" />
-              </div>
-              <div class="absolute right-2 bottom-2 left-2">
-                <div
-                  class="pointer-events-none flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200/60 bg-white/90 px-3 py-1.5 text-sm font-semibold text-rose-600 shadow-none backdrop-blur-sm dark:border-white/8 dark:bg-slate-950/80 dark:text-rose-300"
-                >
-                  <n-icon><PuzzlePiece /></n-icon>
-                  <span>{{ $t('quiz.title') }}</span>
-                </div>
-              </div>
-            </div>
+              {{ $t(tile.label) }}
+            </span>
           </NuxtLinkLocale>
         </div>
-      </n-card>
+      </div>
     </section>
 
     <!-- ═══ Community Stats ═══ -->
     <section
       ref="statsSectionRef"
-      class="scroll-mt-16"
+      class="scroll-mt-16 px-4 sm:px-0"
     >
       <LazyLandingCommunityStats
         v-if="shouldRenderStatsSection"
-        :featured-current-banners="featuredCurrentBanners"
+        :current-banners="currentBanners"
       />
-      <n-card
-        v-else
-        size="small"
-        class="rounded-xl p-0 shadow-none sm:p-2"
-      >
-        <div class="mb-4 min-h-11">
-          <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">
+      <div v-else>
+        <div
+          class="mb-3 flex flex-wrap items-center justify-between gap-x-4 sm:mb-4"
+        >
+          <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-50">
             {{ $t('default.community_stats') }}
           </h2>
-          <span
-            class="mt-2 block w-5 rounded-full border-t-2 border-rose-500"
-          />
+          <NuxtLinkLocale
+            no-prefetch
+            to="/global"
+            class="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-rose-600 transition-colors duration-300 ease-out hover:text-rose-500 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden dark:text-rose-300 dark:hover:text-rose-200"
+          >
+            {{ $t('default.view_all_stats') }}
+            <n-icon size="12"><ChevronRight /></n-icon>
+          </NuxtLinkLocale>
         </div>
         <div
           class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)] lg:items-stretch"
@@ -698,10 +465,10 @@
               class="grid grid-cols-2 gap-3 text-center lg:flex lg:flex-1 lg:flex-col"
             >
               <div
-                class="flex min-h-24 flex-col justify-center rounded-xl border border-black/5 bg-slate-50/70 p-4 ring-1 ring-white/60 ring-inset lg:flex-1 dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4"
+                class="flex min-h-24 flex-col justify-center rounded-2xl border border-[#DDD2E8] bg-[#F5F0FA] p-4 lg:flex-1 dark:border-[#3A3858] dark:bg-[#1E2035]"
               >
                 <div
-                  class="mb-1 flex items-center justify-center gap-1.5 text-sm font-medium text-gray-600 dark:text-gray-300"
+                  class="mb-1 flex items-center justify-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300"
                 >
                   <n-icon
                     size="14"
@@ -722,10 +489,10 @@
                 </div>
               </div>
               <div
-                class="flex min-h-24 flex-col justify-center rounded-xl border border-black/5 bg-slate-50/70 p-4 ring-1 ring-white/60 ring-inset lg:flex-1 dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4"
+                class="flex min-h-24 flex-col justify-center rounded-2xl border border-[#DDD2E8] bg-[#F5F0FA] p-4 lg:flex-1 dark:border-[#3A3858] dark:bg-[#1E2035]"
               >
                 <div
-                  class="mb-1 flex items-center justify-center gap-1.5 text-sm font-medium text-gray-600 dark:text-gray-300"
+                  class="mb-1 flex items-center justify-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300"
                 >
                   <n-icon
                     size="14"
@@ -746,24 +513,33 @@
                 </div>
               </div>
             </div>
-            <div class="flex justify-center">
-              <n-button
-                type="primary"
-                quaternary
-                size="medium"
-                class="min-w-40 lg:w-full"
-                @click="navigateTo(localePath('/global'))"
-              >
-                <template #icon>
-                  <n-icon><ChartBar /></n-icon>
-                </template>
-                {{ $t('default.view_all_stats') }}
-              </n-button>
-            </div>
           </div>
           <div
-            class="rounded-xl border border-black/5 bg-slate-50/70 p-2 ring-1 ring-white/60 ring-inset lg:p-3 dark:border-white/8 dark:bg-slate-950/30 dark:ring-white/4"
+            class="rounded-2xl border border-[#DDD2E8] bg-[#F5F0FA] p-2 lg:p-3 dark:border-[#3A3858] dark:bg-[#1E2035]"
           >
+            <div class="@container mb-3 px-1">
+              <div
+                class="grid grid-cols-1 items-center gap-2 @lg:grid-cols-[auto_minmax(0,1fr)] @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+              >
+                <h3
+                  class="col-span-full min-w-0 text-center text-base leading-6 font-semibold text-slate-900 @3xl:col-span-1 @3xl:col-start-2 dark:text-slate-100"
+                >
+                  {{ $t('global.charts.first_item_distribution') }}
+                </h3>
+                <div
+                  class="flex min-h-11 items-center justify-self-center px-2 sm:min-h-8 @lg:justify-self-start @3xl:col-start-1 @3xl:row-start-1"
+                >
+                  <n-skeleton
+                    height="20px"
+                    width="104px"
+                  />
+                </div>
+                <n-skeleton
+                  height="28px"
+                  class="rounded-md @lg:w-56! @lg:justify-self-end @3xl:col-start-3"
+                />
+              </div>
+            </div>
             <div
               class="flex flex-col justify-end sm:hidden"
               :style="{ height: communityStatsSkeletonMobileHeight }"
@@ -795,7 +571,7 @@
             </div>
           </div>
         </div>
-      </n-card>
+      </div>
     </section>
   </div>
 </template>
@@ -804,29 +580,24 @@
   import { BANNER_DATA } from '~~/data/banners'
   import { CURRENT_BANNER_GROUPS } from '~~/data/config'
   import type { OutfitKey } from '~~/data/outfits'
+  import type { LandingLook } from '~/components/LandingOutfitStage.vue'
   import {
     Book,
+    Box,
     Globe,
     CalendarAlt,
     Tshirt,
     ListAlt,
-    PuzzlePiece,
-    SortAmountDown,
-    Search,
-    Gift,
-    ChevronRight,
     PaintBrush,
     Paw,
-    Th,
-    ChartBar,
+    Search,
+    ChevronRight,
     Star,
     Users,
   } from '@vicons/fa'
 
   const { t } = useI18n()
   const { getImageSrc } = imageProvider()
-  const { isDark } = useTheme()
-  const localePath = useLocalePath()
   const { isOpen: isSearchOpen, openSearch } = useGlobalSearch()
   const bannersSectionRef = ref<HTMLElement | null>(null)
   const compendiumSectionRef = ref<HTMLElement | null>(null)
@@ -848,14 +619,50 @@
       rootMargin: '500px',
     }
   )
+  // The title is always two rows, broken next to the game's name. A linking word
+  // before the name ("de", "d'") moves to the second row with it.
+  const heroTitle = computed(() => {
+    const title = t('navigation.subtitle').replace(/\s+/g, ' ').trim()
+    const gameTitle = t('meta.game_title')
+    const nameStart = title.indexOf(gameTitle)
+    const breakAt =
+      nameStart > 0
+        ? title.lastIndexOf(' ', nameStart - 2)
+        : title.indexOf(' ', nameStart === 0 ? gameTitle.length : 0)
+    const rows =
+      breakAt > 0
+        ? [title.slice(0, breakAt), title.slice(breakAt + 1)]
+        : [title]
+
+    // Rough width of the longest row in em: CJK glyphs are 1em, the rest ~0.54.
+    const em = Math.max(
+      ...rows.map((row) =>
+        [...row].reduce(
+          (width, char) =>
+            width + (/[\u3000-\u9fff\uac00-\ud7af]/.test(char) ? 1 : 0.54),
+          0
+        )
+      )
+    )
+
+    return { text: rows.join('\n'), em: em.toFixed(2) }
+  })
+
+  const quickLinks = [
+    { path: '/wardrobe', icon: null, label: 'navigation.wardrobe' },
+    { path: '/banners', icon: CalendarAlt, label: 'navigation.banner' },
+    { path: '/items', icon: ListAlt, label: 'navigation.compendium' },
+    { path: '/search', icon: Search, label: 'search_page.title' },
+  ] as const
+
   const heroLogoColorStep = ref(0)
   const heroLogoClickStreak = ref(0)
   const showGongeousEasterEgg = ref(false)
 
   const creationPreviewCardClasses = [
-    'bg-rose-100 text-rose-400 dark:bg-rose-950/60 dark:text-rose-300',
-    'bg-indigo-100 text-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-300',
-    'bg-amber-100 text-amber-500 dark:bg-amber-950/60 dark:text-amber-300',
+    'bg-white/85 text-rose-400 dark:bg-white/8 dark:text-rose-300',
+    'bg-white/85 text-indigo-400 dark:bg-white/8 dark:text-indigo-300',
+    'bg-white/85 text-amber-500 dark:bg-white/8 dark:text-amber-300',
   ] as const
 
   const heroLogoHueSteps = [0, 90, 180, 270] as const
@@ -893,27 +700,70 @@
 
   // ── Compendium items ───────────────────────────
   const compendiumItems = [
-    { key: 'outfits', path: '/outfits', icon: Tshirt, label: 'common.outfits' },
-    { key: 'items', path: '/items', icon: ListAlt, label: 'common.items' },
+    {
+      key: 'outfits',
+      path: '/outfits',
+      icon: Tshirt,
+      label: 'common.outfits',
+      stripClass:
+        'from-rose-100 to-rose-50 dark:from-rose-950 dark:to-[#1E2035]',
+      badgeClass:
+        'text-rose-500 ring-rose-200 dark:text-rose-300 dark:ring-rose-300/30',
+    },
+    {
+      key: 'items',
+      path: '/items',
+      icon: ListAlt,
+      label: 'common.items',
+      stripClass: 'from-sky-100 to-sky-50 dark:from-sky-950 dark:to-[#1E2035]',
+      badgeClass:
+        'text-sky-500 ring-sky-200 dark:text-sky-300 dark:ring-sky-300/30',
+    },
     {
       key: 'makeups',
       path: '/makeups',
       icon: PaintBrush,
       label: 'common.makeups',
+      stripClass:
+        'from-fuchsia-100 to-fuchsia-50 dark:from-fuchsia-950 dark:to-[#1E2035]',
+      badgeClass:
+        'text-fuchsia-500 ring-fuchsia-200 dark:text-fuchsia-300 dark:ring-fuchsia-300/30',
     },
-    { key: 'momo', path: '/momo', icon: Paw, label: 'default.momo' },
+    {
+      key: 'momo',
+      path: '/momo',
+      icon: Paw,
+      label: 'default.momo',
+      stripClass:
+        'from-violet-100 to-violet-50 dark:from-violet-950 dark:to-[#1E2035]',
+      badgeClass:
+        'text-violet-500 ring-violet-200 dark:text-violet-300 dark:ring-violet-300/30',
+    },
+    {
+      key: 'props',
+      path: '/props',
+      icon: Box,
+      label: 'common.props',
+      stripClass:
+        'from-amber-100 to-amber-50 dark:from-amber-950 dark:to-[#1E2035]',
+      badgeClass:
+        'text-amber-500 ring-amber-200 dark:text-amber-300 dark:ring-amber-300/30',
+    },
   ] as const
 
-  type CompendiumPreviewImageType = 'outfit' | 'item' | 'fullMakeup' | 'momo'
+  type CompendiumKey = (typeof compendiumItems)[number]['key']
 
-  interface CompendiumPreview {
-    imageType: CompendiumPreviewImageType
-    imageId: string | number | null
-    imageAlt: string
-    linkLabel: string
-    path: string
-    transparent: boolean
+  const openCompendiumKey = ref<CompendiumKey>('outfits')
+
+  const handleCompendiumEnter = (event: PointerEvent, key: CompendiumKey) => {
+    if (event.pointerType === 'mouse') openCompendiumKey.value = key
   }
+
+  // The catalog's landing preview has no decoration, so this one is hand-picked.
+  const COMPENDIUM_PROP_ID = 1280010119
+
+  type CompendiumPreviewImageType =
+    'outfit' | 'item' | 'fullMakeup' | 'momo' | 'prop'
 
   // ── Current banners ────────────────────────────
   interface BannerGroup {
@@ -959,6 +809,73 @@
   const featuredCurrentBanners =
     newCurrentBanners.length > 0 ? newCurrentBanners : currentBanners
 
+  // ── Hero looks ─────────────────────────────────
+  // The headline outfit of each current banner, first runs and reruns alike.
+  // Below five, the banners that debuted most recently fill in; their reruns do
+  // not count.
+  const MIN_LOOKS = 5
+
+  const getPreviousBanners = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    const currentBannerIds = new Set(
+      currentBanners.map((banner) => banner.bannerId)
+    )
+
+    const getDebut = (banner: Banner) => banner.runs[0]?.start ?? ''
+
+    return Object.values(BANNER_DATA)
+      .filter(
+        (banner) =>
+          // Type 1 is the permanent banner.
+          banner.bannerType !== 1 &&
+          !currentBannerIds.has(banner.bannerId) &&
+          getDebut(banner) <= today
+      )
+      .sort(
+        (left, right) =>
+          getDebut(right).localeCompare(getDebut(left)) ||
+          left.bannerType - right.bannerType ||
+          left.bannerId - right.bannerId
+      )
+  }
+
+  const lookBanners =
+    currentBanners.length < MIN_LOOKS
+      ? [
+          ...currentBanners,
+          ...getPreviousBanners().slice(0, MIN_LOOKS - currentBanners.length),
+        ]
+      : currentBanners
+
+  const looks: LandingLook[] = lookBanners.flatMap((banner) => {
+    const outfitId = banner.outfit5StarId[0] ?? banner.outfit4StarId[0]
+    if (!outfitId) return []
+
+    return {
+      outfitId,
+      bannerId: banner.bannerId,
+      quality: isStarCrownOutfit(outfitId)
+        ? STAR_CROWN_QUALITY
+        : banner.outfit5StarId.length > 0
+          ? 5
+          : 4,
+    }
+  })
+
+  const activeLookIndex = ref(0)
+  const activeBannerId = ref(looks[0]?.bannerId)
+  const litBannerIds = ref(activeBannerId.value ? [activeBannerId.value] : [])
+
+  watch(activeLookIndex, (index) => {
+    const bannerId = looks[index]?.bannerId
+    if (!bannerId) return
+
+    activeBannerId.value = bannerId
+    if (!litBannerIds.value.includes(bannerId)) {
+      litBannerIds.value = [...litBannerIds.value, bannerId]
+    }
+  })
+
   // ── Compendium previews and outfit silhouette ──
   const outfitKeys = featuredCurrentBanners.flatMap((banner) => [
     ...banner.outfit5StarId,
@@ -989,56 +906,51 @@
     { immediate: true }
   )
 
-  const compendiumPreviewByKey = computed<
-    Record<(typeof compendiumItems)[number]['key'], CompendiumPreview>
-  >(() => {
-    const outfits = compendiumPreview.value?.outfit ?? null
-    const items = compendiumPreview.value?.item ?? null
-    const makeups = compendiumPreview.value?.makeup ?? null
-    const momo = compendiumPreview.value?.momo ?? null
-
-    return {
+  const compendiumColumns = computed(() => {
+    const preview = compendiumPreview.value
+    const images: Record<
+      CompendiumKey,
+      {
+        imageType: CompendiumPreviewImageType
+        imageId: string | number | null
+        transparent: boolean
+        focusY: number
+      }
+    > = {
       outfits: {
         imageType: 'outfit',
-        imageId: outfits,
-        imageAlt: outfits ? t(`outfit.${outfits}.name`) : t('common.outfits'),
-        linkLabel: outfits ? t(`outfit.${outfits}.name`) : t('common.outfits'),
-        path: outfits ? getOutfitDetailPath(outfits) : '/outfits',
+        imageId: preview?.outfit ?? null,
         transparent: true,
+        focusY: 8,
       },
       items: {
         imageType: 'item',
-        imageId: items,
-        imageAlt: items ? t(`item.${items}.name`) : t('common.items'),
-        linkLabel: items ? t(`item.${items}.name`) : t('common.items'),
-        path: items ? getItemEntityDetailPath(items) : '/items',
+        imageId: preview?.item ?? null,
         transparent: false,
+        focusY: 45,
       },
       makeups: {
         imageType: 'fullMakeup',
-        imageId: makeups,
-        imageAlt: makeups ? t(`makeup.${makeups}.name`) : t('common.makeups'),
-        linkLabel: makeups ? t(`makeup.${makeups}.name`) : t('common.makeups'),
-        path: makeups ? getMakeupDetailPath(makeups) : '/makeups',
+        imageId: preview?.makeup ?? null,
         transparent: false,
+        focusY: 55,
       },
       momo: {
         imageType: 'momo',
-        imageId: momo,
-        imageAlt: momo ? t(`momo.${momo}.name`) : t('common.momo'),
-        linkLabel: momo ? t(`momo.${momo}.name`) : t('common.momo'),
-        path: momo ? getMomoDetailPath(momo) : '/momo',
+        imageId: preview?.momo ?? null,
         transparent: true,
+        focusY: 15,
+      },
+      props: {
+        imageType: 'prop',
+        imageId: COMPENDIUM_PROP_ID,
+        transparent: false,
+        focusY: 50,
       },
     }
-  })
 
-  const compendiumColumns = computed(() =>
-    compendiumItems.map((item) => ({
-      ...item,
-      preview: compendiumPreviewByKey.value[item.key],
-    }))
-  )
+    return compendiumItems.map((item) => ({ ...item, ...images[item.key] }))
+  })
 
   const featuredOutfitId = useState<OutfitKey>(
     'landing-featured-outfit-id',
@@ -1048,14 +960,53 @@
     }
   )
 
-  const silhouetteStyle = computed(() => {
-    const glow = isDark.value
-      ? 'drop-shadow(0 0 10px rgba(255,255,255,0.28)) drop-shadow(0 0 16px rgba(255,255,255,0.16))'
-      : 'drop-shadow(0 0 8px rgba(0,0,0,0.32)) drop-shadow(0 0 14px rgba(0,0,0,0.18))'
-    return {
-      filter: `brightness(0) saturate(100%) ${glow}`,
-    }
-  })
+  // ── Feature tiles ──────────────────────────────
+  // Stays on until the pull finishes, so leaving early does not snap it back.
+  const isLeverPulling = ref(false)
+  const featureTiles = [
+    {
+      key: 'create',
+      path: '/create',
+      label: 'navigation.creation_hub',
+      surfaceClass:
+        'border-rose-200/70 from-rose-100/80 to-rose-50/40 hover:border-rose-300 dark:border-rose-300/15 dark:from-rose-950/60 dark:to-[#1E2035] dark:hover:border-rose-300/40',
+    },
+    {
+      key: 'random',
+      path: '/random',
+      label: 'search_page.lucky_machine_title',
+      surfaceClass:
+        'border-violet-200/70 from-violet-100/80 to-violet-50/40 hover:border-violet-300 dark:border-violet-300/15 dark:from-violet-950/60 dark:to-[#1E2035] dark:hover:border-violet-300/40',
+    },
+    {
+      key: 'tierlist',
+      path: '/tierlist',
+      label: 'navigation.tierlist',
+      surfaceClass:
+        'border-amber-200/70 from-amber-100/70 to-amber-50/40 hover:border-amber-300 dark:border-amber-300/15 dark:from-amber-950/50 dark:to-[#1E2035] dark:hover:border-amber-300/40',
+    },
+    {
+      key: 'eurekas',
+      path: '/eurekas',
+      label: 'navigation.eurekas',
+      surfaceClass:
+        'border-sky-200/70 from-sky-100/80 to-sky-50/40 hover:border-sky-300 dark:border-sky-300/15 dark:from-sky-950/60 dark:to-[#1E2035] dark:hover:border-sky-300/40',
+    },
+    {
+      key: 'lookbook',
+      path: '/lookbook',
+      label: 'navigation.lookbook',
+      surfaceClass:
+        'border-teal-200/70 from-teal-100/70 to-teal-50/40 hover:border-teal-300 dark:border-teal-300/15 dark:from-teal-950/60 dark:to-[#1E2035] dark:hover:border-teal-300/40',
+    },
+    {
+      key: 'quiz',
+      path: '/quiz',
+      label: 'quiz.title',
+      surfaceClass:
+        'border-fuchsia-200/70 from-fuchsia-100/70 to-fuchsia-50/40 hover:border-fuchsia-300 dark:border-fuchsia-300/15 dark:from-fuchsia-950/50 dark:to-[#1E2035] dark:hover:border-fuchsia-300/40',
+    },
+  ] as const
 
   // ── Tier preview ───────────────────────────────
   const tierPreviewRows = [
@@ -1130,14 +1081,9 @@
     'bg-sky-500/80',
     'bg-teal-500/80',
   ] as const
-  const lookbookPreviewRows = Array.from({ length: 4 }, (_, rowIndex) =>
-    Array.from(
-      { length: 5 },
-      (_, columnIndex) =>
-        lookbookPreviewColors[
-          (rowIndex * 5 + columnIndex) % lookbookPreviewColors.length
-        ]
-    )
+  const lookbookPreviewSquares = Array.from(
+    { length: 15 },
+    (_, index) => lookbookPreviewColors[index % lookbookPreviewColors.length]
   )
 
   // ── Community stats (from the Cloudflare data API) ─────────
@@ -1159,3 +1105,110 @@
     twitterDescription: () => t('meta.description.default'),
   })
 </script>
+
+<style scoped>
+  .hero-copy {
+    container-type: inline-size;
+  }
+
+  /* Shrinks only when the longest row would not fit its column. */
+  .hero-title {
+    --title-size: 2.25rem;
+
+    font-size: min(var(--title-size), 100cqw / var(--title-em));
+    line-height: 1.25;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-title {
+      --title-size: 3rem;
+    }
+  }
+
+  .hero-light {
+    --light-x: 50%;
+    --light-y: 62%;
+
+    mask-image: radial-gradient(
+      ellipse closest-side at var(--light-x) var(--light-y),
+      #000 0%,
+      rgb(0 0 0 / 0.7) 35%,
+      rgb(0 0 0 / 0.22) 70%,
+      transparent 100%
+    );
+  }
+
+  @media (min-width: 1024px) {
+    .hero-light {
+      --light-x: 58%;
+      --light-y: 50%;
+    }
+  }
+
+  /* Blurred at a quarter of the size, then scaled up: same look, cheap paint. */
+  .hero-light-image {
+    width: 25%;
+    height: 25%;
+    object-fit: cover;
+    filter: blur(20px) saturate(1.7) brightness(1.7);
+    transform: scale(4);
+    transform-origin: 0 0;
+  }
+
+  :global(.dark .hero-light-image) {
+    filter: blur(20px) saturate(2.4) brightness(0.55);
+  }
+
+  .compendium-cards {
+    container-type: inline-size;
+  }
+
+  .compendium-card {
+    flex: 1 1 0%;
+    /* No long tail: widths snap to whole pixels, so a slow finish creeps. */
+    transition: flex-grow 320ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .compendium-card.is-open {
+    flex-grow: 1.7;
+  }
+
+  .compendium-art {
+    width: 100%;
+  }
+
+  /* 1.7 of 5.7 shares: the open card's width, gaps aside. */
+  @media (min-width: 40rem) {
+    .compendium-art {
+      left: 50%;
+      width: 29.8cqw;
+      margin-left: -14.9cqw;
+    }
+  }
+
+  /* The art is cut off at the bottom, so fade it out. */
+  .tile-silhouette {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 4%,
+      #000 60%,
+      transparent
+    );
+    filter: brightness(0) drop-shadow(0 0 8px var(--glow));
+    transition: filter 500ms ease;
+  }
+
+  @media (hover: hover) {
+    .feature-tile:hover .tile-silhouette {
+      filter: brightness(1) drop-shadow(0 0 8px var(--glow));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .compendium-card,
+    .tile-silhouette {
+      transition: none;
+    }
+  }
+</style>

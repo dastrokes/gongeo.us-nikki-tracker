@@ -4,16 +4,19 @@
       size="small"
       class="w-full max-w-xs"
       status="info"
-      title="gongeo.us"
     >
       <template #icon>
         <NuxtImg
           :src="getImageSrc('emote', 'think')"
+          alt=""
           class="h-2/3 w-2/3 object-cover"
           preset="iconLg"
           fit="cover"
           sizes="120px"
         />
+      </template>
+      <template #default>
+        <h1 class="-mt-2 text-center text-xl font-medium">gongeo.us</h1>
       </template>
       <template #footer>
         <n-button
@@ -25,7 +28,7 @@
               <Home />
             </n-icon>
           </template>
-          ↩︎ Home
+          {{ $t('error.returnHome') }}
         </n-button>
       </template>
     </n-result>

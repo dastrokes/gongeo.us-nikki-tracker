@@ -36,7 +36,6 @@
                 v-for="sourcePreset in sourcePresets"
                 :key="sourcePreset"
                 size="small"
-                secondary
                 round
                 :type="
                   filters.sourcePreset === sourcePreset ? 'primary' : 'default'
@@ -80,11 +79,6 @@
                 :aria-labelledby="ownershipLabelId"
                 :aria-describedby="wardrobeEmpty ? wardrobeHintId : undefined"
                 :disabled="exporting"
-                :theme-overrides="{
-                  buttonColorActive: themeVars.primaryColorPressed,
-                  buttonBorderColorActive: themeVars.primaryColorPressed,
-                  buttonTextColorActive: '#fff',
-                }"
                 @update:value="selectOwnership"
               >
                 <n-radio-button value="owned">{{
@@ -298,7 +292,6 @@
   }>()
   const show = defineModel<boolean>('show', { required: true })
   const { t, n } = useI18n()
-  const themeVars = useThemeVars()
   const quickFiltersLabelId = useId()
   const ownershipLabelId = useId()
   const wardrobeHintId = useId()

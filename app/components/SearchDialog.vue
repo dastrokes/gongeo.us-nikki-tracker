@@ -34,7 +34,7 @@
               aria-controls="global-search-results"
               :aria-expanded="showResultList"
               :aria-activedescendant="activeResultOptionId"
-              class="min-w-0 flex-1 border-none bg-transparent p-0 text-lg text-slate-800 placeholder-slate-400 outline-hidden focus:ring-0 dark:text-slate-100"
+              class="min-w-0 flex-1 border-none bg-transparent p-0 text-lg text-slate-800 placeholder-slate-500 outline-hidden focus:ring-0 dark:text-slate-100 dark:placeholder-slate-400"
               autocomplete="off"
               enterkeyhint="search"
               @focus="openAutocomplete"
@@ -50,7 +50,7 @@
                 class="opacity-50"
               />
               <kbd
-                class="hidden rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-400 lg:inline-block dark:border-slate-700 dark:bg-slate-800"
+                class="hidden rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500 lg:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
                 >{{ $t('common.keys.esc') }}</kbd
               >
               <button
@@ -84,7 +84,7 @@
                   {{ $t('search_page.mode_search_description') }}
                 </span>
                 <span
-                  class="mt-0.5 block truncate text-sm font-bold text-rose-500 group-hover:text-rose-600 dark:text-rose-400"
+                  class="mt-0.5 block truncate text-sm font-bold text-rose-600 group-hover:text-rose-500 dark:text-rose-400"
                 >
                   {{ $t('search_page.title') }}
                   <span
@@ -96,7 +96,7 @@
                 </span>
               </span>
               <span
-                class="hidden shrink-0 items-center text-[11px] text-slate-400/80 sm:flex"
+                class="hidden shrink-0 items-center text-[11px] text-slate-500 sm:flex dark:text-slate-400"
               >
                 <kbd
                   class="rounded-sm border border-slate-200 bg-white px-1.5 py-0.5 font-semibold text-slate-500 shadow-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
@@ -138,7 +138,7 @@
                 </span>
               </span>
               <span
-                class="hidden shrink-0 items-center gap-1 text-[11px] text-slate-400/80 sm:flex"
+                class="hidden shrink-0 items-center gap-1 text-[11px] text-slate-500 sm:flex dark:text-slate-400"
               >
                 <kbd
                   class="rounded-sm border border-slate-200 bg-white px-1.5 py-0.5 font-semibold text-slate-500 shadow-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
@@ -171,7 +171,7 @@
                   :aria-label="t('search_page.autocomplete_names')"
                 >
                   <p
-                    class="px-3 py-1 text-xs font-bold tracking-widest text-slate-400 uppercase"
+                    class="px-3 py-1 text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400"
                   >
                     {{ t('search_page.autocomplete_names') }}
                   </p>
@@ -247,7 +247,9 @@
                       >
                         {{ item.name }}
                       </span>
-                      <span class="block truncate text-xs text-slate-400">
+                      <span
+                        class="block truncate text-xs text-slate-500 dark:text-slate-400"
+                      >
                         {{ getAutocompleteEntityMetaLabel(item) }}
                       </span>
                     </span>
@@ -260,7 +262,7 @@
                   :aria-label="t('search_page.autocomplete_terms')"
                 >
                   <p
-                    class="px-3 py-1 text-xs font-bold tracking-widest text-slate-400 uppercase"
+                    class="px-3 py-1 text-xs font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400"
                   >
                     {{ t('search_page.autocomplete_terms') }}
                   </p>
@@ -302,7 +304,9 @@
                       <span class="block truncate font-medium">
                         {{ term.value }}
                       </span>
-                      <span class="block truncate text-xs text-slate-400">
+                      <span
+                        class="block truncate text-xs text-slate-500 dark:text-slate-400"
+                      >
                         {{
                           t('search_page.autocomplete_add_term', {
                             term: term.value,
@@ -315,6 +319,38 @@
               </template>
             </div>
           </n-scrollbar>
+        </div>
+
+        <!-- The status region stays mounted so its text is announced. -->
+        <div role="status">
+          <div
+            v-if="showNoMatches"
+            class="px-5 pt-5 text-center"
+          >
+            <p
+              class="font-semibold wrap-anywhere text-slate-800 dark:text-slate-100"
+            >
+              {{
+                $t('default.search.no_matches', { query: autocompleteQuery })
+              }}
+            </p>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {{ $t('default.search.no_matches_hint') }}
+            </p>
+          </div>
+        </div>
+        <div
+          v-if="showNoMatches"
+          class="px-5 pt-3 pb-5 text-center"
+        >
+          <button
+            type="button"
+            class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-rose-300/50 bg-rose-50 px-5 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-100 focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:outline-hidden dark:border-rose-300/15 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/65"
+            @click="goToWhimSearch"
+          >
+            <n-icon aria-hidden="true"><Search /></n-icon>
+            {{ $t('default.search.try_whim_search') }}
+          </button>
         </div>
       </div>
     </div>
@@ -463,6 +499,17 @@
       isAutocompleteOpen.value &&
       !areResultsDismissed.value &&
       autocompleteOptions.value.length > 0
+  )
+  // An empty list only means "no matches" once the entity index is built.
+  const showNoMatches = computed(
+    () =>
+      isAutocompleteOpen.value &&
+      !isAutocompleteComposing.value &&
+      !areResultsDismissed.value &&
+      isAutocompleteEntityIndexBuilt.value &&
+      !isLoading.value &&
+      Boolean(autocompleteQuery.value) &&
+      autocompleteOptions.value.length === 0
   )
   const activeResultOptionId = computed(
     () =>

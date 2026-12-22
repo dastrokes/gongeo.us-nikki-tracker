@@ -1,5 +1,6 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <h1 class="sr-only">{{ t('navigation.tierlist') }}</h1>
     <n-card
       size="small"
       class="rounded-xl p-0 sm:p-2"
@@ -60,69 +61,18 @@
             />
 
             <div class="hidden min-w-0 overflow-x-auto sm:block">
-              <n-button-group
+              <CompendiumQualityFilter
                 v-if="mode !== 'banners'"
-                class="min-w-max"
-              >
-                <n-button
-                  size="small"
-                  :type="qualityFilter === null ? 'primary' : 'default'"
-                  class="min-w-10"
-                  @click="qualityFilter = null"
-                >
-                  {{ t('common.all') }}
-                </n-button>
-                <n-button
-                  v-for="q in qualityFilterOptions"
-                  :key="q"
-                  size="small"
-                  v-bind="getQualityButtonTheme(q, qualityFilter === q)"
-                  class="min-w-10"
-                  :class="{
-                    'opacity-45': !isTierValueAvailable('quality', String(q)),
-                  }"
-                  @click="qualityFilter = q"
-                >
-                  <span class="flex items-center gap-1">
-                    {{ q }}
-                    <n-icon>
-                      <Star />
-                    </n-icon>
-                  </span>
-                </n-button>
-              </n-button-group>
-
-              <n-button-group
+                v-model:value="qualityFilter"
+                :quality-options="qualityFilterOptions"
+                :unavailable-qualities="unavailableTierQualities"
+              />
+              <CompendiumQualityFilter
                 v-else
-                class="min-w-max"
-              >
-                <n-button
-                  size="small"
-                  :type="bannerQualityFilter === null ? 'primary' : 'default'"
-                  class="min-w-10"
-                  @click="bannerQualityFilter = null"
-                >
-                  {{ t('common.all') }}
-                </n-button>
-                <n-button
-                  v-for="q in [5, 4]"
-                  :key="q"
-                  size="small"
-                  v-bind="getQualityButtonTheme(q, bannerQualityFilter === q)"
-                  class="min-w-10"
-                  :class="{
-                    'opacity-45': !isTierValueAvailable('quality', String(q)),
-                  }"
-                  @click="bannerQualityFilter = q"
-                >
-                  <span class="flex items-center gap-1">
-                    {{ q }}
-                    <n-icon>
-                      <Star />
-                    </n-icon>
-                  </span>
-                </n-button>
-              </n-button-group>
+                v-model:value="bannerQualityFilter"
+                :quality-options="[5, 4]"
+                :unavailable-qualities="unavailableTierQualities"
+              />
             </div>
 
             <n-button
@@ -214,10 +164,10 @@
                   <template #trigger>
                     <n-button
                       v-show="!exporting"
-                      size="small"
-                      text
+                      quaternary
                       circle
-                      class="ml-auto shrink-0 text-gray-500 sm:ml-0"
+                      size="small"
+                      class="ml-auto shrink-0 text-slate-500 sm:ml-0 dark:text-slate-400"
                       :aria-label="t('common.export')"
                     >
                       <template #icon>
@@ -235,7 +185,7 @@
                   v-if="!showCommunityInsightPanel"
                   block
                   text
-                  class="text-gray-400 hover:text-gray-600"
+                  class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
                   @click="exportPNG"
                 >
                   <template #icon>
@@ -246,7 +196,7 @@
                 <n-button
                   block
                   text
-                  class="text-gray-400 hover:text-gray-600"
+                  class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
                   @click="copyShareLink"
                 >
                   <template #icon>
@@ -257,7 +207,7 @@
                 <n-button
                   block
                   text
-                  class="text-gray-400 hover:text-gray-600"
+                  class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
                   @click="resetTierBoard"
                 >
                   <template #icon>
@@ -272,69 +222,18 @@
 
         <div class="flex items-start gap-2 sm:hidden">
           <div class="min-w-0 flex-1 overflow-x-auto pb-1">
-            <n-button-group
+            <CompendiumQualityFilter
               v-if="mode !== 'banners'"
-              class="min-w-max"
-            >
-              <n-button
-                size="small"
-                :type="qualityFilter === null ? 'primary' : 'default'"
-                class="min-w-10"
-                @click="qualityFilter = null"
-              >
-                {{ t('common.all') }}
-              </n-button>
-              <n-button
-                v-for="q in qualityFilterOptions"
-                :key="q"
-                size="small"
-                v-bind="getQualityButtonTheme(q, qualityFilter === q)"
-                class="min-w-10"
-                :class="{
-                  'opacity-45': !isTierValueAvailable('quality', String(q)),
-                }"
-                @click="qualityFilter = q"
-              >
-                <span class="flex items-center gap-1">
-                  {{ q }}
-                  <n-icon>
-                    <Star />
-                  </n-icon>
-                </span>
-              </n-button>
-            </n-button-group>
-
-            <n-button-group
+              v-model:value="qualityFilter"
+              :quality-options="qualityFilterOptions"
+              :unavailable-qualities="unavailableTierQualities"
+            />
+            <CompendiumQualityFilter
               v-else
-              class="min-w-max"
-            >
-              <n-button
-                size="small"
-                :type="bannerQualityFilter === null ? 'primary' : 'default'"
-                class="min-w-10"
-                @click="bannerQualityFilter = null"
-              >
-                {{ t('common.all') }}
-              </n-button>
-              <n-button
-                v-for="q in [5, 4]"
-                :key="q"
-                size="small"
-                v-bind="getQualityButtonTheme(q, bannerQualityFilter === q)"
-                class="min-w-10"
-                :class="{
-                  'opacity-45': !isTierValueAvailable('quality', String(q)),
-                }"
-                @click="bannerQualityFilter = q"
-              >
-                <span class="flex items-center gap-1">
-                  {{ q }}
-                  <n-icon>
-                    <Star />
-                  </n-icon>
-                </span>
-              </n-button>
-            </n-button-group>
+              v-model:value="bannerQualityFilter"
+              :quality-options="[5, 4]"
+              :unavailable-qualities="unavailableTierQualities"
+            />
           </div>
 
           <div class="flex shrink-0 items-center gap-2">
@@ -576,7 +475,7 @@
           </h2>
           <div
             v-if="communityEffectiveDate"
-            class="text-xs text-gray-500 dark:text-gray-400"
+            class="text-xs text-slate-500 dark:text-slate-400"
           >
             {{ t('global.stats.data_as_of') }}:
             <n-time
@@ -587,7 +486,7 @@
         </div>
         <div
           v-if="communityAggregateStatus === 'error'"
-          class="text-xs text-red-500"
+          class="text-xs text-red-600 dark:text-red-400"
         >
           {{
             t(communityAggregateError || 'tierlist.community_insights.error')
@@ -598,7 +497,7 @@
             communityAggregateStatus !== 'error' &&
             (!communityAggregateModeSnapshot || !hasCommunityPreviewEntries)
           "
-          class="text-xs text-gray-500 dark:text-gray-400"
+          class="text-xs text-slate-500 dark:text-slate-400"
         >
           {{ t('tierlist.community_insights.empty') }}
         </div>
@@ -632,7 +531,7 @@
                   <div :class="[cardGridClass, tierListClass]">
                     <div
                       v-if="communityAggregateTieredEntries[tier].length === 0"
-                      class="pointer-events-none absolute inset-0 flex items-center justify-center text-gray-400"
+                      class="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-500 dark:text-slate-400"
                     ></div>
 
                     <div
@@ -679,14 +578,14 @@
                               })
                             }}
                           </div>
-                          <div class="text-gray-500 dark:text-gray-400">
+                          <div class="text-slate-500 dark:text-slate-400">
                             {{
                               t('tierlist.community_insights.avg_tier', {
                                 tier: entry.communityTier,
                               })
                             }}
                           </div>
-                          <div class="text-gray-500 dark:text-gray-400">
+                          <div class="text-slate-500 dark:text-slate-400">
                             {{
                               t('tierlist.community_insights.total_votes', {
                                 count: formatCommunityVoteCount(
@@ -697,7 +596,7 @@
                           </div>
                           <div
                             v-if="entry.communityHigherThanLabel"
-                            class="text-gray-500 dark:text-gray-400"
+                            class="text-slate-500 dark:text-slate-400"
                           >
                             {{ entry.communityHigherThanLabel }}
                           </div>
@@ -792,7 +691,7 @@
                           })
                         }}
                       </div>
-                      <div class="text-gray-500 dark:text-gray-400">
+                      <div class="text-slate-500 dark:text-slate-400">
                         {{
                           t('tierlist.community_insights.total_votes', {
                             count: formatCommunityVoteCount(
@@ -959,7 +858,7 @@
                 >
                   <div
                     v-if="tieredEntries[tier].length === 0"
-                    class="pointer-events-none absolute inset-0 flex items-center justify-center text-gray-400"
+                    class="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-500 dark:text-slate-400"
                   ></div>
 
                   <button
@@ -1020,7 +919,7 @@
           >
             <div
               v-if="resolvedUnrankedEntries.length === 0"
-              class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-gray-400"
+              class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400"
             >
               {{ t('tierlist.unranked_empty') }}
             </div>
@@ -1140,7 +1039,6 @@
     PaintBrush,
     PaperPlane,
     Paw,
-    Star,
     Sync,
     Tshirt,
     User,
@@ -2130,6 +2028,12 @@
     if (filter === 'type') return hasCatalogTypeFacetValue(entries, value)
     return true
   }
+
+  const unavailableTierQualities = computed(() =>
+    (mode.value === 'banners' ? [5, 4] : qualityFilterOptions.value).filter(
+      (quality) => !isTierValueAvailable('quality', String(quality))
+    )
+  )
 
   type TierItemFacetData = ItemSearchFacetResponse & { cacheKey: string }
 

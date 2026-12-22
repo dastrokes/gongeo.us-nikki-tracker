@@ -2,6 +2,7 @@
   <CompendiumListingPage
     v-model:page="currentPage"
     v-model:batch-scope="batchScope"
+    :heading="t('navigation.props')"
     :entries="pagedEntries"
     :total-count="filteredEntries.length"
     :loading="loading"
@@ -113,16 +114,14 @@
         @click="editMode && handlePropCardClick(entry.id, $event)"
       >
         <div
-          class="relative aspect-square overflow-hidden rounded-lg bg-[linear-gradient(to_bottom,var(--color-slate-100)_60%,#000_80%)] shadow-md transition-shadow duration-300 hover:shadow-xl"
+          class="card-fade-backdrop relative aspect-square overflow-hidden rounded-lg shadow-md transition-shadow duration-300 hover:shadow-xl"
           :style="
             isPropBatchSelected(entry.id)
               ? getQualityRingStyle(entry.quality)
               : undefined
           "
         >
-          <div
-            class="absolute inset-0 mask-[linear-gradient(to_bottom,#000_68%,rgba(0,0,0,0.9)_74%,rgba(0,0,0,0.7)_82%,rgba(0,0,0,0.42)_90%,rgba(0,0,0,0.1)_100%)]"
-          >
+          <div class="card-fade-mask absolute inset-0">
             <div
               class="absolute inset-0 bg-slate-100 bg-[url('/images/bg.webp')] bg-cover bg-center"
             ></div>
@@ -135,7 +134,7 @@
               v-if="!failedImageIds.has(entry.id)"
               :src="entry.image"
               :alt="entry.name"
-              class="absolute inset-0 z-10 h-full w-full object-contain p-2 transition-transform duration-500 ease-out hover:scale-110"
+              class="absolute inset-0 z-10 h-full w-full object-contain p-2 transition-transform duration-300 ease-out hover:scale-105"
               :preset="propImagePreset"
               fit="contain"
               :loading="getListingImageLoading(index)"

@@ -5,8 +5,8 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-4 sm:p-6"
     >
-      <div class="mb-8 text-center">
-        <n-h1 class="mb-0 font-bold">{{ $t('about.title') }}</n-h1>
+      <div class="mb-8">
+        <h1 class="page-title">{{ $t('about.title') }}</h1>
       </div>
 
       <div>
@@ -104,8 +104,6 @@
           <p>{{ $t('about.advertising.content') }}</p>
           <p class="mt-4">{{ $t('about.advertising.eeaNotice') }}</p>
         </section>
-
-        <SocialLinks />
       </div>
     </n-card>
   </div>

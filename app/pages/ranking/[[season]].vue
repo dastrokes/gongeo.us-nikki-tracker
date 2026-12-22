@@ -171,10 +171,10 @@
                 () => t(`banner.${row.banner_id}.name`)
               ),
               h('div', { class: 'flex flex-wrap gap-x-2 gap-y-0.5 text-xs' }, [
-                h('span', { class: 'font-mono' }, [
+                h('span', { class: 'tabular-nums' }, [
                   h(
                     'span',
-                    { class: 'text-gray-500 dark:text-gray-400' },
+                    { class: 'text-slate-500 dark:text-slate-400' },
                     `${t('vote.rankings.winRateShort')}: `
                   ),
                   h(
@@ -184,10 +184,10 @@
                   ),
                 ]),
                 isPersonalMode.value
-                  ? h('span', { class: 'font-mono' }, [
+                  ? h('span', { class: 'tabular-nums' }, [
                       h(
                         'span',
-                        { class: 'text-gray-500 dark:text-gray-400' },
+                        { class: 'text-slate-500 dark:text-slate-400' },
                         `${t('vote.rankings.eloShort')}: `
                       ),
                       h(
@@ -216,12 +216,12 @@
             h(
               'span',
               { class: 'text-green-600 dark:text-green-400 font-semibold' },
-              `${row.wins} ${t('vote.rankings.winsShort')}`
+              `${n(row.wins)} ${t('vote.rankings.winsShort')}`
             ),
             h(
               'span',
               { class: 'text-red-600 dark:text-red-400 font-semibold' },
-              `${row.losses} ${t('vote.rankings.lossesShort')}`
+              `${n(row.losses)} ${t('vote.rankings.lossesShort')}`
             ),
           ]
         )
@@ -294,7 +294,7 @@
       width: 120,
       render: (row) => {
         const rate = ((row.win_rate ?? 0) * 100).toFixed(1)
-        return h('span', { class: 'font-mono' }, `${rate}%`)
+        return h('span', { class: 'tabular-nums' }, `${rate}%`)
       },
       sorter: (a, b) => (b.win_rate ?? 0) - (a.win_rate ?? 0),
     },
@@ -306,7 +306,7 @@
         return h(
           'span',
           { class: 'text-green-600 dark:text-green-400' },
-          row.wins
+          n(row.wins)
         )
       },
       sorter: (a, b) => b.wins - a.wins,
@@ -319,7 +319,7 @@
         return h(
           'span',
           { class: 'text-red-600 dark:text-red-400' },
-          row.losses
+          n(row.losses)
         )
       },
       sorter: (a, b) => b.losses - a.losses,
@@ -329,7 +329,7 @@
       key: 'total_votes',
       width: 120,
       render: (row) => {
-        return h('span', row.total_votes ?? 0)
+        return h('span', n(row.total_votes ?? 0))
       },
       sorter: (a, b) => (b.total_votes ?? 0) - (a.total_votes ?? 0),
     },
@@ -342,7 +342,7 @@
             render: (row: BannerRanking) => {
               return h(
                 'span',
-                { class: 'font-mono' },
+                { class: 'tabular-nums' },
                 Math.round(row.elo_rating ?? 1500)
               )
             },

@@ -14,17 +14,23 @@
     >
       <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div class="border-b border-slate-200 p-3 dark:border-slate-700">
-          <n-tabs
+          <n-radio-group
             v-model:value="editorMode"
-            class="mx-auto max-w-2xl"
-            type="segment"
-            animated
+            class="mx-auto flex max-w-2xl"
+            role="radiogroup"
+            :aria-label="t('creation_hub.template.title')"
           >
-            <n-tab name="default">{{
-              t('creation_hub.template.default')
-            }}</n-tab>
-            <n-tab name="custom">{{ t('creation_hub.template.custom') }}</n-tab>
-          </n-tabs>
+            <n-radio-button
+              value="default"
+              class="flex-1 text-center"
+              >{{ t('creation_hub.template.default') }}</n-radio-button
+            >
+            <n-radio-button
+              value="custom"
+              class="flex-1 text-center"
+              >{{ t('creation_hub.template.custom') }}</n-radio-button
+            >
+          </n-radio-group>
         </div>
 
         <div
@@ -52,7 +58,7 @@
                   class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800"
                 >
                   <span
-                    class="text-[10px] font-semibold text-slate-400 tabular-nums"
+                    class="text-[10px] font-semibold text-slate-500 tabular-nums dark:text-slate-400"
                     >{{ String(index + 1).padStart(2, '0') }}</span
                   >
                   <p

@@ -3,17 +3,26 @@
     class="w-full"
     :class="showBoxEditor ? 'max-w-lg' : 'max-w-5xl'"
   >
-    <!-- Star Crown banners: treasure boxes get their own tab -->
-    <n-tabs
+    <!-- Star Crown banners: treasure boxes get their own section -->
+    <n-radio-group
       v-if="starCrownOutfitId"
       v-model:value="activeTab"
-      type="segment"
       size="small"
-      class="mb-4"
+      class="mb-4 flex"
+      role="radiogroup"
+      :aria-label="t('tracker.manual_log.open_editor')"
     >
-      <n-tab name="boxes">{{ t('tracker.manual_log.tab_boxes') }}</n-tab>
-      <n-tab name="pieces">{{ t('tracker.manual_log.tab_pieces') }}</n-tab>
-    </n-tabs>
+      <n-radio-button
+        value="boxes"
+        class="flex-1 text-center"
+        >{{ t('tracker.manual_log.tab_boxes') }}</n-radio-button
+      >
+      <n-radio-button
+        value="pieces"
+        class="flex-1 text-center"
+        >{{ t('tracker.manual_log.tab_pieces') }}</n-radio-button
+      >
+    </n-radio-group>
     <StarCrownBoxEditor
       v-if="showBoxEditor && starCrownOutfitId && bannerId"
       :banner-id="bannerId"
@@ -41,9 +50,11 @@
         >
           <template #trigger>
             <n-button
-              size="tiny"
-              text
-              class="z-10 ml-4"
+              quaternary
+              circle
+              size="small"
+              class="z-10 ml-2"
+              :aria-label="`${t('tracker.manual_log.description')} ${t('tracker.manual_log.note')}`"
             >
               <template #icon>
                 <n-icon>

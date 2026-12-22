@@ -1,274 +1,53 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
     <n-card
+      v-if="showWardrobeOnboarding"
       size="small"
       class="rounded-xl"
-      content-class="p-4 sm:p-5"
+      content-class="p-4"
     >
-      <div
-        class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-stretch"
-      >
-        <div class="flex min-w-0 flex-col gap-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex min-w-0 flex-wrap items-center gap-2">
-              <n-h1 class="m-0 text-2xl leading-tight font-bold sm:text-3xl">
-                {{ t('navigation.wardrobe') }}
-              </n-h1>
-              <n-tag
-                v-if="showProfileTag"
-                size="small"
-                :bordered="false"
-                type="info"
-              >
-                {{ activeProfileLabel }}
-              </n-tag>
-            </div>
-            <n-button-group
-              size="small"
-              class="sm:ml-auto"
-            >
-              <n-button
-                size="small"
-                :type="wardrobeSummaryScope === 'base' ? 'primary' : 'default'"
-                :secondary="wardrobeSummaryScope !== 'base'"
-                :aria-pressed="wardrobeSummaryScope === 'base'"
-                @click="wardrobeSummaryScope = 'base'"
-              >
-                {{ t('wardrobe.stats_scope.base') }}
-              </n-button>
-              <n-button
-                size="small"
-                :type="wardrobeSummaryScope === 'all' ? 'primary' : 'default'"
-                :secondary="wardrobeSummaryScope !== 'all'"
-                :aria-pressed="wardrobeSummaryScope === 'all'"
-                @click="wardrobeSummaryScope = 'all'"
-              >
-                {{ t('wardrobe.stats_scope.all') }}
-              </n-button>
-            </n-button-group>
-          </div>
-
-          <div class="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <NuxtLinkLocale
-              v-for="card in collectionCards"
-              :key="card.key"
-              :to="card.to"
-              class="group flex h-full min-h-28 flex-col rounded-lg border border-gray-100 bg-white/70 p-3 transition hover:border-sky-200 hover:bg-sky-50/70 dark:border-gray-800 dark:bg-gray-950/40 dark:hover:border-sky-900 dark:hover:bg-sky-950/30"
-            >
-              <div class="flex h-full min-w-0 flex-col">
-                <div class="flex items-center justify-between gap-3">
-                  <div class="flex min-w-0 items-center gap-2">
-                    <n-icon
-                      size="20"
-                      class="shrink-0 text-sky-500"
-                    >
-                      <component :is="card.icon" />
-                    </n-icon>
-                    <n-text class="min-w-0 truncate text-base font-semibold">
-                      {{ card.label }}
-                    </n-text>
-                  </div>
-                  <n-icon
-                    size="14"
-                    class="shrink-0 text-gray-400 transition group-hover:text-sky-500"
-                  >
-                    <ExternalLinkAlt />
-                  </n-icon>
-                </div>
-
-                <div class="mt-auto pt-4">
-                  <div class="flex items-end justify-between gap-2">
-                    <n-skeleton
-                      v-if="isSummaryLoading"
-                      text
-                      width="64px"
-                    />
-                    <template v-else>
-                      <n-text
-                        class="text-2xl leading-none font-bold tabular-nums"
-                      >
-                        {{ card.percent }}%
-                      </n-text>
-                      <n-text
-                        :depth="3"
-                        class="text-right text-xs leading-tight tabular-nums"
-                      >
-                        {{ card.detail }}
-                      </n-text>
-                    </template>
-                  </div>
-                  <div
-                    class="mt-3 h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800"
-                  >
-                    <div
-                      class="h-full rounded-full bg-sky-500 transition-[width] duration-500 ease-out"
-                      :style="{ width: `${card.percent}%` }"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </NuxtLinkLocale>
-          </div>
-        </div>
-
+      <template #header>
         <div
-          class="flex flex-col gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-900/60"
+          class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div class="flex items-center justify-between gap-3">
-            <n-text class="block text-sm font-semibold">
-              {{ t('wardrobe.manage_title') }}
-            </n-text>
-            <n-button
-              circle
-              size="small"
-              secondary
-              :aria-label="t('wardrobe.settings.title')"
-              @click="wardrobeSettingsOpen = true"
+          <n-h2 class="m-0 text-base font-semibold">
+            {{ t('wardrobe.settings.onboarding_title') }}
+          </n-h2>
+          <ol class="m-0 flex list-none items-center gap-2 p-0">
+            <li
+              v-for="step in onboardingSteps"
+              :key="step.step"
+              class="flex items-center rounded-full border text-xs font-medium transition"
+              :aria-label="step.label"
+              :aria-current="onboardingStep === step.step ? 'step' : undefined"
+              :class="[
+                onboardingStep === step.step
+                  ? 'min-w-0 flex-1 gap-2 border-sky-300 bg-sky-50 px-2.5 py-1.5 text-sky-700 sm:flex-none dark:border-sky-700 dark:bg-sky-950/40 dark:text-sky-200'
+                  : onboardingStep > step.step
+                    ? 'size-8 justify-center border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
+                    : 'size-8 justify-center border-gray-100 bg-gray-50 text-slate-500 dark:border-gray-800 dark:bg-gray-900 dark:text-slate-400',
+              ]"
             >
-              <template #icon>
-                <n-icon
-                  :depth="3"
-                  size="16"
-                  ><Cog
-                /></n-icon>
-              </template>
-            </n-button>
-          </div>
-
-          <n-button
-            block
-            type="primary"
-            class="h-9 justify-center"
-            @click="openWhimLogWardrobeImport"
-          >
-            <template #icon>
-              <n-icon size="16"><Sync /></n-icon>
-            </template>
-            <span class="truncate leading-normal">
-              {{ t('wardrobe.update_from_pearpal') }}
-            </span>
-          </n-button>
-
-          <div class="grid min-w-0 grid-cols-2 gap-2">
-            <n-button
-              block
-              type="primary"
-              secondary
-              size="small"
-              class="h-9 min-w-0 justify-center"
-              :disabled="!canMarkF2PBasics"
-              :aria-busy="markingF2PBasics"
-              @click="handleMarkF2PBasics"
-            >
-              <span class="truncate leading-normal">
-                {{ t('wardrobe.f2p_basics') }}
-              </span>
-            </n-button>
-
-            <n-button
-              block
-              type="primary"
-              secondary
-              size="small"
-              class="h-9 min-w-0 justify-center"
-              :disabled="!canImportResonanceCollection"
-              :aria-busy="importing || loadingTrackerImportPreview"
-              @click="handleTrackerImport"
-            >
-              <span class="truncate leading-normal">
-                {{ t('wardrobe.resonance_collection') }}
-              </span>
-            </n-button>
-          </div>
-
-          <input
-            ref="profileFileInputRef"
-            type="file"
-            accept="application/json,.json"
-            class="hidden"
-            @change="handleProfileFileSelected"
-          />
-
-          <div class="border-t border-gray-200 pt-2 dark:border-gray-800">
-            <n-button-group
-              size="small"
-              class="w-full"
-            >
-              <n-button
-                size="small"
-                secondary
-                class="flex-1 justify-center"
-                :disabled="!initialized"
-                :aria-busy="exportingProfileJson"
-                @click="exportProfileJSON"
+              <span
+                class="flex shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+                :class="
+                  onboardingStep === step.step ? 'size-5 bg-current/15' : ''
+                "
               >
-                <template #icon>
-                  <n-icon size="16"><FileExport /></n-icon>
-                </template>
-                {{ t('common.export') }}
-              </n-button>
-              <n-button
-                size="small"
-                secondary
-                class="flex-1 justify-center"
-                :disabled="!canMutate || importingProfileFile"
-                :aria-busy="importingProfileFile"
-                @click="openProfileFilePicker"
+                {{ step.step }}
+              </span>
+              <span
+                v-if="onboardingStep === step.step"
+                class="min-w-0 truncate"
               >
-                <template #icon>
-                  <n-icon size="16"><FileImport /></n-icon>
-                </template>
-                {{ t('navigation.import') }}
-              </n-button>
-            </n-button-group>
-          </div>
+                {{ step.label }}
+              </span>
+            </li>
+          </ol>
         </div>
-      </div>
-    </n-card>
+      </template>
 
-    <n-modal
-      :show="showWardrobeOnboarding"
-      preset="card"
-      :title="t('wardrobe.settings.onboarding_title')"
-      class="pointer-events-auto mx-auto w-[calc(100vw-2rem)] max-w-lg"
-      content-class="space-y-5"
-      :closable="false"
-      :mask-closable="false"
-      :close-on-esc="false"
-      :auto-focus="false"
-    >
-      <div class="space-y-5">
-        <div class="flex items-center gap-2">
-          <div
-            v-for="step in onboardingSteps"
-            :key="step.step"
-            class="flex items-center rounded-full border text-xs font-medium transition"
-            :aria-label="step.label"
-            :class="[
-              onboardingStep === step.step
-                ? 'min-w-0 flex-1 gap-2 border-sky-300 bg-sky-50 px-2.5 py-1.5 text-sky-700 dark:border-sky-700 dark:bg-sky-950/40 dark:text-sky-200'
-                : onboardingStep > step.step
-                  ? 'size-8 justify-center border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
-                  : 'size-8 justify-center border-gray-100 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400',
-            ]"
-          >
-            <span
-              class="flex shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
-              :class="
-                onboardingStep === step.step ? 'size-5 bg-current/15' : ''
-              "
-            >
-              {{ step.step }}
-            </span>
-            <span
-              v-if="onboardingStep === step.step"
-              class="min-w-0 truncate"
-            >
-              {{ step.label }}
-            </span>
-          </div>
-        </div>
-
+      <div>
         <div
           v-if="onboardingStep === 1"
           class="rounded-xl border border-gray-100 bg-gray-50/70 p-3 dark:border-gray-800 dark:bg-gray-900/60"
@@ -280,7 +59,7 @@
           </div>
           <n-button-group
             size="medium"
-            class="mt-3 w-full"
+            class="mt-3 w-full sm:w-80"
           >
             <n-button
               v-for="option in wardrobeRegionOptions"
@@ -325,21 +104,22 @@
             </n-tag>
           </div>
 
-          <n-button
-            block
-            type="primary"
-            class="h-10 justify-center"
-            @click="openWhimLogWardrobeImportFromOnboarding"
-          >
-            <template #icon>
-              <n-icon size="16"><Sync /></n-icon>
-            </template>
-            <span class="truncate leading-normal">
-              {{ t('wardrobe.update_from_pearpal') }}
-            </span>
-          </n-button>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <n-button
+              block
+              type="primary"
+              size="small"
+              class="col-span-2 h-9 min-w-0 justify-center sm:col-span-1"
+              @click="openWhimLogWardrobeImportFromOnboarding"
+            >
+              <template #icon>
+                <n-icon size="16"><Sync /></n-icon>
+              </template>
+              <span class="truncate leading-normal">
+                {{ t('wardrobe.update_from_pearpal') }}
+              </span>
+            </n-button>
 
-          <div class="grid grid-cols-2 gap-2">
             <n-button
               block
               type="primary"
@@ -423,7 +203,7 @@
             {{ t('common.skip') }}
           </n-button>
 
-          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <div class="flex flex-col-reverse gap-2 sm:ml-auto sm:flex-row">
             <n-button
               v-if="onboardingStep > 1"
               secondary
@@ -451,7 +231,213 @@
           </div>
         </div>
       </template>
-    </n-modal>
+    </n-card>
+
+    <n-card
+      size="small"
+      class="rounded-xl"
+      content-class="p-4 sm:p-5"
+    >
+      <div
+        class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-stretch"
+      >
+        <div class="flex min-w-0 flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
+              <h1 class="page-title">
+                {{ t('navigation.wardrobe') }}
+              </h1>
+              <n-tag
+                v-if="showProfileTag"
+                size="small"
+                :bordered="false"
+                type="info"
+              >
+                {{ activeProfileLabel }}
+              </n-tag>
+            </div>
+            <n-button-group
+              size="small"
+              class="sm:ml-auto"
+              role="group"
+              :aria-label="t('common.variations')"
+            >
+              <n-button
+                size="small"
+                :type="wardrobeSummaryScope === 'base' ? 'primary' : 'default'"
+                :aria-pressed="wardrobeSummaryScope === 'base'"
+                @click="wardrobeSummaryScope = 'base'"
+              >
+                {{ t('wardrobe.stats_scope.base') }}
+              </n-button>
+              <n-button
+                size="small"
+                :type="wardrobeSummaryScope === 'all' ? 'primary' : 'default'"
+                :aria-pressed="wardrobeSummaryScope === 'all'"
+                @click="wardrobeSummaryScope = 'all'"
+              >
+                {{ t('wardrobe.stats_scope.all') }}
+              </n-button>
+            </n-button-group>
+          </div>
+
+          <div class="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <NuxtLinkLocale
+              v-for="card in collectionCards"
+              :key="card.key"
+              :to="card.to"
+              class="group flex h-full min-h-28 flex-col rounded-lg border border-gray-100 bg-white/70 p-3 transition hover:border-sky-200 hover:bg-sky-50/70 dark:border-gray-800 dark:bg-gray-950/40 dark:hover:border-sky-900 dark:hover:bg-sky-950/30"
+            >
+              <div class="flex h-full min-w-0 flex-col">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex min-w-0 items-center gap-2">
+                    <n-icon
+                      size="20"
+                      class="shrink-0 text-sky-500"
+                    >
+                      <component :is="card.icon" />
+                    </n-icon>
+                    <n-text class="min-w-0 truncate text-base font-semibold">
+                      {{ card.label }}
+                    </n-text>
+                  </div>
+                  <n-icon
+                    size="14"
+                    class="shrink-0 text-slate-500 transition group-hover:text-sky-500 dark:text-slate-400 dark:group-hover:text-sky-500"
+                  >
+                    <ExternalLinkAlt />
+                  </n-icon>
+                </div>
+
+                <div class="mt-auto pt-4">
+                  <div class="flex items-end justify-between gap-2">
+                    <n-skeleton
+                      v-if="isSummaryLoading"
+                      text
+                      width="64px"
+                    />
+                    <template v-else>
+                      <n-text
+                        class="text-2xl leading-none font-bold tabular-nums"
+                      >
+                        {{ card.percent }}%
+                      </n-text>
+                      <n-text
+                        :depth="3"
+                        class="text-right text-xs leading-tight tabular-nums"
+                      >
+                        {{ card.detail }}
+                      </n-text>
+                    </template>
+                  </div>
+                  <div
+                    class="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+                  >
+                    <div
+                      class="h-full rounded-full bg-rose-400 transition-[width] duration-500 ease-out"
+                      :style="{ width: `${card.percent}%` }"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </NuxtLinkLocale>
+          </div>
+        </div>
+
+        <div
+          class="flex flex-col gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-900/60"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <n-text class="block text-sm font-semibold">
+              {{ t('wardrobe.manage_title') }}
+            </n-text>
+            <n-button
+              circle
+              size="small"
+              secondary
+              :aria-label="t('wardrobe.settings.title')"
+              @click="wardrobeSettingsOpen = true"
+            >
+              <template #icon>
+                <n-icon
+                  :depth="3"
+                  size="16"
+                  ><Cog
+                /></n-icon>
+              </template>
+            </n-button>
+          </div>
+
+          <n-button
+            block
+            type="primary"
+            class="h-9 justify-center"
+            @click="openWhimLogWardrobeImport"
+          >
+            <template #icon>
+              <n-icon size="16"><Sync /></n-icon>
+            </template>
+            <span class="truncate leading-normal">
+              {{ t('wardrobe.update_from_pearpal') }}
+            </span>
+          </n-button>
+
+          <div class="grid min-w-0 grid-cols-2 gap-2">
+            <n-button
+              block
+              type="primary"
+              secondary
+              size="small"
+              class="h-9 min-w-0 justify-center"
+              :disabled="!canMarkF2PBasics"
+              :aria-busy="markingF2PBasics"
+              @click="handleMarkF2PBasics"
+            >
+              <span class="truncate leading-normal">
+                {{ t('wardrobe.f2p_basics') }}
+              </span>
+            </n-button>
+
+            <n-button
+              block
+              type="primary"
+              secondary
+              size="small"
+              class="h-9 min-w-0 justify-center"
+              :disabled="!canImportResonanceCollection"
+              :aria-busy="importing || loadingTrackerImportPreview"
+              @click="handleTrackerImport"
+            >
+              <span class="truncate leading-normal">
+                {{ t('wardrobe.resonance_collection') }}
+              </span>
+            </n-button>
+          </div>
+
+          <div class="border-t border-gray-200 pt-2 dark:border-gray-800">
+            <NuxtLinkLocale
+              v-slot="{ href, navigate }"
+              custom
+              to="/profile#backup"
+            >
+              <n-button
+                block
+                quaternary
+                size="small"
+                tag="a"
+                :href="href"
+                @click="navigate"
+              >
+                <template #icon>
+                  <n-icon size="16"><FileArchive /></n-icon>
+                </template>
+                {{ t('profile.file.link') }}
+              </n-button>
+            </NuxtLinkLocale>
+          </div>
+        </div>
+      </div>
+    </n-card>
 
     <n-modal
       v-model:show="wardrobeSettingsOpen"
@@ -559,6 +545,7 @@
             >
               <WardrobeProgressRow
                 :label="formatQualityLabel(row.quality, t)"
+                :color="getQualityColor(row.quality)"
                 :owned="row.owned"
                 :total="row.total"
                 :percent="formatPercent(row.completionPercent)"
@@ -570,21 +557,21 @@
             class="space-y-3"
           >
             <div
-              v-for="row in 4"
+              v-for="row in 5"
               :key="`quality-skeleton-${row}`"
               class="block min-h-10 rounded-lg px-2 py-1.5"
             >
               <div class="space-y-1.5">
                 <div class="flex h-5 items-center justify-between gap-3">
                   <div
-                    class="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800"
+                    class="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700"
                   ></div>
                   <div
-                    class="h-3 w-10 rounded bg-gray-100 dark:bg-gray-800"
+                    class="h-3 w-10 rounded bg-slate-200 dark:bg-slate-700"
                   ></div>
                 </div>
                 <div
-                  class="h-2 rounded-full bg-gray-100 dark:bg-gray-800"
+                  class="h-2 rounded-full bg-slate-200 dark:bg-slate-700"
                 ></div>
               </div>
             </div>
@@ -661,21 +648,21 @@
             class="space-y-3"
           >
             <div
-              v-for="row in 4"
+              v-for="row in 5"
               :key="`slot-skeleton-${row}`"
               class="block min-h-10 rounded-lg px-2 py-1.5"
             >
               <div class="space-y-1.5">
                 <div class="flex h-5 items-center justify-between gap-3">
                   <div
-                    class="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800"
+                    class="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700"
                   ></div>
                   <div
-                    class="h-3 w-10 rounded bg-gray-100 dark:bg-gray-800"
+                    class="h-3 w-10 rounded bg-slate-200 dark:bg-slate-700"
                   ></div>
                 </div>
                 <div
-                  class="h-2 rounded-full bg-gray-100 dark:bg-gray-800"
+                  class="h-2 rounded-full bg-slate-200 dark:bg-slate-700"
                 ></div>
               </div>
             </div>
@@ -750,21 +737,21 @@
             class="space-y-3"
           >
             <div
-              v-for="row in 4"
+              v-for="row in 5"
               :key="`version-skeleton-${row}`"
               class="block min-h-10 rounded-lg px-2 py-1.5"
             >
               <div class="space-y-1.5">
                 <div class="flex h-5 items-center justify-between gap-3">
                   <div
-                    class="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800"
+                    class="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700"
                   ></div>
                   <div
-                    class="h-3 w-10 rounded bg-gray-100 dark:bg-gray-800"
+                    class="h-3 w-10 rounded bg-slate-200 dark:bg-slate-700"
                   ></div>
                 </div>
                 <div
-                  class="h-2 rounded-full bg-gray-100 dark:bg-gray-800"
+                  class="h-2 rounded-full bg-slate-200 dark:bg-slate-700"
                 ></div>
               </div>
             </div>
@@ -803,7 +790,9 @@
                 {{ action.detail }}
               </n-text>
             </div>
-            <n-icon class="text-gray-400 transition group-hover:text-sky-500">
+            <n-icon
+              class="text-slate-500 transition group-hover:text-sky-500 dark:text-slate-400 dark:group-hover:text-sky-500"
+            >
               <ExternalLinkAlt />
             </n-icon>
           </div>
@@ -835,8 +824,9 @@
             >
               <template #trigger>
                 <n-button
+                  quaternary
+                  circle
                   size="small"
-                  text
                   :aria-label="
                     isShareLandscape
                       ? t('common.orientation.landscape')
@@ -858,8 +848,10 @@
             <n-tooltip trigger="hover">
               <template #trigger>
                 <n-button
+                  quaternary
+                  circle
                   size="small"
-                  text
+                  :aria-label="t('common.export_as_image')"
                   @click="exportShareCard"
                 >
                   <template #icon>
@@ -1031,7 +1023,7 @@
                       :class="getShareSignatureAccentClass(entry.slot.key)"
                     >
                       <div
-                        class="truncate text-[10px] leading-tight font-semibold tracking-wide uppercase opacity-50"
+                        class="truncate text-[9px] leading-tight font-semibold tracking-wide uppercase opacity-60 lg:text-[10px]"
                       >
                         {{ entry.slot.label }}
                       </div>
@@ -1056,6 +1048,7 @@
                           v-else
                           type="button"
                           class="flex h-full w-full items-center justify-center opacity-70 transition hover:opacity-100"
+                          :aria-label="`${t('common.select')}: ${entry.slot.label}`"
                           @click="openSharePicker(entry.slot.key)"
                         >
                           <n-icon size="16"><Plus /></n-icon>
@@ -1278,6 +1271,7 @@
                         v-else
                         type="button"
                         class="flex h-full w-full items-center justify-center opacity-70 transition hover:opacity-100"
+                        :aria-label="`${t('common.select')}: ${entry.slot.label}`"
                         @click="openSharePicker(entry.slot.key)"
                       >
                         <n-icon size="14"><Plus /></n-icon>
@@ -1411,7 +1405,7 @@
                 @click="setSharePick(activeSharePickSlotKey, candidate.id)"
               >
                 <div
-                  class="relative overflow-hidden rounded-lg bg-[linear-gradient(to_bottom,var(--color-slate-100)_60%,#000_80%)] shadow-md transition-shadow duration-300 group-hover:shadow-xl"
+                  class="card-fade-backdrop relative overflow-hidden rounded-lg shadow-md transition-shadow duration-300 group-hover:shadow-xl"
                   :class="
                     candidate.entity === 'banner' ? 'aspect-2/1' : 'aspect-2/3'
                   "
@@ -1421,9 +1415,7 @@
                       : undefined
                   "
                 >
-                  <div
-                    class="absolute inset-0 mask-[linear-gradient(to_bottom,#000_68%,rgba(0,0,0,0.9)_74%,rgba(0,0,0,0.7)_82%,rgba(0,0,0,0.42)_90%,rgba(0,0,0,0.1)_100%)]"
-                  >
+                  <div class="card-fade-mask absolute inset-0">
                     <div
                       class="absolute inset-0 bg-slate-100 bg-cover bg-center"
                       :class="
@@ -1439,7 +1431,7 @@
                     <NuxtImg
                       :src="candidate.listingImageSrc"
                       :alt="candidate.name"
-                      class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+                      class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                       :class="{ 'object-top': candidate.entity === 'outfit' }"
                       :preset="candidate.listingImagePreset"
                       fit="cover"
@@ -1459,7 +1451,7 @@
                     </n-tag>
                   </div>
                   <div
-                    class="absolute right-0 bottom-0 left-0 z-20 flex h-20 flex-col justify-end overflow-hidden p-3 sm:h-24"
+                    class="absolute right-0 bottom-0 left-0 z-20 flex h-20 flex-col justify-end overflow-hidden px-2 py-3 sm:h-24"
                   >
                     <p
                       class="relative z-10 line-clamp-2 text-xs leading-normal font-semibold text-white sm:text-sm"
@@ -1547,9 +1539,8 @@
     ChevronDown,
     Cog,
     ExternalLinkAlt,
-    FileExport,
+    FileArchive,
     FileImageRegular,
-    FileImport,
     ListAlt,
     PaintBrush,
     Paw,
@@ -1598,21 +1589,16 @@
   } = useWardrobeSettings()
 
   const catalogIndex = useCatalogIndex()
-  const { loadData, loadWardrobe, loadBannerWishlist } = useIndexedDB()
-  const { processJsonImport } = useBannerPullData()
   const { getImageSrc } = imageProvider()
   const breakpoints = useBreakpoints(breakpointsTailwind)
   const isMobile = computed(() => !breakpoints.greater('sm').value)
   const importing = ref(false)
-  const importingProfileFile = ref(false)
-  const exportingProfileJson = ref(false)
   const markingF2PBasics = ref(false)
   const loadingTrackerImportPreview = ref(false)
   const trackerImportPreview = ref<Awaited<
     ReturnType<typeof getTrackerWardrobeImportPreview>
   > | null>(null)
   const trackerImportPreviewRequestId = ref(0)
-  const profileFileInputRef = ref<HTMLInputElement | null>(null)
   const shareCardRef = ref<HTMLElement | null>(null)
   const isHydrated = ref(false)
   const isShareLandscape = ref(false)
@@ -1641,8 +1627,7 @@
   const isSummaryLoading = computed(
     () => !summary.value && (summaryLoading.value || wardrobeLoading.value)
   )
-  const formatCount = (value: number | undefined) =>
-    new Intl.NumberFormat().format(value ?? 0)
+  const { formatNumber: formatCount } = useNumberFormat()
 
   const formatPercent = (value: number | undefined) => {
     if (!value || value <= 0) return 0
@@ -1669,7 +1654,7 @@
   const onboardingRegionLabel = computed(
     () =>
       wardrobeRegionOptions.value.find(
-        (option) => option.value === onboardingRegionScope.value
+        (option) => option.value === activeRegionScope.value
       )?.label ?? t('wardrobe.region.global')
   )
   const handleRegionScopeChange = (value: string) => {
@@ -1977,7 +1962,8 @@
     key: `momo-${momo.id}`,
     id: momo.id,
     entity: 'momo',
-    name: t(`momo.${momo.id}.name`),
+    // Every cloak starts with "Momo's Cloak:", which crowds out the actual name.
+    name: t(`momo.${momo.id}.name`).replace(/^[^::·・]+[::·・]\s*/, ''),
     eyebrow: t('common.momo_entry'),
     quality: momo.quality,
     imageSrc: getImageSrc('momoIcon', momo.id),
@@ -2408,8 +2394,8 @@
       ...itemTypeCategories.accessories,
     ])
   )
-  const visibleSlotRows = computed(() => slotRows.value.slice(0, 4))
-  const hiddenSlotRows = computed(() => slotRows.value.slice(4))
+  const visibleSlotRows = computed(() => slotRows.value.slice(0, 5))
+  const hiddenSlotRows = computed(() => slotRows.value.slice(5))
 
   const getVersionPrefix = (version: string) => {
     const parts = version.split('.')
@@ -2490,8 +2476,8 @@
     })
   })
 
-  const recentVersionRows = computed(() => versionRows.value.slice(0, 4))
-  const olderVersionRows = computed(() => versionRows.value.slice(4))
+  const recentVersionRows = computed(() => versionRows.value.slice(0, 5))
+  const olderVersionRows = computed(() => versionRows.value.slice(5))
 
   const quickActions = computed(() => [
     {
@@ -2715,6 +2701,8 @@
     })
 
   const applyOnboardingRegion = () => {
+    // Later steps have applied it already; settings may have changed it since.
+    if (onboardingStep.value !== 1) return
     setActiveRegionScope(onboardingRegionScope.value)
   }
 
@@ -2790,90 +2778,6 @@
     if (!canMarkF2PBasics.value) return
     await markF2PBasicWardrobeEntries()
   })
-
-  const openProfileFilePicker = () => {
-    if (!canMutate.value || importingProfileFile.value) return
-    profileFileInputRef.value?.click()
-  }
-
-  const handleProfileFileSelected = withProfileLock(async (event: Event) => {
-    const input = event.target as HTMLInputElement
-    const file = input.files?.[0]
-    input.value = ''
-    if (!file) return
-
-    importingProfileFile.value = true
-    try {
-      const parsed = JSON.parse(await file.text()) as unknown
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('Invalid data file')
-      }
-
-      await processJsonImport(parsed as Parameters<typeof processJsonImport>[0])
-      await refreshTrackerImportPreview()
-      message.success(t('wardrobe.file_import_success'))
-    } catch (error) {
-      console.error('Profile data file import failed:', error)
-      message.error(t('wardrobe.file_import_error'))
-    } finally {
-      importingProfileFile.value = false
-    }
-  })
-
-  const exportProfileJSON = async () => {
-    if (exportingProfileJson.value) return
-    exportingProfileJson.value = true
-    message.info(t('wardrobe.export.in_progress'))
-
-    try {
-      const slot = activeSlot.value
-      const {
-        pulls: rawPullData,
-        edits: rawEditData,
-        evo: evoData,
-        pearpal: rawPearpalData,
-        starCrownBox: rawStarCrownBoxData,
-      } = await loadData(slot)
-      const wardrobe = await loadWardrobe(slot)
-      const bannerWishlist = await loadBannerWishlist(slot)
-      const slotIndex = slot - 1
-      const slotData = slots.value[slotIndex]
-      const trimmedLabel = slotData?.label?.trim()
-      const profile =
-        slotData?.exists && trimmedLabel ? { label: trimmedLabel } : undefined
-      const exportData = createProfileDataExportPayload({
-        pulls: rawPullData,
-        edits: rawEditData,
-        evo: evoData,
-        pearpal: rawPearpalData,
-        starCrownBox: rawStarCrownBoxData,
-        wardrobe,
-        bannerWishlist,
-        profile,
-      })
-
-      if (!exportData) {
-        message.info(t('wardrobe.export.empty'))
-        return
-      }
-
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-        type: 'application/json',
-      })
-      const link = document.createElement('a')
-      link.download = getProfileDataExportFileName(slot)
-      link.href = URL.createObjectURL(blob)
-      link.click()
-      URL.revokeObjectURL(link.href)
-
-      message.success(t('wardrobe.export.success'))
-    } catch (error) {
-      console.error('Profile data export failed:', error)
-      message.error(t('wardrobe.export.error'))
-    } finally {
-      exportingProfileJson.value = false
-    }
-  }
 
   onMounted(() => {
     isHydrated.value = true

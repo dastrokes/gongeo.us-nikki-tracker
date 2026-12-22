@@ -1,27 +1,19 @@
 <template>
   <div
     ref="carouselRef"
-    class="relative h-full w-full touch-pan-y overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+    class="banner-carousel group relative h-full w-full touch-pan-y overflow-hidden rounded-2xl shadow-[0_8px_24px_rgb(15_23_42/0.10)] ring-1 ring-black/5 dark:ring-white/10"
     role="group"
     aria-roledescription="carousel"
   >
     <div
       v-for="(banner, slideIndex) in banners"
       :key="getSlideKey(slideIndex)"
-      class="absolute inset-0"
+      class="banner-slide absolute inset-0"
       :class="
         slideIndex === activeIndex
-          ? 'pointer-events-auto'
+          ? 'is-active pointer-events-auto'
           : 'pointer-events-none'
       "
-      :style="{
-        transitionDuration: '1000ms',
-        transitionTimingFunction: 'ease-in-out',
-        transitionProperty: 'opacity',
-        willChange: 'opacity',
-        backfaceVisibility: 'hidden',
-        opacity: slideIndex === activeIndex ? '1' : '0',
-      }"
       :aria-hidden="slideIndex === activeIndex ? 'false' : 'true'"
     >
       <NuxtLinkLocale
@@ -29,17 +21,17 @@
         :to="getBannerDetailPath(banner.bannerId)"
         :aria-label="t(`banner.${banner.bannerId}.name`)"
         :tabindex="slideIndex === activeIndex ? undefined : -1"
-        class="relative block h-full w-full overflow-hidden rounded-xl transition-opacity duration-200 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-hidden focus-visible:ring-inset"
+        class="relative block h-full w-full overflow-hidden rounded-2xl focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-hidden focus-visible:ring-inset"
         @click.capture="handleSlideClickCapture"
       >
         <div
-          class="absolute inset-0 z-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800"
+          class="absolute inset-0 z-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800"
         >
           <NuxtImg
             v-if="shouldRenderSlideImage(slideIndex)"
             :src="getImageSrc('banner', banner.bannerId)"
             :alt="t(`banner.${banner.bannerId}.name`)"
-            class="h-full w-full object-cover"
+            class="h-full w-full object-cover transition-[scale] duration-500 ease-out will-change-transform motion-safe:group-hover:scale-[1.02]"
             preset="bannerHero"
             fit="cover"
             :loading="slideIndex === activeIndex ? 'eager' : 'lazy'"
@@ -47,25 +39,9 @@
             sizes="300px sm:600px"
           />
           <div
-            class="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/35 via-transparent to-white/10"
+            class="pointer-events-none absolute inset-0 bg-linear-to-t from-slate-950/60 via-transparent via-45% to-transparent"
           />
         </div>
-        <n-tooltip
-          overlap
-          placement="top-end"
-          class="m-2 cursor-pointer rounded-lg px-2 py-1 text-xs"
-          @click.stop.prevent="
-            navigateTo(localePath(getBannerDetailPath(banner.bannerId)))
-          "
-        >
-          <template #trigger>
-            <div class="absolute inset-0 z-10" />
-          </template>
-          <span class="inline-flex items-center gap-2">
-            {{ t('navigation.banner_detail') }}
-            <n-icon><ExternalLinkAlt /></n-icon>
-          </span>
-        </n-tooltip>
       </NuxtLinkLocale>
 
       <n-tag
@@ -93,10 +69,10 @@
       </n-tag>
       <div
         class="pointer-events-none absolute left-3 z-20 max-w-[60%]"
-        :class="hasMultipleSlides ? 'bottom-8' : 'bottom-3'"
+        :class="hasMultipleSlides ? 'bottom-9' : 'bottom-3'"
       >
         <span
-          class="line-clamp-2 text-sm font-semibold text-white drop-shadow-[0_1px_4px_rgba(15,23,42,0.9)] sm:text-base"
+          class="line-clamp-2 text-base/tight font-semibold text-white drop-shadow-[0_1px_4px_rgba(15,23,42,0.9)] lg:text-lg/tight"
         >
           {{ t(`banner.${banner.bannerId}.name`) }}
         </span>
@@ -105,30 +81,37 @@
 
     <div
       v-if="hasMultipleSlides"
-      class="absolute bottom-2 left-2 z-10 flex gap-2 rounded-full p-1"
+      class="absolute bottom-1.5 left-2 z-20 flex"
     >
       <button
         v-for="(banner, index) in banners"
         :key="`dot-${banner.bannerId}`"
-        :class="[
-          'block aspect-square h-2 shrink-0 cursor-pointer rounded-full transition-all duration-300 hover:opacity-80',
-          activeIndex === index
-            ? 'scale-125 bg-slate-50 opacity-100 shadow-xs'
-            : 'bg-slate-50 opacity-50',
-        ]"
         type="button"
+        class="group/dot flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-full px-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
         :aria-label="t(`banner.${banner.bannerId}.name`)"
+        :aria-current="activeIndex === index ? 'true' : undefined"
         @click="goTo(index)"
-      />
+      >
+        <span
+          class="block h-1.5 overflow-hidden rounded-full bg-white/50 transition-[width,background-color] duration-500 group-hover/dot:bg-white/80 motion-reduce:transition-none"
+          :class="activeIndex === index ? 'w-7' : 'w-2'"
+        >
+          <!-- Fills up while the slide shows; its end advances the carousel -->
+          <span
+            v-if="activeIndex === index"
+            class="block h-full origin-left rounded-full bg-white"
+            :class="{ 'slide-progress': isMounted }"
+            @animationend="next"
+          />
+        </span>
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { ExternalLinkAlt, HourglassHalf } from '@vicons/fa'
+  import { HourglassHalf } from '@vicons/fa'
   import { intlLocaleMap } from '~/locales/locales'
-
-  const autoAdvanceMs = 10000
 
   const props = defineProps<{
     banners: Banner[]
@@ -137,7 +120,6 @@
   }>()
 
   const { t, locale } = useI18n()
-  const localePath = useLocalePath()
   const { getImageSrc } = imageProvider()
   const initialNow = useState<number>('banner-carousel-now', () => Date.now())
 
@@ -145,7 +127,7 @@
   const activeIndex = ref(0)
   const loadedSlideIndexes = ref<number[]>([0])
   const hasMultipleSlides = computed(() => props.banners.length > 1)
-  let autoAdvanceTimer: ReturnType<typeof setTimeout> | null = null
+  const isMounted = useMounted()
   const didSwipe = ref(false)
   const now = ref(initialNow.value)
 
@@ -162,29 +144,16 @@
     return `${banner.bannerId}-${index}`
   }
 
-  const clearAutoAdvanceTimer = () => {
-    if (!autoAdvanceTimer) return
-    clearTimeout(autoAdvanceTimer)
-    autoAdvanceTimer = null
-  }
-
-  const restartAutoAdvance = () => {
-    clearAutoAdvanceTimer()
-    if (!import.meta.client) return
-    if (!hasMultipleSlides.value || autoAdvanceMs <= 0) return
-
-    autoAdvanceTimer = setTimeout(() => {
-      activeIndex.value = normalizeIndex(activeIndex.value + 1)
-    }, autoAdvanceMs)
-  }
-
   const goTo = (index: number) => {
     if (props.banners.length === 0) return
     activeIndex.value = normalizeIndex(index)
   }
 
+  // The next slide loads ahead, so it never fades in before its art is ready.
   const shouldRenderSlideImage = (index: number) =>
-    index === activeIndex.value || loadedSlideIndexes.value.includes(index)
+    index === activeIndex.value ||
+    loadedSlideIndexes.value.includes(index) ||
+    (isMounted.value && index === normalizeIndex(activeIndex.value + 1))
 
   const getSlideFetchPriority = (index: number) =>
     props.priority && index === activeIndex.value ? 'high' : 'auto'
@@ -232,35 +201,13 @@
     () => {
       activeIndex.value = normalizeIndex(activeIndex.value)
       loadedSlideIndexes.value = [activeIndex.value]
-      restartAutoAdvance()
-    },
-    { immediate: true }
-  )
-
-  watch(
-    () => autoAdvanceMs,
-    () => {
-      restartAutoAdvance()
     }
   )
 
-  watch(activeIndex, (nextIndex, previousIndex) => {
+  watch(activeIndex, (nextIndex) => {
     if (!loadedSlideIndexes.value.includes(nextIndex)) {
       loadedSlideIndexes.value = [...loadedSlideIndexes.value, nextIndex]
     }
-
-    if (
-      props.banners.length === 0 ||
-      previousIndex === undefined ||
-      previousIndex < 0 ||
-      previousIndex >= props.banners.length ||
-      nextIndex === previousIndex
-    ) {
-      restartAutoAdvance()
-      return
-    }
-
-    restartAutoAdvance()
   })
 
   const formattedTime = computed(() => {
@@ -311,8 +258,47 @@
   onMounted(() => {
     now.value = Date.now()
   })
-
-  onBeforeUnmount(() => {
-    clearAutoAdvanceTimer()
-  })
 </script>
+
+<style scoped>
+  /* The new slide fades in over the old one, which stays opaque until it is
+     covered; fading both would let the background flash through. */
+  .banner-slide {
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0s linear 700ms;
+    will-change: opacity;
+  }
+
+  .banner-slide.is-active {
+    z-index: 1;
+    opacity: 1;
+    transition: opacity 700ms ease-in-out;
+  }
+
+  .slide-progress {
+    animation: slide-progress 10s linear;
+  }
+
+  .banner-carousel:has(:focus-visible) .slide-progress {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    .banner-carousel:hover .slide-progress {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide-progress {
+      animation: none;
+    }
+  }
+
+  @keyframes slide-progress {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

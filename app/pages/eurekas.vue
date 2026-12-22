@@ -10,9 +10,9 @@
       >
         <div class="flex min-w-0 flex-col gap-4">
           <div class="flex flex-wrap items-center gap-2">
-            <n-h1 class="m-0 text-2xl leading-tight font-bold sm:text-3xl">
+            <h1 class="page-title">
               {{ t('navigation.eurekas') }}
-            </n-h1>
+            </h1>
             <n-tag
               v-if="showProfileTag"
               size="small"
@@ -87,10 +87,10 @@
             <n-tooltip trigger="hover">
               <template #trigger>
                 <n-button
+                  quaternary
+                  circle
                   size="small"
-                  text
                   :type="editMode ? 'primary' : 'default'"
-                  class="w-8"
                   :aria-label="
                     editMode
                       ? t('wardrobe.actions.view_mode')
@@ -128,48 +128,28 @@
             </span>
           </n-button>
 
-          <input
-            ref="profileFileInputRef"
-            type="file"
-            accept="application/json,.json"
-            class="hidden"
-            @change="handleProfileFileSelected"
-          />
-
           <div
             class="mt-auto border-t border-gray-200 pt-2 dark:border-gray-800"
           >
-            <n-button-group
-              size="small"
-              class="w-full"
+            <NuxtLinkLocale
+              v-slot="{ href, navigate }"
+              custom
+              to="/profile#backup"
             >
               <n-button
+                block
+                quaternary
                 size="small"
-                secondary
-                class="flex-1 justify-center"
-                :disabled="!dataReady"
-                :aria-busy="exportingProfileJson"
-                @click="exportProfileJSON"
+                tag="a"
+                :href="href"
+                @click="navigate"
               >
                 <template #icon>
-                  <n-icon size="16"><FileExport /></n-icon>
+                  <n-icon size="16"><FileArchive /></n-icon>
                 </template>
-                {{ t('eurekas.actions.export_data') }}
+                {{ t('profile.file.link') }}
               </n-button>
-              <n-button
-                size="small"
-                secondary
-                class="flex-1 justify-center"
-                :disabled="!canMutate || importingProfileFile"
-                :aria-busy="importingProfileFile"
-                @click="openProfileFilePicker"
-              >
-                <template #icon>
-                  <n-icon size="16"><FileImport /></n-icon>
-                </template>
-                {{ t('eurekas.actions.import_data') }}
-              </n-button>
-            </n-button-group>
+            </NuxtLinkLocale>
           </div>
         </div>
       </div>
@@ -202,7 +182,7 @@
             size="small"
             tertiary
             type="primary"
-            class="order-last col-span-2 w-full font-medium sm:order-none sm:w-auto sm:shrink-0"
+            class="order-last col-span-2 w-full font-medium text-rose-600 sm:order-none sm:w-auto sm:shrink-0 dark:text-rose-400"
             @click="clearFilters"
           >
             {{ t('common.clear') }}
@@ -341,7 +321,7 @@
               <div class="mt-1 flex flex-wrap items-center gap-1.5">
                 <span
                   class="text-xs font-semibold"
-                  :style="{ color: getQualityColor(eureka.quality) }"
+                  :style="{ color: getQualityTextColor(eureka.quality) }"
                 >
                   {{ '★'.repeat(eureka.quality) }}
                 </span>
@@ -412,6 +392,7 @@
                   type="button"
                   class="relative aspect-square overflow-hidden rounded-lg border transition"
                   :class="colorButtonClass(color.id)"
+                  :aria-pressed="isEurekaColorOwned(color.id)"
                   :disabled="!editMode || !canMutate"
                   @click="toggleColor(color.id)"
                 >
@@ -461,8 +442,7 @@
     BookOpen,
     CheckCircle,
     CircleRegular,
-    FileExport,
-    FileImport,
+    FileArchive,
     Sync,
     UserEdit,
   } from '@vicons/fa'
@@ -474,8 +454,6 @@
   const { activeSlot, slots, getSlotLabel } = useProfileSlots()
   const catalog = useEurekaCatalog()
   const wardrobe = useWardrobe()
-  const { loadData, loadWardrobe, loadBannerWishlist } = useIndexedDB()
-  const { processJsonImport } = useBannerPullData()
 
   const editMode = ref(false)
   const search = ref('')
@@ -487,9 +465,6 @@
   const pageSize = 18
   const savingEurekaIds = ref(new Set<number>())
   const initialLoadPending = ref(true)
-  const importingProfileFile = ref(false)
-  const exportingProfileJson = ref(false)
-  const profileFileInputRef = ref<HTMLInputElement | null>(null)
 
   const loading = computed(
     () =>
@@ -500,9 +475,6 @@
   const catalogError = computed(() => catalog.error.value)
   const wardrobeError = computed(() => wardrobe.error.value)
   const canMutate = computed(() => wardrobe.canMutate.value)
-  const dataReady = computed(
-    () => wardrobe.initialized.value && !wardrobe.loading.value
-  )
   const activeProfileLabel = computed(() => getSlotLabel(activeSlot.value))
   const showProfileTag = computed(
     () => slots.value.filter((slot) => slot.exists).length > 1
@@ -744,88 +716,6 @@
     position.value = null
     style.value = null
     ownershipStatus.value = null
-  }
-
-  const openProfileFilePicker = () => {
-    if (!canMutate.value || importingProfileFile.value) return
-    profileFileInputRef.value?.click()
-  }
-
-  const handleProfileFileSelected = async (event: Event) => {
-    const input = event.target as HTMLInputElement
-    const file = input.files?.[0]
-    input.value = ''
-    if (!file) return
-
-    importingProfileFile.value = true
-    try {
-      const parsed = JSON.parse(await file.text()) as unknown
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('Invalid data file')
-      }
-
-      await processJsonImport(parsed as Parameters<typeof processJsonImport>[0])
-      message.success(t('wardrobe.file_import_success'))
-    } catch (error) {
-      console.error('Profile data file import failed:', error)
-      message.error(t('wardrobe.file_import_error'))
-    } finally {
-      importingProfileFile.value = false
-    }
-  }
-
-  const exportProfileJSON = async () => {
-    if (exportingProfileJson.value) return
-    exportingProfileJson.value = true
-    message.info(t('wardrobe.export.in_progress'))
-
-    try {
-      const slot = activeSlot.value
-      const {
-        pulls: rawPullData,
-        edits: rawEditData,
-        evo: evoData,
-        pearpal: rawPearpalData,
-        starCrownBox: rawStarCrownBoxData,
-      } = await loadData(slot)
-      const wardrobeData = await loadWardrobe(slot)
-      const bannerWishlist = await loadBannerWishlist(slot)
-      const slotData = slots.value[slot - 1]
-      const trimmedLabel = slotData?.label?.trim()
-      const profile =
-        slotData?.exists && trimmedLabel ? { label: trimmedLabel } : undefined
-      const exportData = createProfileDataExportPayload({
-        pulls: rawPullData,
-        edits: rawEditData,
-        evo: evoData,
-        pearpal: rawPearpalData,
-        starCrownBox: rawStarCrownBoxData,
-        wardrobe: wardrobeData,
-        bannerWishlist,
-        profile,
-      })
-
-      if (!exportData) {
-        message.info(t('wardrobe.export.empty'))
-        return
-      }
-
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-        type: 'application/json',
-      })
-      const link = document.createElement('a')
-      link.download = getProfileDataExportFileName(slot)
-      link.href = URL.createObjectURL(blob)
-      link.click()
-      URL.revokeObjectURL(link.href)
-
-      message.success(t('wardrobe.export.success'))
-    } catch (error) {
-      console.error('Profile data export failed:', error)
-      message.error(t('wardrobe.export.error'))
-    } finally {
-      exportingProfileJson.value = false
-    }
   }
 
   const openPearpalImport = () =>

@@ -19,7 +19,7 @@
     <div class="flex items-center gap-1">
       <span
         v-if="total !== null"
-        class="px-1 text-xs font-medium text-gray-500 tabular-nums dark:text-gray-400"
+        class="px-1 text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400"
       >
         {{ position }} / {{ total }}
       </span>

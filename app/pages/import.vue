@@ -1,5 +1,6 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <h1 class="sr-only">{{ t('navigation.import') }}</h1>
     <n-card
       v-if="!maintenanceReady"
       size="small"
@@ -51,20 +52,14 @@
         <n-steps
           size="small"
           vertical
-          :current="currentStep"
-          @update:current="currentStep = $event"
+          :theme-overrides="stepsThemeOverrides"
         >
           <!-- Import Method Step -->
           <n-step :title="$t('import.choose_method')">
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.method }}</span>
             </template>
             <div>
-              <div class="mb-2">
-                {{ $t('import.choose_method_desc') }}
-              </div>
               <n-radio-group
                 v-model:value="importMethod"
                 name="importMethod"
@@ -76,39 +71,46 @@
                   <n-radio value="pearpal">{{
                     $t('import.import_from_pearpal')
                   }}</n-radio>
-                  <n-radio value="json">{{
-                    $t('import.import_from_file')
-                  }}</n-radio>
                   <n-radio value="manual">{{
                     t('tracker.manual_log.title')
+                  }}</n-radio>
+                  <n-radio value="json">{{
+                    $t('profile.file.restore')
                   }}</n-radio>
                 </n-space>
               </n-radio-group>
             </div>
           </n-step>
 
-          <!-- File Import Step -->
+          <!-- Restore Backup Step -->
           <n-step
             v-show="importMethod === 'json'"
-            :title="$t('import.file_import')"
+            :title="$t('import.choose_backup')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.file }}</span>
             </template>
-            <div>
-              <div class="mb-2">
-                {{ $t('import.file_import_desc') }}
-              </div>
-              <n-upload
-                accept=".json"
-                :max="1"
-                show-file-list
-                class="w-full max-w-xs"
-                @change="handleFileChange"
+            <div class="flex flex-wrap items-center gap-2">
+              <n-button
+                :disabled="profileActionBusy"
+                @click="handleCloudRestore"
               >
-                <n-button>{{ $t('import.select_file') }}</n-button>
+                <template #icon><n-icon :component="Cloud" /></template>
+                {{ $t('profile.cloud.title') }}
+              </n-button>
+              <n-upload
+                class="w-auto"
+                accept=".json"
+                :file-list="[]"
+                :default-upload="false"
+                :show-file-list="false"
+                :disabled="profileActionBusy"
+                @change="handleBackupSelected"
+              >
+                <n-button :disabled="profileActionBusy">
+                  <template #icon><n-icon :component="FileArchive" /></template>
+                  {{ $t('profile.file.title') }}
+                </n-button>
               </n-upload>
             </div>
           </n-step>
@@ -119,9 +121,7 @@
             :title="$t('import.video_tutorial')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.video }}</span>
             </template>
             <div>
               <div class="mb-4">
@@ -174,9 +174,7 @@
             :title="$t('import.select_region')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.region }}</span>
             </template>
             <div>
               <div class="mb-2">{{ $t('import.select_region_desc') }}</div>
@@ -197,15 +195,13 @@
             :title="$t('import.login_pearpal')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.pearpalLogin }}</span>
             </template>
             <div>
               <div v-if="userStore.getRegion === Region.CHINA">
                 {{ $t('import.login_pearpal_desc') }}
                 <a
-                  class="text-blue-500 underline hover:text-blue-800"
+                  class="text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
                   href="https://myl.nuanpaper.com/home"
                   target="_blank"
                   >{{ $t('common.sources.pearpal_website') }}</a
@@ -216,7 +212,7 @@
               <div v-else>
                 {{ $t('import.login_pearpal_desc') }}
                 <a
-                  class="text-blue-500 underline hover:text-blue-800"
+                  class="text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
                   href="https://pearpal.infoldgames.com/en/home"
                   target="_blank"
                   >{{ $t('common.sources.pearpal_website') }}</a
@@ -233,15 +229,13 @@
             :title="$t('import.login_whimlog')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.whimlogLogin }}</span>
             </template>
             <div>
               <div v-if="userStore.getRegion === Region.CHINA">
                 {{ $t('import.login_whimlog') }}
                 <a
-                  class="text-blue-500 underline hover:text-blue-800"
+                  class="text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
                   href="https://myl.nuanpaper.com/tools/journal"
                   target="_blank"
                   >{{ $t('common.sources.whimlog') }}</a
@@ -250,7 +244,7 @@
               <div v-else>
                 {{ $t('import.login_whimlog_desc') }}
                 <a
-                  class="text-blue-500 underline hover:text-blue-800"
+                  class="text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
                   href="https://pearpal.infoldgames.com/tools/journal"
                   target="_blank"
                   >{{ $t('common.sources.whimlog') }}</a
@@ -265,9 +259,7 @@
             :title="$t('import.get_cookie')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.cookie }}</span>
             </template>
             <div class="space-y-4">
               <div>{{ $t('import.get_cookie_desc') }}</div>
@@ -331,26 +323,26 @@
               </ClientOnly>
             </template>
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.cookieSteps }}</span>
             </template>
             <div class="space-y-2">
               <div>{{ $t('import.title') }}</div>
               <ol class="list-inside list-decimal space-y-2">
                 <ClientOnly>
                   <template v-if="isMobileOrTablet">
-                    <n-button
-                      size="small"
-                      class="ml-2"
-                      secondary
-                      @click="showCompatibilityDialog"
-                    >
-                      <template #icon>
-                        <n-icon size="16"><ExclamationCircle /></n-icon>
-                      </template>
-                      {{ $t('import.check_compatibility') }}
-                    </n-button>
+                    <li class="list-none">
+                      <n-button
+                        size="small"
+                        class="ml-2"
+                        secondary
+                        @click="showCompatibilityDialog"
+                      >
+                        <template #icon>
+                          <n-icon size="16"><ExclamationCircle /></n-icon>
+                        </template>
+                        {{ $t('import.check_compatibility') }}
+                      </n-button>
+                    </li>
                     <li>
                       {{ $t('import.bookmark_steps_mobile.step1') }}
                       <n-button
@@ -385,7 +377,9 @@
                     </li>
                     <li>{{ $t('import.bookmark_steps.step4') }}</li>
                     <li>{{ $t('import.bookmark_steps.step5') }}</li>
-                    <div>{{ $t('import.bookmark_steps.tip') }}</div>
+                    <li class="list-none">
+                      {{ $t('import.bookmark_steps.tip') }}
+                    </li>
                   </template>
                   <template v-else>
                     <li>
@@ -407,7 +401,9 @@
                     <li>{{ $t('import.bookmark_steps.step3') }}</li>
                     <li>{{ $t('import.bookmark_steps.step4') }}</li>
                     <li>{{ $t('import.bookmark_steps.step5') }}</li>
-                    <div>{{ $t('import.bookmark_steps.tip') }}</div>
+                    <li class="list-none">
+                      {{ $t('import.bookmark_steps.tip') }}
+                    </li>
                   </template>
                   <template #fallback>
                     <li>
@@ -429,12 +425,16 @@
                     <li>{{ $t('import.bookmark_steps.step3') }}</li>
                     <li>{{ $t('import.bookmark_steps.step4') }}</li>
                     <li>{{ $t('import.bookmark_steps.step5') }}</li>
-                    <div>{{ $t('import.bookmark_steps.tip') }}</div>
+                    <li class="list-none">
+                      {{ $t('import.bookmark_steps.tip') }}
+                    </li>
                   </template>
                 </ClientOnly>
-                <div class="text-sm wrap-break-word text-amber-500">
+                <li
+                  class="list-none text-sm wrap-break-word text-amber-600 dark:text-amber-400"
+                >
                   {{ $t('import.security_note') }}
-                </div>
+                </li>
               </ol>
               <div class="mt-4">
                 <n-input
@@ -473,9 +473,7 @@
             :title="$t('import.console_method')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.cookieSteps }}</span>
             </template>
             <div class="space-y-2">
               <div>{{ $t('import.title') }}</div>
@@ -495,9 +493,11 @@
                 <li>{{ $t('import.console_steps.step5') }}</li>
                 <li>{{ $t('import.console_steps.step6') }}</li>
                 <li>{{ $t('import.bookmark_steps.step5') }}</li>
-                <div class="text-sm wrap-break-word text-amber-500">
+                <li
+                  class="list-none text-sm wrap-break-word text-amber-600 dark:text-amber-400"
+                >
                   {{ $t('import.security_note') }}
-                </div>
+                </li>
               </ol>
               <div class="mt-4">
                 <n-input
@@ -536,9 +536,7 @@
             :title="$t('import.manual_input')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.cookieSteps }}</span>
             </template>
             <div class="space-y-2">
               <div>{{ $t('import.title') }}</div>
@@ -560,7 +558,9 @@
                 </li>
                 <li>{{ $t('import.manual_steps.step7') }}</li>
               </ol>
-              <div class="text-sm wrap-break-word text-amber-500">
+              <div
+                class="text-sm wrap-break-word text-amber-600 dark:text-amber-400"
+              >
                 {{ $t('import.security_note') }}
               </div>
             </div>
@@ -572,9 +572,7 @@
             :title="t('tracker.manual_log.title')"
           >
             <template #icon>
-              <n-icon>
-                <Check />
-              </n-icon>
+              <span class="step-number">{{ stepNumbers.manualLog }}</span>
             </template>
             <div>
               <div class="mb-2">
@@ -603,7 +601,10 @@
           </n-step>
         </n-steps>
 
-        <div class="mt-4">
+        <div
+          v-if="importMethod !== 'json'"
+          class="mt-4"
+        >
           <!-- Shared Authentication Form -->
           <template
             v-if="importMethod === 'game' || importMethod === 'pearpal'"
@@ -723,7 +724,7 @@
 
                   <div
                     v-if="importMethod === 'game'"
-                    class="w-full text-sm wrap-break-word text-amber-500"
+                    class="w-full text-sm wrap-break-word text-amber-600 dark:text-amber-400"
                   >
                     {{
                       $t('import.data_note', {
@@ -764,24 +765,6 @@
             </div>
           </template>
 
-          <!-- JSON Import -->
-          <template v-else-if="importMethod === 'json'">
-            <n-space class="flex w-full">
-              <n-button
-                type="primary"
-                :loading="loading || isFetching"
-                class="after:animate-button-shimmer relative grow overflow-hidden after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/15 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
-                @click="handleJsonSubmit"
-              >
-                {{
-                  isFetching
-                    ? $t('import.form.fetching')
-                    : $t('import.form.submit_button')
-                }}
-              </n-button>
-            </n-space>
-          </template>
-
           <!-- Manual Import -->
           <template v-else-if="importMethod === 'manual'">
             <n-space class="flex w-full">
@@ -812,7 +795,9 @@
           show-indicator
           processing
         />
-        <div class="mt-4 text-center text-xl text-gray-500">
+        <div
+          class="mt-4 text-center text-xl text-slate-500 dark:text-slate-400"
+        >
           {{
             $t('import.progress.processing_banner', {
               current: currentBannerIndex + 1 || 0,
@@ -820,7 +805,9 @@
             })
           }}
         </div>
-        <div class="mt-4 text-center text-xl text-gray-500">
+        <div
+          class="mt-4 text-center text-xl text-slate-500 dark:text-slate-400"
+        >
           {{
             $t('import.progress.fetching_data', {
               banner: progress?.banner
@@ -940,13 +927,15 @@
   import {
     Copy,
     Paste,
-    Check,
     CheckCircle,
     Bookmark,
     ExclamationCircle,
     InfoCircle,
     Youtube,
+    Cloud,
+    FileArchive,
   } from '@vicons/fa'
+  import type { ProfileBackupIncludes } from '~/utils/profileBackup'
   import { BANNER_DATA } from '~~/data/banners'
   import {
     CURRENT_FIRST_RUN_BANNER_IDS,
@@ -1033,7 +1022,6 @@
   })
   // Unified cookie input for both methods
   const cookieInput = ref('')
-  const currentStep = ref(0)
   const message = useMessage()
   const { verifyAuth, loading } = useBannerPullApi()
   const {
@@ -1044,14 +1032,14 @@
   const { importPearpalTrackerData } = useUserBannerStats()
   const { decodeSnappyJs, processPearpalData } = usePearpalData()
   const userStore = useUserStore()
-  const {
-    fetchBannerPullData,
-    processBannerPullData,
-    isFetching,
-    processJsonImport,
-    progress,
-  } = useBannerPullData()
+  const { fetchBannerPullData, processBannerPullData, isFetching, progress } =
+    useBannerPullData()
   const wardrobe = useWardrobe()
+  const {
+    restoreFromFile,
+    syncProfiles,
+    busy: profileActionBusy,
+  } = useProfileActions()
   const { activeSlot, withProfileLock } = useProfileSlots()
 
   // Function to determine region based on timezone
@@ -1144,7 +1132,6 @@
     route.query.method === 'pearpal' ? 'pearpal' : 'game'
   )
   const cookieMethod = ref<'bookmark' | 'console' | 'manual'>('bookmark')
-  const jsonFile = ref<File | null>(null)
   const importTarget = route.query.returnTo
   const importPullHistory = ref(
     importTarget !== 'wardrobe' && importTarget !== 'eurekas'
@@ -1159,17 +1146,6 @@
   watch(importPullHistory, (enabled) => {
     submitGlobalStats.value = enabled
   })
-
-  const handleFileChange = (data: {
-    file: UploadFileInfo
-    fileList: UploadFileInfo[]
-  }) => {
-    if (data.file.file) {
-      jsonFile.value = data.file.file
-    } else {
-      jsonFile.value = null
-    }
-  }
 
   const handleCookiePaste = async () => {
     try {
@@ -1189,7 +1165,7 @@
         h('div', { class: 'max-w-xs p-1' }, [
           h(
             'div',
-            { class: 'text-amber-500 mb-4' },
+            { class: 'text-amber-600 dark:text-amber-400 mb-4' },
             t('import.pc_recommended')
           ),
           h('div', { class: 'grid grid-cols-2 gap-2' }, [
@@ -1334,6 +1310,45 @@
     return false
   })
 
+  type StepKey =
+    | 'method'
+    | 'file'
+    | 'video'
+    | 'region'
+    | 'pearpalLogin'
+    | 'whimlogLogin'
+    | 'cookie'
+    | 'cookieSteps'
+    | 'manualLog'
+
+  // Steps the chosen method shows, in order, for numbering
+  const visibleSteps = computed<StepKey[]>(() => {
+    if (importMethod.value === 'json') return ['method', 'file']
+    if (importMethod.value === 'manual') return ['method', 'manualLog']
+    return [
+      'method',
+      'video',
+      'region',
+      'pearpalLogin',
+      ...(importMethod.value === 'pearpal' ? (['whimlogLogin'] as const) : []),
+      'cookie',
+      'cookieSteps',
+    ]
+  })
+
+  const stepNumbers = computed(
+    () =>
+      Object.fromEntries(
+        visibleSteps.value.map((key, index) => [key, index + 1])
+      ) as Partial<Record<StepKey, number>>
+  )
+
+  const themeVars = useThemeVars()
+  const stepsThemeOverrides = computed(() => ({
+    indicatorColorProcess: 'transparent',
+    indicatorBorderColorProcess: themeVars.value.textColor3,
+  }))
+
   const handleSubmit = async () => {
     if (importMethod.value === 'game') {
       await handleGameSubmit()
@@ -1389,73 +1404,24 @@
     }
   }
 
-  const handleJsonSubmit = withProfileLock(async () => {
-    if (!jsonFile.value) {
-      message.warning(t('import.messages.no_file_selected'))
-      return
+  const handleBackupSelected = async ({ file }: { file: UploadFileInfo }) => {
+    if (file.file) await openRestored(await restoreFromFile(file.file))
+  }
+
+  const handleCloudRestore = async () =>
+    openRestored(await syncProfiles('active'))
+
+  // Land on the page that shows what was restored
+  const openRestored = async (restored: ProfileBackupIncludes | null) => {
+    if (!restored) return
+    let destination = '/tracker'
+    if (!restored.resonance) {
+      if (restored.wardrobe) destination = '/wardrobe'
+      else if (restored.eureka) destination = '/eurekas'
+      else destination = '/banners'
     }
-    try {
-      const fileContent = await jsonFile.value.text()
-      const jsonData = JSON.parse(fileContent)
-
-      // Validate the JSON structure
-      if (typeof jsonData !== 'object' || jsonData === null) {
-        throw new Error('Invalid JSON format')
-      }
-
-      // Check if it's the structured export format or legacy pull-only format
-      const hasPulls = 'pulls' in jsonData
-      const hasEdits = 'edits' in jsonData
-      const hasEvo = 'evo' in jsonData
-      const hasPearpal = 'pearpal' in jsonData
-      const hasWardrobe = 'wardrobe' in jsonData
-      const hasWishlist = 'bannerWishlist' in jsonData
-
-      if (
-        hasPulls ||
-        hasEdits ||
-        hasEvo ||
-        hasPearpal ||
-        hasWardrobe ||
-        hasWishlist
-      ) {
-        // Structured format: { pulls, edits, evo, pearpal, wardrobe }
-        if (hasPulls && typeof jsonData.pulls !== 'object') {
-          throw new Error('Invalid JSON format')
-        }
-        if (hasEdits && typeof jsonData.edits !== 'object') {
-          throw new Error('Invalid JSON format')
-        }
-        if (hasEvo && typeof jsonData.evo !== 'object') {
-          throw new Error('Invalid JSON format')
-        }
-        if (hasPearpal && typeof jsonData.pearpal !== 'object') {
-          throw new Error('Invalid JSON format')
-        }
-        if (
-          'starCrownBox' in jsonData &&
-          typeof jsonData.starCrownBox !== 'object'
-        ) {
-          throw new Error('Invalid JSON format')
-        }
-        if (hasWardrobe && typeof jsonData.wardrobe !== 'object') {
-          throw new Error('Invalid JSON format')
-        }
-      } else {
-        // Legacy format: Record<number, PullRecord[]>
-        if (!Object.keys(jsonData).every((key) => !isNaN(Number(key)))) {
-          throw new Error('Invalid JSON format')
-        }
-      }
-
-      await processJsonImport(jsonData)
-      navigateTo(localePath('/tracker'))
-      message.success(t('import.messages.import_success'))
-    } catch (e) {
-      console.error(e)
-      message.error(t('import.messages.import_failed'))
-    }
-  })
+    await navigateTo(localePath(destination))
+  }
 
   const handlePearpalSubmit = withProfileLock(async () => {
     try {
@@ -1919,8 +1885,27 @@
 </script>
 
 <style scoped>
+  .step-number {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
   .banner-select :deep(.n-base-selection-tags) {
     padding-top: 0;
+  }
+
+  /* 24px hit area around the 12px close icon of a selected banner. */
+  .banner-select :deep(.n-tag__close::after) {
+    position: absolute;
+    inset: -6px;
+    content: '';
   }
 
   .banner-select :deep(.n-base-selection-tag-wrapper) {

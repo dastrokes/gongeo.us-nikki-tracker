@@ -346,7 +346,7 @@
                 ></n-button>
               </div>
               <span
-                class="rank-handle flex size-11 shrink-0 cursor-grab touch-none items-center justify-center text-slate-400 active:cursor-grabbing"
+                class="rank-handle flex size-11 shrink-0 cursor-grab touch-none items-center justify-center text-slate-500 active:cursor-grabbing dark:text-slate-400"
                 aria-hidden="true"
                 ><n-icon><Bars /></n-icon
               ></span>

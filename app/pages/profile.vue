@@ -7,7 +7,7 @@
     >
       <div class="space-y-2 sm:space-y-4">
         <div class="space-y-2 text-center">
-          <n-h2 class="font-bold">{{ t('profile.manage_profiles') }}</n-h2>
+          <h1 class="page-title">{{ t('profile.manage_profiles') }}</h1>
           <n-text class="text-sm">{{ t('profile.subtitle') }}</n-text>
         </div>
 
@@ -182,15 +182,16 @@
             :class="section.cardClass"
             content-class="p-4"
           >
-            <h3
-              class="m-0 flex items-center gap-2 text-base font-semibold"
+            <h2
+              :id="section.id"
+              class="m-0 flex scroll-mt-20 items-center gap-2 text-base font-semibold"
               :class="section.titleClass"
             >
               <n-icon aria-hidden="true">
                 <component :is="section.icon" />
               </n-icon>
               {{ section.title }}
-            </h3>
+            </h2>
             <div class="mt-2 divide-y divide-slate-200/70 dark:divide-white/10">
               <div
                 v-for="row in section.rows"
@@ -225,6 +226,16 @@
             </div>
           </n-card>
         </div>
+
+        <input
+          ref="backupFileInput"
+          type="file"
+          accept="application/json,.json"
+          class="hidden"
+          tabindex="-1"
+          aria-hidden="true"
+          @change="handleBackupFileSelected"
+        />
       </div>
     </n-card>
   </div>
@@ -236,8 +247,11 @@
     CloudDownloadAlt,
     CloudUploadAlt,
     Clock,
+    Download,
     ExchangeAlt,
     ExclamationTriangle,
+    FileArchive,
+    FileImport,
     Hdd,
     PencilAlt,
     SignInAlt,
@@ -272,6 +286,8 @@
     refreshLocalStatus,
     uploadProfiles,
     syncProfiles,
+    saveBackup,
+    restoreFromFile,
     clearLocal,
     clearCloud,
     createProfile,
@@ -409,10 +425,21 @@
   const scopeSlots = (scope: ProfileActionScope) =>
     scope === 'all' ? allSlotNumbers.value : [activeSlot.value]
 
-  // Both action cards use the same scope rows, so scope always reads the same.
+  const backupFileInput = ref<HTMLInputElement | null>(null)
+  const handleBackupFileSelected = async (event: Event) => {
+    const input = event.target as HTMLInputElement
+    const file = input.files?.[0]
+    // Lets the same file be picked again
+    input.value = ''
+    if (file) await restoreFromFile(file)
+  }
+
+  // All cards use the same scope rows, so scope always reads the same. A backup
+  // file holds one profile, so it has no "all profiles" row.
   const actionSections = computed(() => [
     {
       key: 'cloud',
+      id: 'backup',
       title: t('profile.cloud.title'),
       icon: Cloud,
       danger: false,
@@ -446,11 +473,43 @@
       })),
     },
     {
+      key: 'file',
+      id: undefined,
+      title: t('profile.file.title'),
+      icon: FileArchive,
+      danger: false,
+      cardClass: '',
+      titleClass: '',
+      rows: [
+        {
+          scope: 'active' as const,
+          label: scopeLabel('active'),
+          actions: [
+            {
+              key: 'save-file',
+              label: t('profile.file.save'),
+              icon: Download,
+              disabled: busy.value || localKnownEmpty([activeSlot.value]),
+              run: () => saveBackup(),
+            },
+            {
+              key: 'restore-file',
+              label: t('profile.file.restore'),
+              icon: FileImport,
+              disabled: busy.value,
+              run: () => backupFileInput.value?.click(),
+            },
+          ],
+        },
+      ],
+    },
+    {
       key: 'danger',
+      id: undefined,
       title: t('profile.danger.title'),
       icon: ExclamationTriangle,
       danger: true,
-      cardClass: 'border-red-300! dark:border-red-900!',
+      cardClass: 'border-red-300! dark:border-red-900! lg:col-span-2',
       titleClass: 'text-red-600 dark:text-red-400',
       rows: scopes.value.map((scope) => ({
         scope,

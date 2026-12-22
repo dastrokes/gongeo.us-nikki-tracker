@@ -4,17 +4,22 @@
       size="small"
       class="w-full max-w-xs"
       status="info"
-      :title="$t('error.404')"
-      :description="$t('error.notFound')"
     >
       <template #icon>
         <NuxtImg
           :src="getImageSrc('emote', 'think')"
+          alt=""
           class="mx-auto h-24 w-24 object-cover sm:h-32 sm:w-32"
           preset="iconLg"
           fit="cover"
           sizes="120px"
         />
+      </template>
+      <template #default>
+        <div class="-mt-2 text-center">
+          <h1 class="text-xl font-medium">{{ $t('error.404') }}</h1>
+          <p class="mt-1">{{ $t('error.notFound') }}</p>
+        </div>
       </template>
       <template #footer>
         <n-button

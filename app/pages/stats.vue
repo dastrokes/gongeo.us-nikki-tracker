@@ -3,6 +3,7 @@
     ref="pageRef"
     class="mx-auto max-w-7xl space-y-2 sm:space-y-4"
   >
+    <h1 class="sr-only">{{ t('navigation.stats') }}</h1>
     <!-- Loading State -->
     <template v-if="loading">
       <n-card
@@ -98,9 +99,13 @@
       </n-card>
 
       <!-- Mock Pull Activity Timeline -->
+      <p class="pt-2 text-center text-sm text-slate-500 dark:text-slate-400">
+        {{ t('tracker.no_data.example') }}
+      </p>
       <n-card
         size="small"
         class="rounded-xl opacity-40"
+        inert
         content-class="p-2 sm:p-4"
       >
         <StatsChartPanel
@@ -129,14 +134,14 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
-              <span class="text-amber-500">5★</span>
+            <div class="text-sm text-slate-500 dark:text-slate-400">
+              <span class="text-quality-5">5★</span>
               <span class="mx-1">/</span>
-              <span class="text-sky-500">4★</span>
+              <span class="text-quality-4">4★</span>
               {{ $t('common.pulls') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
-              <span class="text-amber-500">
+              <span class="text-quality-5">
                 <n-number-animation
                   :from="0"
                   :to="pulls5StarBanners"
@@ -144,8 +149,8 @@
                   show-separator
                 />
               </span>
-              <span class="mx-1 text-gray-400">/</span>
-              <span class="text-sky-500">
+              <span class="mx-1 text-slate-500 dark:text-slate-400">/</span>
+              <span class="text-quality-4">
                 <n-number-animation
                   :from="0"
                   :to="pulls4StarBanners"
@@ -161,14 +166,14 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
-              <span class="text-amber-500">5★</span>
+            <div class="text-sm text-slate-500 dark:text-slate-400">
+              <span class="text-quality-5">5★</span>
               <span class="mx-1">/</span>
-              <span class="text-sky-500">4★</span>
+              <span class="text-quality-4">4★</span>
               {{ $t('common.banners') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
-              <span class="text-amber-500">
+              <span class="text-quality-5">
                 <n-number-animation
                   :from="0"
                   :to="bannersPulled5Star"
@@ -176,8 +181,8 @@
                   show-separator
                 />
               </span>
-              <span class="mx-1 text-gray-400">/</span>
-              <span class="text-sky-500">
+              <span class="mx-1 text-slate-500 dark:text-slate-400">/</span>
+              <span class="text-quality-4">
                 <n-number-animation
                   :from="0"
                   :to="bannersPulled4Star"
@@ -193,14 +198,14 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
-              <span class="text-amber-500">5★</span>
+            <div class="text-sm text-slate-500 dark:text-slate-400">
+              <span class="text-quality-5">5★</span>
               <span class="mx-1">/</span>
-              <span class="text-sky-500">4★</span>
+              <span class="text-quality-4">4★</span>
               {{ $t('common.outfits') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
-              <span class="text-amber-500">
+              <span class="text-quality-5">
                 <n-number-animation
                   :from="0"
                   :to="outfitsObtained5Star"
@@ -208,8 +213,8 @@
                   show-separator
                 />
               </span>
-              <span class="mx-1 text-gray-400">/</span>
-              <span class="text-sky-500">
+              <span class="mx-1 text-slate-500 dark:text-slate-400">/</span>
+              <span class="text-quality-4">
                 <n-number-animation
                   :from="0"
                   :to="outfitsObtained4Star"
@@ -225,14 +230,14 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
-              <span class="text-amber-500">5★</span>
+            <div class="text-sm text-slate-500 dark:text-slate-400">
+              <span class="text-quality-5">5★</span>
               <span class="mx-1">/</span>
-              <span class="text-sky-500">4★</span>
+              <span class="text-quality-4">4★</span>
               {{ $t('common.items') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
-              <span class="text-amber-500">
+              <span class="text-quality-5">
                 <n-number-animation
                   :from="0"
                   :to="globalStats.total5StarItems"
@@ -240,8 +245,8 @@
                   show-separator
                 />
               </span>
-              <span class="mx-1 text-gray-400">/</span>
-              <span class="text-sky-500">
+              <span class="mx-1 text-slate-500 dark:text-slate-400">/</span>
+              <span class="text-quality-4">
                 <n-number-animation
                   :from="0"
                   :to="
@@ -260,7 +265,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ $t('stats.overview.luck_rating') }}
             </div>
             <div
@@ -284,10 +289,11 @@
               >
                 <template #trigger>
                   <n-button
-                    size="small"
-                    text
+                    quaternary
                     circle
-                    class="text-gray-500"
+                    size="small"
+                    class="text-slate-500 dark:text-slate-400"
+                    :aria-label="t('stats.notice_limited')"
                   >
                     <template #icon>
                       <n-icon><ExclamationCircle /></n-icon>
@@ -329,15 +335,17 @@
             >
               <template #header>
                 <div class="flex items-center justify-between px-1 py-1">
-                  <span class="text-sm text-gray-400">
+                  <span class="text-sm text-slate-500 dark:text-slate-400">
                     {{ t('common.sources.data_source') }}
                   </span>
                   <n-tooltip :width="200">
                     <template #trigger>
                       <n-button
-                        size="tiny"
-                        text
-                        class="ml-2"
+                        quaternary
+                        circle
+                        size="small"
+                        class="ml-1"
+                        :aria-label="`${t('common.sources.data_source_tooltip')} ${t('common.sources.auto_option')}`"
                       >
                         <template #icon>
                           <n-icon :depth="3">
@@ -493,7 +501,9 @@
         content-class="p-2 sm:p-4"
       >
         <div class="mb-3 flex items-center justify-between">
-          <div class="text-base font-semibold text-gray-500 dark:text-gray-400">
+          <div
+            class="text-base font-semibold text-slate-500 dark:text-slate-400"
+          >
             {{ $t('common.share_card') }}
           </div>
           <div class="flex items-center gap-2">
@@ -503,8 +513,9 @@
             >
               <template #trigger>
                 <n-button
+                  quaternary
+                  circle
                   size="small"
-                  text
                   :aria-label="
                     isShareLandscape
                       ? $t('common.orientation.landscape')
@@ -526,8 +537,10 @@
             <n-tooltip trigger="hover">
               <template #trigger>
                 <n-button
+                  quaternary
+                  circle
                   size="small"
-                  text
+                  :aria-label="t('common.export_as_image')"
                   @click="exportShareCard"
                 >
                   <template #icon>
@@ -694,7 +707,9 @@
                         <span :style="fiveStarPosterText">{{
                           pulls5StarBanners
                         }}</span>
-                        <span class="mx-0.5 text-gray-400">/</span>
+                        <span class="mx-0.5 text-slate-500 dark:text-slate-400"
+                          >/</span
+                        >
                         <span :style="fourStarPosterText">{{
                           pulls4StarBanners
                         }}</span>
@@ -711,7 +726,9 @@
                         <span :style="fiveStarPosterText">{{
                           bannersPulled5Star
                         }}</span>
-                        <span class="mx-0.5 text-gray-400">/</span>
+                        <span class="mx-0.5 text-slate-500 dark:text-slate-400"
+                          >/</span
+                        >
                         <span :style="fourStarPosterText">{{
                           bannersPulled4Star
                         }}</span>
@@ -728,7 +745,9 @@
                         <span :style="fiveStarPosterText">{{
                           outfitsObtained5Star
                         }}</span>
-                        <span class="mx-0.5 text-gray-400">/</span>
+                        <span class="mx-0.5 text-slate-500 dark:text-slate-400"
+                          >/</span
+                        >
                         <span :style="fourStarPosterText">{{
                           outfitsObtained4Star
                         }}</span>
@@ -745,7 +764,9 @@
                         <span :style="fiveStarPosterText">{{
                           globalStats.total5StarItems
                         }}</span>
-                        <span class="mx-0.5 text-gray-400">/</span>
+                        <span class="mx-0.5 text-slate-500 dark:text-slate-400"
+                          >/</span
+                        >
                         <span :style="fourStarPosterText">
                           {{
                             globalStats.total4StarItems +
@@ -959,7 +980,9 @@
                     <span :style="fiveStarPosterText">{{
                       pulls5StarBanners
                     }}</span>
-                    <span class="mx-0.5 text-gray-400">/</span>
+                    <span class="mx-0.5 text-slate-500 dark:text-slate-400"
+                      >/</span
+                    >
                     <span :style="fourStarPosterText">{{
                       pulls4StarBanners
                     }}</span>
@@ -979,7 +1002,9 @@
                     <span :style="fiveStarPosterText">{{
                       bannersPulled5Star
                     }}</span>
-                    <span class="mx-0.5 text-gray-400">/</span>
+                    <span class="mx-0.5 text-slate-500 dark:text-slate-400"
+                      >/</span
+                    >
                     <span :style="fourStarPosterText">{{
                       bannersPulled4Star
                     }}</span>
@@ -999,7 +1024,9 @@
                     <span :style="fiveStarPosterText">{{
                       outfitsObtained5Star
                     }}</span>
-                    <span class="mx-0.5 text-gray-400">/</span>
+                    <span class="mx-0.5 text-slate-500 dark:text-slate-400"
+                      >/</span
+                    >
                     <span :style="fourStarPosterText">{{
                       outfitsObtained4Star
                     }}</span>
@@ -1019,7 +1046,9 @@
                     <span :style="fiveStarPosterText">{{
                       globalStats.total5StarItems
                     }}</span>
-                    <span class="mx-0.5 text-gray-400">/</span>
+                    <span class="mx-0.5 text-slate-500 dark:text-slate-400"
+                      >/</span
+                    >
                     <span :style="fourStarPosterText">{{
                       globalStats.total4StarItems +
                       globalStats.total4StarOnlyItems

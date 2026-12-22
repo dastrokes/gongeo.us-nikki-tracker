@@ -4,7 +4,7 @@ Read this guide for UI, page, component, catalog-listing, filter, or localizatio
 
 ## Design and localization
 
-- `DESIGN.md` is the visual source of truth. Follow its tokens, component rules, responsive behavior, and accessibility requirements.
+- `DESIGN.md` describes the visual direction. Use its tokens, component rules, responsive behavior, and accessibility guidance as defaults; keep the established look when they conflict, and update the document instead.
 - Do not hardcode user-facing text in Vue templates, scripts, or composables. Use i18n keys.
 - For normal feature work, update only `en`. Update other locales only when the user requests broader coverage.
 - Locales are defined in `app/locales/locales.ts`.

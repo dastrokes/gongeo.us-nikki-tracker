@@ -69,17 +69,20 @@
             <slot name="controls" />
             <n-skeleton
               v-if="loading && maximizable"
-              height="16px"
-              width="16px"
+              circle
+              height="28px"
+              width="28px"
               class="shrink-0"
             />
             <n-button
               v-else-if="maximizable"
-              size="tiny"
-              text
+              quaternary
+              circle
+              size="small"
               class="shrink-0"
               :type="maximized ? 'primary' : 'default'"
-              :aria-pressed="maximized"
+              :title="maximizeLabel"
+              :aria-label="maximizeLabel"
               @click="emit('toggle')"
             >
               <template #icon>
@@ -101,7 +104,7 @@
 <script setup lang="ts">
   import { CompressAlt, ExpandAlt } from '@vicons/fa'
 
-  withDefaults(
+  const props = withDefaults(
     defineProps<{
       title: string
       loading?: boolean
@@ -118,4 +121,13 @@
   )
   const emit = defineEmits<{ toggle: [] }>()
   const slots = useSlots()
+  const { t } = useI18n()
+  const maximizeLabel = computed(() =>
+    t(
+      props.maximized
+        ? 'default.accessibility.collapse_chart'
+        : 'default.accessibility.expand_chart',
+      { chart: props.title }
+    )
+  )
 </script>

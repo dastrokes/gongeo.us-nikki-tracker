@@ -35,6 +35,31 @@ export const mergePullData = (
   return mergedData
 }
 
+// Combine pulls from a backup of the same history. Unlike mergePullData, which
+// extends the history with a fresh game import, this also fills gaps inside the
+// existing date range. Both sides are newest first; pulls made together share a
+// timestamp and keep their order.
+export const combinePullData = (
+  existingData: Record<number, PullRecord[]>,
+  backupData: Record<number, PullRecord[]>
+): Record<number, PullRecord[]> => {
+  const combined: Record<number, PullRecord[]> = { ...existingData }
+
+  Object.entries(backupData).forEach(([key, backupPulls]) => {
+    const bannerId = Number(key)
+    const existingPulls = existingData[bannerId] ?? []
+    const existingTimestamps = new Set(existingPulls.map(([time]) => time))
+    const additions = backupPulls.filter(
+      ([time]) => !existingTimestamps.has(time)
+    )
+    combined[bannerId] = [...existingPulls, ...additions].sort(
+      ([left], [right]) => (left === right ? 0 : left > right ? -1 : 1)
+    )
+  })
+
+  return combined
+}
+
 export const mergeEditData = (
   existingEdits: Record<number, EditRecord[]>,
   newEdits: Record<number, EditRecord[]>
@@ -43,68 +68,60 @@ export const mergeEditData = (
 
   Object.entries(newEdits).forEach(([bannerIdStr, newEditRecords]) => {
     const bannerId = Number(bannerIdStr)
-    const existingRecords = mergedEdits[bannerId] || []
-    const existingEditMap = new Map<string, EditRecord>()
+    const existingRecords = mergedEdits[bannerId] ?? []
+    const existingItemIds = new Set(existingRecords.map(([, itemId]) => itemId))
 
-    existingRecords.forEach((edit) => {
-      existingEditMap.set(edit[1], edit)
-    })
-
-    newEditRecords.forEach((newEdit) => {
-      const existingEdit = existingEditMap.get(newEdit[1])
-      if (!existingEdit) {
-        existingRecords.push(newEdit)
-      }
-    })
-
-    mergedEdits[bannerId] = existingRecords
+    mergedEdits[bannerId] = [
+      ...existingRecords,
+      ...newEditRecords.filter(([, itemId]) => !existingItemIds.has(itemId)),
+    ]
   })
 
   return mergedEdits
 }
 
+// Evolution only goes up, so each outfit keeps its highest level.
 export const mergeEvoData = (
-  localRecords: Record<number, EvoRecord[]> | undefined,
-  remoteRecords: Record<number, EvoRecord[]> | undefined,
-  mode: 'upload' | 'download'
+  localRecords: Record<number, EvoRecord[]>,
+  remoteRecords: Record<number, EvoRecord[]>
 ): Record<number, EvoRecord[]> => {
-  if (mode === 'upload') {
-    return { ...(remoteRecords ?? {}), ...(localRecords ?? {}) }
-  }
+  const merged: Record<number, EvoRecord[]> = { ...localRecords }
 
-  return { ...(localRecords ?? {}), ...(remoteRecords ?? {}) }
-}
-
-export const mergeArrayRecords = <T>(
-  localRecords: Record<number, T[]> | undefined,
-  remoteRecords: Record<number, T[]> | undefined,
-  getKey: (row: T) => string
-) => {
-  const merged: Record<number, T[]> = Object.fromEntries(
-    Object.entries(localRecords ?? {}).map(([key, rows]) => [key, [...rows]])
-  )
-
-  Object.entries(remoteRecords ?? {}).forEach(([key, remoteRows]) => {
-    const existingRows = merged[Number(key)] ?? []
-    const seen = new Set(existingRows.map(getKey))
-    const additions = remoteRows.filter((row) => {
-      const rowKey = getKey(row)
-      if (seen.has(rowKey)) return false
-      seen.add(rowKey)
-      return true
+  Object.entries(remoteRecords).forEach(([key, remoteRows]) => {
+    const bannerId = Number(key)
+    const levels = new Map(merged[bannerId] ?? [])
+    remoteRows.forEach(([outfitId, level]) => {
+      levels.set(outfitId, Math.max(levels.get(outfitId) ?? 0, level))
     })
-
-    merged[Number(key)] = [...existingRows, ...additions]
+    merged[bannerId] = [...levels]
   })
 
   return merged
 }
 
+// Rows for the same pull can differ in detail: imports before 3.0 lack the Star
+// Crown counter. Match them by pull number and result, and keep the fuller row.
 export const mergePearpalData = (
-  localRecords: Record<number, PearpalTrackerItem[]> | undefined,
-  remoteRecords: Record<number, PearpalTrackerItem[]> | undefined
-): Record<number, PearpalTrackerItem[]> =>
-  mergeArrayRecords(localRecords, remoteRecords, (row) => JSON.stringify(row))
+  localRecords: Record<number, PearpalTrackerItem[]>,
+  remoteRecords: Record<number, PearpalTrackerItem[]>
+): Record<number, PearpalTrackerItem[]> => {
+  const merged: Record<number, PearpalTrackerItem[]> = { ...localRecords }
+
+  Object.entries(remoteRecords).forEach(([key, remoteRows]) => {
+    const bannerId = Number(key)
+    const rows = new Map<string, PearpalTrackerItem>()
+    for (const row of [...(merged[bannerId] ?? []), ...remoteRows]) {
+      const rowKey = `${row.pool_cnt}|${row.result}`
+      const existing = rows.get(rowKey)
+      if (!existing || Object.keys(row).length > Object.keys(existing).length) {
+        rows.set(rowKey, row)
+      }
+    }
+    merged[bannerId] = [...rows.values()]
+  })
+
+  return merged
+}
 
 // Box rewards only accumulate, so both sides are combined. Each box slot holds
 // one piece, and a piece comes from a box at most once per set, so a row is

@@ -6,8 +6,9 @@
     >
       <template #trigger>
         <n-button
-          text
+          quaternary
           circle
+          size="small"
           :aria-label="t('default.accessibility.luck_stats')"
         >
           <n-icon

@@ -10,7 +10,7 @@
           class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
         >
           <div class="min-w-0">
-            <h1 class="text-lg leading-tight font-semibold sm:text-2xl">
+            <h1 class="page-title">
               {{ t('feedback.queue_title') }}
             </h1>
           </div>
@@ -18,7 +18,7 @@
           <div class="flex items-center gap-2 self-start">
             <NuxtLinkLocale
               :to="guidelinesPath"
-              class="inline-flex items-center rounded-xl px-3 py-1.5 text-sm font-medium text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200"
+              class="inline-flex items-center rounded-xl px-3 py-1.5 text-sm font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-500 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200"
             >
               {{ t('feedback.guidelines_action') }}
             </NuxtLinkLocale>
@@ -42,6 +42,8 @@
             <n-radio-group
               v-model:value="viewMode"
               size="small"
+              role="radiogroup"
+              :aria-label="t('feedback.mode_filter_label')"
             >
               <n-radio-button value="vote">
                 {{ t('feedback.mode_vote') }}

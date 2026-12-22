@@ -13,59 +13,11 @@ export interface SyncResult {
   reason?: SyncFailureReason
 }
 
-interface MergedSyncData {
-  pulls: Record<number, PullRecord[]>
-  edits: Record<number, EditRecord[]>
-  evo: Record<number, EvoRecord[]>
-  pearpal: Record<number, PearpalTrackerItem[]>
-  starCrownBox: Record<number, StarCrownBoxReward[]>
-  wardrobe: WardrobeData
-  bannerWishlist?: BannerWishlistData
-  profile?: {
-    label: string
-  }
-}
-
-const mergeSyncWardrobe = (remoteWardrobe: unknown): WardrobeData =>
-  normalizeWardrobeData(remoteWardrobe)
-
-const mergeCloudData = (
-  localData: SyncData,
-  remoteData: SyncData | null | undefined,
-  mode: 'upload' | 'download'
-): MergedSyncData => ({
-  pulls: mergePullData(localData.pulls, remoteData?.pulls ?? {}),
-  edits: mergeEditData(localData.edits, remoteData?.edits ?? {}),
-  evo: mergeEvoData(localData.evo, remoteData?.evo, mode),
-  pearpal: mergePearpalData(localData.pearpal, remoteData?.pearpal),
-  starCrownBox: mergeStarCrownBoxData(
-    localData.starCrownBox,
-    remoteData?.starCrownBox
-  ),
-  wardrobe: mergeSyncWardrobe(remoteData?.wardrobe),
-  bannerWishlist:
-    remoteData?.bannerWishlist === undefined
-      ? localData.bannerWishlist
-      : normalizeBannerWishlist(remoteData.bannerWishlist),
-  profile: localData.profile ?? remoteData?.profile,
-})
-
 export const useDataSync = () => {
   const supabase = useSupabaseClient()
   const { user } = useAuth()
-  const {
-    saveData,
-    loadData,
-    savePearpalData,
-    saveStarCrownBoxData,
-    loadWardrobe,
-    saveWardrobe,
-    loadBannerWishlist,
-    saveBannerWishlist,
-  } = useIndexedDB()
-  const { activeSlot, addProfile, renameProfile, slots, setLastSync } =
-    useProfileSlots()
-  const { initFromData } = usePullStoreData()
+  const { loadData, loadWardrobe, loadBannerWishlist } = useIndexedDB()
+  const { activeSlot, slots, setLastSync } = useProfileSlots()
 
   const BUCKET_NAME = 'gongeo.us'
   const SLOT_FILE_PATTERN = /^pull-data(?:-(\d+))?\.json\.gz$/
@@ -84,21 +36,6 @@ export const useDataSync = () => {
     const label = slotData.label?.trim()
     if (!label) return undefined
     return { label }
-  }
-
-  const applyProfileMeta = (profile: SyncData['profile'], slot: number) => {
-    if (!profile?.label) return
-    if (slot < 1 || slot > MAX_PROFILES) return
-
-    const trimmed = profile.label.trim()
-    if (!trimmed) return
-
-    const slotData = slots.value[slot - 1]
-    if (!slotData?.exists) {
-      addProfile(slot)
-    }
-
-    renameProfile(slot, trimmed)
   }
 
   // Compress data using gzip
@@ -240,82 +177,6 @@ export const useDataSync = () => {
     }
   }
 
-  // Sync data (download from remote and merge with local)
-  const syncData = async (
-    slotOverride?: number,
-    knownBackups?: RemoteBackups
-  ): Promise<SyncResult> => {
-    if (!user.value?.id) {
-      return { success: false, reason: 'auth' }
-    }
-
-    try {
-      // Download remote data
-      const resolvedSlot = slotOverride ?? activeSlot.value
-      const download = await downloadData(resolvedSlot, knownBackups)
-      const remoteData = download.data
-
-      if (!download.success || !remoteData) {
-        return { success: false, reason: download.reason ?? 'error' }
-      }
-
-      applyProfileMeta(remoteData.profile, resolvedSlot)
-
-      // Merge local and remote data
-      const localData = await loadData(resolvedSlot)
-      const localWardrobe = await loadWardrobe(resolvedSlot)
-      const localWishlist = await loadBannerWishlist(resolvedSlot)
-
-      const mergedData = mergeCloudData(
-        {
-          pulls: localData.pulls,
-          edits: localData.edits,
-          evo: localData.evo,
-          pearpal: localData.pearpal,
-          starCrownBox: localData.starCrownBox,
-          wardrobe: localWardrobe,
-          ...(localWishlist ? { bannerWishlist: localWishlist } : {}),
-          profile: buildProfileMeta(resolvedSlot),
-        },
-        remoteData,
-        'download'
-      )
-
-      await saveData(
-        mergedData.pulls,
-        mergedData.edits,
-        mergedData.evo,
-        resolvedSlot
-      )
-      await savePearpalData(mergedData.pearpal, resolvedSlot)
-      await saveStarCrownBoxData(mergedData.starCrownBox, resolvedSlot)
-      await saveWardrobe(mergedData.wardrobe, resolvedSlot)
-      if (mergedData.bannerWishlist !== undefined) {
-        await saveBannerWishlist(mergedData.bannerWishlist, resolvedSlot)
-      }
-      if (resolvedSlot === activeSlot.value) {
-        await useWardrobe().init({ force: true })
-        await useBannerWishlist().init({ force: true })
-      }
-
-      if (resolvedSlot === activeSlot.value) {
-        await initFromData({
-          pulls: mergedData.pulls,
-          edits: mergedData.edits,
-          evo: mergedData.evo,
-          pearpal: mergedData.pearpal,
-          starCrownBox: mergedData.starCrownBox,
-        })
-      }
-
-      setLastSync(resolvedSlot, new Date().toISOString())
-      return { success: true }
-    } catch (error) {
-      console.error('Sync error:', error)
-      return { success: false, reason: 'error' }
-    }
-  }
-
   // Clear cloud data (delete from Supabase Storage)
   const clearCloudData = async (
     slotOverride?: number
@@ -356,7 +217,6 @@ export const useDataSync = () => {
     uploadSyncData,
     downloadData,
     listRemoteBackups,
-    syncData,
     clearCloudData,
   }
 }

@@ -77,6 +77,7 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <h1 class="sr-only">{{ $t('compendium.error_title') }}</h1>
       <n-result
         size="small"
         status="error"
@@ -302,32 +303,40 @@
               v-if="outfitItems.length > 0 || makeupItems.length > 0"
               class="space-y-2"
             >
-              <n-collapse>
-                <n-collapse-item
-                  v-if="outfitItems.length > 0"
+              <!-- A wrapper each keeps the two sections spaced, not divided -->
+              <div v-if="outfitItems.length > 0">
+                <CollapseSection
                   :title="`${$t('common.items')} (${outfitItems.length})`"
-                  name="items"
+                  default-open
                 >
                   <div
+                    ref="itemsGrid"
                     class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
                   >
-                    <ItemCard
+                    <template
                       v-for="outfitItem in outfitItems"
                       :key="outfitItem.id"
-                      :item-id="outfitItem.id"
-                      :quality="outfitItem.quality"
-                      :type="resolveItemType(outfitItem)"
-                      :name="$t(`item.${outfitItem.id}.name`)"
-                      size="sm"
-                    />
+                    >
+                      <ItemCard
+                        v-if="itemsSeen"
+                        :item-id="outfitItem.id"
+                        :quality="outfitItem.quality"
+                        :type="resolveItemType(outfitItem)"
+                        :name="$t(`item.${outfitItem.id}.name`)"
+                        size="sm"
+                      />
+                      <!-- Same box as the card, so nothing shifts -->
+                      <div
+                        v-else
+                        class="aspect-square min-h-15 xl:min-h-20"
+                      />
+                    </template>
                   </div>
-                </n-collapse-item>
-              </n-collapse>
-              <n-collapse>
-                <n-collapse-item
-                  v-if="makeupItems.length > 0"
+                </CollapseSection>
+              </div>
+              <div v-if="makeupItems.length > 0">
+                <CollapseSection
                   :title="`${$t('common.makeup')} (${makeupItems.length})`"
-                  name="makeup"
                 >
                   <div
                     class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
@@ -343,8 +352,8 @@
                       size="sm"
                     />
                   </div>
-                </n-collapse-item>
-              </n-collapse>
+                </CollapseSection>
+              </div>
             </div>
           </div>
         </div>
@@ -452,6 +461,7 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <h1 class="sr-only">{{ t('compendium.not_found_outfit') }}</h1>
       <n-result
         size="small"
         status="info"
@@ -585,6 +595,19 @@
   })
   const outfitProgress = computed(() =>
     getOutfitProgress(outfitItems.value.map((item) => item.id))
+  )
+
+  // Item art starts downloading as soon as a card mounts, so the open Items
+  // section mounts its cards only once it scrolls into view
+  const itemsGrid = useTemplateRef<HTMLElement>('itemsGrid')
+  const itemsSeen = ref(false)
+  const { stop: stopItemsObserver } = useIntersectionObserver(
+    itemsGrid,
+    ([entry]) => {
+      if (!entry?.isIntersecting) return
+      itemsSeen.value = true
+      stopItemsObserver()
+    }
   )
 
   // Computed full makeup component rows sorted by canonical makeup type order

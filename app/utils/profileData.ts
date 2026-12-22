@@ -12,21 +12,32 @@ export interface ProfileSyncData {
   }
 }
 
-export interface ProfileDataSummary {
-  pulls: number
-  wardrobe: number
-  eureka: number
-  hasData: boolean
-}
-
-export const PROFILE_SUMMARY_METRICS = ['pulls', 'wardrobe', 'eureka'] as const
+export const PROFILE_SUMMARY_METRICS = [
+  'pulls',
+  'manual',
+  'wardrobe',
+  'eureka',
+  'wishlist',
+] as const
 export type ProfileSummaryMetric = (typeof PROFILE_SUMMARY_METRICS)[number]
+
+export type ProfileDataSummary = Record<ProfileSummaryMetric, number> & {
+  hasData: boolean
+  // Rows per pull source. `pulls` shows only the larger source of each banner,
+  // so these reveal when the other one would be lost.
+  gamePulls: number
+  whimLogPulls: number
+}
 
 export const EMPTY_PROFILE_SUMMARY: ProfileDataSummary = {
   pulls: 0,
+  manual: 0,
   wardrobe: 0,
   eureka: 0,
+  wishlist: 0,
   hasData: false,
+  gamePulls: 0,
+  whimLogPulls: 0,
 }
 
 // Pulls can come from the game import (one record per pull) or from a
@@ -48,6 +59,13 @@ const countPulls = (data: ProfileSyncData) => {
   })
   return total
 }
+
+const countRows = (records: Record<number, unknown[]> | undefined) =>
+  Object.values(records ?? {}).reduce((total, rows) => total + rows.length, 0)
+
+// Added pieces and evolution levels. Star Crown box rewards are not counted.
+const countManualRecords = (data: ProfileSyncData) =>
+  countRows(data.edits) + countRows(data.evo)
 
 const hasKeys = (records: Record<number, unknown> | undefined) =>
   Object.keys(records ?? {}).length > 0
@@ -82,18 +100,28 @@ export const summarizeProfileSyncData = (
   if (!data) return { ...EMPTY_PROFILE_SUMMARY }
   return {
     pulls: countPulls(data),
+    manual: countManualRecords(data),
     wardrobe: countWardrobeItems(data.wardrobe),
     eureka: data.wardrobe?.ownedEurekaColorIds?.length ?? 0,
+    wishlist: data.bannerWishlist?.entries?.length ?? 0,
     hasData: hasProfileSyncData(data),
+    gamePulls: countRows(data.pulls),
+    whimLogPulls: countRows(data.pearpal),
   }
 }
 
-// Metrics where the local copy holds fewer entries than the cloud copy, so an
-// upload would drop data that only exists in the cloud.
+// Metrics where `next` holds fewer entries than `current`, so replacing one
+// with the other would drop data.
 export const getShrinkingMetrics = (
-  local: ProfileDataSummary,
-  cloud: ProfileDataSummary | null
+  next: ProfileDataSummary,
+  current: ProfileDataSummary | null
 ): ProfileSummaryMetric[] =>
-  cloud
-    ? PROFILE_SUMMARY_METRICS.filter((metric) => local[metric] < cloud[metric])
+  current
+    ? PROFILE_SUMMARY_METRICS.filter(
+        (metric) =>
+          next[metric] < current[metric] ||
+          (metric === 'pulls' &&
+            (next.gamePulls < current.gamePulls ||
+              next.whimLogPulls < current.whimLogPulls))
+      )
     : []

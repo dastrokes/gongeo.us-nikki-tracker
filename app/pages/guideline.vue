@@ -9,7 +9,7 @@
         class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
       >
         <div class="min-w-0 space-y-2">
-          <h1 class="text-xl leading-tight font-semibold sm:text-2xl">
+          <h1 class="page-title">
             {{ t('feedback.guidelines.page_title') }}
           </h1>
         </div>
@@ -17,13 +17,13 @@
         <div class="flex flex-wrap items-center gap-1">
           <NuxtLinkLocale
             :to="localePath('/feedback')"
-            class="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200"
+            class="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-500 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200"
           >
             {{ t('feedback.back_to_queue') }}
           </NuxtLinkLocale>
           <a
             href="https://gongeo.us/contact"
-            class="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200"
+            class="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-500 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200"
           >
             {{ t('feedback.suggest_new_terms_action') }}
           </a>

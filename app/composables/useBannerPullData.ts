@@ -1,111 +1,9 @@
 import { BANNER_DATA } from '~~/data/banners'
 
 export const useBannerPullData = () => {
-  const { withProfileLock } = useProfileSlots()
   const isFetching = ref(false)
   const { progress, fetchPullHistory } = useBannerPullApi()
   const pullStore = usePullStore()
-
-  const processJsonImport = async (
-    jsonData:
-      | Record<number, PullRecord[]>
-      | {
-          pulls?: Record<number, PullRecord[]>
-          edits?: Record<number, EditRecord[]>
-          evo?: Record<number, EvoRecord[]>
-          pearpal?: Record<number, PearpalTrackerItem[]>
-          starCrownBox?: Record<number, StarCrownBoxReward[]>
-          wardrobe?: WardrobeData
-          bannerWishlist?: BannerWishlistData
-        }
-  ) => {
-    const {
-      loadData,
-      saveData,
-      mergePullData,
-      mergeEditData,
-      savePearpalData,
-      saveStarCrownBoxData,
-      saveWardrobe,
-      saveBannerWishlist,
-    } = useIndexedDB()
-    const { activeSlot } = useProfileSlots()
-    const slot = activeSlot.value
-    const importedWishlist =
-      'bannerWishlist' in jsonData
-        ? normalizeBannerWishlist(jsonData.bannerWishlist)
-        : undefined
-    const {
-      pulls: existingPullData,
-      edits: existingEditData,
-      evo: existingEvoData,
-      pearpal: existingPearpalData,
-      starCrownBox: existingStarCrownBoxData,
-    } = await loadData(slot)
-
-    // Handle the new export format that can include pulls, edits, evo, and pearpal
-    let pullsData: Record<number, PullRecord[]>
-    let editsData: Record<number, EditRecord[]>
-    let evoData: Record<number, EvoRecord[]>
-    let pearpalData: Record<number, PearpalTrackerItem[]>
-
-    if (
-      'pulls' in jsonData ||
-      'edits' in jsonData ||
-      'evo' in jsonData ||
-      'pearpal' in jsonData ||
-      'wardrobe' in jsonData ||
-      'bannerWishlist' in jsonData
-    ) {
-      // New format: { pulls: {...}, edits: {...}, evo: {...}, pearpal: {...}, wardrobe: {...} }
-      pullsData =
-        (jsonData as { pulls?: Record<number, PullRecord[]> }).pulls || {}
-      editsData =
-        (jsonData as { edits?: Record<number, EditRecord[]> }).edits || {}
-      evoData = (jsonData as { evo?: Record<number, EvoRecord[]> }).evo || {}
-      pearpalData =
-        (jsonData as { pearpal?: Record<number, PearpalTrackerItem[]> })
-          .pearpal || {}
-    } else {
-      // Legacy format: Record<number, PullRecord[]>
-      pullsData = jsonData as Record<number, PullRecord[]>
-      editsData = {}
-      evoData = {}
-      pearpalData = {}
-    }
-
-    const mergedPullsData = mergePullData(existingPullData, pullsData)
-    const mergedEditsData = mergeEditData(existingEditData, editsData)
-    const mergedEvoData = { ...existingEvoData, ...evoData }
-    const mergedPearpalData = { ...existingPearpalData, ...pearpalData }
-    const mergedStarCrownBoxData = mergeStarCrownBoxData(
-      existingStarCrownBoxData,
-      'starCrownBox' in jsonData ? jsonData.starCrownBox : undefined
-    )
-
-    // Save all data, including pearpal if present
-    await saveData(mergedPullsData, mergedEditsData, mergedEvoData, slot)
-    await savePearpalData(mergedPearpalData, slot)
-    await saveStarCrownBoxData(mergedStarCrownBoxData, slot)
-    if (importedWishlist !== undefined) {
-      await saveBannerWishlist(importedWishlist, slot)
-      if (slot === activeSlot.value)
-        await useBannerWishlist().init({ force: true })
-    }
-
-    if (
-      'wardrobe' in jsonData &&
-      (jsonData as { wardrobe?: WardrobeData }).wardrobe
-    ) {
-      await saveWardrobe(
-        normalizeWardrobeData(
-          (jsonData as { wardrobe?: WardrobeData }).wardrobe
-        ),
-        slot
-      )
-      if (slot === activeSlot.value) await useWardrobe().init({ force: true })
-    }
-  }
 
   const fetchBannerPullData = async (selectedBannerIds?: number[]) => {
     if (isFetching.value) return
@@ -453,7 +351,6 @@ export const useBannerPullData = () => {
     isFetching,
     fetchBannerPullData,
     processBannerPullData,
-    processJsonImport: withProfileLock(processJsonImport),
     progress,
   }
 }

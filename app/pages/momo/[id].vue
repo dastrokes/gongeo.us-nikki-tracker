@@ -106,7 +106,7 @@
                   :class="
                     showIcon
                       ? 'object-contain p-8'
-                      : 'object-cover group-hover:scale-110'
+                      : 'object-cover group-hover:scale-105'
                   "
                   :preset="showIcon ? 'iconLg' : 'tallLg'"
                   fit="cover"
@@ -123,10 +123,13 @@
                 />
 
                 <div
-                  class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
                 >
                   <button
                     class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    type="button"
+                    :aria-label="t('default.accessibility.switch_image')"
+                    :aria-pressed="showIcon"
                     @click="showIcon = !showIcon"
                   >
                     <n-icon size="14"><Images /></n-icon>
@@ -153,12 +156,10 @@
                     size="small"
                     class="cursor-pointer"
                   >
-                    <span class="flex items-center gap-1">
-                      {{ momo.quality }}
-                      <n-icon class="text-xs">
-                        <Star />
-                      </n-icon>
-                    </span>
+                    <QualityLabel
+                      :quality="momo.quality"
+                      icon-class="text-xs"
+                    />
                   </n-tag>
                 </NuxtLinkLocale>
                 <NuxtLinkLocale
@@ -308,7 +309,7 @@
 </template>
 
 <script setup lang="ts">
-  import { Images, Star } from '@vicons/fa'
+  import { Images } from '@vicons/fa'
 
   definePageMeta({ key: (route) => `momo-detail-${route.params.id}` })
 

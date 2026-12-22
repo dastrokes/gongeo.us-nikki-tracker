@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document is the visual source of truth for gongeo.us. It describes the intended experience across marketing, catalog, tracker, statistics, and utility surfaces. When an implementation and this document disagree, treat the documented rule as the target unless a product requirement explicitly calls for an exception.
+This document describes the visual direction of gongeo.us across marketing, catalog, tracker, statistics, and utility surfaces. It is a guide, not a contract: the look of the live site and the owner's judgment come first. When something looks right but disagrees with this document, update the document.
 
 The design language is **Luminous Whimsy**: soft, magical, and polished, with enough structure and contrast to support dense game data. The interface should feel inspired by _Infinity Nikki_ without competing with its artwork.
 
@@ -30,8 +30,8 @@ Recommended type scale:
 
 | Role             | Size    | Line height | Weight  |
 | ---------------- | ------- | ----------- | ------- |
-| Hero title       | 36–40px | 1.15        | 700     |
-| Page title       | 30–36px | 1.2         | 700     |
+| Hero title       | 36–48px | 1.25        | 700     |
+| Page title       | 24–30px | 1.25        | 700     |
 | Section title    | 20–24px | 1.3         | 600     |
 | Card title       | 14–18px | 1.35        | 600     |
 | Body             | 14–16px | 1.5         | 400     |
@@ -43,6 +43,8 @@ Do not place essential text below 10px. Use 12px or larger where space allows, a
 ### Color
 
 #### Brand and interaction
+
+These values drive Naive UI and charts. Tailwind utilities use Tailwind's own palette; its hues differ slightly and that is fine, so do not override the palette to match.
 
 | Token               | Value     | Use                                                 |
 | ------------------- | --------- | --------------------------------------------------- |
@@ -78,6 +80,27 @@ Do not place essential text below 10px. Use 12px or larger where space allows, a
 | Secondary Text   | `#CBD5E1` | Supporting copy and metadata         |
 
 Pastel fills and translucent surfaces must not be the only indicator of state. Pair color with text, an icon, a border, or another visible cue.
+
+#### Text shades
+
+The 500 steps are fill colors: use them for icons, rings, badges, and charts. Colored text keeps the same bright hue, one notch firmer in light mode and one step lighter in dark mode. Do not push it to 700 or 800 steps: gold turns brown, sky turns navy, and light mode loses its pastel feel.
+
+| Role               | Light       | Dark            | Use through                              |
+| ------------------ | ----------- | --------------- | ---------------------------------------- |
+| Star Crown         | Violet 500  | Violet 400      | `text-quality-8`                         |
+| Quality 6          | Fuchsia 700 | Fuchsia 400     | `text-quality-6`                         |
+| 5★                 | `#EA8A06`   | Amber 400       | `text-quality-5`                         |
+| 4★                 | `#0B96D8`   | Sky 400         | `text-quality-4`                         |
+| 3★                 | Teal 600    | Teal 400        | `text-quality-3`                         |
+| 2★                 | Slate 500   | Slate 400       | `text-quality-2`                         |
+| Links, rose labels | Rose 600    | Rose 400 or 300 | `text-rose-600`, `--accent-text-primary` |
+| Stat labels, hints | Slate 500   | Slate 400       | `text-slate-500 dark:text-slate-400`     |
+| Input placeholders | `#7C8BA1`   | Slate 400       | `placeholderColor` in `app.vue`          |
+
+- In scripts and inline styles, use `getQualityTextColor` for rarity text and `getQualityColor` for fills and charts.
+- The variables live in `global.css` and follow the theme class, so server and client render the same markup.
+- Prefer `slate-*` for neutrals in new code; `gray-*` is legacy.
+- Rarity text sits below 4.5:1 in light mode by choice; always pair it with a star, crown, or label. Style tags keep white text on pastel to match the game.
 
 ### Atmospheric Gradients
 
@@ -148,6 +171,13 @@ Use radius as a hierarchy, not a single universal value:
 - Use shimmer only for rare, high-value primary actions. Respect reduced-motion preferences.
 - Do not make every control pill-shaped; dense filters and icon controls may use compact or medium radii.
 
+### Titles, Segments and Tabs
+
+- Every page has exactly one `<h1>`. Editorial pages show it left-aligned with `page-title`; short account forms may center it. Dense tool and catalog pages render it with `sr-only` (`heading` on `CompendiumListingPage`). Search keeps its display title.
+- **Segmented control:** choosing one of a few values. The selected segment is solid Action Rose with light text, in both themes. Use `n-radio-group` with `role="radiogroup"`, or `n-button-group` with `role="group"` and `aria-pressed`. Give the group a label. Rarity segments keep their own fill.
+- **Tabs:** moving between sibling pages or sections. Links in a `<nav>`, as in `BannerVoteSeasonHeader`: rose text and underline on the entry with `aria-current="page"`. Avoid `n-tabs`, which cannot be reached by keyboard.
+- **Icon-only buttons:** a localized `aria-label` (include the subject when the button repeats, such as a banner name), a tooltip when the icon is not obvious, and `quaternary circle size="small"` for a real 28px button. Avoid `text` on icon buttons: it drops the height and shrinks the target to the icon.
+
 ### Cards and Panels
 
 - Standard content panels use a tinted surface, 16px radius, a subtle border, and restrained elevation.
@@ -155,6 +185,17 @@ Use radius as a hierarchy, not a single universal value:
 - Interactive cards may lift or scale slightly, but should not shift surrounding layout.
 - Text placed over art requires a reliable fade or scrim. Essential labels must retain readable contrast across all images.
 - Do not mix multiple radius styles within one repeated card set.
+
+### Landing Page
+
+- The hero stage (`LandingOutfitStage`) shows the headline outfit of each current banner in arched windows, topped up to five with the banners that debuted most recently (reruns do not count). The selected look's banner art, heavily blurred, is the page's one atmospheric gradient.
+- The selected figure stands in front of its arch, with only its head and headdress rising past the frame. Art wider than the arch (`WIDE_OUTFITS`) stays inside it. Windows glide in a straight, even line; where two trade depth, the front one's edge dissolves over the overlap so the swap does not flash. Figures stay centred in their windows; the front window may cover part of a side one. Frame, glow, and badge take the outfit's rarity color.
+- The stage follows a drag and settles with a spring. The windows are the main control; two small arrows on the caption line are the only buttons, with no dots. It never moves on its own; the banner carousels below already do. No decorative stars or sparkles around it.
+- The hero title is two rows in every locale, broken next to the game's name. It shrinks to fit rather than wrapping to a third row.
+- Sections sit directly on the canvas under a 24px heading. Do not wrap them in an outer card.
+- Repeated media share one size and framing at every width: one compendium card is open and the rest are equal (two fixed rows on phones), with the art itself never resizing, feature previews are drawn within 96px, and the hero windows scale with their container.
+- Compendium cards name their category in a strip below the art. Each strip has its own pastel tint, with the icon in a small round badge on the edge of the art. A label on the art reads as the name of the piece shown, as it does on the banners.
+- Feature tiles each keep their own pastel tint. Hover is a slight zoom; only the Whim-O-Matic lever and the quiz silhouette do more.
 
 ### Filters and Form Controls
 
@@ -201,12 +242,13 @@ Use radius as a hierarchy, not a single universal value:
 
 - Default transitions: 150–300ms.
 - Use soft easing for hover, menu, and card movement.
+- Give artwork that zooms or moves `will-change: transform`. Without it the browser redraws the image when the motion ends and it visibly jumps. Skip 1–2px lifts on text buttons; they move in steps.
 - Reserve longer reveal animations for celebratory or game-like moments.
 - Honor `prefers-reduced-motion`; remove shimmer, large transforms, and nonessential reveal motion when enabled.
 
 ## Accessibility Requirements
 
-- Target WCAG 2.2 AA contrast for text and essential UI indicators.
+- Aim for WCAG 2.2 AA contrast on body text and essential controls. Accent and rarity text may sit lower to keep the pastel look; see [Text shades](#text-shades).
 - Every interactive control needs a visible keyboard focus state.
 - Maintain logical heading order and landmark structure.
 - Icon-only controls require accessible names.

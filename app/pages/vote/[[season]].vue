@@ -321,7 +321,7 @@
                 <n-icon
                   size="16"
                   aria-hidden="true"
-                  class="shrink-0 text-gray-500 dark:text-gray-400"
+                  class="shrink-0 text-slate-500 dark:text-slate-400"
                 >
                   <CalendarDay />
                 </n-icon>

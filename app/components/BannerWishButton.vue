@@ -2,9 +2,10 @@
   <n-tooltip trigger="hover">
     <template #trigger>
       <n-button
+        quaternary
+        circle
         size="small"
-        text
-        class="w-8 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+        class="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
         :type="saved ? 'primary' : 'default'"
         :disabled="!ready"
         :aria-busy="savingBannerId === bannerId"

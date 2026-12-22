@@ -416,8 +416,12 @@
     opacity: 0.18;
   }
 
-  .is-pulling .lever {
+  .lever {
     transform-origin: 152px 432px;
+    will-change: transform;
+  }
+
+  .is-pulling .lever {
     animation: lever-pull 700ms ease-in-out both;
   }
 

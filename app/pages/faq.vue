@@ -5,29 +5,31 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-4 sm:p-6"
     >
-      <div class="mb-8 text-center">
-        <n-h1 class="mb-0 font-bold">{{ $t('faq.title') }}</n-h1>
+      <div class="mb-8">
+        <h1 class="page-title">{{ $t('faq.title') }}</h1>
       </div>
 
       <div class="space-y-6">
-        <n-collapse arrow-placement="right">
-          <n-collapse-item
+        <div>
+          <CollapseSection
             v-for="key in faqKeys"
             :key="key"
             :title="$t(`faq.questions.${key}.question`)"
+            arrow-placement="right"
           >
             <p class="text-sm leading-6">
               {{ $t(`faq.questions.${key}.answer`) }}
             </p>
-          </n-collapse-item>
-          <n-collapse-item title="gongeous?">
+          </CollapseSection>
+          <CollapseSection
+            title="gongeous?"
+            arrow-placement="right"
+          >
             <div class="text-sm">
               <GongeousCard />
             </div>
-          </n-collapse-item>
-        </n-collapse>
-
-        <SocialLinks />
+          </CollapseSection>
+        </div>
       </div>
     </n-card>
   </div>

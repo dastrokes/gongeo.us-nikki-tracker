@@ -55,6 +55,7 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <h1 class="sr-only">{{ $t('compendium.error_title') }}</h1>
       <n-result
         size="small"
         status="error"
@@ -100,7 +101,7 @@
                 <NuxtImg
                   :src="getImageSrc('fullMakeup', makeup.id)"
                   :alt="makeupName"
-                  class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                  class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   preset="tallLg"
                   fit="cover"
                   loading="eager"
@@ -132,7 +133,7 @@
                   :class="
                     showIcon
                       ? 'object-contain p-8'
-                      : 'object-cover group-hover:scale-110'
+                      : 'object-cover group-hover:scale-105'
                   "
                   :preset="showIcon ? 'iconLg' : 'tallLg'"
                   fit="cover"
@@ -147,10 +148,13 @@
                   :height="724"
                 />
                 <div
-                  class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
                 >
                   <button
                     class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    type="button"
+                    :aria-label="t('default.accessibility.switch_image')"
+                    :aria-pressed="showIcon"
                     @click="showIcon = !showIcon"
                   >
                     <n-icon size="14"><Images /></n-icon>
@@ -306,37 +310,34 @@
               v-if="componentMakeups.length > 0"
               class="space-y-2"
             >
-              <n-collapse>
-                <n-collapse-item
-                  :title="`${$t('common.makeup')} (${componentMakeups.length})`"
-                  name="makeup"
+              <CollapseSection
+                :title="`${$t('common.makeup')} (${componentMakeups.length})`"
+              >
+                <div
+                  class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
                 >
-                  <div
-                    class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
-                  >
-                    <ItemCard
-                      v-for="item in componentMakeups"
-                      :key="item.id"
-                      :class="
-                        item.id === makeupId
-                          ? 'pointer-events-none rounded-md'
-                          : ''
-                      "
-                      :style="
-                        item.id === makeupId
-                          ? getQualityRingStyle(item.quality)
-                          : ''
-                      "
-                      :item-id="item.id"
-                      :quality="item.quality"
-                      :type="resolveMakeupType(item)"
-                      :name="$t(`item.${item.id}.name`)"
-                      :to="getMakeupDetailPath(item.id)"
-                      size="sm"
-                    />
-                  </div>
-                </n-collapse-item>
-              </n-collapse>
+                  <ItemCard
+                    v-for="item in componentMakeups"
+                    :key="item.id"
+                    :class="
+                      item.id === makeupId
+                        ? 'pointer-events-none rounded-md'
+                        : ''
+                    "
+                    :style="
+                      item.id === makeupId
+                        ? getQualityRingStyle(item.quality)
+                        : ''
+                    "
+                    :item-id="item.id"
+                    :quality="item.quality"
+                    :type="resolveMakeupType(item)"
+                    :name="$t(`item.${item.id}.name`)"
+                    :to="getMakeupDetailPath(item.id)"
+                    size="sm"
+                  />
+                </div>
+              </CollapseSection>
             </div>
           </div>
         </div>
@@ -493,6 +494,7 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <h1 class="sr-only">{{ t('compendium.not_found_item') }}</h1>
       <n-result
         size="small"
         status="info"

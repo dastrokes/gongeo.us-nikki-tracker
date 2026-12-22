@@ -166,7 +166,7 @@
 
             <NuxtLinkLocale
               :to="getItemEntityDetailPath(suggestion.entityId)"
-              class="inline-flex min-h-10 items-center justify-center rounded-xl border border-black/5 bg-white px-4 text-sm font-semibold text-rose-500 hover:border-rose-200 hover:text-rose-600 sm:ml-auto dark:border-white/10 dark:bg-slate-950 dark:text-rose-300 dark:hover:border-rose-300/20 dark:hover:text-rose-200"
+              class="inline-flex min-h-10 items-center justify-center rounded-xl border border-black/5 bg-white px-4 text-sm font-semibold text-rose-600 hover:border-rose-200 hover:text-rose-500 sm:ml-auto dark:border-white/10 dark:bg-slate-950 dark:text-rose-300 dark:hover:border-rose-300/20 dark:hover:text-rose-200"
             >
               {{ t('common.view_compendium') }}
             </NuxtLinkLocale>
@@ -178,7 +178,7 @@
           class="rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3 dark:border-amber-400/20 dark:bg-amber-400/10"
         >
           <div
-            class="mb-3 text-xs font-bold tracking-[0.22em] text-amber-600/90 uppercase dark:text-amber-300/80"
+            class="mb-3 text-xs font-bold tracking-[0.22em] text-amber-600 uppercase dark:text-amber-300/80"
           >
             {{ t('feedback.maintainer_actions') }}
           </div>

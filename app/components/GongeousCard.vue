@@ -18,7 +18,7 @@
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Reddit"
-        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[#ff4500] transition-transform duration-200 hover:scale-110"
+        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[#ff4500] transition-transform duration-200 hover:scale-105"
         @click.stop
       >
         <n-icon size="24">

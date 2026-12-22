@@ -1,10 +1,15 @@
 <template>
   <div class="w-full min-w-0 self-start sm:w-auto">
-    <n-button-group class="flex w-full sm:w-auto sm:min-w-max">
+    <n-button-group
+      class="flex w-full sm:w-auto sm:min-w-max"
+      role="group"
+      :aria-label="t('default.accessibility.quality_filter')"
+    >
       <n-button
         size="small"
         :type="value === null ? 'primary' : 'default'"
         class="min-w-0 flex-1 px-1! sm:min-w-10 sm:flex-none sm:px-3!"
+        :aria-pressed="value === null"
         @click="value = null"
       >
         {{ t('common.all') }}
@@ -17,6 +22,7 @@
         class="min-w-0 flex-1 px-1! sm:min-w-10 sm:flex-none sm:px-3!"
         :class="{ 'opacity-45': unavailableQualities.includes(quality) }"
         :disabled="disabledQualities.includes(quality)"
+        :aria-pressed="value === quality"
         @click="value = quality"
       >
         <QualityLabel

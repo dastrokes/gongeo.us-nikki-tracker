@@ -19,6 +19,7 @@ export const STYLE_DEFINITIONS: StyleDefinition[] = [
   { key: 'cool', index: 4, i18nKey: 'style.cool' },
 ]
 
+// Pastels and white text follow the in-game style tags
 export const STYLE_BACKGROUND_COLORS: Record<string, string> = {
   elegant: '#e1c08f',
   fresh: '#a9c28f',
@@ -176,14 +177,10 @@ export const getLabelTagTheme = (value?: string | number | null) => {
     g: mixWithWhite(g, 0.5),
     b: mixWithWhite(b, 0.5),
   }
-  const text = {
-    r: mixWithWhite(r, 0.5),
-    g: mixWithWhite(g, 0.5),
-    b: mixWithWhite(b, 0.5),
-  }
   return {
     color: `rgb(${bg.r}, ${bg.g}, ${bg.b})`,
-    textColor: `rgb(${text.r}, ${text.g}, ${text.b})`,
+    // The game's own label color (TbClothersTagInfo), unmixed for contrast
+    textColor: `rgb(${r}, ${g}, ${b})`,
     borderColor: `rgb(${border.r}, ${border.g}, ${border.b})`,
   }
 }

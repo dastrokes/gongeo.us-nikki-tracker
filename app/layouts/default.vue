@@ -18,7 +18,7 @@
         <div class="flex min-w-0 items-center gap-1 sm:gap-2">
           <n-button
             text
-            class="h-12 w-12 shrink-0 transition-transform hover:scale-110 lg:hidden"
+            class="h-12 w-12 shrink-0 transition-transform duration-300 hover:scale-105 lg:hidden"
             :aria-label="$t('default.accessibility.toggle_menu')"
             @click="openMobileDrawer"
           >
@@ -60,23 +60,32 @@
           </NuxtLinkLocale>
         </div>
 
-        <div class="relative hidden flex-1 items-center justify-center lg:flex">
+        <nav
+          ref="desktopNavRef"
+          class="relative hidden flex-1 items-center justify-center lg:flex"
+          @focusout="handleDesktopFocusOut"
+        >
           <div
             v-for="group in navigationGroups"
             :key="group.key"
             data-desktop-nav-trigger
             class="relative flex px-0.75 xl:px-1.5"
-            @mouseenter="openDesktopMenu(group.key, $event)"
-            @mouseleave="handleDesktopTriggerLeave"
+            @pointerenter="handleDesktopTriggerEnter(group.key, $event)"
+            @pointerleave="handleDesktopPointerLeave"
           >
             <button
               type="button"
-              class="text-md flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 font-semibold transition-colors duration-200 hover:bg-black/3 focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:outline-hidden motion-reduce:transition-none dark:hover:bg-white/8"
+              class="flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-sm/[1.6] font-semibold transition-colors duration-200 hover:bg-black/3 focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:outline-hidden motion-reduce:transition-none dark:hover:bg-white/8"
               :class="
                 isNavGroupActive(group.key) || openDesktopGroup === group.key
                   ? 'bg-black/3 text-rose-500 dark:bg-white/8 dark:text-rose-300'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
               "
+              :data-desktop-nav-key="group.key"
+              :aria-expanded="openDesktopGroup === group.key"
+              aria-controls="desktop-nav-menu"
+              @click="handleDesktopTriggerClick(group.key, $event)"
+              @keydown="handleDesktopTriggerKeyDown(group.key, $event)"
             >
               {{ group.label }}
               <n-icon
@@ -89,73 +98,85 @@
             </button>
           </div>
 
-          <div
-            v-if="desktopMenuCenter !== null"
-            data-desktop-nav-popup
-            class="absolute top-full z-50 -translate-x-1/2 pt-2 transition-[left] duration-300 ease-in-out"
-            :class="{
-              'pointer-events-auto': openDesktopGroup !== null,
-              'pointer-events-none': openDesktopGroup === null,
-            }"
-            :style="{ left: `${desktopMenuCenter}px` }"
-            @mouseleave="handleDesktopMenuPopupLeave"
-          >
-            <n-collapse-transition
-              appear
-              :show="openDesktopGroup !== null"
-              class="-mx-4 -mb-4 w-auto! px-4 pb-4"
+          <!-- Always present so the triggers' aria-controls resolves. -->
+          <div id="desktop-nav-menu">
+            <div
+              v-if="desktopMenuCenter !== null"
+              data-desktop-nav-popup
+              class="absolute top-full z-50 -translate-x-1/2 pt-2 transition-[left] duration-300 ease-in-out"
+              :class="{
+                'pointer-events-auto': openDesktopGroup !== null,
+                'pointer-events-none': openDesktopGroup === null,
+              }"
+              :style="{ left: `${desktopMenuCenter}px` }"
+              @pointerleave="handleDesktopPointerLeave"
+              @keydown="handleDesktopMenuKeyDown"
             >
-              <div
-                class="overflow-hidden rounded-xl border border-black/6 bg-white shadow-lg ring-1 ring-black/5 transition-[height,width] duration-300 ease-in-out dark:border-white/2 dark:bg-slate-900 dark:ring-white/5"
-                :style="{
-                  height: desktopMenuHeight,
-                  width: desktopMenuWidth,
-                }"
+              <n-collapse-transition
+                appear
+                :show="openDesktopGroup !== null"
+                class="-mx-4 -mb-4 w-auto! px-4 pb-4"
               >
-                <div class="flex gap-1 p-1.5">
-                  <div
-                    v-for="(column, columnIndex) in desktopMenuColumns"
-                    :key="columnIndex"
-                    class="min-w-50"
-                  >
-                    <button
-                      v-for="item in column"
-                      :key="item.key"
-                      type="button"
-                      class="group flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-sm whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-800/80"
-                      :class="
-                        isNavItemActive(item.key)
-                          ? 'text-rose-500 dark:text-rose-400'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                      "
-                      @click="handleMenuSelect(item)"
+                <div
+                  data-desktop-nav-panel
+                  class="overflow-hidden rounded-xl border border-black/6 bg-white shadow-lg ring-1 ring-black/5 transition-[height,width] duration-300 ease-in-out dark:border-white/2 dark:bg-slate-900 dark:ring-white/5"
+                  :style="{
+                    height: desktopMenuHeight,
+                    width: desktopMenuWidth,
+                  }"
+                >
+                  <div class="flex gap-1 p-1.5">
+                    <ul
+                      v-for="(column, columnIndex) in desktopMenuColumns"
+                      :key="columnIndex"
+                      class="m-0 min-w-50 list-none p-0"
                     >
-                      <n-icon
-                        size="16"
-                        class="shrink-0"
-                        :class="
-                          isNavItemActive(item.key)
-                            ? 'text-rose-500 dark:text-rose-400'
-                            : 'text-slate-400 group-hover:text-slate-500 dark:text-slate-500 dark:group-hover:text-slate-400'
-                        "
+                      <li
+                        v-for="item in column"
+                        :key="item.key"
                       >
-                        <SvgIcon
-                          v-if="item.svgIcon"
-                          :name="item.svgIcon"
-                        />
-                        <component
-                          :is="item.icon"
-                          v-else
-                        />
-                      </n-icon>
-                      <span>{{ item.label }}</span>
-                    </button>
+                        <NuxtLinkLocale
+                          no-prefetch
+                          :to="getNavItemPath(item)"
+                          class="group flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-sm whitespace-nowrap no-underline hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:outline-hidden focus-visible:ring-inset dark:hover:bg-slate-800/80"
+                          :class="
+                            isNavItemActive(item.key)
+                              ? 'text-rose-500 dark:text-rose-400'
+                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                          "
+                          :aria-current="
+                            isNavItemActive(item.key) ? 'page' : undefined
+                          "
+                          @click="handleDesktopLinkClick"
+                        >
+                          <n-icon
+                            size="16"
+                            class="shrink-0"
+                            :class="
+                              isNavItemActive(item.key)
+                                ? 'text-rose-500 dark:text-rose-400'
+                                : 'text-slate-500 dark:text-slate-400'
+                            "
+                          >
+                            <SvgIcon
+                              v-if="item.svgIcon"
+                              :name="item.svgIcon"
+                            />
+                            <component
+                              :is="item.icon"
+                              v-else
+                            />
+                          </n-icon>
+                          <span>{{ item.label }}</span>
+                        </NuxtLinkLocale>
+                      </li>
+                    </ul>
                   </div>
                 </div>
-              </div>
-            </n-collapse-transition>
+              </n-collapse-transition>
+            </div>
           </div>
-        </div>
+        </nav>
 
         <div class="ml-auto flex shrink-0 items-center gap-1 lg:gap-3">
           <SearchBar />
@@ -195,11 +216,9 @@
         >
           <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-7">
             <div
-              class="mb-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center lg:grid-cols-[auto_auto_auto] lg:justify-between"
+              class="mb-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center"
             >
-              <div
-                class="flex flex-col items-center gap-4 md:items-start lg:justify-self-start"
-              >
+              <div class="flex flex-col items-center gap-4 lg:items-start">
                 <div class="flex items-center gap-3">
                   <div
                     class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/60 p-2 shadow-xs ring-1 ring-black/5 backdrop-blur-xs sm:h-12 sm:w-12 dark:bg-slate-800/40 dark:ring-white/5"
@@ -233,9 +252,7 @@
                 </div>
               </div>
 
-              <div
-                class="flex flex-wrap items-center justify-center gap-2.5 md:px-2 lg:justify-self-center lg:px-0"
-              >
+              <div class="flex flex-wrap items-center justify-center gap-2.5">
                 <n-tooltip
                   trigger="hover"
                   placement="top"
@@ -325,7 +342,7 @@
               </div>
 
               <div
-                class="flex flex-col flex-wrap justify-center gap-x-12 gap-y-4 pt-1 text-sm sm:flex-row md:justify-end lg:justify-self-end"
+                class="flex flex-col flex-wrap justify-center gap-x-12 gap-y-4 pt-1 text-sm sm:flex-row lg:justify-end"
               >
                 <div
                   v-for="(group, index) in footerLinkGroups"
@@ -442,7 +459,7 @@
                   href="https://www.netlify.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="font-medium text-teal-500 no-underline hover:text-teal-600"
+                  class="font-medium text-teal-600 no-underline hover:text-teal-500"
                 >
                   Netlify
                 </a>
@@ -451,7 +468,7 @@
                   href="https://nuxt.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="font-medium text-green-500 no-underline hover:text-green-600"
+                  class="font-medium text-green-600 no-underline hover:text-green-500"
                 >
                   Nuxt
                 </a>
@@ -495,7 +512,7 @@
             <div class="flex min-w-0 items-center gap-1 sm:gap-2">
               <n-button
                 text
-                class="h-12 w-12 shrink-0 transition-transform hover:scale-110"
+                class="h-12 w-12 shrink-0 transition-transform duration-300 hover:scale-105"
                 :aria-label="$t('common.close')"
                 @click="mobileDrawerOpen = false"
               >
@@ -539,7 +556,7 @@
           </div>
 
           <n-scrollbar class="min-h-0 flex-1 px-3 pt-2 pb-4">
-            <div class="space-y-1">
+            <nav class="space-y-1">
               <div
                 v-for="group in navigationGroups"
                 :key="group.key"
@@ -547,13 +564,15 @@
               >
                 <button
                   type="button"
-                  class="text-md flex min-h-11 w-full cursor-pointer items-center justify-between gap-1.5 px-4 py-2 text-left font-semibold"
+                  class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-1.5 px-4 py-2 text-left text-sm/[1.6] font-semibold"
                   :class="
                     isNavGroupActive(group.key) ||
                     expandedMobileGroup === group.key
                       ? 'text-rose-500 dark:text-rose-400'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50'
                   "
+                  :aria-expanded="expandedMobileGroup === group.key"
+                  :aria-controls="`mobile-nav-${group.key}`"
                   @click="toggleMobileGroup(group.key)"
                 >
                   <span>{{ group.label }}</span>
@@ -566,47 +585,56 @@
                   </n-icon>
                 </button>
 
-                <n-collapse-transition
-                  appear
-                  :show="expandedMobileGroup === group.key"
-                >
-                  <div class="space-y-0.5 px-1 pb-2">
-                    <button
-                      v-for="item in group.items"
-                      :key="item.key"
-                      type="button"
-                      class="group flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800/80"
-                      :class="
-                        isNavItemActive(item.key)
-                          ? 'text-rose-500 dark:text-rose-400'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                      "
-                      @click="handleMenuSelect(item)"
-                    >
-                      <n-icon
-                        size="18"
-                        class="shrink-0"
-                        :class="
-                          isNavItemActive(item.key)
-                            ? 'text-rose-500 dark:text-rose-400'
-                            : 'text-slate-400 group-hover:text-slate-500 dark:text-slate-500 dark:group-hover:text-slate-400'
-                        "
+                <div :id="`mobile-nav-${group.key}`">
+                  <n-collapse-transition
+                    appear
+                    :show="expandedMobileGroup === group.key"
+                  >
+                    <ul class="m-0 list-none space-y-0.5 px-1 pt-0 pb-2">
+                      <li
+                        v-for="item in group.items"
+                        :key="item.key"
                       >
-                        <SvgIcon
-                          v-if="item.svgIcon"
-                          :name="item.svgIcon"
-                        />
-                        <component
-                          :is="item.icon"
-                          v-else
-                        />
-                      </n-icon>
-                      <span>{{ item.label }}</span>
-                    </button>
-                  </div>
-                </n-collapse-transition>
+                        <NuxtLinkLocale
+                          no-prefetch
+                          :to="getNavItemPath(item)"
+                          class="group flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-sm no-underline hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:outline-hidden focus-visible:ring-inset dark:hover:bg-slate-800/80"
+                          :class="
+                            isNavItemActive(item.key)
+                              ? 'text-rose-500 dark:text-rose-400'
+                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                          "
+                          :aria-current="
+                            isNavItemActive(item.key) ? 'page' : undefined
+                          "
+                          @click="handleDrawerLinkClick"
+                        >
+                          <n-icon
+                            size="18"
+                            class="shrink-0"
+                            :class="
+                              isNavItemActive(item.key)
+                                ? 'text-rose-500 dark:text-rose-400'
+                                : 'text-slate-500 dark:text-slate-400'
+                            "
+                          >
+                            <SvgIcon
+                              v-if="item.svgIcon"
+                              :name="item.svgIcon"
+                            />
+                            <component
+                              :is="item.icon"
+                              v-else
+                            />
+                          </n-icon>
+                          <span>{{ item.label }}</span>
+                        </NuxtLinkLocale>
+                      </li>
+                    </ul>
+                  </n-collapse-transition>
+                </div>
               </div>
-            </div>
+            </nav>
           </n-scrollbar>
 
           <div
@@ -621,9 +649,12 @@
       </n-drawer-content>
     </n-drawer>
 
-    <div
-      v-if="loading"
-      class="pointer-events-auto fixed inset-0 z-9999 cursor-progress bg-black/10 select-none dark:bg-black/20"
+    <NuxtLoadingIndicator
+      color="#F43F5E"
+      error-color="#EF4444"
+      :height="3"
+      :estimated-progress="estimateLoadingProgress"
+      class="motion-reduce:transition-none!"
       aria-hidden="true"
     />
   </n-layout>
@@ -658,7 +689,7 @@
     Paw,
     Box,
   } from '@vicons/fa'
-  import { LATEST_BANNER_ID } from '~~/data/config'
+  import { LATEST_FIVE_STAR_BANNER_ID } from '~~/data/config'
 
   type NavigationItem = {
     key: string
@@ -681,8 +712,9 @@
   const nuxtApp = useNuxtApp()
   const loading = useState<boolean>('loading', () => false)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const latestBannerStatsPath = computed(
-    () => `/global/${getBannerSlug(LATEST_BANNER_ID)}`
+    () => `/global/${getBannerSlug(LATEST_FIVE_STAR_BANNER_ID)}`
   )
 
   nuxtApp.hook('page:start', () => {
@@ -698,6 +730,13 @@
   nuxtApp.hook('app:error', () => {
     loading.value = false
   })
+
+  // Same easing as Nuxt's default. With reduced motion the bar is shown at full
+  // width and does not move.
+  const estimateLoadingProgress = (duration: number, elapsed: number) =>
+    prefersReducedMotion.value
+      ? 100
+      : (200 / Math.PI) * Math.atan(((elapsed / duration) * 100) / 50)
 
   const navigationGroups = computed<NavigationGroup[]>(() => [
     {
@@ -805,20 +844,6 @@
         { key: 'faq', label: 'navigation.faq' },
         { key: 'about', label: 'navigation.about' },
         { key: 'contact', label: 'navigation.contact' },
-      ],
-    },
-    {
-      items: [
-        {
-          key: 'discord',
-          label: 'navigation.join_community',
-          to: 'https://discord.gg/qymsW3j4Zw',
-        },
-        {
-          key: 'kofi',
-          label: 'navigation.support_website',
-          to: 'https://ko-fi.com/gongeous',
-        },
         {
           key: 'crowdin',
           label: 'default.language_switcher.help_translate',
@@ -918,6 +943,9 @@
   const showScrollTop = ref(false)
   const scrollbarRef = ref<HTMLElement | null>(null)
   const desktopMenuCenter = ref<number | null>(null)
+  const desktopNavRef = ref<HTMLElement | null>(null)
+  // A menu opened by hover is pinned, not closed, by the first mouse click.
+  const openedByHover = ref(false)
 
   const openDesktopMenuGroup = computed<NavigationGroup | null>(() => {
     return (
@@ -1000,14 +1028,121 @@
       expandedMobileGroup.value === groupKey ? null : groupKey
   }
 
-  const openDesktopMenu = (groupKey: string, event: MouseEvent) => {
-    const trigger = event.currentTarget as HTMLElement
+  const openDesktopMenu = (groupKey: string, button: HTMLElement) => {
+    const trigger = button.closest<HTMLElement>('[data-desktop-nav-trigger]')
+    if (!trigger) return
     desktopMenuCenter.value = trigger.offsetLeft + trigger.offsetWidth / 2
 
     openDesktopGroup.value = groupKey
   }
 
-  const shouldKeepDesktopMenuOpen = (event: MouseEvent) => {
+  const getDesktopTrigger = (groupKey: string) =>
+    desktopNavRef.value?.querySelector<HTMLElement>(
+      `[data-desktop-nav-key="${groupKey}"]`
+    )
+
+  const getDesktopMenuLinks = () =>
+    Array.from(
+      desktopNavRef.value?.querySelectorAll<HTMLElement>(
+        '[data-desktop-nav-popup] a'
+      ) ?? []
+    )
+
+  const focusFirstDesktopMenuLink = () => {
+    // The panel is still expanding, so focusing must not scroll it.
+    getDesktopMenuLinks()[0]?.focus({ preventScroll: true })
+  }
+
+  // Hover is for mice only: a tap would otherwise open the menu through
+  // emulated mouse events and then close it again with its click.
+  const handleDesktopTriggerEnter = (groupKey: string, event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' || openDesktopGroup.value === groupKey) {
+      return
+    }
+
+    openedByHover.value = true
+    openDesktopMenu(
+      groupKey,
+      (event.currentTarget as HTMLElement).firstElementChild as HTMLElement
+    )
+  }
+
+  const handleDesktopTriggerClick = (groupKey: string, event: MouseEvent) => {
+    // `detail` is 0 when Enter or Space activates the button.
+    const pinsHoverMenu = openedByHover.value && event.detail > 0
+    openedByHover.value = false
+
+    if (openDesktopGroup.value !== groupKey) {
+      openDesktopMenu(groupKey, event.currentTarget as HTMLElement)
+    } else if (!pinsHoverMenu) {
+      resetDesktopMenu()
+    }
+  }
+
+  // The panel sits after all the triggers in the DOM, so Tab is redirected to
+  // keep each group's links right after its trigger.
+  const handleDesktopTriggerKeyDown = async (
+    groupKey: string,
+    event: KeyboardEvent
+  ) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      openedByHover.value = false
+      openDesktopMenu(groupKey, event.currentTarget as HTMLElement)
+      await nextTick()
+      focusFirstDesktopMenuLink()
+    } else if (
+      event.key === 'Tab' &&
+      !event.shiftKey &&
+      openDesktopGroup.value === groupKey
+    ) {
+      event.preventDefault()
+      focusFirstDesktopMenuLink()
+    }
+  }
+
+  const handleDesktopMenuKeyDown = (event: KeyboardEvent) => {
+    const groupKey = openDesktopGroup.value
+    if (event.key !== 'Tab' || !groupKey) return
+
+    const links = getDesktopMenuLinks()
+
+    if (event.shiftKey) {
+      if (event.target !== links[0]) return
+      event.preventDefault()
+      getDesktopTrigger(groupKey)?.focus()
+      return
+    }
+
+    if (event.target !== links.at(-1)) return
+
+    // After the last group, the browser's own order already leaves the nav.
+    const groups = navigationGroups.value
+    const nextGroup =
+      groups[groups.findIndex((group) => group.key === groupKey) + 1]
+    if (!nextGroup) return
+
+    event.preventDefault()
+    getDesktopTrigger(nextGroup.key)?.focus()
+  }
+
+  const handleDesktopFocusOut = (event: FocusEvent) => {
+    const nextTarget = event.relatedTarget as HTMLElement | null
+    const groupKey = openDesktopGroup.value
+    // No target means a click on something unfocusable; pointerdown handles it.
+    if (!nextTarget || !groupKey) return
+
+    if (
+      nextTarget === getDesktopTrigger(groupKey) ||
+      nextTarget.closest('[data-desktop-nav-popup]')
+    ) {
+      return
+    }
+
+    resetDesktopMenu()
+  }
+
+  const shouldKeepDesktopMenuOpen = (event: PointerEvent) => {
     const nextTarget = event.relatedTarget as HTMLElement | null
 
     return Boolean(
@@ -1017,19 +1152,41 @@
     )
   }
 
-  const handleDesktopTriggerLeave = (event: MouseEvent) => {
-    if (shouldKeepDesktopMenuOpen(event)) return
+  const handleDesktopPointerLeave = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' || shouldKeepDesktopMenuOpen(event)) {
+      return
+    }
     resetDesktopMenu()
   }
 
-  const handleDesktopMenuPopupLeave = (event: MouseEvent) => {
-    if (shouldKeepDesktopMenuOpen(event)) return
+  useEventListener('pointerdown', (event: PointerEvent) => {
+    const target = event.target as Element | null
+    if (
+      openDesktopGroup.value &&
+      !target?.closest('[data-desktop-nav-trigger], [data-desktop-nav-panel]')
+    ) {
+      resetDesktopMenu()
+    }
+  })
+
+  const getNavItemPath = (item: NavigationItem) => item.to ?? `/${item.key}`
+
+  // Modified clicks open a new tab, so the menu stays for the next pick.
+  const isModifiedClick = (event: MouseEvent) =>
+    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+
+  const handleDesktopLinkClick = (event: MouseEvent) => {
+    if (isModifiedClick(event)) return
+
+    // Keyboard users keep their place once the focused link is removed.
+    if (event.detail === 0 && openDesktopGroup.value) {
+      getDesktopTrigger(openDesktopGroup.value)?.focus()
+    }
     resetDesktopMenu()
   }
 
-  const handleMenuSelect = async (item: NavigationItem) => {
-    closeAllMenus()
-    await navigateTo(localePath(item.to ?? `/${item.key}`))
+  const handleDrawerLinkClick = (event: MouseEvent) => {
+    if (!isModifiedClick(event)) closeAllMenus()
   }
 
   // Pages that render a window of a long list (banner history) listen for
@@ -1074,9 +1231,15 @@
   })
 
   const handleGlobalKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      closeAllMenus()
+    if (event.key !== 'Escape') return
+
+    if (
+      openDesktopGroup.value &&
+      desktopNavRef.value?.contains(document.activeElement)
+    ) {
+      getDesktopTrigger(openDesktopGroup.value)?.focus()
     }
+    closeAllMenus()
   }
 
   watch(

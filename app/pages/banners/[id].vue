@@ -44,13 +44,15 @@
                     : undefined
                 "
               >
-                <n-gradient-text
-                  :size="18"
-                  class="col-start-2 row-start-1 m-0 min-w-0 font-medium wrap-break-word whitespace-normal! max-sm:text-center"
-                  :type="banner.bannerType === 2 ? 'warning' : 'info'"
-                >
-                  {{ t(`banner.${banner.bannerId}.name`) }}
-                </n-gradient-text>
+                <h1 class="min-w-0 leading-[1.6] max-sm:text-center">
+                  <n-gradient-text
+                    :size="18"
+                    class="font-medium wrap-break-word whitespace-normal!"
+                    :type="banner.bannerType === 2 ? 'warning' : 'info'"
+                  >
+                    {{ t(`banner.${banner.bannerId}.name`) }}
+                  </n-gradient-text>
+                </h1>
               </BannerNavigation>
             </div>
 
@@ -62,9 +64,10 @@
               <n-tooltip trigger="hover">
                 <template #trigger>
                   <n-button
-                    text
+                    quaternary
+                    circle
                     size="small"
-                    class="w-8 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+                    class="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
                     :aria-label="t('tracker.manual_log.open_editor')"
                     :type="showCollectionEditor ? 'primary' : 'default'"
                     @click="showCollectionEditor = true"
@@ -85,7 +88,8 @@
               <n-tooltip trigger="hover">
                 <template #trigger>
                   <n-button
-                    text
+                    quaternary
+                    circle
                     size="small"
                     class="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
                     :aria-label="
@@ -219,25 +223,28 @@
                 class="rounded-lg px-2"
               >
                 <div
-                  class="mb-2 flex items-center justify-center gap-2 text-base text-gray-500"
+                  class="mb-2 flex items-center justify-center gap-2 text-base text-slate-500 dark:text-slate-400"
                 >
-                  <n-text class="font-medium text-gray-500">{{
-                    t('tracker.stats.title')
-                  }}</n-text>
+                  <n-text
+                    class="font-medium text-slate-500 dark:text-slate-400"
+                    >{{ t('tracker.stats.title') }}</n-text
+                  >
                 </div>
                 <div class="space-y-3">
                   <div
                     class="rounded-lg border border-gray-200/70 px-3 py-2 dark:border-gray-700/70"
                   >
                     <div
-                      class="mb-2 flex items-center justify-between gap-2 text-gray-500"
+                      class="mb-2 flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400"
                     >
                       <div class="flex items-center gap-2 text-sm font-medium">
                         <n-tooltip trigger="hover">
                           <template #trigger>
                             <n-button
-                              text
-                              size="tiny"
+                              quaternary
+                              circle
+                              size="small"
+                              :aria-label="t('navigation.tracker')"
                               @click="navigateTo(localePath('/tracker'))"
                             >
                               <template #icon>
@@ -324,7 +331,7 @@
                           <span class="text-sm">
                             {{ t('tracker.banner.stats.total_5star') }}
                           </span>
-                          <span class="font-medium text-amber-500">{{
+                          <span class="text-quality-5 font-medium">{{
                             bannerPulls.stats.total5StarItems
                           }}</span>
                         </div>
@@ -337,7 +344,7 @@
                           <span class="text-sm">
                             {{ t('tracker.banner.stats.avg_5star') }}
                           </span>
-                          <span class="font-medium text-amber-500">{{
+                          <span class="text-quality-5 font-medium">{{
                             bannerPulls.stats.avg5StarPulls.toFixed(2)
                           }}</span>
                         </div>
@@ -365,7 +372,7 @@
                           <span class="text-sm">
                             {{ t('tracker.banner.stats.total_4star') }}
                           </span>
-                          <span class="font-medium text-blue-500">{{
+                          <span class="text-quality-4 font-medium">{{
                             bannerPulls.stats.total4StarItems
                           }}</span>
                         </div>
@@ -378,7 +385,7 @@
                           <span class="text-sm">
                             {{ t('tracker.banner.stats.avg_4star') }}
                           </span>
-                          <span class="font-medium text-blue-500">{{
+                          <span class="text-quality-4 font-medium">{{
                             bannerPulls.stats.avg4StarPulls.toFixed(2)
                           }}</span>
                         </div>
@@ -389,7 +396,7 @@
                           <span class="text-sm">
                             {{ t('tracker.banner.stats.total_4star') }}
                           </span>
-                          <span class="font-medium text-blue-500">{{
+                          <span class="text-quality-4 font-medium">{{
                             bannerPulls.stats.total4StarOnlyItems
                           }}</span>
                         </div>
@@ -400,7 +407,7 @@
                           <span class="text-sm">
                             {{ t('tracker.banner.stats.avg_4star') }}
                           </span>
-                          <span class="font-medium text-blue-500">{{
+                          <span class="text-quality-4 font-medium">{{
                             bannerPulls.stats.avg4StarOnlyPulls.toFixed(2)
                           }}</span>
                         </div>
@@ -422,15 +429,17 @@
                     </div>
                     <div
                       v-else
-                      class="text-center text-gray-400"
+                      class="text-center text-slate-500 dark:text-slate-400"
                     >
                       <span class="inline-flex items-center gap-1">
                         {{ t('tracker.stats.no_pulls') }}
                         <n-tooltip trigger="hover">
                           <template #trigger>
                             <n-button
-                              text
+                              quaternary
+                              circle
                               size="small"
+                              :aria-label="t('navigation.import')"
                               @click="navigateTo(localePath('/import'))"
                             >
                               <template #icon>
@@ -612,6 +621,7 @@
       class="rounded-xl p-0 sm:p-2"
       content-class="p-2 sm:p-4"
     >
+      <h1 class="sr-only">{{ t('banner.not_found') }}</h1>
       <n-result
         size="small"
         status="info"

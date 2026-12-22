@@ -40,6 +40,28 @@
           draggable
           class="aspect-4/3 w-full rounded-lg sm:w-100"
         >
+          <template #dots="{ currentIndex, to }">
+            <div class="absolute top-1/2 left-1 flex -translate-y-1/2 flex-col">
+              <button
+                v-for="(image, index) in outfitImages"
+                :key="image.outfitId"
+                type="button"
+                class="group/dot flex size-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rose-500"
+                :aria-label="getLevelLabel(image.level)"
+                :aria-current="index === currentIndex ? 'true' : undefined"
+                @click="to(index)"
+              >
+                <span
+                  class="size-2 rounded-full transition-colors"
+                  :class="
+                    index === currentIndex
+                      ? 'bg-white'
+                      : 'bg-white/45 group-hover/dot:bg-white/70'
+                  "
+                />
+              </button>
+            </div>
+          </template>
           <n-carousel-item
             v-for="(image, index) in outfitImages"
             :key="index"
@@ -106,11 +128,7 @@
                   :bordered="false"
                   :color="getQualityTagTheme(displayQuality)"
                   ><span class="flex items-center gap-1">
-                    {{
-                      t(
-                        `banner.outfit.level.${image.level === 0 ? '1' : image.level}`
-                      )
-                    }}
+                    {{ getLevelLabel(image.level) }}
                     <n-icon
                       v-if="completionLevels.includes(image.level.toString())"
                       ><CheckCircle /></n-icon
@@ -159,6 +177,9 @@
   const props = defineProps<Props>()
   const { t } = useI18n()
   const { getImageSrc } = imageProvider()
+
+  const getLevelLabel = (level: number | string) =>
+    t(`banner.outfit.level.${level === 0 ? '1' : level}`)
 
   const activeSlide = ref(0)
   // Star Crown outfits keep quality 5 for level rules but show their own rarity

@@ -41,14 +41,14 @@
             class="h-full w-full"
           />
         </div>
-        <div class="hidden min-w-0 sm:block">
+        <div class="min-w-0">
           <p
-            class="truncate text-xs font-semibold text-slate-700 sm:text-sm dark:text-slate-200"
+            class="line-clamp-2 text-xs font-semibold text-slate-700 sm:truncate sm:text-sm dark:text-slate-200"
           >
             {{ t('navigation.support_website') }}
           </p>
           <p
-            class="mt-1 line-clamp-1 max-w-md text-xs text-slate-500 sm:text-sm dark:text-slate-400"
+            class="mt-1 hidden max-w-md text-xs text-slate-500 sm:line-clamp-1 sm:text-sm dark:text-slate-400"
           >
             {{ t('default.description') }}
           </p>

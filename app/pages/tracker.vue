@@ -1,5 +1,6 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <h1 class="sr-only">{{ t('navigation.tracker') }}</h1>
     <!-- Loading State -->
     <template v-if="loading">
       <!-- Stats Header Skeleton -->
@@ -148,7 +149,13 @@
         </n-card>
 
         <!-- Sample Banners -->
-        <div class="space-y-2 sm:space-y-4">
+        <p class="pt-2 text-center text-sm text-slate-500 dark:text-slate-400">
+          {{ t('tracker.no_data.example') }}
+        </p>
+        <div
+          class="space-y-2 sm:space-y-4"
+          inert
+        >
           <template
             v-for="banner in sampleBanners"
             :key="banner.bannerId"
@@ -233,13 +240,13 @@
 
               <!-- Sample Stats -->
               <div
-                class="text-md mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 pr-16 text-gray-400 sm:pr-20 lg:absolute lg:top-2 lg:right-14 lg:mt-0 lg:flex-nowrap lg:pr-0"
+                class="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 pr-16 text-sm/[1.6] text-slate-500 sm:pr-20 lg:absolute lg:top-2 lg:right-14 lg:mt-0 lg:flex-nowrap lg:pr-0 dark:text-slate-400"
               >
                 <div class="whitespace-nowrap">
                   <span>{{ t('common.stats.total_pulls') }}:</span>
                   <span
                     class="ml-1 text-lg font-medium text-gray-600 dark:text-gray-200"
-                    >{{ banner.stats.totalPulls }}</span
+                    >{{ formatNumber(banner.stats.totalPulls) }}</span
                   >
                 </div>
                 <div
@@ -247,7 +254,7 @@
                   class="whitespace-nowrap"
                 >
                   <span>{{ t('tracker.banner.stats.avg_5star') }}:</span>
-                  <span class="ml-1 text-lg font-medium text-amber-500">{{
+                  <span class="text-quality-5 ml-1 text-lg font-medium">{{
                     banner.stats.avg5StarPulls.toFixed(2)
                   }}</span>
                 </div>
@@ -256,7 +263,7 @@
                   class="whitespace-nowrap"
                 >
                   <span>{{ t('tracker.banner.stats.avg_4star') }}:</span>
-                  <span class="ml-1 text-lg font-medium text-blue-500">{{
+                  <span class="text-quality-4 ml-1 text-lg font-medium">{{
                     banner.stats.avg4StarOnlyPulls.toFixed(2)
                   }}</span>
                 </div>
@@ -292,7 +299,7 @@
               size="small"
               class="rounded-lg text-center"
             >
-              <div class="text-sm text-gray-400">
+              <div class="text-sm text-slate-500 dark:text-slate-400">
                 {{ t('common.stats.total_pulls') }}
               </div>
               <div
@@ -300,6 +307,8 @@
               >
                 <n-number-animation
                   :from="0"
+                  show-separator
+                  :locale="intlLocale"
                   :to="globalStats.totalPulls"
                   :duration="5000"
                 />
@@ -310,9 +319,10 @@
                   <template #trigger>
                     <n-button
                       v-show="!exporting"
-                      size="small"
-                      text
+                      quaternary
                       circle
+                      size="small"
+                      :aria-label="totalPullsComparison"
                     >
                       <n-icon
                         size="20"
@@ -322,13 +332,7 @@
                       </n-icon>
                     </n-button>
                   </template>
-                  {{
-                    t('tracker.stats.more_pulls', {
-                      percent: getTotalPullsPercentile(
-                        globalStats.totalPulls
-                      ).toFixed(1),
-                    })
-                  }}
+                  {{ totalPullsComparison }}
                 </n-tooltip>
               </div>
             </n-card>
@@ -337,18 +341,22 @@
               size="small"
               class="rounded-lg text-center"
             >
-              <div class="text-sm text-gray-400">
+              <div class="text-sm text-slate-500 dark:text-slate-400">
                 {{ t('tracker.stats.total_5star_4star') }}
               </div>
               <div class="mt-1 text-lg font-medium tabular-nums">
                 <n-number-animation
                   :from="0"
+                  show-separator
+                  :locale="intlLocale"
                   :to="globalStats.total5StarItems"
                   :duration="3000"
                 />
                 /
                 <n-number-animation
                   :from="0"
+                  show-separator
+                  :locale="intlLocale"
                   :to="
                     globalStats.total4StarItems +
                     globalStats.total4StarOnlyItems
@@ -362,7 +370,7 @@
               size="small"
               class="rounded-lg text-center"
             >
-              <div class="text-sm text-gray-400">
+              <div class="text-sm text-slate-500 dark:text-slate-400">
                 {{ t('common.stats.avg_5star') }}
               </div>
               <div
@@ -371,6 +379,8 @@
                 <span class="inline-block min-w-[4ch] text-right">
                   <n-number-animation
                     :from="0"
+                    show-separator
+                    :locale="intlLocale"
                     :to="globalStats.avg5StarPulls"
                     :duration="2000"
                     :precision="2"
@@ -387,7 +397,7 @@
               size="small"
               class="rounded-lg text-center"
             >
-              <div class="text-sm text-gray-400">
+              <div class="text-sm text-slate-500 dark:text-slate-400">
                 {{ t('common.stats.avg_4star_mixed') }}
               </div>
               <div
@@ -396,6 +406,8 @@
                 <span class="inline-block min-w-[3ch] text-right">
                   <n-number-animation
                     :from="0"
+                    show-separator
+                    :locale="intlLocale"
                     :to="globalStats.avg4StarPulls"
                     :duration="2000"
                     :precision="2"
@@ -414,7 +426,7 @@
               size="small"
               class="rounded-lg text-center"
             >
-              <div class="text-sm text-gray-400">
+              <div class="text-sm text-slate-500 dark:text-slate-400">
                 {{ t('common.stats.avg_4star_only') }}
               </div>
               <div
@@ -423,6 +435,8 @@
                 <span class="inline-block min-w-[3ch] text-right">
                   <n-number-animation
                     :from="0"
+                    show-separator
+                    :locale="intlLocale"
                     :to="globalStats.avg4StarOnlyPulls"
                     :duration="2000"
                     :precision="2"
@@ -442,7 +456,7 @@
               size="small"
               class="rounded-lg text-center"
             >
-              <p class="text-sm text-gray-400">
+              <p class="text-sm text-slate-500 dark:text-slate-400">
                 {{ t('tracker.export.generated_from') }}
               </p>
               <p class="inline-flex items-center justify-center gap-2 text-xl">
@@ -472,9 +486,12 @@
                 >
                   <template #trigger>
                     <n-button
-                      size="small"
-                      text
+                      quaternary
                       circle
+                      size="small"
+                      :title="t('common.export')"
+                      :aria-label="t('common.export')"
+                      :aria-expanded="showPopover"
                       @click="showPopover = !showPopover"
                     >
                       <template #icon>
@@ -484,10 +501,10 @@
                       </template>
                     </n-button>
                   </template>
-                  <div class="w-28 space-y-2 text-center">
+                  <div class="flex flex-col items-start gap-2">
                     <n-button
                       text
-                      class="text-gray-400 hover:text-gray-600"
+                      class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
                       @click="exportPNG"
                     >
                       <template #icon>
@@ -497,19 +514,26 @@
                       </template>
                       {{ t('tracker.export.png') }}
                     </n-button>
-                    <n-button
-                      block
-                      text
-                      class="text-gray-400 hover:text-gray-600"
-                      @click="exportJSON"
+                    <NuxtLinkLocale
+                      v-slot="{ href, navigate }"
+                      custom
+                      to="/profile#backup"
                     >
-                      <template #icon>
-                        <n-icon :depth="3">
-                          <FileExport />
-                        </n-icon>
-                      </template>
-                      {{ t('tracker.export.json') }}
-                    </n-button>
+                      <n-button
+                        text
+                        tag="a"
+                        :href="href"
+                        class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
+                        @click="navigate"
+                      >
+                        <template #icon>
+                          <n-icon :depth="3">
+                            <FileArchive />
+                          </n-icon>
+                        </template>
+                        {{ t('profile.file.link') }}
+                      </n-button>
+                    </NuxtLinkLocale>
                   </div>
                 </n-popover>
 
@@ -517,9 +541,11 @@
                 <n-popover trigger="click">
                   <template #trigger>
                     <n-button
-                      size="small"
-                      text
+                      quaternary
                       circle
+                      size="small"
+                      :title="t('lookbook.display_options')"
+                      :aria-label="t('lookbook.display_options')"
                     >
                       <template #icon>
                         <n-icon :depth="3">
@@ -539,7 +565,9 @@
                             $t('common.sort.newest_first')
                           }}</template>
                         </n-switch>
-                        <span class="ml-3 text-sm text-gray-400">
+                        <span
+                          class="ml-3 text-sm text-slate-500 dark:text-slate-400"
+                        >
                           {{ t('tracker.banner.settings.banner_order') }}
                         </span>
                       </div>
@@ -552,7 +580,9 @@
                             $t('common.sort.newest_first')
                           }}</template>
                         </n-switch>
-                        <span class="ml-3 text-sm text-gray-400">
+                        <span
+                          class="ml-3 text-sm text-slate-500 dark:text-slate-400"
+                        >
                           {{ t('tracker.banner.settings.item_order') }}
                         </span>
                       </div>
@@ -565,7 +595,9 @@
                             $t('tracker.banner.settings.separated')
                           }}</template>
                         </n-switch>
-                        <span class="ml-3 text-sm text-gray-400">
+                        <span
+                          class="ml-3 text-sm text-slate-500 dark:text-slate-400"
+                        >
                           {{ t('tracker.banner.settings.outfit_display') }}
                         </span>
                       </div>
@@ -576,7 +608,9 @@
                             $t('common.hide')
                           }}</template>
                         </n-switch>
-                        <span class="ml-3 text-sm text-gray-400">
+                        <span
+                          class="ml-3 text-sm text-slate-500 dark:text-slate-400"
+                        >
                           {{ t('tracker.banner.settings.show_4star') }}
                         </span>
                       </div>
@@ -587,7 +621,9 @@
                             $t('common.hide')
                           }}</template>
                         </n-switch>
-                        <span class="ml-3 text-sm text-gray-400">
+                        <span
+                          class="ml-3 text-sm text-slate-500 dark:text-slate-400"
+                        >
                           {{ t('tracker.banner.settings.duplicate_items') }}
                         </span>
                       </div>
@@ -598,7 +634,9 @@
                             $t('common.hide')
                           }}</template>
                         </n-switch>
-                        <span class="ml-3 text-sm text-gray-400">
+                        <span
+                          class="ml-3 text-sm text-slate-500 dark:text-slate-400"
+                        >
                           {{ t('tracker.banner.settings.show_missing') }}
                         </span>
                       </div>
@@ -609,7 +647,9 @@
                             $t('common.hide')
                           }}</template>
                         </n-switch>
-                        <span class="ml-3 text-sm text-gray-400">
+                        <span
+                          class="ml-3 text-sm text-slate-500 dark:text-slate-400"
+                        >
                           {{ t('tracker.banner.settings.empty_banners') }}
                         </span>
                       </div>
@@ -649,15 +689,17 @@
               >
                 <template #header>
                   <div class="flex items-center justify-between px-1 py-1">
-                    <span class="text-sm text-gray-400">
+                    <span class="text-sm text-slate-500 dark:text-slate-400">
                       {{ t('common.sources.data_source') }}
                     </span>
                     <n-tooltip :width="200">
                       <template #trigger>
                         <n-button
-                          size="tiny"
-                          text
-                          class="ml-2"
+                          quaternary
+                          circle
+                          size="small"
+                          class="ml-1"
+                          :aria-label="`${t('common.sources.data_source_tooltip')} ${t('common.sources.auto_option')}`"
                         >
                           <template #icon>
                             <n-icon :depth="3">
@@ -749,13 +791,13 @@
               </div>
 
               <div
-                class="text-md mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 pr-28 text-gray-400 sm:pr-32 lg:absolute lg:top-2 lg:right-28 lg:mt-0 lg:flex-nowrap lg:pr-0"
+                class="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 pr-28 text-sm/[1.6] text-slate-500 sm:pr-32 lg:absolute lg:top-2 lg:right-28 lg:mt-0 lg:flex-nowrap lg:pr-0 dark:text-slate-400"
               >
                 <div class="whitespace-nowrap">
                   <span>{{ t('common.stats.total_pulls') }}:</span>
                   <span
                     class="ml-1 text-lg font-medium text-gray-600 dark:text-gray-200"
-                    >{{ banner.stats.totalPulls }}</span
+                    >{{ formatNumber(banner.stats.totalPulls) }}</span
                   >
                 </div>
                 <div
@@ -763,7 +805,7 @@
                   class="whitespace-nowrap"
                 >
                   <span>{{ t('tracker.banner.stats.avg_5star') }}:</span>
-                  <span class="ml-1 text-lg font-medium text-amber-500">{{
+                  <span class="text-quality-5 ml-1 text-lg font-medium">{{
                     banner.stats.avg5StarPulls.toFixed(2)
                   }}</span>
                 </div>
@@ -772,14 +814,14 @@
                   class="whitespace-nowrap"
                 >
                   <span>{{ t('tracker.banner.stats.avg_4star') }}:</span>
-                  <span class="ml-1 text-lg font-medium text-blue-500">{{
+                  <span class="text-quality-4 ml-1 text-lg font-medium">{{
                     banner.stats.avg4StarOnlyPulls.toFixed(2)
                   }}</span>
                 </div>
               </div>
 
               <div
-                class="absolute top-2 right-2 z-10 flex min-h-8 items-center gap-2 sm:right-4"
+                class="absolute top-2 right-2 z-10 flex min-h-8 items-center sm:right-4"
               >
                 <DiceAnimation
                   v-if="banner.stats.totalPulls > 0"
@@ -802,9 +844,12 @@
                   <template #trigger>
                     <n-button
                       v-show="!exporting"
-                      size="small"
-                      text
+                      quaternary
                       circle
+                      size="small"
+                      :title="t('tracker.stats.title')"
+                      :aria-label="`${t('tracker.stats.title')}: ${t(`banner.${banner.bannerId}.name`)}`"
+                      :aria-expanded="openStatsBannerId === banner.bannerId"
                       @click="toggleStatsPopover(banner.bannerId)"
                     >
                       <template #icon>
@@ -833,7 +878,7 @@
                         <span class="text-sm">
                           {{ t('tracker.banner.stats.total_5star') }}
                         </span>
-                        <span class="font-medium text-amber-500">{{
+                        <span class="text-quality-5 font-medium">{{
                           banner.stats.total5StarItems
                         }}</span>
                       </div>
@@ -846,7 +891,7 @@
                         <span class="text-sm">
                           {{ t('tracker.banner.stats.avg_5star') }}
                         </span>
-                        <span class="font-medium text-amber-500">{{
+                        <span class="text-quality-5 font-medium">{{
                           banner.stats.avg5StarPulls.toFixed(2)
                         }}</span>
                       </div>
@@ -874,7 +919,7 @@
                         <span class="text-sm">
                           {{ t('tracker.banner.stats.total_4star') }}
                         </span>
-                        <span class="font-medium text-blue-500">{{
+                        <span class="text-quality-4 font-medium">{{
                           banner.stats.total4StarItems
                         }}</span>
                       </div>
@@ -887,7 +932,7 @@
                         <span class="text-sm">
                           {{ t('tracker.banner.stats.avg_4star') }}
                         </span>
-                        <span class="font-medium text-blue-500">{{
+                        <span class="text-quality-4 font-medium">{{
                           banner.stats.avg4StarPulls.toFixed(2)
                         }}</span>
                       </div>
@@ -898,7 +943,7 @@
                         <span class="text-sm">
                           {{ t('tracker.banner.stats.total_4star') }}
                         </span>
-                        <span class="font-medium text-blue-500">{{
+                        <span class="text-quality-4 font-medium">{{
                           banner.stats.total4StarOnlyItems
                         }}</span>
                       </div>
@@ -909,7 +954,7 @@
                         <span class="text-sm">
                           {{ t('tracker.banner.stats.avg_4star') }}
                         </span>
-                        <span class="font-medium text-blue-500">{{
+                        <span class="text-quality-4 font-medium">{{
                           banner.stats.avg4StarOnlyPulls.toFixed(2)
                         }}</span>
                       </div>
@@ -932,8 +977,11 @@
 
                 <n-button
                   v-if="!exporting"
-                  text
+                  quaternary
+                  circle
                   size="small"
+                  :title="t('tracker.manual_log.open_editor')"
+                  :aria-label="`${t('tracker.manual_log.open_editor')}: ${t(`banner.${banner.bannerId}.name`)}`"
                   @click="
                     () => {
                       selectedBannerId = banner.bannerId
@@ -1002,7 +1050,7 @@
     ChartBarRegular,
     CheckCircle,
     FileImageRegular,
-    FileExport,
+    FileArchive,
     Users,
     Download,
     Edit,
@@ -1013,17 +1061,21 @@
 
   const message = useMessage()
   const { t } = useI18n()
+  const { intlLocale, formatNumber } = useNumberFormat()
   const pullStore = usePullStore()
   const { processedPulls, globalStats } = storeToRefs(pullStore)
   const localePath = useLocalePath()
   const { getImageSrc } = imageProvider()
   const { initFromIndexedDB } = usePullStoreData()
-  const { loadData, loadWardrobe, loadBannerWishlist } = useIndexedDB()
-  const { activeSlot, slots } = useProfileSlots()
 
   const loading = ref(true)
   const showPopover = ref(false)
   const exporting = ref(false)
+  const totalPullsComparison = computed(() =>
+    t('tracker.stats.more_pulls', {
+      percent: getTotalPullsPercentile(globalStats.value.totalPulls).toFixed(1),
+    })
+  )
   const showCollectionEditor = ref(false)
   const selectedBannerId = ref<number | null>(null)
   const openStatsBannerId = ref<number | null>(null)
@@ -1349,67 +1401,6 @@
 
       const fileName = `gongeous-${new Date().toISOString().split('T')[0]}.png`
       await exportToPng(trackerElement, fileName)
-
-      message.success(t('tracker.export.success'))
-    } catch (error) {
-      console.error('Export failed:', error)
-      message.error(t('tracker.export.error'))
-    } finally {
-      exporting.value = false
-    }
-  }
-
-  const exportJSON = async () => {
-    if (exporting.value) return
-    message.info(t('tracker.export.in_progress'))
-    exporting.value = true
-    showPopover.value = false
-
-    try {
-      const slot = activeSlot.value
-      const {
-        pulls: rawPullData,
-        edits: rawEditData,
-        evo: evoData,
-        pearpal: rawPearpalData,
-        starCrownBox: rawStarCrownBoxData,
-      } = await loadData(slot)
-      const wardrobe = await loadWardrobe(slot)
-      const bannerWishlist = await loadBannerWishlist(slot)
-
-      const slotIndex = slot - 1
-      const slotData = slots.value[slotIndex]
-      const trimmedLabel = slotData?.label?.trim()
-      const profile =
-        slotData?.exists && trimmedLabel ? { label: trimmedLabel } : undefined
-      const exportData = createProfileDataExportPayload({
-        pulls: rawPullData,
-        edits: rawEditData,
-        evo: evoData,
-        pearpal: rawPearpalData,
-        starCrownBox: rawStarCrownBoxData,
-        wardrobe,
-        bannerWishlist,
-        profile,
-      })
-
-      if (!exportData) {
-        return
-      }
-
-      // Create a Blob with the JSON data
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-        type: 'application/json',
-      })
-
-      // Create a link element and trigger download
-      const link = document.createElement('a')
-      link.download = getProfileDataExportFileName(slot)
-      link.href = URL.createObjectURL(blob)
-      link.click()
-
-      // Clean up the URL object
-      URL.revokeObjectURL(link.href)
 
       message.success(t('tracker.export.success'))
     } catch (error) {

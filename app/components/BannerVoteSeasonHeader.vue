@@ -45,7 +45,7 @@
     :aria-label="t('vote.seasons.choose')"
   >
     <div class="flex flex-wrap items-center gap-3">
-      <h1 class="w-full text-2xl font-bold sm:w-auto sm:text-3xl">
+      <h1 class="page-title w-full sm:w-auto">
         {{
           t('vote.seasons.title', {
             season: t(`version.${BANNER_VOTE_SEASONS[season].version}`),
@@ -67,11 +67,11 @@
       />
     </div>
     <div
-      class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 dark:border-slate-700"
+      class="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 sm:border-b sm:border-slate-200 sm:dark:border-slate-700"
     >
       <nav
         :aria-label="t('vote.navigation')"
-        class="flex gap-1 rounded-full bg-slate-100 p-1 dark:bg-slate-800"
+        class="flex w-full border-b border-slate-200 sm:-mb-px sm:w-auto dark:border-slate-700"
       >
         <template
           v-for="page in ['vote', 'ranking'] as const"
@@ -80,11 +80,11 @@
           <NuxtLinkLocale
             :to="`/${page}/${season}`"
             :aria-current="view === page ? 'page' : undefined"
-            class="rounded-full px-2 py-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 sm:px-5"
+            class="-mb-px border-b-2 px-4 py-2.5 transition-colors focus-visible:rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#F43F5E]"
             :class="
               view === page
-                ? 'bg-white text-rose-600 shadow-sm dark:bg-slate-700 dark:text-rose-300'
-                : 'text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-300'
+                ? 'border-[#F43F5E] font-semibold text-(--accent-text-primary)'
+                : 'border-transparent font-medium text-slate-600 hover:text-(--accent-text-primary) dark:text-slate-300 dark:hover:text-(--accent-text-primary)'
             "
             >{{
               t(
@@ -96,10 +96,12 @@
           >
         </template>
       </nav>
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-1 sm:pb-2">
         <n-radio-group
           :value="personal ? 'personal' : 'community'"
+          size="small"
           :disabled="busy"
+          role="radiogroup"
           :aria-label="t('vote.modeLabel')"
           @update:value="emit('update:personal', $event === 'personal')"
         >
@@ -120,7 +122,7 @@
             <n-button
               quaternary
               circle
-              size="tiny"
+              size="small"
               :aria-label="t('vote.info')"
               @focus="helpOpen = true"
               @blur="helpOpen = false"

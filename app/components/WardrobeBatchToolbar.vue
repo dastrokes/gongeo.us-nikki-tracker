@@ -11,12 +11,16 @@
       <div
         class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3"
       >
-        <n-button-group>
+        <n-button-group
+          role="group"
+          :aria-label="t('wardrobe.actions.edit_ownership')"
+        >
           <n-button
             v-for="option in scopeOptions"
             :key="option.value"
             size="small"
             :type="scope === option.value ? 'primary' : 'default'"
+            :aria-pressed="scope === option.value"
             @click="$emit('update:scope', option.value)"
           >
             {{ option.label }}
@@ -104,7 +108,7 @@
       h(
         'div',
         {
-          class: 'text-xs font-semibold text-gray-500 dark:text-gray-400',
+          class: 'text-xs font-semibold text-slate-500 dark:text-slate-400',
         },
         t('wardrobe.actions.edit_ownership')
       ),

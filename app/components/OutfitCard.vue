@@ -2,11 +2,7 @@
   <div :class="cardClasses">
     <div
       class="absolute inset-0"
-      :class="
-        showInfo
-          ? 'mask-[linear-gradient(to_bottom,#000_68%,rgba(0,0,0,0.9)_74%,rgba(0,0,0,0.7)_82%,rgba(0,0,0,0.42)_90%,rgba(0,0,0,0.1)_100%)]'
-          : ''
-      "
+      :class="{ 'card-fade-mask': showInfo }"
     >
       <div
         class="absolute inset-0 bg-slate-100 bg-[url('/images/bg.webp')] bg-cover bg-center"
@@ -199,13 +195,13 @@
   const thumbnailMetaPaddingClass = 'pr-6'
 
   const cardClasses = computed(() => [
-    'relative aspect-2/3 rounded-lg overflow-hidden bg-[linear-gradient(to_bottom,var(--color-slate-100)_60%,#000_80%)] shadow-md',
+    'card-fade-backdrop relative aspect-2/3 rounded-lg overflow-hidden shadow-md',
   ])
 
   const imageClasses = computed(() => [
     'absolute inset-0 w-full h-full object-cover z-10',
     props.showInfo
-      ? 'transition-transform duration-500 ease-out hover:scale-110'
+      ? 'transition-transform duration-300 ease-out hover:scale-105'
       : '',
   ])
 </script>

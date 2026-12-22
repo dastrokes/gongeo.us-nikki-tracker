@@ -2,6 +2,7 @@
   <CompendiumListingPage
     v-model:page="currentPage"
     v-model:batch-scope="batchScope"
+    :heading="t('navigation.makeup')"
     :entries="entries"
     :total-count="totalItems"
     :loading="loading"
@@ -141,16 +142,14 @@
         @click="editMode && handleMakeupCardClick(entry.id, $event)"
       >
         <div
-          class="relative aspect-2/3 overflow-hidden rounded-lg bg-[linear-gradient(to_bottom,var(--color-slate-100)_60%,#000_80%)] shadow-md transition-shadow duration-300 hover:shadow-xl"
+          class="card-fade-backdrop relative aspect-2/3 overflow-hidden rounded-lg shadow-md transition-shadow duration-300 hover:shadow-xl"
           :style="
             isMakeupBatchSelected(entry.id)
               ? getQualityRingStyle(entry.quality)
               : undefined
           "
         >
-          <div
-            class="absolute inset-0 mask-[linear-gradient(to_bottom,#000_68%,rgba(0,0,0,0.9)_74%,rgba(0,0,0,0.7)_82%,rgba(0,0,0,0.42)_90%,rgba(0,0,0,0.1)_100%)]"
-          >
+          <div class="card-fade-mask absolute inset-0">
             <div
               class="absolute inset-0 bg-slate-100 bg-[url('/images/bg.webp')] bg-cover bg-center"
             ></div>
@@ -161,7 +160,7 @@
             <NuxtImg
               :src="entry.image"
               :alt="entry.name"
-              class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-110"
+              class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
               :preset="imagePreset"
               fit="cover"
               :loading="getListingImageLoading(index)"
@@ -173,7 +172,13 @@
           <div
             v-if="!isThumbnailView || editMode"
             class="absolute"
-            :class="overlayCornerClasses['top-left']"
+            :class="[
+              overlayCornerClasses['top-left'],
+              // Leave room for the rarity badge in the opposite corner
+              isStarCrownQuality(entry.quality)
+                ? 'max-w-[calc(100%-3rem)]'
+                : 'max-w-[calc(100%-3.625rem)]',
+            ]"
           >
             <n-tag
               v-if="!editMode && !isThumbnailView"
@@ -181,9 +186,10 @@
               size="small"
               :bordered="false"
               type="warning"
-              class="bg-black/50 text-gray-200 backdrop-blur-xs"
+              class="max-w-full bg-black/60 px-1.5 text-white backdrop-blur-xs lg:px-2 [&_.n-tag\_\_content]:min-w-0"
+              :title="entry.type"
             >
-              {{ entry.type }}
+              <span class="block truncate">{{ entry.type }}</span>
             </n-tag>
             <n-checkbox
               v-else-if="editMode"

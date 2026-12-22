@@ -7,6 +7,16 @@ export const RARITY_COLORS = {
   2: '#64748b', // slate-500
 } as const
 
+// Text on light surfaces; same shades as the light --quality-text-*
+const LIGHT_TEXT_COLORS = {
+  8: '#8b5cf6',
+  6: '#a21caf',
+  5: '#ea8a06',
+  4: '#0b96d8',
+  3: '#0d9488',
+  2: '#64748b',
+} as const
+
 const BG_COLORS = {
   8: '#F5F3FF', // bg-violet-50
   6: '#FDF4FF', // bg-fuchsia-50
@@ -22,29 +32,37 @@ export const getQualityColor = (quality: number) => {
   )
 }
 
+/**
+ * Readable rarity text for DOM styles. A CSS variable, so it follows the theme
+ * without JS; use getQualityColor for charts, canvas, fills, and icons.
+ */
+export const getQualityTextColor = (quality: number) =>
+  `var(--quality-text-${quality in RARITY_COLORS ? quality : 2})`
+
 export const getQualityBackgroundColor = (quality: number) =>
   BG_COLORS[quality as keyof typeof BG_COLORS] ?? BG_COLORS[2]
 
 export const getQualityTextTheme = (quality: number) => {
   const color = getQualityColor(quality)
 
-  // These are optimized for a "theme-like" look: low opacity background, vibrant text
+  // Low opacity background with the readable text shade
   return {
     color: `${color}25`, // ~15% opacity background
-    textColor: color,
+    textColor: getQualityTextColor(quality),
     borderColor: `${color}40`, // ~25% opacity border
   }
 }
 
 /**
- * Returns a Naive UI Tag color object
+ * Returns a Naive UI Tag color object for tags over artwork. The pale fill is
+ * the same in both themes, so the text is always the light-surface shade.
  */
 export const getQualityTagTheme = (quality: number) => {
-  const textColor = RARITY_COLORS[quality as keyof typeof RARITY_COLORS]
+  const color = RARITY_COLORS[quality as keyof typeof RARITY_COLORS]
   return {
-    color: `${BG_COLORS[quality as keyof typeof BG_COLORS]}66`,
-    textColor,
-    borderColor: `${textColor}80`,
+    color: `${BG_COLORS[quality as keyof typeof BG_COLORS]}99`, // 60%, so dark art cannot swallow the label
+    textColor: LIGHT_TEXT_COLORS[quality as keyof typeof LIGHT_TEXT_COLORS],
+    borderColor: `${color}80`,
   }
 }
 
@@ -63,7 +81,7 @@ export const getQualityButtonTheme = (quality: number, active: boolean) => {
 
   return {
     color: `${color}1A`,
-    textColor: color,
+    textColor: getQualityTextColor(quality),
   }
 }
 

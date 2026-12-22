@@ -2,6 +2,7 @@
   <CompendiumListingPage
     v-model:page="currentPage"
     v-model:batch-scope="batchScope"
+    :heading="t('navigation.outfit')"
     :entries="entries"
     :total-count="totalItems"
     :loading="loading"

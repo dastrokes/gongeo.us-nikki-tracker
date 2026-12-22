@@ -34,12 +34,12 @@
     <n-icon
       v-else
       size="14"
-      class="text-gray-400"
+      class="text-slate-400"
     >
       <Search />
     </n-icon>
     <kbd
-      class="rounded-sm border border-gray-300 bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
+      class="rounded-sm border border-gray-300 bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-slate-500 dark:border-gray-600 dark:bg-gray-700 dark:text-slate-300"
     >
       /
     </kbd>

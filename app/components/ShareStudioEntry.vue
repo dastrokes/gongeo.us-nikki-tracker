@@ -8,7 +8,7 @@
       <section aria-labelledby="create-title">
         <h1
           id="create-title"
-          class="text-2xl leading-tight font-bold text-slate-900 dark:text-white"
+          class="page-title"
         >
           {{ t('navigation.creation_hub') }}
         </h1>
@@ -81,7 +81,7 @@
           </div>
 
           <div
-            class="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 text-sm font-semibold text-rose-500 dark:border-slate-700"
+            class="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 text-sm font-semibold text-rose-600 dark:border-slate-700 dark:text-rose-400"
           >
             <span>{{ t('creation_hub.open') }}</span>
             <n-icon

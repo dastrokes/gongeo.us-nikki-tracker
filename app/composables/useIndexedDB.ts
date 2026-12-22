@@ -1,3 +1,5 @@
+import type { ProfileSyncData } from '~/utils/profileData'
+
 const DB_NAME = 'gongeousDB'
 const DB_VERSION = 7
 const PULLS_STORE = 'pullsByBanner'
@@ -242,6 +244,43 @@ export function useIndexedDB() {
     }
   }
 
+  // Writes a whole profile in one transaction, so a failed restore changes
+  // nothing. Reload the active profile's state afterwards.
+  const replaceSlotData = async (data: ProfileSyncData, slot: number) => {
+    const clean = JSON.parse(JSON.stringify(data)) as ProfileSyncData
+    const records: [string, unknown][] = [
+      [PULLS_STORE, clean.pulls],
+      [EDITS_STORE, clean.edits],
+      [EVO_STORE, clean.evo],
+      [PEARPAL_STORE, clean.pearpal],
+      [STAR_CROWN_BOX_STORE, clean.starCrownBox ?? {}],
+      [WARDROBE_STORE, normalizeWardrobeData(clean.wardrobe)],
+      [
+        WISHLIST_STORE,
+        clean.bannerWishlist && normalizeBannerWishlist(clean.bannerWishlist),
+      ],
+    ]
+
+    await runQueuedIndexedDBOperation(() =>
+      runWithRecovery('replaceSlotData', async (db) => {
+        const tx = db.transaction(
+          records.map(([storeName]) => storeName),
+          'readwrite'
+        )
+        await Promise.all([
+          ...records.map(([storeName, value]) => {
+            const store = tx.objectStore(storeName)
+            const key = resolveSlotKey(storeName, slot)
+            return value === undefined
+              ? store.delete(key)
+              : store.put(value, key)
+          }),
+          tx.done,
+        ])
+      })
+    )
+  }
+
   const clearSlotData = async (slot: number) => {
     try {
       const pullsKey = resolveSlotKey(PULLS_STORE, slot)
@@ -360,8 +399,8 @@ export function useIndexedDB() {
     saveData,
     loadData,
     clearSlotData,
+    replaceSlotData,
     mergePullData,
-    mergeEditData,
     savePearpalData,
     saveStarCrownBoxData,
     loadWardrobe,

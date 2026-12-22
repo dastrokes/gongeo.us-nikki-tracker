@@ -19,9 +19,7 @@
           ></template>
         </n-button>
         <div class="min-w-0 px-12 text-center sm:px-0 sm:text-left">
-          <h1
-            class="text-xl leading-tight font-bold text-slate-900 sm:text-3xl dark:text-slate-50"
-          >
+          <h1 class="page-title">
             {{ modeTitle }}
           </h1>
           <p

@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+  <div class="mx-auto max-w-3xl space-y-2 sm:space-y-4">
     <n-card
       size="small"
       class="rounded-xl p-0 sm:p-2"
@@ -8,7 +8,7 @@
       <div class="mx-auto max-w-sm space-y-4">
         <!-- Header -->
         <div class="space-y-2 text-center">
-          <n-h2 class="text-2xl font-bold">{{ $t('login.sign_in') }}</n-h2>
+          <h1 class="page-title">{{ $t('login.sign_in') }}</h1>
           <n-text>
             {{ $t('login.welcome_description') }}
           </n-text>
@@ -40,7 +40,7 @@
 
         <!-- Password Recovery Form -->
         <div v-else-if="isRecoveryMode">
-          <n-h3 class="mb-4">{{ t('login.set_new_password') }}</n-h3>
+          <n-h2 class="mb-4 text-lg">{{ t('login.set_new_password') }}</n-h2>
           <n-form
             ref="recoveryFormRef"
             :model="recoveryFormData"
@@ -125,124 +125,119 @@
 
           <!-- Divider -->
           <n-divider>
-            <n-text class="text-sm text-gray-500">
+            <n-text class="text-sm text-slate-500 dark:text-slate-400">
               {{ t('login.or') }}
             </n-text>
           </n-divider>
 
           <!-- Email Authentication (Collapsible) -->
-          <n-collapse>
-            <n-collapse-item
-              :title="t('login.sign_in_with_email')"
-              name="email"
-            >
-              <div class="space-y-4 pt-2">
-                <!-- Mode Toggle -->
-                <n-radio-group
-                  v-model:value="authMode"
-                  size="small"
-                >
-                  <n-radio-button value="signin">
-                    {{ t('login.sign_in') }}
-                  </n-radio-button>
-                  <n-radio-button value="signup">
-                    {{ t('login.sign_up') }}
-                  </n-radio-button>
-                </n-radio-group>
+          <CollapseSection :title="t('login.sign_in_with_email')">
+            <div class="space-y-4 pt-2">
+              <!-- Mode Toggle -->
+              <n-radio-group
+                v-model:value="authMode"
+                size="small"
+                role="radiogroup"
+                :aria-label="t('login.sign_in_with_email')"
+              >
+                <n-radio-button value="signin">
+                  {{ t('login.sign_in') }}
+                </n-radio-button>
+                <n-radio-button value="signup">
+                  {{ t('login.sign_up') }}
+                </n-radio-button>
+              </n-radio-group>
 
-                <!-- Email Form -->
-                <n-form
-                  ref="formRef"
-                  :show-label="false"
-                  :model="formData"
-                  :rules="formRules"
-                  class="space-y-2"
-                >
-                  <n-form-item path="email">
-                    <n-input
-                      v-model:value="formData.email"
-                      type="text"
-                      :placeholder="t('login.email')"
-                      size="large"
-                      clearable
-                      :input-props="{
-                        type: 'email',
-                        'aria-label': t('login.email'),
-                        autocomplete: 'email',
-                        spellcheck: false,
-                      }"
-                    />
-                  </n-form-item>
-
-                  <n-form-item path="password">
-                    <n-input
-                      v-model:value="formData.password"
-                      type="password"
-                      :placeholder="t('login.password')"
-                      size="large"
-                      show-password-on="click"
-                      clearable
-                      :input-props="{
-                        'aria-label': t('login.password'),
-                        autocomplete:
-                          authMode === 'signin'
-                            ? 'current-password'
-                            : 'new-password',
-                      }"
-                    />
-                  </n-form-item>
-
-                  <n-form-item
-                    v-if="authMode === 'signup'"
-                    path="confirmPassword"
-                  >
-                    <n-input
-                      v-model:value="formData.confirmPassword"
-                      type="password"
-                      :placeholder="t('login.confirm_password')"
-                      size="large"
-                      show-password-on="click"
-                      clearable
-                      :input-props="{
-                        'aria-label': t('login.confirm_password'),
-                        autocomplete: 'new-password',
-                      }"
-                    />
-                  </n-form-item>
-
-                  <n-button
-                    type="primary"
+              <!-- Email Form -->
+              <n-form
+                ref="formRef"
+                :show-label="false"
+                :model="formData"
+                :rules="formRules"
+                class="space-y-2"
+              >
+                <n-form-item path="email">
+                  <n-input
+                    v-model:value="formData.email"
+                    type="text"
+                    :placeholder="t('login.email')"
                     size="large"
-                    class="w-full"
-                    :loading="loading"
-                    @click="handleEmailAuth"
+                    clearable
+                    :input-props="{
+                      type: 'email',
+                      'aria-label': t('login.email'),
+                      autocomplete: 'email',
+                      spellcheck: false,
+                    }"
+                  />
+                </n-form-item>
+
+                <n-form-item path="password">
+                  <n-input
+                    v-model:value="formData.password"
+                    type="password"
+                    :placeholder="t('login.password')"
+                    size="large"
+                    show-password-on="click"
+                    clearable
+                    :input-props="{
+                      'aria-label': t('login.password'),
+                      autocomplete:
+                        authMode === 'signin'
+                          ? 'current-password'
+                          : 'new-password',
+                    }"
+                  />
+                </n-form-item>
+
+                <n-form-item
+                  v-if="authMode === 'signup'"
+                  path="confirmPassword"
+                >
+                  <n-input
+                    v-model:value="formData.confirmPassword"
+                    type="password"
+                    :placeholder="t('login.confirm_password')"
+                    size="large"
+                    show-password-on="click"
+                    clearable
+                    :input-props="{
+                      'aria-label': t('login.confirm_password'),
+                      autocomplete: 'new-password',
+                    }"
+                  />
+                </n-form-item>
+
+                <n-button
+                  type="primary"
+                  size="large"
+                  class="w-full"
+                  :loading="loading"
+                  @click="handleEmailAuth"
+                >
+                  {{
+                    authMode === 'signin'
+                      ? t('login.sign_in')
+                      : t('login.sign_up')
+                  }}
+                </n-button>
+
+                <!-- Forgot Password -->
+                <div
+                  v-if="authMode === 'signin'"
+                  class="text-center"
+                >
+                  <n-button
+                    text
+                    size="small"
+                    @click="showResetPassword = true"
                   >
-                    {{
-                      authMode === 'signin'
-                        ? t('login.sign_in')
-                        : t('login.sign_up')
-                    }}
+                    {{ t('login.forgot_password') }}
                   </n-button>
-
-                  <!-- Forgot Password -->
-                  <div
-                    v-if="authMode === 'signin'"
-                    class="text-center"
-                  >
-                    <n-button
-                      text
-                      size="small"
-                      @click="showResetPassword = true"
-                    >
-                      {{ t('login.forgot_password') }}
-                    </n-button>
-                  </div>
-                </n-form>
-              </div>
-            </n-collapse-item>
-          </n-collapse>
-
-          <SocialLinks />
+                </div>
+              </n-form>
+            </div>
+          </CollapseSection>
         </div>
       </div>
     </n-card>

@@ -4,6 +4,9 @@
     class="mx-auto max-w-7xl space-y-2 sm:space-y-4"
   >
     <template v-if="banner && (status === 'idle' || status === 'pending')">
+      <h1 class="sr-only">
+        {{ bannerName }} {{ t('global.banner_stats.title') }}
+      </h1>
       <n-card
         size="small"
         class="rounded-xl"
@@ -141,6 +144,7 @@
       :title="t('banner.not_found')"
       :description="t('error.404')"
     >
+      <h1 class="sr-only">{{ t('banner.not_found') }}</h1>
       <template #footer>
         <n-button
           type="primary"
@@ -186,17 +190,19 @@
                 fit="cover"
                 sizes="100px"
               />
-              <div class="min-w-0">
+              <h1 class="min-w-0">
                 <n-gradient-text
                   class="block text-base font-medium wrap-break-word whitespace-normal! sm:text-lg"
                   :type="banner.bannerType === 2 ? 'warning' : 'info'"
                 >
                   {{ bannerName }}
                 </n-gradient-text>
-                <div class="text-sm text-slate-600 dark:text-slate-300">
+                <span
+                  class="block text-sm font-normal text-slate-500 dark:text-slate-300"
+                >
                   {{ t('global.banner_stats.title') }}
-                </div>
-              </div>
+                </span>
+              </h1>
             </NuxtLinkLocale>
           </BannerNavigation>
 
@@ -242,7 +248,7 @@
               <div
                 v-for="level in completionLevelStats"
                 :key="level.key"
-                class="transition-[filter,opacity] duration-150"
+                class="transition-[filter,opacity] duration-200"
                 :class="[
                   hoveredCompletionLevel !== null &&
                   level.index >= hoveredCompletionLevel
@@ -266,7 +272,7 @@
                 v-for="level in completionLevelStats"
                 :key="level.key"
                 tabindex="0"
-                :aria-label="`${level.label}: ${level.value.toLocaleString()} (${formatPercent(level.percentage)})`"
+                :aria-label="`${level.label}: ${level.value.toLocaleString(intlLocale)} (${formatPercent(level.percentage)})`"
                 class="rounded-md border px-1 py-0.5 text-center transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-current"
                 :class="level.cardClass"
                 @mouseenter="hoveredCompletionLevel = level.index"
@@ -286,8 +292,8 @@
                 >
                   {{
                     hoveredCompletionLevel === level.index
-                      ? `${level.value.toLocaleString()} (${formatPercent(level.percentage)})`
-                      : level.value.toLocaleString()
+                      ? `${level.value.toLocaleString(intlLocale)} (${formatPercent(level.percentage)})`
+                      : level.value.toLocaleString(intlLocale)
                   }}
                 </div>
               </div>
@@ -308,13 +314,13 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ t('common.stats.total_pulls') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
               {{
                 statsData?.totalPulls
-                  ? statsData.totalPulls.toLocaleString()
+                  ? statsData.totalPulls.toLocaleString(intlLocale)
                   : '-'
               }}
             </div>
@@ -323,29 +329,33 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ t('global.stats.unique_users') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
-              {{ statsData?.users.toLocaleString() ?? '-' }}
+              {{ statsData?.users.toLocaleString(intlLocale) ?? '-' }}
             </div>
           </n-card>
           <n-card
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ t('global.banner_stats.completed_stylists') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
-              {{ selectedScopeStats?.completedUsers?.toLocaleString() ?? '-' }}
+              {{
+                selectedScopeStats?.completedUsers?.toLocaleString(
+                  intlLocale
+                ) ?? '-'
+              }}
             </div>
           </n-card>
           <n-card
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ t('global.banner_stats.completion_rate') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -356,7 +366,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ t('global.banner_stats.median_completion_pulls') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -367,7 +377,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ t('global.stats.data_as_of') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -449,6 +459,7 @@
                   />
                   <ChartMaximizeButton
                     chart-id="pullDistribution"
+                    :chart-title="selectedPullDistributionOption?.title"
                     :active-chart="maximizedChart ?? undefined"
                     @toggle="toggleMaximize"
                   />
@@ -518,6 +529,7 @@
                   />
                   <ChartMaximizeButton
                     chart-id="itemDistribution"
+                    :chart-title="selectedItemDistributionOption?.title"
                     :active-chart="maximizedChart ?? undefined"
                     @toggle="toggleMaximize"
                   />
@@ -600,17 +612,30 @@
         type: String,
         default: null,
       },
+      chartTitle: {
+        type: String,
+        default: '',
+      },
     },
     emits: ['toggle'],
     setup(props, { emit }) {
-      return () =>
-        h(
+      const { t } = useI18n()
+      return () => {
+        const label = t(
+          props.activeChart === props.chartId
+            ? 'default.accessibility.collapse_chart'
+            : 'default.accessibility.expand_chart',
+          { chart: props.chartTitle }
+        )
+        return h(
           NButton,
           {
-            size: 'tiny',
-            text: true,
+            quaternary: true,
+            circle: true,
+            size: 'small',
             class: 'shrink-0',
-            'aria-pressed': props.activeChart === props.chartId,
+            title: label,
+            'aria-label': label,
             type: props.activeChart === props.chartId ? 'primary' : 'default',
             onClick: () => emit('toggle', props.chartId),
           },
@@ -630,6 +655,7 @@
               ),
           }
         )
+      }
     },
   })
 
@@ -637,6 +663,7 @@
   const pageRef = ref<HTMLElement | null>(null)
   const requestEvent = useRequestEvent()
   const { t } = useI18n()
+  const { intlLocale } = useNumberFormat()
   const localePath = useLocalePath()
   const { getImageSrc } = imageProvider()
   const nuxtImg = useImage()

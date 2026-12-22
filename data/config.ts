@@ -7,6 +7,19 @@ const starCrownRank = (bannerId: number) =>
 
 export const LATEST_BANNER_ID = 86
 
+// Newest first-run 5★ banner; same-day launches follow the Current Banners order.
+export const LATEST_FIVE_STAR_BANNER_ID =
+  Object.values(BANNER_DATA)
+    .filter(
+      (banner) => banner.bannerType === 2 && banner.bannerId <= LATEST_BANNER_ID
+    )
+    .sort(
+      (left, right) =>
+        (right.runs[0]?.start ?? '').localeCompare(left.runs[0]?.start ?? '') ||
+        starCrownRank(left.bannerId) - starCrownRank(right.bannerId) ||
+        left.bannerId - right.bannerId
+    )[0]?.bannerId ?? LATEST_BANNER_ID
+
 export const IMPORT_PAGE_MAINTENANCE = false
 
 const MID_PATCH_DATES = [] as const

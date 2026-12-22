@@ -3,6 +3,7 @@
     ref="pageRef"
     class="mx-auto max-w-7xl space-y-2 sm:space-y-4"
   >
+    <h1 class="sr-only">{{ t('navigation.global') }}</h1>
     <!-- Loading State -->
     <template v-if="loading">
       <n-card
@@ -126,7 +127,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ $t('common.stats.total_pulls') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -142,7 +143,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ $t('global.stats.unique_users') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -158,7 +159,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ $t('common.stats.avg_5star') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -174,7 +175,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ $t('common.stats.avg_4star_mixed') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -190,7 +191,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ $t('common.stats.avg_4star_only') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -206,7 +207,7 @@
             size="small"
             class="rounded-lg text-center"
           >
-            <div class="text-sm text-gray-400">
+            <div class="text-sm text-slate-500 dark:text-slate-400">
               {{ $t('global.stats.data_as_of') }}
             </div>
             <div class="mt-1 text-lg font-medium tabular-nums">
@@ -246,6 +247,7 @@
             <div class="flex min-w-0 flex-wrap items-center gap-2">
               <n-switch
                 v-model:value="showAllBanners"
+                :aria-label="t('global.charts.all_time')"
                 @update:value="updatePullsPerBannerChart"
               >
                 <template #checked>
@@ -271,7 +273,11 @@
                   </n-tooltip>
                 </template>
               </n-switch>
-              <n-button-group class="min-w-max">
+              <n-button-group
+                class="min-w-max"
+                role="group"
+                :aria-label="t('common.banners')"
+              >
                 <n-button
                   size="small"
                   :type="selectedBannerType === 1 ? 'primary' : 'default'"
@@ -285,6 +291,7 @@
                   v-bind="bannerTypeButtonThemes.star5"
                   size="small"
                   :aria-pressed="selectedBannerType === 2"
+                  :aria-label="t('global.charts.five_star_banners')"
                   @click="setBannerType(2)"
                 >
                   <span class="flex items-center gap-1">
@@ -298,6 +305,7 @@
                   v-bind="bannerTypeButtonThemes.star4"
                   size="small"
                   :aria-pressed="selectedBannerType === 3"
+                  :aria-label="t('global.charts.four_star_banners')"
                   @click="setBannerType(3)"
                 >
                   <span class="flex items-center gap-1">
@@ -1033,9 +1041,9 @@
                     ${banner?.bannerId ? t(`banner.${banner.bannerId}.name`) : ''}
                   </div>
                   <div style="margin-bottom: 5px; text-align: left;">
-                    ${banner?.bannerType === 2 ? `<span style="color: ${getQualityColor(5)}CC">★★★★★:</span> <strong>${pullsArr[2]}</strong> (${((pullsArr[2] / total) * 100).toFixed(1)}%)<br>` : ''}
-                    <span style="color: ${getQualityColor(4)}CC">★★★★:</span> <strong>${pullsArr[1]}</strong> (${((pullsArr[1] / total) * 100).toFixed(1)}%)<br>
-                    <span style="color: ${getQualityColor(3)}CC">★★★:</span> <strong>${pullsArr[0]}</strong> (${((pullsArr[0] / total) * 100).toFixed(1)}%)
+                    ${banner?.bannerType === 2 ? `<span style="color: ${getQualityTextColor(5)}">★★★★★:</span> <strong>${pullsArr[2]}</strong> (${((pullsArr[2] / total) * 100).toFixed(1)}%)<br>` : ''}
+                    <span style="color: ${getQualityTextColor(4)}">★★★★:</span> <strong>${pullsArr[1]}</strong> (${((pullsArr[1] / total) * 100).toFixed(1)}%)<br>
+                    <span style="color: ${getQualityTextColor(3)}">★★★:</span> <strong>${pullsArr[0]}</strong> (${((pullsArr[0] / total) * 100).toFixed(1)}%)
                   </div>
                   <div style="margin-top: 5px; text-align: center;">
                     ${t('common.total')}: <strong>${total}</strong>

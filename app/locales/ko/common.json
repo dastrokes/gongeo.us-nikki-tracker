@@ -144,7 +144,6 @@
     "about": "정보",
     "contact": "문의하기",
     "official_website": "공식 웹사이트",
-    "join_community": "커뮤니티 참여",
     "support_website": "사이트 후원",
     "stats": "개인 통계",
     "skip_to_content": "본문으로 건너뛰기"
@@ -207,15 +206,7 @@
         "upload_success": "데이터가 클라우드에 성공적으로 업로드되었습니다!",
         "upload_error": "데이터를 업로드하지 못했습니다.",
         "sync_success": "데이터가 성공적으로 동기화되었습니다!",
-        "sync_error": "데이터를 동기화하지 못했습니다.",
-        "confirm_sync": {
-          "content": "클라우드 공명 데이터를 로컬 {profile} 프로필에 병합하고, 로컬 옷장과 축복 섬광 보유 정보는 클라우드 사본으로 교체합니다. 계속할까요?"
-        },
-        "missing_profiles": {
-          "title": "누락된 프로필 만들기",
-          "content": "{profiles}에 대한 클라우드 데이터를 찾았습니다. 동기화하기 전에 이러한 프로필을 로컬로 만드시겠습니까?",
-          "confirm": "프로필 만들기"
-        }
+        "sync_error": "데이터를 동기화하지 못했습니다."
       },
       "clear_cloud_success": "클라우드 데이터가 성공적으로 삭제되었습니다!",
       "clear_cloud_error": "클라우드 데이터를 지우지 못했습니다.",
@@ -232,7 +223,11 @@
       "theme_switcher": "테마 전환",
       "user_profile_menu": "사용자 프로필 메뉴",
       "scroll_to_top": "맨 위로 스크롤",
-      "luck_stats": "운 통계 보기"
+      "luck_stats": "운 통계 보기",
+      "expand_chart": "{chart} 확대",
+      "collapse_chart": "{chart} 축소",
+      "switch_image": "아이콘과 전체 이미지 전환",
+      "quality_filter": "품질별 필터"
     },
     "language_switcher": {
       "help_translate": "번역을 도와주세요"
@@ -240,7 +235,10 @@
     "search": {
       "placeholder": "이름이나 특징으로 검색",
       "helper": "이름, 별칭, 능력으로 검색하거나 원하는 아이템의 특징을 설명해 주세요.",
-      "for_query": "\"{query}\" 검색"
+      "for_query": "\"{query}\" 검색",
+      "no_matches": "\"{query}\" 검색 결과 없음",
+      "no_matches_hint": "다른 철자로 검색하거나 상상 검색에서 아이템의 특징을 설명해 보세요.",
+      "try_whim_search": "상상 검색 사용해 보기"
     },
     "social": {
       "discord": "디스코드 커뮤니티에 가입하세요",
@@ -251,7 +249,7 @@
   },
   "profile": {
     "title": "프로필",
-    "subtitle": "프로필, 클라우드 데이터, 로컬 데이터를 관리합니다.",
+    "subtitle": "프로필과 백업을 관리합니다.",
     "account_label": "계정",
     "all_profiles": "모든 프로필",
     "default_profile": "기본",
@@ -288,8 +286,10 @@
     },
     "metrics": {
       "pulls": "뽑기 기록",
+      "manual": "직접 입력한 기록",
       "wardrobe": "옷장 아이템",
-      "eureka": "축복 섬광 색상"
+      "eureka": "축복 섬광 색상",
+      "wishlist": "위시리스트"
     },
     "dialogs": {
       "type_to_confirm": "확인하려면 \"{text}\"을(를) 입력하세요."
@@ -297,7 +297,7 @@
     "upload": {
       "title": "클라우드에 업로드",
       "intro": "클라우드 백업을 이 기기의 데이터로 교체합니다.",
-      "risky_intro": "이 기기의 데이터가 클라우드 백업보다 적습니다. 업로드하면 해당 데이터가 클라우드에서 삭제됩니다. 둘을 합치려면 대신 동기화를 사용하세요.",
+      "risky_intro": "이 기기의 데이터가 클라우드 백업보다 적습니다. 둘 다 유지하려면 먼저 동기화하세요.",
       "column_local": "이 기기",
       "column_cloud": "클라우드",
       "confirm": "업로드",
@@ -305,8 +305,7 @@
     },
     "sync": {
       "title": "클라우드에서 동기화",
-      "confirm": "클라우드에서 병합",
-      "content_all": "클라우드 공명 데이터를 이 기기의 {profiles}에 병합하고, 로컬 옷장과 축복 섬광 보유 정보는 클라우드 사본으로 교체합니다. 계속할까요?"
+      "confirm": "동기화"
     },
     "clear_local": {
       "content": "이 기기에서 {profile}의 모든 데이터(공명 기록, 옷장, 축복 섬광 보유 정보, 위시리스트)를 삭제합니다.",
@@ -330,7 +329,36 @@
       "sign_in_required": "클라우드 백업을 사용하려면 로그인하세요.",
       "unexpected": "문제가 발생했습니다. 다시 시도해 주세요."
     },
-    "account_sign_in_hint": "로그인하면 프로필을 동기화하고 백업할 수 있습니다."
+    "account_sign_in_hint": "로그인하면 프로필을 동기화하고 백업할 수 있습니다.",
+    "file": {
+      "title": "파일 백업",
+      "save": "백업 저장",
+      "save_first": "먼저 백업 저장",
+      "saved": "백업을 저장했습니다.",
+      "restore": "백업 복원",
+      "link": "백업 및 복원",
+      "not_included": "티어 목록, 순위, 설정은 제외됩니다.",
+      "nothing_to_save": "백업할 데이터가 없습니다.",
+      "invalid": "올바른 니키 공명록 백업이 아닙니다."
+    },
+    "restore": {
+      "into_profile": "복원 위치: {profile}",
+      "from_profile": "원본 프로필: {profile}",
+      "saved_at": "저장: {date}",
+      "new_profile": "새 프로필",
+      "column_backup": "백업",
+      "column_after": "복원 후",
+      "not_included": "포함 안 됨",
+      "mode_label": "복원 방법",
+      "combine": "합치기",
+      "combine_hint": "없는 데이터만 추가합니다.",
+      "replace": "교체",
+      "replace_hint": "백업으로 덮어씁니다.",
+      "shrink_warning": "일부 데이터가 삭제됩니다.",
+      "confirm": "복원",
+      "success": "백업을 복원했습니다.",
+      "failed": "복원하지 못했습니다. 변경된 내용은 없습니다."
+    }
   },
   "wardrobe": {
     "storage_unavailable": "옷장 저장소를 사용할 수 없습니다.",
@@ -375,14 +403,6 @@
     "import_empty": "공명 기록에서 가져올 옷장 항목이 없습니다.",
     "import_no_new": "공명 기록에서 옷장 항목 {found}개를 찾았지만 모두 이미 보유 중입니다.",
     "import_error": "공명 기록의 옷장 항목을 가져오지 못했습니다.",
-    "file_import_success": "데이터를 가져왔습니다.",
-    "file_import_error": "데이터 파일 가져오기에 실패했습니다.",
-    "export": {
-      "in_progress": "데이터 파일 준비 중...",
-      "success": "데이터를 내보냈습니다.",
-      "empty": "내보낼 공명 기록 또는 옷장 데이터가 없습니다.",
-      "error": "데이터 파일 내보내기에 실패했습니다."
-    },
     "continue_title": "추적 계속하기",
     "progress_title": "진행도 개요",
     "by_quality": "품질별",
@@ -422,7 +442,7 @@
         "dress": "즐겨찾는 드레스",
         "hair": "즐겨찾는 헤어",
         "item": "즐겨찾는 아이템",
-        "momo": "즐겨찾는 모모 망토"
+        "momo": "즐겨찾는 망토"
       },
       "slot_descriptions": {
         "banner_five_star": "배너 영역에 사용할 5★ 배너를 선택하세요.",
@@ -535,12 +555,9 @@
     "watch_on_youtube": "YouTube에서 시청하세요",
     "watch_on_bilibili": "Bilibili에서 시청하기",
     "choose_method": "가져오기 방법 선택",
-    "choose_method_desc": "뽑기 기록을 가져올 방법을 선택합니다.",
+    "choose_backup": "백업 선택",
     "import_from_game": "게임에서 가져오기",
-    "import_from_file": "파일에서 가져오기",
     "import_from_pearpal": "상상 노트에서 가져오기",
-    "file_import": "파일 가져오기",
-    "file_import_desc": "이전에 내보낸 프로필 데이터 파일에서 가져옵니다.",
     "select_file": "파일 선택",
     "select_region": "지역 선택",
     "select_region_desc": "게임 서버 지역을 선택하세요.",
@@ -610,7 +627,6 @@
       "import_eurekas": "축복 섬광 데이터 가져오기",
       "eureka_partial_notice": "상상 노트에서는 4성 및 5성 축복 섬광만 가져옵니다.",
       "submit_global_stats": "글로벌 통계를 위한 데이터 제출",
-      "submit_button": "뽑기 기록 제출 및 가져오기",
       "fetching": "공명 데이터를 가져오는 중입니다. 잠시 기다려 주세요…"
     },
     "progress": {
@@ -642,8 +658,6 @@
       "stats_submit_failed": "글로벌 통계를 제출하지 못했습니다.",
       "fetch_history_failed": "뽑기 기록을 가져오지 못했습니다.",
       "invalid_form": "잘못된 양식 데이터",
-      "import_success": "데이터를 성공적으로 가져왔습니다!",
-      "import_failed": "파일을 가져오지 못했습니다.",
       "pearpal_tracker_success": "큐티 페어 데이터를 성공적으로 가져왔습니다!",
       "pearpal_tracker_failed": "큐티 페어 데이터를 가져오지 못했습니다.",
       "wardrobe_updated": "의상 {items}개, 메이크업 {makeups}개, 모모 망토 {momo}개, 장식 {props}개를 추가했습니다.",
@@ -676,10 +690,6 @@
     "load_failed": "축복 섬광 트래커를 불러오지 못했습니다",
     "save_failed": "축복 섬광 보유 정보를 저장하지 못했습니다.",
     "manage_title": "축복 섬광 관리",
-    "actions": {
-      "export_data": "데이터 내보내기",
-      "import_data": "데이터 가져오기"
-    },
     "filters": {
       "position": "부위",
       "status": "보유 상태"
@@ -759,7 +769,6 @@
     },
     "export": {
       "png": "이미지 내보내기",
-      "json": "파일 내보내기",
       "generated_from": "다음에서 생성됨",
       "in_progress": "내보내기가 진행 중입니다. 잠시 기다려 주세요…",
       "success": "데이터를 성공적으로 내보냈습니다!",
@@ -768,6 +777,7 @@
     "no_data": {
       "title": "공명 이력 없음",
       "subtitle": "먼저 공명 데이터를 가져오세요.",
+      "example": "여기에 표시될 내용의 예시",
       "error": "데이터를 로드하지 못했습니다. 다시 시도해 주세요."
     }
   },
@@ -875,6 +885,7 @@
     "run_gap": "간격: {days}일",
     "max_zoom": "최대로 확대",
     "reset_zoom": "확대 초기화",
+    "view_banner": "배너 보기",
     "sort": {
       "label": "타임라인 정렬",
       "longest_gap": "간격이 긴 순",
@@ -906,11 +917,11 @@
       },
       "data_storage": {
         "question": "데이터는 어디에 저장되며 어떻게 백업해야 하나요?",
-        "answer": "기본적으로 공명 기록, 옷장과 축복 섬광 보유 정보, 프로필, 티어 목록, 설정은 브라우저에 저장됩니다. 사이트 데이터를 삭제하거나 시크릿 모드를 사용하거나 브라우저를 다시 설치하거나 다른 브라우저나 기기로 옮기면 데이터에 접근할 수 없게 될 수 있습니다. 가끔 JSON 백업을 내보내거나 선택 사항인 클라우드 백업을 이용하세요. PNG 내보내기와 공유 카드는 데이터를 복원할 수 없습니다."
+        "answer": "기본적으로 공명 기록, 옷장과 축복 섬광 보유 정보, 프로필, 티어 목록, 설정은 브라우저에 저장됩니다. 사이트 데이터를 삭제하거나 시크릿 모드를 사용하거나 브라우저를 다시 설치하거나 다른 브라우저나 기기로 옮기면 데이터에 접근할 수 없게 될 수 있습니다. 가끔 프로필 페이지에서 백업 파일을 저장하거나 선택 사항인 클라우드 백업을 이용하세요. 둘 다 티어 목록과 설정은 포함하지 않습니다. PNG 내보내기와 공유 카드는 데이터를 복원할 수 없습니다."
       },
       "cloud_sync": {
         "question": "계정이 필요한가요? 클라우드 백업은 어떻게 작동하나요?",
-        "answer": "주요 개인용 기능은 계정 없이 사용할 수 있습니다. 로그인한 뒤 ‘클라우드에 업로드’를 사용하면 선택한 프로필의 클라우드 백업이 현재 브라우저 데이터로 교체됩니다. ‘클라우드에서 동기화’는 백업의 공명 기록을 로컬 기록과 병합하지만, 로컬 옷장과 축복 섬광 보유 정보는 클라우드 사본으로 교체합니다. 확인 내용을 주의 깊게 읽고, 확실하지 않다면 먼저 JSON 백업을 내보내세요."
+        "answer": "주요 개인용 기능은 계정 없이 사용할 수 있습니다. 로그인한 뒤 ‘클라우드에 업로드’를 사용하면 선택한 프로필의 클라우드 백업이 현재 브라우저 데이터로 교체됩니다. ‘클라우드에서 동기화’를 사용하면 백업을 브라우저 데이터와 합치거나, 브라우저 데이터를 백업으로 교체할 수 있습니다."
       },
       "ban_risk": {
         "question": "니키 공명록을 사용하면 게임 계정에 영향을 줄 수 있나요?",

@@ -16,7 +16,7 @@
         :bordered="false"
         :disabled="disabled"
         :loading="loading"
-        class="border transition-all duration-150"
+        class="border transition-all duration-200"
         :class="[
           variant === 'overlay'
             ? 'h-7 w-7 rounded-full ring-1 ring-black/10 backdrop-blur-md dark:ring-white/10'
@@ -47,7 +47,7 @@
           :bordered="false"
           :disabled="disabled"
           :loading="loading"
-          class="border transition-all duration-150"
+          class="border transition-all duration-200"
           :class="[
             variant === 'overlay'
               ? 'h-7 w-7 rounded-full ring-1 ring-black/10 backdrop-blur-md dark:ring-white/10'
@@ -149,7 +149,7 @@
       h(
         'div',
         {
-          class: 'text-xs font-semibold text-gray-500 dark:text-gray-400',
+          class: 'text-xs font-semibold text-slate-500 dark:text-slate-400',
         },
         t('wardrobe.actions.edit_ownership')
       ),

@@ -1,5 +1,11 @@
 <template>
   <div class="mx-auto max-w-7xl space-y-2 sm:space-y-4">
+    <h1
+      v-if="heading"
+      class="sr-only"
+    >
+      {{ heading }}
+    </h1>
     <div
       ref="listingExportRef"
       class="space-y-2 sm:space-y-4"
@@ -52,7 +58,7 @@
             >
               <div
                 v-if="exporting"
-                class="inline-flex h-7 items-center gap-2 rounded-lg px-2 text-sm leading-none font-medium text-gray-500 dark:text-gray-300"
+                class="inline-flex h-7 items-center gap-2 rounded-lg px-2 text-sm leading-none font-medium text-slate-500 dark:text-slate-300"
               >
                 <NuxtImg
                   src="images/logo.webp"
@@ -71,7 +77,7 @@
                 size="small"
                 tertiary
                 type="primary"
-                class="font-medium"
+                class="font-medium text-rose-600 dark:text-rose-400"
                 @click="emit('clear-filters')"
               >
                 {{ t('common.clear') }}
@@ -130,9 +136,9 @@
               >
                 <template #trigger>
                   <n-button
+                    quaternary
+                    circle
                     size="small"
-                    text
-                    class="w-8"
                     :disabled="editMode"
                     :aria-label="t('common.export_as_image')"
                     @click="handleImageExport"
@@ -154,9 +160,9 @@
               >
                 <template #trigger>
                   <n-button
-                    size="small"
-                    text
+                    quaternary
                     circle
+                    size="small"
                     :aria-label="t('compendium.listing_settings')"
                   >
                     <template #icon>
@@ -211,11 +217,11 @@
               >
                 <template #trigger>
                   <n-button
+                    quaternary
+                    circle
                     size="small"
-                    text
                     :type="editMode ? 'primary' : 'default'"
                     :disabled="!wardrobeReady"
-                    class="w-8"
                     :aria-label="
                       editMode
                         ? t('wardrobe.actions.view_mode')
@@ -415,10 +421,10 @@
               >
                 <template #prefix="{ itemCount }">
                   <div
-                    class="inline-flex items-baseline gap-1 text-sm font-medium text-gray-600 dark:text-gray-300"
+                    class="inline-flex items-baseline gap-1 text-sm font-medium whitespace-nowrap text-gray-600 dark:text-gray-300"
                   >
                     <span class="font-semibold text-gray-900 dark:text-white">
-                      {{ totalCount }}
+                      {{ formatNumber(totalCount) }}
                     </span>
                     <span>
                       {{
@@ -461,6 +467,8 @@
 
   const props = withDefaults(
     defineProps<{
+      /** Page title, rendered visually hidden so the grid keeps its space. */
+      heading?: string
       entries: readonly unknown[]
       totalCount: number
       loading: boolean
@@ -485,6 +493,7 @@
       secondaryFilterCount?: number
     }>(),
     {
+      heading: undefined,
       secondaryFilterCount: undefined,
       showClearFilters: false,
       skeletonAspectClass: 'aspect-2/3',
@@ -512,6 +521,7 @@
   })
   const message = useMessage()
   const { t } = useI18n()
+  const { formatNumber } = useNumberFormat()
   const { getImageSrc } = imageProvider()
   const {
     isThumbnailView,

@@ -3,6 +3,7 @@
     class="mx-auto max-w-7xl space-y-2 sm:space-y-4"
     :style="{ '--timeline-toolbar-height': `${timelineToolbarHeight}px` }"
   >
+    <h1 class="sr-only">{{ t('navigation.timeline') }}</h1>
     <n-card
       size="small"
       class="rounded-xl"
@@ -93,6 +94,8 @@
                 ? 'h-64 sm:h-80'
                 : 'h-[calc(100vh-116px-var(--timeline-toolbar-height)-12px)] min-h-125 sm:h-[calc(100vh-148px-var(--timeline-toolbar-height)-12px)]'
             "
+            @pointerdown.capture="clearTappedTimelineRun"
+            @click="openTimelineBannerPanel"
           >
             <VChart
               id="bannerTimelineChart"
@@ -111,12 +114,15 @@
               @zr:mousewheel="handleZrMousewheel"
             />
             <div class="absolute right-0.5 bottom-1 z-10">
-              <n-tooltip placement="left">
+              <n-tooltip
+                placement="left"
+                :disabled="isMobile"
+              >
                 <template #trigger>
                   <n-button
-                    size="tiny"
-                    text
-                    class="shadow-lg shadow-slate-900/10 transition-all duration-200 hover:scale-110 active:scale-95 dark:shadow-black/25"
+                    quaternary
+                    circle
+                    size="small"
                     :aria-label="timelineZoomButtonLabel"
                     @click="resetTimelineZoom"
                   >
@@ -183,12 +189,113 @@
         </n-collapse-transition>
       </n-card>
     </n-card>
+    <n-drawer
+      :show="timelinePanelOpen"
+      placement="bottom"
+      height="auto"
+      show-mask="transparent"
+      class="rounded-t-xl"
+      :aria-label="shownTimelineBanner?.bannerName"
+      @update:show="closeTimelineBannerPanel"
+      @after-leave="selectedTimelineRun = null"
+    >
+      <div
+        v-if="shownTimelineBanner && selectedTimelineRun"
+        class="flex max-h-[70vh] flex-col gap-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        <div class="flex items-start gap-3">
+          <NuxtImg
+            :key="shownTimelineBanner.bannerId"
+            :src="getImageSrc('bannerThumb', shownTimelineBanner.bannerId)"
+            :alt="shownTimelineBanner.bannerName"
+            class="aspect-2/1 w-36 shrink-0 rounded-lg object-cover"
+            preset="bannerThumb"
+          />
+          <div class="min-w-0 flex-1">
+            <h2 class="text-base/tight font-semibold">
+              {{ shownTimelineBanner.bannerName }}
+            </h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {{ getTimelineBannerStatus(shownTimelineBanner) }}
+            </p>
+          </div>
+          <BannerWishButton :banner-id="shownTimelineBanner.bannerId" />
+        </div>
+        <ul class="min-h-0 space-y-2 overflow-y-auto">
+          <li
+            v-for="run in shownTimelineBanner.runs"
+            :key="run.key"
+            class="rounded-lg border px-3 py-2"
+            :class="
+              run.key === selectedTimelineRun.rowId
+                ? 'border-rose-300 bg-rose-50 dark:border-rose-400/40 dark:bg-rose-400/10'
+                : 'border-slate-200 dark:border-slate-700'
+            "
+          >
+            <p class="text-sm font-medium">{{ getTimelineRunTitle(run) }}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              {{ formatTimelineDate(run.startDate) }} -
+              {{ formatTimelineDate(run.endDate) }}
+              <template v-if="run.gapDaysSincePrevious !== null">
+                ·
+                {{ t('timeline.run_gap', { days: run.gapDaysSincePrevious }) }}
+              </template>
+            </p>
+          </li>
+        </ul>
+        <div class="flex shrink-0 items-center gap-2">
+          <n-button
+            secondary
+            circle
+            size="large"
+            :disabled="!previousTimelineBanner"
+            :aria-label="t('common.previous')"
+            @click="selectTimelineBanner(previousTimelineBanner)"
+          >
+            <template #icon>
+              <n-icon size="16"><ChevronLeft /></n-icon>
+            </template>
+          </n-button>
+          <n-button
+            tag="a"
+            type="primary"
+            size="large"
+            class="min-w-0 flex-1"
+            :href="
+              localePath(getBannerDetailPath(shownTimelineBanner.bannerId))
+            "
+            @click.prevent="openTimelineBanner(shownTimelineBanner.bannerId)"
+          >
+            {{ t('timeline.view_banner') }}
+          </n-button>
+          <n-button
+            secondary
+            circle
+            size="large"
+            :disabled="!nextTimelineBanner"
+            :aria-label="t('common.next')"
+            @click="selectTimelineBanner(nextTimelineBanner)"
+          >
+            <template #icon>
+              <n-icon size="16"><ChevronRight /></n-icon>
+            </template>
+          </n-button>
+        </div>
+      </div>
+    </n-drawer>
   </div>
 </template>
 
 <script setup lang="ts">
   import type { ComponentPublicInstance } from 'vue'
-  import { HeartRegular, ListUl, SearchMinus, SearchPlus } from '@vicons/fa'
+  import {
+    ChevronLeft,
+    ChevronRight,
+    HeartRegular,
+    ListUl,
+    SearchMinus,
+    SearchPlus,
+  } from '@vicons/fa'
   import type { CustomSeriesRenderItemReturn } from 'echarts'
   import type { ECElementEvent, ECharts } from 'echarts/core'
   import type { SelectOption } from 'naive-ui'
@@ -436,16 +543,48 @@
     return bars
   })()
 
-  onMounted(() => {
+  onMounted(async () => {
+    // The breakpoint is only known on the client.
+    await nextTick()
+    resetTimelineZoomWindows()
     showTimelineChart.value = true
   })
+
+  // Phones open on the first few banners; the full range is too small to read.
+  const resetTimelineZoomWindows = () => {
+    xZoomWindow.value = isMobile.value
+      ? createMaxXZoomWindow()
+      : createDefaultZoomWindow()
+    yZoomWindow.value = isMobile.value
+      ? createAnchoredZoomWindow(timelineMinYZoomSpan.value, 'end')
+      : createDefaultZoomWindow()
+  }
 
   const disableTimelineChartAnimation = () => {
     timelineChartAnimationEnabled = false
   }
 
+  // The chart keeps animating until an option turns it off. A zoom would then
+  // start moving the bars and freeze midway once the next option arrives.
+  let timelineChartAnimates = true
+
   const handleTimelineChartFinished = () => {
     disableTimelineChartAnimation()
+    if (!timelineChartAnimates) return
+
+    timelineChartAnimates = false
+    timelineChartRef.value?.chart?.setOption({ animation: false })
+  }
+
+  // Redraws instead of merging, so bars still growing in do not stay cut off.
+  const finishTimelineChartAnimation = () => {
+    const chart = timelineChartRef.value?.chart
+    disableTimelineChartAnimation()
+    if (!timelineChartAnimates || !chart) return
+
+    timelineChartAnimates = false
+    chart.clear()
+    chart.setOption({ ...timelineChartOption.value, animation: false })
   }
 
   watch(timelineSortOrder, (nextOrder, previousOrder) => {
@@ -454,19 +593,21 @@
     }
 
     timelineChartAnimationEnabled = true
+    // The new first rows can lie outside a phone's narrow date window.
+    if (isMobile.value) resetTimelineZoomWindows()
   })
 
   watch(
     [
       timelineQualityFilter,
       wishlistOnly,
-      () => Array.from(savedBannerIds.value).join(','),
+      () =>
+        wishlistOnly.value ? Array.from(savedBannerIds.value).join(',') : '',
     ],
     () => {
       clearTimelineHoveredRow()
       timelineChartAnimationEnabled = true
-      xZoomWindow.value = createDefaultZoomWindow()
-      yZoomWindow.value = createDefaultZoomWindow()
+      resetTimelineZoomWindows()
     }
   )
 
@@ -519,13 +660,17 @@
     () => `box-shadow: ${themeVars.value.boxShadow2}; border-radius: 8px;`
   )
 
-  const axisLabelDateFormatter = computed(() => {
-    const showDay =
+  const timelineAxisShowsDay = computed(
+    () =>
       wishlistOnly.value &&
       timelineRange.value.max - timelineRange.value.min < 180 * DAY_IN_MS
+  )
+
+  const axisLabelDateFormatter = computed(() => {
+    const showDay = timelineAxisShowsDay.value
 
     return new Intl.DateTimeFormat(timelineLocale.value, {
-      month: isMobile.value ? 'numeric' : 'short',
+      month: 'short',
       day: showDay ? 'numeric' : undefined,
       year: showDay ? undefined : '2-digit',
     })
@@ -888,6 +1033,68 @@
     }
   }
 
+  const getTimelineBannerStatus = (banner: TimelineTooltipBanner) => {
+    if (banner.isCurrentBanner) return t('default.current_banners')
+    if (banner.hasUpcomingRerun) return t('timeline.upcoming_rerun')
+    return t('timeline.banner_timer', { days: banner.daysAfterLastActive })
+  }
+
+  const getTimelineRunTitle = (run: TimelineTooltipRun) => {
+    const versionText = `${t('banner.version')} ${run.versionFull}`
+    const seasonKey = `version.${run.versionMinor}`
+    const seasonText = t(seasonKey)
+    return seasonText === seasonKey
+      ? versionText
+      : `${versionText} · ${seasonText}`
+  }
+
+  // Phones show details in a bottom panel instead of the hover tooltip.
+  const selectedTimelineRun = shallowRef<TimelineRunRow | null>(null)
+  const timelinePanelOpen = ref(false)
+  // Removing a wish can filter the shown banner out of the chart. Keep its last
+  // details, so the panel does not go blank and the wish can be added back.
+  const shownTimelineBanner = computed<TimelineTooltipBanner | null>(
+    (previous) => {
+      const bannerId = selectedTimelineRun.value?.bannerId
+      if (bannerId === undefined) return null
+
+      return (
+        timelineTooltipBannerMap.value.get(bannerId) ??
+        (previous?.bannerId === bannerId ? previous : null)
+      )
+    }
+  )
+  // The chart reports a tap before the browser sends its own click. Wait for that
+  // click, or it lands on the new panel's backdrop and closes it.
+  let tappedTimelineRun: TimelineRunRow | null = null
+  const clearTappedTimelineRun = () => {
+    tappedTimelineRun = null
+  }
+  const openTimelineBannerPanel = () => {
+    if (!tappedTimelineRun) return
+    selectedTimelineRun.value = tappedTimelineRun
+    tappedTimelineRun = null
+    timelinePanelOpen.value = true
+  }
+  // Rows are stored bottom to top, so the next banner down has a lower index.
+  const selectedTimelineIndex = computed(() =>
+    bannerRows.value.findIndex(
+      (row) => row.bannerId === selectedTimelineRun.value?.bannerId
+    )
+  )
+  const previousTimelineBanner = computed(() =>
+    selectedTimelineIndex.value < 0
+      ? undefined
+      : bannerRows.value[selectedTimelineIndex.value + 1]
+  )
+  const nextTimelineBanner = computed(
+    () => bannerRows.value[selectedTimelineIndex.value - 1]
+  )
+  const closeTimelineBannerPanel = () => {
+    timelinePanelOpen.value = false
+    clearTimelineHoveredRow()
+  }
+
   // Reuse the banner wish button's Font Awesome Heart shape in the tooltip.
   const TIMELINE_WISH_HEART_PATH =
     'M462.3 62.6C407.5 15.9 326 24.3 275.7 76.2L256 96.5l-19.7-20.3C186.1 24.3 104.5 15.9 49.7 62.6c-62.8 53.6-66.1 149.8-9.9 207.9l193.5 199.8c12.5 12.9 32.8 12.9 45.3 0l193.5-199.8c56.3-58.1 53-154.3-9.8-207.9z'
@@ -922,6 +1129,11 @@
 
     const chartLeft = params.coordSys.x
     const chartRight = params.coordSys.x + params.coordSys.width
+    // Names sit above the bars, growing toward the side with more room.
+    const labelLeft = Math.max(x, chartLeft)
+    const labelRight = Math.min(x + width, chartRight)
+    const isLabelEndAligned = chartRight - labelLeft < labelRight - chartLeft
+    const canRenderLabel = isMobile.value && rowHeight >= barHeight + 24
     if (x > chartRight || x + width < chartLeft) {
       return null
     }
@@ -1027,6 +1239,33 @@
               },
             ]
           : []),
+        ...(row && canRenderLabel
+          ? [
+              {
+                type: 'text' as const,
+                name: 'label',
+                z2: 4,
+                silent: true,
+                style: {
+                  text: row.bannerName,
+                  x: (isLabelEndAligned ? labelRight : labelLeft) - x,
+                  y: -barHeight / 2 - 5,
+                  align: isLabelEndAligned
+                    ? ('right' as const)
+                    : ('left' as const),
+                  verticalAlign: 'bottom' as const,
+                  width: isLabelEndAligned
+                    ? labelRight - chartLeft
+                    : chartRight - labelLeft,
+                  overflow: 'truncate' as const,
+                  fill: isDark.value ? '#E2E8F0' : '#334155',
+                  fontSize: 12,
+                  fontWeight: 500,
+                  fontFamily: 'Outfit, ui-sans-serif, system-ui, sans-serif',
+                },
+              },
+            ]
+          : []),
         ...(isSavedRow
           ? [
               {
@@ -1103,6 +1342,7 @@
         color: isDark.value ? palette.textDark : palette.textLight,
       },
       tooltip: {
+        show: !isMobile.value,
         trigger: 'item',
         confine: true,
         appendToBody: true,
@@ -1113,13 +1353,7 @@
           const banner = timelineTooltipBannerMap.value.get(row.bannerId)
           if (!banner) return ''
 
-          const statusText = banner.isCurrentBanner
-            ? t('default.current_banners')
-            : banner.hasUpcomingRerun
-              ? t('timeline.upcoming_rerun')
-              : t('timeline.banner_timer', {
-                  days: banner.daysAfterLastActive,
-                })
+          const statusText = getTimelineBannerStatus(banner)
           const accentStyles = getTimelineTooltipAccentStyles(row.bannerType)
           const wrapTextStyle =
             'white-space:normal;overflow-wrap:anywhere;word-break:break-word;'
@@ -1160,12 +1394,9 @@
           const runsHtml = banner.runs
             .map((run) => {
               const isHoveredRun = run.key === row.rowId
-              const versionText = `${t('banner.version')} ${run.versionFull}`
-              const seasonText = t(`version.${run.versionMinor}`)
-              const hasSeasonText = seasonText !== `version.${run.versionMinor}`
               const startDateText = formatTimelineDate(run.startDate)
               const endDateText = formatTimelineDate(run.endDate)
-              const runTitle = `${versionText}${hasSeasonText ? ` · ${seasonText}` : ''}`
+              const runTitle = getTimelineRunTitle(run)
               const gapHtml =
                 run.gapDaysSincePrevious === null
                   ? ''
@@ -1225,7 +1456,7 @@
       grid: {
         top: 16,
         left: 10,
-        right: 40,
+        right: isMobile.value ? 10 : 40,
         bottom: 60,
         outerBoundsMode: 'same',
         outerBoundsContain: 'axisLabel',
@@ -1234,6 +1465,9 @@
         type: 'time',
         min: timelineRange.value.min - timelinePaddingMs.value,
         max: timelineRange.value.max + timelinePaddingMs.value,
+        // One label per month at most, so phones do not repeat a month.
+        minInterval:
+          isMobile.value && !timelineAxisShowsDay.value ? 28 * DAY_IN_MS : 0,
         splitLine: {
           show: false,
         },
@@ -1271,7 +1505,8 @@
           id: 'timeline-x-inside-zoom',
           type: 'inside',
           xAxisIndex: 0,
-          zoomLock: isMobile.value,
+          start: xZoomWindow.value.start,
+          end: xZoomWindow.value.end,
           minSpan: timelineMinXZoomSpan.value,
           zoomOnMouseWheel: 'shift',
           moveOnMouseWheel: 'ctrl',
@@ -1282,7 +1517,8 @@
           id: 'timeline-y-inside-zoom',
           type: 'inside',
           yAxisIndex: 0,
-          zoomLock: isMobile.value,
+          start: yZoomWindow.value.start,
+          end: yZoomWindow.value.end,
           minSpan: timelineMinYZoomSpan.value,
           zoomOnMouseWheel: false,
           moveOnMouseWheel: false,
@@ -1293,6 +1529,7 @@
           id: 'timeline-x-slider-zoom',
           type: 'slider',
           xAxisIndex: 0,
+          ...(isMobile.value ? { left: 10, right: 44 } : {}),
           bottom: 8,
           height: 16,
           start: xZoomWindow.value.start,
@@ -1311,6 +1548,7 @@
         {
           id: 'timeline-y-slider-zoom',
           type: 'slider',
+          show: !isMobile.value,
           yAxisIndex: 0,
           orient: 'vertical',
           right: 4,
@@ -1391,11 +1629,88 @@
     }
   }
 
+  // The run that decides a banner's place in the current sort order.
+  const getSortedTimelineRun = (bannerId: number) => {
+    const runs = normalizedRows.value.filter((row) => row.bannerId === bannerId)
+    const isGapSort =
+      timelineSortOrder.value === 'longest_gap' ||
+      timelineSortOrder.value === 'shortest_gap'
+    return runs.at(isGapSort ? -1 : 0)
+  }
+
+  const toTimelinePercent = (time: number) => {
+    const min = timelineRange.value.min - timelinePaddingMs.value
+    const max = timelineRange.value.max + timelinePaddingMs.value
+    return ((time - min) * 100) / (max - min)
+  }
+
+  const createRunsXZoomWindow = (
+    runs: TimelineRunRow[],
+    minSpan = timelineMinXZoomSpan.value
+  ) =>
+    createClampedZoomWindow(
+      toTimelinePercent(
+        Math.min(...runs.map((run) => run.startTs)) - timelinePaddingMs.value
+      ),
+      toTimelinePercent(
+        Math.max(...runs.map((run) => run.endTs)) + timelinePaddingMs.value
+      ),
+      minSpan
+    )
+
+  // Fits the dates of the first visible rows on phones, so sorted or filtered
+  // banners that ran long ago do not open on an empty chart.
+  const createMaxXZoomWindow = (): ZoomWindow => {
+    const anchored = createAnchoredZoomWindow(
+      timelineMinXZoomSpan.value,
+      isTimelineMaxZoomRightAligned.value ? 'end' : 'start'
+    )
+    // One extra, because part of the next row shows as well.
+    const rows = bannerRows.value.slice(-TIMELINE_MIN_VISIBLE_ROWS.mobile - 1)
+    if (!isMobile.value || rows.length === 0) return anchored
+
+    return createRunsXZoomWindow(
+      rows.flatMap((banner) => getSortedTimelineRun(banner.bannerId) ?? [])
+    )
+  }
+
+  // Shows another banner in the panel and moves the chart so its row stays near
+  // the top, clear of the panel.
+  const selectTimelineBanner = (banner?: BannerTimelineRow) => {
+    const run = banner && getSortedTimelineRun(banner.bannerId)
+    if (!run) return
+
+    const rows = bannerRows.value
+    const index = rows.findIndex((row) => row.bannerId === run.bannerId)
+    const ySpan = yZoomWindow.value.end - yZoomWindow.value.start
+    const xSpan = xZoomWindow.value.end - xZoomWindow.value.start
+    const yEnd = Math.min(
+      100,
+      Math.max(ySpan, ((index + 2) * 100) / rows.length)
+    )
+    const runWindow = createRunsXZoomWindow([run], xSpan)
+    const isRunVisible =
+      toTimelinePercent(run.startTs) >= xZoomWindow.value.start &&
+      toTimelinePercent(run.endTs) <= xZoomWindow.value.end
+
+    selectedTimelineRun.value = run
+    applyTimelineZoomWindows(isRunVisible ? xZoomWindow.value : runWindow, {
+      start: yEnd - ySpan,
+      end: yEnd,
+    })
+    timelineHoveredBannerId.value = run.bannerId
+  }
+
   const applyTimelineZoomWindows = (
     xWindow: ZoomWindow,
     yWindow: ZoomWindow
   ) => {
     clearTimelineHoveredRow()
+    finishTimelineChartAnimation()
+
+    // The new windows reach the chart as one option update. Dispatching zoom
+    // actions as well would interrupt the animation and leave bars midway.
+    timelineChartAnimationEnabled = true
 
     xZoomWindow.value = createClampedZoomWindow(
       xWindow.start,
@@ -1407,19 +1722,6 @@
       yWindow.end,
       timelineMinYZoomSpan.value
     )
-
-    timelineChartRef.value?.dispatchAction({
-      type: 'dataZoom',
-      dataZoomId: 'timeline-x-slider-zoom',
-      start: xZoomWindow.value.start,
-      end: xZoomWindow.value.end,
-    })
-    timelineChartRef.value?.dispatchAction({
-      type: 'dataZoom',
-      dataZoomId: 'timeline-y-slider-zoom',
-      start: yZoomWindow.value.start,
-      end: yZoomWindow.value.end,
-    })
   }
 
   const updateYZoomWindow = (start: number, end: number) => {
@@ -1492,12 +1794,19 @@
   }
 
   const handleTimelineClick = (params: ECElementEvent) => {
-    if (isMobile.value || !isTimelineSeriesDatum(params.data)) {
+    if (!isTimelineSeriesDatum(params.data)) return
+
+    const { row } = params.data
+    if (!isMobile.value) {
+      openTimelineBanner(row.bannerId)
       return
     }
 
-    navigateTo(localePath(getBannerDetailPath(params.data.row.bannerId)))
+    tappedTimelineRun = row
   }
+
+  const openTimelineBanner = (bannerId: number) =>
+    navigateTo(localePath(getBannerDetailPath(bannerId)))
 
   const handleZrMousewheel = (params: ZrWheelEventParams) => {
     const zrEvent = params.event
@@ -1571,10 +1880,7 @@
   const resetTimelineZoom = () => {
     if (isTimelineZoomAtDefault.value) {
       applyTimelineZoomWindows(
-        createAnchoredZoomWindow(
-          timelineMinXZoomSpan.value,
-          isTimelineMaxZoomRightAligned.value ? 'end' : 'start'
-        ),
+        createMaxXZoomWindow(),
         createAnchoredZoomWindow(timelineMinYZoomSpan.value, 'end')
       )
       return
@@ -1600,6 +1906,7 @@
       ) {
         chart.resize({ animation: { duration: 0 }, silent: true })
       }
+      timelineChartAnimates = option.animation
       chart.setOption(option)
     },
     { flush: 'post' }

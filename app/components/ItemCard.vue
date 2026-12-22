@@ -126,7 +126,7 @@
   )
   const cardImageClass = computed(() =>
     isPreviewImage.value
-      ? 'aspect-2/3 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105'
+      ? 'aspect-2/3 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105'
       : 'aspect-square h-full w-full object-cover'
   )
   const imagePreset = computed(() => {

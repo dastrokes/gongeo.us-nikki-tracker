@@ -6,11 +6,9 @@
       content-class="p-4 sm:p-6"
     >
       <div class="space-y-6">
-        <div class="space-y-2 text-center">
-          <h1 class="text-2xl leading-tight font-semibold sm:text-3xl">
-            {{ t('navigation.contact') }}
-          </h1>
-        </div>
+        <h1 class="page-title">
+          {{ t('navigation.contact') }}
+        </h1>
 
         <n-alert
           v-if="submitState === 'success'"

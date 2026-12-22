@@ -435,7 +435,7 @@
               class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800"
             >
               <span
-                class="text-[10px] font-semibold text-slate-400 tabular-nums"
+                class="text-[10px] font-semibold text-slate-500 tabular-nums dark:text-slate-400"
                 >{{ String(index + 1).padStart(2, '0') }}</span
               >
               <p

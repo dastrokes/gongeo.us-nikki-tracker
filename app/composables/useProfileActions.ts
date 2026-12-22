@@ -1,7 +1,13 @@
 import type { VNodeChild } from 'vue'
-import { NAlert, NIcon, NInput } from 'naive-ui'
-import { ExclamationTriangle } from '@vicons/fa'
+import { NAlert, NButton, NIcon, NInput } from 'naive-ui'
+import { Download } from '@vicons/fa'
+import { ProfileDataTable, ProfileRestorePreview } from '#components'
 import { intlLocaleMap } from '~/locales/locales'
+import type {
+  ProfileBackup,
+  ProfileBackupIncludes,
+  RestoreMode,
+} from '~/utils/profileBackup'
 import type {
   ProfileDataSummary,
   ProfileSummaryMetric,
@@ -19,6 +25,8 @@ type ConfirmOptions = {
   content: () => VNodeChild
   positiveText: string
   danger?: boolean
+  // For steps that change nothing, such as saving a file
+  neutral?: boolean
   typedConfirmation?: string
 }
 
@@ -28,6 +36,13 @@ type UploadComparison = {
   local: ProfileDataSummary
   cloud: ProfileDataSummary | null
   shrinking: ProfileSummaryMetric[]
+}
+
+type RestoreSource = {
+  slot: number
+  title: string
+  note?: string
+  backup: ProfileBackup
 }
 
 const DEFAULT_PROFILE_LABEL = 'Default'
@@ -44,13 +59,12 @@ export const useProfileActions = () => {
   const userStore = useUserStore()
   const pullStore = usePullStore()
   const { resetToDefaults } = useTrackerSettings()
-  const { clearSlotData } = useIndexedDB()
+  const { clearSlotData, replaceSlotData } = useIndexedDB()
   const { user } = useAuth()
   const {
     loadLocalSyncData,
     uploadSyncData,
     downloadData,
-    syncData,
     clearCloudData,
     listRemoteBackups,
   } = useDataSync()
@@ -64,6 +78,7 @@ export const useProfileActions = () => {
     deleteProfile: removeProfileSlot,
     renameProfile: setProfileLabel,
     switchProfile: selectProfile,
+    setLastSync,
   } = useProfileSlots()
 
   // Shared so the dropdown and the profile page show the same status.
@@ -122,7 +137,10 @@ export const useProfileActions = () => {
 
   const intlLocale = computed(() => intlLocaleMap[locale.value] || 'en-US')
   const formatNumber = (value: number) => value.toLocaleString(intlLocale.value)
-  const formatDateTime = (isoValue: string | null | undefined): string => {
+  const formatDateTime = (
+    isoValue: string | null | undefined,
+    { dateOnly = false } = {}
+  ): string => {
     if (!isoValue) return t('profile.status.never')
     const parsed = new Date(isoValue)
     if (Number.isNaN(parsed.getTime())) return t('profile.status.never')
@@ -130,8 +148,7 @@ export const useProfileActions = () => {
       year: 'numeric',
       month: 'short',
       day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
+      ...(dateOnly ? {} : { hour: '2-digit', minute: '2-digit' }),
     })
   }
   const joinLabels = (slotNumbers: number[]) =>
@@ -248,7 +265,11 @@ export const useProfileActions = () => {
         normalizeConfirmation(typed.value) ===
           normalizeConfirmation(options.typedConfirmation)
 
-      const create = options.danger ? dialog.error : dialog.warning
+      const create = options.danger
+        ? dialog.error
+        : options.neutral
+          ? dialog.create
+          : dialog.warning
       const reactiveDialog = create({
         title: options.title,
         content: () =>
@@ -344,45 +365,18 @@ export const useProfileActions = () => {
 
   // Upload
 
-  const renderComparison = (comparison: UploadComparison) => {
-    const rows = PROFILE_SUMMARY_METRICS.map((metric) => {
-      const shrinking = comparison.shrinking.includes(metric)
-      return h(
-        'tr',
-        {
-          key: metric,
-          class: shrinking
-            ? 'font-semibold text-red-600 dark:text-red-400'
-            : undefined,
-        },
-        [
-          h('td', { class: 'py-0.5 pr-3' }, [
-            h('span', { class: 'inline-flex items-center gap-1' }, [
-              shrinking
-                ? h(
-                    NIcon,
-                    { size: 14, 'aria-hidden': 'true' },
-                    { default: () => h(ExclamationTriangle) }
-                  )
-                : null,
-              t(`profile.metrics.${metric}`),
-            ]),
-          ]),
-          h(
-            'td',
-            { class: 'py-0.5 pl-3 text-right' },
-            formatNumber(comparison.local[metric])
-          ),
-          h(
-            'td',
-            { class: 'py-0.5 pl-3 text-right' },
-            comparison.cloud ? formatNumber(comparison.cloud[metric]) : '0'
-          ),
-        ]
-      )
-    })
+  // A dropped wish or manual record is a normal edit; only losing collected
+  // data needs the stronger warning.
+  const getRiskyMetrics = (
+    local: ProfileDataSummary,
+    cloud: ProfileDataSummary | null
+  ) =>
+    getShrinkingMetrics(local, cloud).filter(
+      (metric) => metric !== 'wishlist' && metric !== 'manual'
+    )
 
-    return h(
+  const renderComparison = (comparison: UploadComparison) =>
+    h(
       'div',
       {
         key: comparison.slot,
@@ -390,34 +384,27 @@ export const useProfileActions = () => {
           'space-y-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700',
       },
       [
-        h('div', { class: 'text-sm font-semibold' }, [
-          getSlotLabel(comparison.slot),
-        ]),
-        h('table', { class: 'w-full text-sm tabular-nums' }, [
-          h('thead', [
-            h('tr', { class: 'text-slate-500 dark:text-slate-400' }, [
-              h(
-                'th',
-                { class: 'pr-3 text-left font-medium', scope: 'col' },
-                ''
-              ),
-              h(
-                'th',
-                { class: 'pl-3 text-right font-medium', scope: 'col' },
-                t('profile.upload.column_local')
-              ),
-              h(
-                'th',
-                { class: 'pl-3 text-right font-medium', scope: 'col' },
-                t('profile.upload.column_cloud')
-              ),
-            ]),
-          ]),
-          h('tbody', rows),
-        ]),
+        h(
+          'div',
+          { class: 'text-sm font-semibold' },
+          getSlotLabel(comparison.slot)
+        ),
+        h(ProfileDataTable, {
+          caption: getSlotLabel(comparison.slot),
+          columns: [
+            {
+              label: t('profile.upload.column_local'),
+              summary: comparison.local,
+            },
+            {
+              label: t('profile.upload.column_cloud'),
+              summary: comparison.cloud,
+            },
+          ],
+          shrinking: comparison.shrinking,
+        }),
       ]
     )
-  }
 
   const uploadProfiles = (scope: ProfileActionScope) =>
     runExclusive(async () => {
@@ -446,7 +433,7 @@ export const useProfileActions = () => {
                 localData,
                 local,
                 cloud,
-                shrinking: getShrinkingMetrics(local, cloud),
+                shrinking: getRiskyMetrics(local, cloud),
               }
             })
           )
@@ -509,96 +496,311 @@ export const useProfileActions = () => {
       message.success(t('default.user_profile.sync.upload_success'))
     })
 
-  // Sync
+  // Restore, from a backup file or the cloud
 
-  const confirmMissingProfiles = async (missingSlots: number[]) => {
-    if (missingSlots.length === 0) return true
-    return confirmAction({
-      title: t('default.user_profile.sync.missing_profiles.title'),
-      content: () =>
-        paragraph(
-          t('default.user_profile.sync.missing_profiles.content', {
-            profiles: joinLabels(missingSlots),
-          })
-        ),
-      positiveText: t('default.user_profile.sync.missing_profiles.confirm'),
-    })
+  const reloadActiveProfile = async () => {
+    await Promise.all([
+      useWardrobe().init({ force: true }),
+      useBannerWishlist().init({ force: true }),
+      initFromIndexedDB(),
+    ])
   }
 
-  const syncProfiles = (scope: ProfileActionScope) =>
+  // Take the name from the backup only when this profile has no name yet
+  const adoptProfileName = (slot: number, label: string | undefined) => {
+    if (!label || !isDefaultLabel(slot, slots.value[slot - 1]?.label)) return
+    if (slots.value.some((_, index) => isDefaultLabel(index + 1, label))) return
+    setProfileLabel(slot, label)
+  }
+
+  const confirmRestore = async (
+    sources: RestoreSource[],
+    labels: { title: string; source: string; confirm: string }
+  ): Promise<RestoreMode | null> => {
+    const items = await withLoading(() =>
+      Promise.all(
+        sources.map(async ({ slot, title, note, backup }) => {
+          const local = await loadLocalSyncData(slot)
+          const after = (mode: RestoreMode) =>
+            summarizeProfileSyncData(applyProfileBackup(local, backup, mode))
+          return {
+            slot,
+            title,
+            note,
+            includes: backup.includes,
+            local: summarizeProfileSyncData(local),
+            backup: summarizeProfileSyncData(backup.data),
+            combine: after('combine'),
+            replace: after('replace'),
+          }
+        })
+      )
+    )
+    const mode = ref<RestoreMode>('combine')
+    const confirmed = await confirmAction({
+      title: labels.title,
+      positiveText: labels.confirm,
+      content: () =>
+        h(ProfileRestorePreview, {
+          items,
+          sourceLabel: labels.source,
+          mode: mode.value,
+          'onUpdate:mode': (value: RestoreMode) => {
+            mode.value = value
+          },
+        }),
+    })
+    return confirmed ? mode.value : null
+  }
+
+  // Each profile is written in one step. If a later one fails, the earlier ones
+  // stay restored.
+  const applyRestore = async (sources: RestoreSource[], mode: RestoreMode) => {
+    let success = true
+
+    await withLoading(async () => {
+      for (const { slot, backup } of sources) {
+        const isNew = !slots.value[slot - 1]?.exists
+        try {
+          if (isNew) addProfile(slot)
+          const local = await loadLocalSyncData(slot)
+          await withProfileLock(() =>
+            replaceSlotData(applyProfileBackup(local, backup, mode), slot)
+          )()
+          adoptProfileName(slot, backup.data.profile?.label)
+        } catch (error) {
+          console.error('Profile restore failed:', error)
+          if (isNew) removeProfileSlot(slot)
+          success = false
+          break
+        }
+      }
+      if (sources.some(({ slot }) => slot === activeSlot.value)) {
+        await reloadActiveProfile()
+      }
+    })
+
+    await refreshAfterChange()
+    return success
+  }
+
+  // Backup file
+
+  const downloadBackupFile = async (slot: number) => {
+    const data = await loadLocalSyncData(slot)
+    // An empty wish list counts as cloud data but leaves nothing to restore
+    if (!parseProfileBackup(data)) return false
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(createProfileBackupFile(data), null, 2)], {
+        type: 'application/json',
+      })
+    )
+    const link = document.createElement('a')
+    link.download = getProfileBackupFileName(getSlotLabel(slot))
+    link.href = url
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    return true
+  }
+
+  const saveBackup = () =>
     runExclusive(async () => {
+      const slot = activeSlot.value
+      const summary = summarizeProfileSyncData(await loadLocalSyncData(slot))
+      const label = getSlotLabel(slot)
+      const confirmed = await confirmAction({
+        title: t('profile.file.save'),
+        positiveText: t('common.save'),
+        neutral: true,
+        content: () =>
+          h('div', { class: 'space-y-3' }, [
+            h(
+              'div',
+              {
+                class:
+                  'rounded-lg border border-slate-200 p-3 dark:border-slate-700',
+              },
+              h(ProfileDataTable, {
+                caption: label,
+                columns: [{ label, summary }],
+              })
+            ),
+            h(
+              'p',
+              { class: 'm-0 text-sm text-slate-500 dark:text-slate-400' },
+              t('profile.file.not_included')
+            ),
+          ]),
+      })
+      if (!confirmed) return
+      if (await downloadBackupFile(slot)) {
+        message.success(t('profile.file.saved'))
+      } else {
+        message.info(t('profile.file.nothing_to_save'))
+      }
+    })
+
+  // Resolves with what was restored, or null when nothing changed
+  const restoreFromFile = async (
+    file: File
+  ): Promise<ProfileBackupIncludes | null> => {
+    let restored: ProfileBackupIncludes | null = null
+    await runExclusive(async () => {
+      let backup: ProfileBackup | null = null
+      try {
+        backup = parseProfileBackup(JSON.parse(await file.text()))
+      } catch {
+        // Not JSON
+      }
+      if (!backup) {
+        message.error(t('profile.file.invalid'))
+        return
+      }
+
+      const slot = activeSlot.value
+      const name = backup.data.profile?.label
+      const savedAt = getBackupSavedAt(backup, file)
+      const savedDate = formatDateTime(savedAt.value, savedAt)
+      const note = [
+        name && t('profile.restore.from_profile', { profile: name }),
+        t('profile.restore.saved_at', { date: savedDate }),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      const source = {
+        slot,
+        title: t('profile.restore.into_profile', {
+          profile: getSlotLabel(slot),
+        }),
+        note,
+        backup,
+      }
+      const mode = await confirmRestore([source], {
+        title: t('profile.file.restore'),
+        source: t('profile.restore.column_backup'),
+        confirm: t('profile.restore.confirm'),
+      })
+      if (!mode) return
+      if (!(await applyRestore([source], mode))) {
+        message.error(t('profile.restore.failed'))
+        return
+      }
+      message.success(t('profile.restore.success'))
+      restored = backup.includes
+    })
+    return restored
+  }
+
+  // Sync
+
+  // Returns what the synced backups held, or null if nothing was synced
+  const syncProfiles = async (
+    scope: ProfileActionScope
+  ): Promise<ProfileBackupIncludes | null> => {
+    let synced: ProfileBackupIncludes | null = null
+    await runExclusive(async () => {
       if (!(await requireAuth())) return
       const backups = await listCloudBackups()
       if (!backups) return
-      const remoteSlots = sortedSlots(backups)
-
-      let targetSlots: number[]
-      let missing: number[] = []
-      if (scope === 'all') {
-        if (remoteSlots.length === 0) {
-          message.warning(t('profile.errors.no_cloud_backups'))
-          return
-        }
-        missing = remoteSlots.filter(
-          (slot) => !existingSlotNumbers.value.includes(slot)
+      const targetSlots = sortedSlots(backups).filter(
+        (slot) => scope === 'all' || slot === activeSlot.value
+      )
+      if (targetSlots.length === 0) {
+        message.warning(
+          scope === 'all'
+            ? t('profile.errors.no_cloud_backups')
+            : t('profile.errors.no_cloud_backup', {
+                profile: activeProfileLabel.value,
+              })
         )
-        if (!(await confirmMissingProfiles(missing))) return
-        targetSlots = remoteSlots
-      } else {
-        if (!remoteSlots.includes(activeSlot.value)) {
-          message.warning(
-            t('profile.errors.no_cloud_backup', {
-              profile: activeProfileLabel.value,
-            })
-          )
-          return
-        }
-        targetSlots = [activeSlot.value]
+        return
       }
 
-      const confirmed = await confirmAction({
+      const downloads = await withLoading(() =>
+        Promise.all(
+          targetSlots.map(async (slot) => {
+            const { data } = await downloadData(slot, backups)
+            return { slot, data, backup: parseProfileBackup(data) }
+          })
+        )
+      )
+      if (downloads.some(({ data }) => !data)) {
+        message.error(t('profile.errors.cloud_unavailable'))
+        return
+      }
+      const sources = downloads.flatMap(({ slot, backup }): RestoreSource[] => {
+        if (!backup) return []
+        const exists = existingSlotNumbers.value.includes(slot)
+        const updatedAt = backups.get(slot)
+        return [
+          {
+            slot,
+            title: getSlotLabel(slot),
+            note: [
+              !exists && t('profile.restore.new_profile'),
+              updatedAt &&
+                t('profile.restore.saved_at', {
+                  date: formatDateTime(updatedAt),
+                }),
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            backup,
+          },
+        ]
+      })
+      if (sources.length === 0) {
+        message.warning(t('profile.errors.no_cloud_backups'))
+        return
+      }
+
+      const mode = await confirmRestore(sources, {
         title: t('profile.sync.title'),
-        content: () =>
-          paragraph(
-            scope === 'all'
-              ? t('profile.sync.content_all', {
-                  profiles: joinLabels(targetSlots),
-                })
-              : t('default.user_profile.sync.confirm_sync.content', {
-                  profile: activeProfileLabel.value,
-                })
-          ),
-        positiveText: t('profile.sync.confirm'),
+        source: t('profile.upload.column_cloud'),
+        confirm: t('profile.sync.confirm'),
       })
-      if (!confirmed) return
+      if (!mode) return
 
-      // Profiles are created only once the sync itself is confirmed.
-      missing.forEach((slot) => addProfile(slot))
-
-      const results = await withLoading(async () => {
-        const synced = []
-        for (const slot of targetSlots) {
-          synced.push(await syncData(slot, backups))
-        }
-        if (scope === 'all') await initFromIndexedDB()
-        return synced
-      })
-
-      const failedIndex = results.findIndex((result) => !result.success)
-      if (failedIndex >= 0) {
-        message.error(
-          failureText(
-            results[failedIndex]?.reason,
-            t('default.user_profile.sync.sync_error'),
-            targetSlots[failedIndex]
-          )
-        )
-      } else {
-        message.success(t('default.user_profile.sync.sync_success'))
+      const success = await applyRestore(sources, mode)
+      if (!success) {
+        message.error(t('default.user_profile.sync.sync_error'))
+        return
       }
-      // Sync only changes local data; the cloud copy stays the same.
-      await refreshAfterChange()
+      const syncedAt = new Date().toISOString()
+      sources.forEach(({ slot }) => setLastSync(slot, syncedAt))
+      message.success(t('default.user_profile.sync.sync_success'))
+      synced = sources
+        .map(({ backup }) => backup.includes)
+        .reduce((all, one) => ({
+          resonance: all.resonance || one.resonance,
+          wardrobe: all.wardrobe || one.wardrobe,
+          eureka: all.eureka || one.eureka,
+          wishlist: all.wishlist || one.wishlist,
+        }))
     })
+    return synced
+  }
+
+  // Offered in dialogs that delete local data
+  const renderSaveFirst = (slotNumbers: number[]) =>
+    h(
+      NButton,
+      {
+        size: 'small',
+        onClick: async () => {
+          try {
+            for (const slot of slotNumbers) await downloadBackupFile(slot)
+          } catch (error) {
+            console.error('Profile backup failed:', error)
+            message.error(t('profile.errors.unexpected'))
+          }
+        },
+      },
+      {
+        icon: () => h(NIcon, null, { default: () => h(Download) }),
+        default: () => t('profile.file.save_first'),
+      }
+    )
 
   // Clear local data
 
@@ -626,11 +828,14 @@ export const useProfileActions = () => {
         danger: true,
         typedConfirmation: resolveScope(scope).label,
         content: () =>
-          paragraph(
-            t('profile.clear_local.content', {
-              profile: resolveScope(scope).label,
-            })
-          ),
+          h('div', { class: 'space-y-3' }, [
+            paragraph(
+              t('profile.clear_local.content', {
+                profile: resolveScope(scope).label,
+              })
+            ),
+            renderSaveFirst(withData),
+          ]),
         positiveText: t('profile.clear_local.confirm'),
       })
       if (!confirmed) return
@@ -784,6 +989,7 @@ export const useProfileActions = () => {
             hasCloud
               ? alert('warning', t('profile.delete.cloud_warning'))
               : null,
+            hasLocal ? renderSaveFirst([slot]) : null,
           ]),
         positiveText: t('profile.delete.confirm'),
       })
@@ -835,6 +1041,8 @@ export const useProfileActions = () => {
     // actions
     uploadProfiles,
     syncProfiles,
+    saveBackup,
+    restoreFromFile,
     clearLocal,
     clearCloud,
     createProfile,

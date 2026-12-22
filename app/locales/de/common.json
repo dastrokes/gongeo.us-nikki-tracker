@@ -163,8 +163,8 @@
       "banner": "Erkunde Infinity Nikki Resonanzbanner-Verlauf mit aktuellen, kommenden und vergangenen Events, vorgestellten Outfits, Resonanzraten, Dauer und Wiederholungs-Details.",
       "banner_detail": "Schau dir die {name} Resonanzbanner-Details an, einschließlich vorgestellter Outfits, Stück-Dropraten, Resonanz-Statistiken, Dauer, Evolutions-Info und Wiederholungsstatus.",
       "timeline": "Erkunde eine interaktive Zeitleiste von Infinity Nikki Resonanzbannern, wesentlichen Updates, Veröffentlichungszeitraum und Wiederholungen, um den Eventverlauf auf einen Blick zu verfolgen.",
-      "tierlist": "Erstelle und teile eine Infinity Nikki Rangliste für Banner, Outfits und Stücke mit Drag-and-Drop Bewertung, Filtern und einfachem Bildexport.",
-      "creation_hub": "Erstelle stilvolle Infinity Nikki Outfit-Karten und persönliche Banner-Ranglisten mit responsiven Werkzeugen und Bildexport.",
+      "tierlist": "Erstelle und teile eine Infinity Nikki Rangliste für Banner, Outfits und Stücke mit Drag-and-Drop Ranking, Filtern und einfachem Bildexport.",
+      "creation_hub": "Erstelle stilvolle Infinity Nikki Outfit-Karten und persönliche Banner-Rankings mit responsiven Werkzeugen und Bildexport.",
       "outfits": "Durchstöbere alle Infinity Nikki Outfits mit Filtern nach Qualität, Evolution, Verschönerung, Stil-Tags und Statuswerten. Schau dir die kompletten Outfit-Komponenten an und entdecke jedes Outfit.",
       "makeups": "Durchstöbere alle Infinity Nikki Make-ups, einschließlich kompletter Make-ups und einzelner Make-up-Stücke, mit Filtern nach Slot, Qualität, Stil, Version und Herkunft.",
       "outfit_detail": "Schau dir detaillierte Informationen über das Outfit {name} an, einschließlich Qualität, Stücken, Evolution und Verschönerung, Make-ups, Statuswerten und verwandten Resonanz-Bannern.",
@@ -172,7 +172,7 @@
       "props": "Durchstöbere und verfolge Dekorationen in Infinity Nikki mit Filtern nach Qualität, Version und Herkunft sowie Artwork und Varianten.",
       "lookbook": "Schau dir die Vorschau eines Infinity Nikki Farb-Lookbook-Codes als teilbare Stücklisten-Karte mit Icons und Kompendium-Links an.",
       "momo": "Durchstöbere alle Momos Mäntel in Infinity Nikki mit Filtern nach Qualität, Version und Herkunft und sieh dir Stück-Kunstwerke in einem eigenen Kompendium an.",
-      "momo_detail": "Schau dir detaillierte Informationen über {name} an, einschließlich Qualität, Herkunft, Beschreibung, Vorschau und Stück-Artwork.",
+      "momo_detail": "Schau dir detaillierte Informationen über {name} an, einschließlich Qualität, Herkunft, Beschreibung, Vorschau und Icon-Artwork.",
       "item_detail": "Schau dir detaillierte Informationen über das Stück {name} an, einschließlich Qualität, Evolution und Verschönerung, Statuswerten und verwandter Outfits und Bannern.",
       "search": "Entdecke die einzigartigen Suchmöglichkeiten von Infinity Nikki via Wunder-Suche. Finde Stücke und Outfits mit natürlicher Sprache, Stil-Tags und semantischen Attributen.",
       "random": "Ziehe mit dem Wunder-O-Mat ein zufälliges Infinity Nikki-Stück. Füge optionale Hinweise oder Filter hinzu, entdecke Überraschungen und öffne die Details im Kompendium.",
@@ -226,7 +226,7 @@
       "luck_stats": "Glücksstatistiken angucken",
       "expand_chart": "{chart} vergrößern",
       "collapse_chart": "{chart} verkleinern",
-      "switch_image": "Zwischen Symbol und vollständigem Bild wechseln",
+      "switch_image": "Zwischen Icon und vollständigem Bild wechseln",
       "quality_filter": "Nach Qualität filtern"
     },
     "language_switcher": {
@@ -921,7 +921,7 @@
       },
       "cloud_sync": {
         "question": "Brauche ich ein Konto und wie funktioniert das Cloud-Backup?",
-        "answer": "Für die wichtigsten persönlichen Werkzeuge brauchst du kein Konto. Wenn du dich anmeldest, ersetzt „In die Cloud hochladen“ das Cloud-Backup des ausgewählten Profils durch die Daten, die derzeit in deinem Browser gespeichert sind. Mit „Aus der Cloud synchronisieren“ kannst du das Backup mit den Daten in deinem Browser kombinieren oder sie ersetzen."
+        "answer": "Für die wichtigsten persönlichen Werkzeuge brauchst du kein Konto. Wenn du dich anmeldest, ersetzt „In die Cloud hochladen“ das Cloud-Backup des ausgewählten Profils durch die Daten, die derzeit in deinem Browser gespeichert sind. Mit „Aus der Cloud synchronisieren“ kannst du das Backup mit den Daten in deinem Browser kombinieren oder es ersetzen."
       },
       "ban_risk": {
         "question": "Kann die Nutzung von gongeo.us mein Spielkonto beeinflussen?",
@@ -987,7 +987,7 @@
     "communityLimit": "Du kannst innerhalb von 24 Stunden bis zu 50 Stimmen abgeben.",
     "navigation": "Banner-Abstimmung",
     "navigationVote": "Abstimmen",
-    "navigationRanking": "Rangliste",
+    "navigationRanking": "Rankings",
     "info": "Infos zur Abstimmung",
     "submit": "Stimme abgeben",
     "usePersonal": "Persönlichen Modus verwenden",
@@ -998,10 +998,10 @@
     "modeLabel": "Abstimmungsmodus",
     "unranked": "Ohne Platzierung",
     "fingerprintUnavailable": "Die Browserüberprüfung ist nicht verfügbar. Versuche es erneut oder nutze den persönlichen Modus.",
-    "refreshFailed": "Die neueste Rangliste konnte nicht geladen werden. Der letzte verfügbare Stand wird angezeigt.",
+    "refreshFailed": "Das neueste Ranking konnte nicht geladen werden. Der letzte verfügbare Stand wird angezeigt.",
     "seasons": {
-      "title": "{season} Banner-Rangliste",
-      "choose": "Ranglistensaison",
+      "title": "{season} Banner-Ranking",
+      "choose": "Saison-Ranking",
       "upcoming": "Demnächst",
       "open": "Community-Abstimmung offen",
       "closed": "Community-Abstimmung beendet",
@@ -1009,27 +1009,27 @@
     },
     "event": {
       "vote": "Jetzt abstimmen",
-      "results": "Endergebnisse ansehen"
+      "results": "Finales Ranking ansehen"
     },
     "success": "Stimme erfolgreich abgegeben!",
-    "viewRankings": "Rangliste ansehen",
+    "viewRankings": "Rankings ansehen",
     "mode": {
       "personal": "Persönlich",
       "community": "Community",
-      "personalDesc": "Deine Rangliste wird auf diesem Gerät gespeichert und hat keinen Einfluss auf die Community-Ergebnisse."
+      "personalDesc": "Dein Ranking wird auf diesem Gerät gespeichert und hat keinen Einfluss auf die Community-Ergebnisse."
     },
     "errors": {
       "loadFailed": "Abstimmpaar konnte nicht geladen werden. Bitte versuche es erneut.",
       "submitFailed": "Abstimmung fehlgeschlagen. Bitte versuche es erneut.",
       "rateLimit": "Du hast in den letzten 24 Stunden 50 Mal abgestimmt. Versuche es später erneut.",
-      "loadRankingsFailed": "Rangliste konnte nicht geladen werden. Bitte versuche es erneut.",
+      "loadRankingsFailed": "Rankings konnten nicht geladen werden. Bitte versuche es erneut.",
       "votingClosed": "Die Community-Abstimmung ist nicht verfügbar. Du kannst weiterhin den persönlichen Modus nutzen."
     },
     "rankings": {
-      "title": "Banner-Rangliste",
+      "title": "Banner-Rankings",
       "description": "Schau dir an, welche Banner die beliebtesten sind, basierend auf Community-Abstimmungen.",
       "voteMore": "Abstimmen",
-      "creatorConfirm": "Deine aktuelle Top 10 übernehmen? Dadurch wird dein gespeicherter Ranglistenentwurf für limitierte Banner aus {season} ersetzt.",
+      "creatorConfirm": "Deine aktuelle Top 10 übernehmen? Dadurch wird dein gespeicherter Entwurf für limitierte Banner aus {season} ersetzt.",
       "lastUpdated": "Zuletzt aktualisiert",
       "rank": "Rang",
       "elo": "Elo Wertung",
@@ -1105,7 +1105,7 @@
       ]
     },
     "banner_ranking": {
-      "title": "Banner-Rangliste",
+      "title": "Banner-Ranking",
       "description": "Wähle zehn limitierte Banner und ordne sie nach deinen persönlichen Vorlieben.",
       "scope_limited": "Alle limitierten Banner",
       "scope_limited_description": "Limitierte 5-Sterne- und eigenständige 4-Sterne-Banner",
@@ -1117,15 +1117,15 @@
       "selected": "{count}/{total} ausgewählt",
       "search": "Banner oder vorgestellte Outfits suchen",
       "selection_title": "Zehn Banner auswählen",
-      "selection_description": "Wähle genau zehn aus, um mit der Rangliste fortzufahren.",
-      "continue": "Rangliste anordnen",
-      "ranking_title": "Rangliste anordnen",
+      "selection_description": "Wähle genau zehn aus, um mit dem Ranking fortzufahren.",
+      "continue": "Ranking anordnen",
+      "ranking_title": "Ranking anordnen",
       "ranking_description": "Ziehe den Griff, um die Banner neu anzuordnen.",
       "edit_selection": "Auswahl bearbeiten",
-      "reset": "Rangliste zurücksetzen",
-      "preview": "Ranglistenvorschau",
-      "poster_title": "Meine Infinity Nikki Banner-Rangliste",
-      "export_name": "infinity-nikki-banner-rangliste.png",
+      "reset": "Ranking zurücksetzen",
+      "preview": "Ranking-Vorschau",
+      "poster_title": "Mein Infinity Nikki Banner-Ranking",
+      "export_name": "infinity-nikki-banner-ranking.png",
       "empty": "Keine Banner entsprechen diesen Filtern.",
       "full": "Zehn Banner ausgewählt. Wähle ein weiteres, um eines zu ersetzen.",
       "replace_title": "Banner ersetzen",
@@ -1150,7 +1150,7 @@
       "send_back": "Zurück senden"
     },
     "community_submit": {
-      "tooltip_ready": "Übermittle deine abgeschlossene Rangliste an die Community-Rangliste.",
+      "tooltip_ready": "Übermittle dein abgeschlossenes Ranking an das Community-Ranking.",
       "scope_unavailable_toast": "Community-Übermittlung ist für diese Auswahl noch nicht verfügbar.",
       "success": "Community-Rangliste übermittelt.",
       "failed": "Community-Rangliste konnte nicht übermittelt werden.",

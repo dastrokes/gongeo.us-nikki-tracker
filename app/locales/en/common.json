@@ -1001,7 +1001,6 @@
     "refreshFailed": "The latest rankings could not be loaded. Showing the previous update.",
     "seasons": {
       "title": "{season} Banner Ranking",
-      "choose": "Ranking season",
       "upcoming": "Upcoming",
       "open": "Community open",
       "closed": "Community closed",

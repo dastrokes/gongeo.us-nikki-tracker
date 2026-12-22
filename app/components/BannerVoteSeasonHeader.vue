@@ -40,10 +40,7 @@
 </script>
 
 <template>
-  <section
-    class="space-y-5"
-    :aria-label="t('vote.seasons.choose')"
-  >
+  <section class="space-y-5">
     <div class="flex flex-wrap items-center gap-3">
       <h1 class="page-title w-full sm:w-auto">
         {{
@@ -61,7 +58,7 @@
       <n-select
         :value="season"
         :options="options"
-        :aria-label="t('vote.seasons.choose')"
+        :aria-label="t('banner.version')"
         class="ml-auto w-40!"
         @update:value="changeSeason"
       />

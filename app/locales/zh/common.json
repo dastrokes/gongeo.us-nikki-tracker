@@ -1001,7 +1001,6 @@
     "refreshFailed": "无法加载最新排名，正在显示上次更新的结果。",
     "seasons": {
       "title": "{season}卡池排名",
-      "choose": "排名赛季",
       "upcoming": "即将开启",
       "open": "社区投票进行中",
       "closed": "社区投票已结束",

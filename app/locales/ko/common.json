@@ -1001,7 +1001,6 @@
     "refreshFailed": "최신 순위를 불러오지 못해 이전 순위를 표시합니다.",
     "seasons": {
       "title": "{season} 배너 순위",
-      "choose": "순위 시즌",
       "upcoming": "공개 예정",
       "open": "커뮤니티 투표 진행 중",
       "closed": "커뮤니티 투표 종료",

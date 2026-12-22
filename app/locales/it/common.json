@@ -1001,7 +1001,6 @@
     "refreshFailed": "Impossibile caricare la classifica più recente. Viene mostrato l’aggiornamento precedente.",
     "seasons": {
       "title": "Classifica dei banner di {season}",
-      "choose": "Stagione della classifica",
       "upcoming": "In arrivo",
       "open": "Votazione della community aperta",
       "closed": "Votazione della community chiusa",

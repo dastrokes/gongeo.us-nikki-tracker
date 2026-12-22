@@ -1001,7 +1001,6 @@
     "refreshFailed": "無法載入最新排名，目前顯示上次更新的結果。",
     "seasons": {
       "title": "{season}卡池排名",
-      "choose": "排名賽季",
       "upcoming": "即將開放",
       "open": "社群投票進行中",
       "closed": "社群投票已結束",

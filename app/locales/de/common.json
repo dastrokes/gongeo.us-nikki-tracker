@@ -1001,7 +1001,6 @@
     "refreshFailed": "Die neueste Rangliste konnte nicht geladen werden. Der letzte verfügbare Stand wird angezeigt.",
     "seasons": {
       "title": "{season} Banner-Rangliste",
-      "choose": "Ranglistensaison",
       "upcoming": "Demnächst",
       "open": "Community-Abstimmung offen",
       "closed": "Community-Abstimmung beendet",

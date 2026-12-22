@@ -1001,7 +1001,6 @@
     "refreshFailed": "Impossible de charger le dernier classement. La mise à jour précédente est affichée.",
     "seasons": {
       "title": "Classement des bannières de {season}",
-      "choose": "Saison du classement",
       "upcoming": "À venir",
       "open": "Vote communautaire ouvert",
       "closed": "Vote communautaire clos",

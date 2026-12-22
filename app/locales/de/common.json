@@ -868,7 +868,7 @@
       "overall_pull_distribution": "Resonanz-Verteilung",
       "completion_pull_distribution": "Fertigstellungs-Resonanz-Verteilung",
       "group_pulls_by": "Gruppieren nach",
-      "pull_interval": "{count} Ziehung | {count} Ziehungen",
+      "pull_interval": "{count} Resonanz | {count} Resonanzen",
       "fifth_item_distribution": "Verteilung des 5. Stückes",
       "item_luck": "Stück-Glück",
       "item_luck_tooltip": "Bewertet, wie selten deine ersten vier Outfit-Stücke waren. Nicht mit Resonanz-Anzahl oder Pity verbunden.",

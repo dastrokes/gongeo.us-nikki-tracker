@@ -144,7 +144,6 @@
     "about": "Informazioni",
     "contact": "Contattaci",
     "official_website": "Sito ufficiale",
-    "join_community": "Unisciti alla community",
     "support_website": "Supporta il sito",
     "stats": "Statistiche Personali",
     "skip_to_content": "Vai al contenuto"
@@ -207,15 +206,7 @@
         "upload_success": "Dati caricati nel cloud con successo!",
         "upload_error": "Impossibile caricare i dati.",
         "sync_success": "Dati sincronizzati con successo!",
-        "sync_error": "Impossibile sincronizzare i dati.",
-        "confirm_sync": {
-          "content": "I dati di risonanza nel cloud verranno uniti al profilo locale {profile}, mentre i dati locali sul possesso di guardaroba ed Eureka verranno sostituiti dalla copia nel cloud. Continuare?"
-        },
-        "missing_profiles": {
-          "title": "Crea profili mancanti",
-          "content": "Abbiamo trovato dati cloud per {profiles}. Creare questi profili localmente prima della sincronizzazione?",
-          "confirm": "Crea profili"
-        }
+        "sync_error": "Impossibile sincronizzare i dati."
       },
       "clear_cloud_success": "Dati cloud cancellati con successo!",
       "clear_cloud_error": "Impossibile cancellare i dati cloud.",
@@ -232,7 +223,11 @@
       "theme_switcher": "Cambia tema",
       "user_profile_menu": "Menù profilo utente",
       "scroll_to_top": "Scorri verso l'alto",
-      "luck_stats": "Visualizza le statistiche della fortuna"
+      "luck_stats": "Visualizza le statistiche della fortuna",
+      "expand_chart": "Ingrandisci {chart}",
+      "collapse_chart": "Riduci {chart}",
+      "switch_image": "Passa dall'icona all'immagine completa e viceversa",
+      "quality_filter": "Filtra per qualità"
     },
     "language_switcher": {
       "help_translate": "Aiuta a tradurre"
@@ -240,7 +235,10 @@
     "search": {
       "placeholder": "Cerca per nome o dettagli",
       "helper": "Cerca per nome, alias o abilità, oppure descrivi cosa stai cercando.",
-      "for_query": "per \"{query}\""
+      "for_query": "per \"{query}\"",
+      "no_matches": "Nessun risultato per \"{query}\"",
+      "no_matches_hint": "Prova a scriverlo in un altro modo o descrivi l'oggetto in Ricerca dei capricci.",
+      "try_whim_search": "Prova Ricerca dei capricci"
     },
     "social": {
       "discord": "Unisciti alla nostra comunità Discord",
@@ -251,7 +249,7 @@
   },
   "profile": {
     "title": "Profilo",
-    "subtitle": "Gestisci profili, dati cloud e dati locali.",
+    "subtitle": "Gestisci profili e backup.",
     "account_label": "Account",
     "all_profiles": "Tutti i profili",
     "default_profile": "Predefinito",
@@ -288,8 +286,10 @@
     },
     "metrics": {
       "pulls": "Estrazioni registrate",
+      "manual": "Aggiunte manuali",
       "wardrobe": "Oggetti del guardaroba",
-      "eureka": "Colori Eureka"
+      "eureka": "Colori Eureka",
+      "wishlist": "Lista dei desideri"
     },
     "dialogs": {
       "type_to_confirm": "Digita \"{text}\" per confermare."
@@ -297,7 +297,7 @@
     "upload": {
       "title": "Carica sul cloud",
       "intro": "Il tuo backup cloud verrà sostituito con i dati di questo dispositivo.",
-      "risky_intro": "Questo dispositivo ha meno dati del tuo backup cloud. Caricando, verranno rimossi dal cloud. Usa invece Sincronizza per unire entrambi.",
+      "risky_intro": "Questo dispositivo ha meno dati del tuo backup cloud. Sincronizza prima per conservare entrambi.",
       "column_local": "Questo dispositivo",
       "column_cloud": "Cloud",
       "confirm": "Carica",
@@ -305,8 +305,7 @@
     },
     "sync": {
       "title": "Sincronizza dal cloud",
-      "confirm": "Unisci dal cloud",
-      "content_all": "I dati di risonanza nel cloud verranno uniti a {profiles} su questo dispositivo, mentre i dati locali sul possesso di guardaroba ed Eureka verranno sostituiti dalle copie nel cloud. Continuare?"
+      "confirm": "Sincronizza"
     },
     "clear_local": {
       "content": "Verranno rimossi tutti i dati di {profile} su questo dispositivo: cronologia di risonanza, guardaroba, possesso di Eureka e lista dei desideri.",
@@ -330,7 +329,36 @@
       "sign_in_required": "Accedi per usare il backup cloud.",
       "unexpected": "Si è verificato un errore. Riprova."
     },
-    "account_sign_in_hint": "Accedi per sincronizzare ed eseguire il backup dei tuoi profili."
+    "account_sign_in_hint": "Accedi per sincronizzare ed eseguire il backup dei tuoi profili.",
+    "file": {
+      "title": "Backup su file",
+      "save": "Salva backup",
+      "save_first": "Salva prima il backup",
+      "saved": "Backup salvato.",
+      "restore": "Ripristina backup",
+      "link": "Salva o ripristina backup",
+      "not_included": "Tier list, classifiche e impostazioni escluse.",
+      "nothing_to_save": "Nulla da salvare.",
+      "invalid": "Backup di gongeo.us non valido."
+    },
+    "restore": {
+      "into_profile": "In {profile}",
+      "from_profile": "Da {profile}",
+      "saved_at": "Salvato: {date}",
+      "new_profile": "Nuovo profilo",
+      "column_backup": "Backup",
+      "column_after": "Dopo",
+      "not_included": "Non incluso",
+      "mode_label": "Modalità di ripristino",
+      "combine": "Combina",
+      "combine_hint": "Aggiunge solo i dati mancanti.",
+      "replace": "Sostituisci",
+      "replace_hint": "Sovrascrive con il backup.",
+      "shrink_warning": "Alcuni dati verranno rimossi.",
+      "confirm": "Ripristina",
+      "success": "Backup ripristinato.",
+      "failed": "Ripristino non riuscito. Non è cambiato nulla."
+    }
   },
   "wardrobe": {
     "storage_unavailable": "Lo storage del guardaroba non è disponibile.",
@@ -375,14 +403,6 @@
     "import_empty": "Nessuna voce guardaroba del tracker disponibile da importare.",
     "import_no_new": "I dati del tracker hanno trovato {found} voci guardaroba, ma sono già possedute.",
     "import_error": "Importazione delle voci guardaroba del tracker non riuscita.",
-    "file_import_success": "Dati importati correttamente.",
-    "file_import_error": "Importazione del file dati non riuscita.",
-    "export": {
-      "in_progress": "Preparazione file dati...",
-      "success": "Dati esportati.",
-      "empty": "Nessun dato tracker o guardaroba da esportare.",
-      "error": "Esportazione del file dati non riuscita."
-    },
     "continue_title": "Continua tracciamento",
     "progress_title": "Panoramica progressi",
     "by_quality": "Per qualità",
@@ -422,7 +442,7 @@
         "dress": "Abito preferito",
         "hair": "Capelli preferiti",
         "item": "Oggetto preferito",
-        "momo": "Mantello di Momo preferito"
+        "momo": "Mantello preferito"
       },
       "slot_descriptions": {
         "banner_five_star": "Scegli un banner 5★ per l’area banner.",
@@ -535,12 +555,9 @@
     "watch_on_youtube": "Guarda su YouTube",
     "watch_on_bilibili": "Guarda su Bilibili",
     "choose_method": "Scegli il metodo di importazione",
-    "choose_method_desc": "Scegli come importare la cronologia dei pull.",
+    "choose_backup": "Scegli il backup",
     "import_from_game": "Importa dal gioco",
-    "import_from_file": "Importa da file",
     "import_from_pearpal": "Importa da Whim-Log",
-    "file_import": "Importazione file",
-    "file_import_desc": "Importa da un file di dati del profilo esportato in precedenza.",
     "select_file": "Seleziona File",
     "select_region": "Seleziona Regione",
     "select_region_desc": "Seleziona la regione del tuo server di gioco.",
@@ -610,7 +627,6 @@
       "import_eurekas": "Importa dati Eureka",
       "eureka_partial_notice": "Whim-Log importa solo gli Eureka a 4 e 5 stelle.",
       "submit_global_stats": "Invia dati per le statistiche globali",
-      "submit_button": "Invia e importa la cronologia dei pull",
       "fetching": "Recupero dati risonanza, attendere…"
     },
     "progress": {
@@ -642,8 +658,6 @@
       "stats_submit_failed": "Impossibile inviare le statistiche globali",
       "fetch_history_failed": "Impossibile recuperare la cronologia dei pull",
       "invalid_form": "Dati del modulo non validi",
-      "import_success": "Dati importati con successo!",
-      "import_failed": "Impossibile importare il file",
       "pearpal_tracker_success": "Dati Pear-Pal importati con successo!",
       "pearpal_tracker_failed": "Impossibile importare i dati Pear-Pal.",
       "wardrobe_updated": "Aggiunti {items} capi, {makeups} trucchi, {momo} mantelli di Momo e {props} decorazioni.",
@@ -676,10 +690,6 @@
     "load_failed": "Impossibile caricare il tracker Eureka",
     "save_failed": "Impossibile salvare il possesso degli Eureka.",
     "manage_title": "Gestisci Eureka",
-    "actions": {
-      "export_data": "Esporta dati",
-      "import_data": "Importa dati"
-    },
     "filters": {
       "position": "Posizione",
       "status": "Possesso"
@@ -759,7 +769,6 @@
     },
     "export": {
       "png": "Esporta immagine",
-      "json": "Esporta file",
       "generated_from": "Generato da",
       "in_progress": "Esportazione in corso, attendere…",
       "success": "Dati esportati con successo!",
@@ -768,6 +777,7 @@
     "no_data": {
       "title": "Nessuna cronologia di risonanza",
       "subtitle": "Si prega di importare prima i dati di risonanza.",
+      "example": "Esempio di ciò che vedrai qui",
       "error": "Impossibile caricare i dati. Per favore riprova."
     }
   },
@@ -875,6 +885,7 @@
     "run_gap": "Intervallo: {days} giorni",
     "max_zoom": "Zoom massimo",
     "reset_zoom": "Reimposta zoom",
+    "view_banner": "Vedi banner",
     "sort": {
       "label": "Ordina cronologia",
       "longest_gap": "Intervallo più lungo",
@@ -906,11 +917,11 @@
       },
       "data_storage": {
         "question": "Dove vengono salvati i miei dati e come posso farne una copia di sicurezza?",
-        "answer": "Per impostazione predefinita, la cronologia delle risonanze, il possesso di guardaroba ed Eureka, i profili, le tier list e le preferenze restano nel browser. Potresti perderne l’accesso se cancelli i dati del sito, usi la navigazione privata, reinstalli il browser o cambi browser o dispositivo. Esporta periodicamente un backup JSON oppure usa il backup facoltativo nel cloud. Le esportazioni PNG e le schede da condividere non possono ripristinare i tuoi dati."
+        "answer": "Per impostazione predefinita, la cronologia delle risonanze, il possesso di guardaroba ed Eureka, i profili, le tier list e le preferenze restano nel browser. Potresti perderne l’accesso se cancelli i dati del sito, usi la navigazione privata, reinstalli il browser o cambi browser o dispositivo. Salva periodicamente un file di backup dalla pagina del profilo oppure usa il backup facoltativo nel cloud. Nessuno dei due include le tier list o le preferenze. Le esportazioni PNG e le schede da condividere non possono ripristinare i tuoi dati."
       },
       "cloud_sync": {
         "question": "Mi serve un account e come funziona il backup nel cloud?",
-        "answer": "Non serve un account per usare i principali strumenti personali. Se accedi, «Carica sul cloud» sostituisce il backup nel cloud del profilo selezionato con i dati attualmente presenti nel browser. «Sincronizza dal cloud» unisce i dati di risonanza del backup con il tracker locale, ma sostituisce i dati locali sul possesso di guardaroba ed Eureka con la copia nel cloud. Leggi attentamente la conferma ed esporta prima un backup JSON se hai dei dubbi."
+        "answer": "Non serve un account per usare i principali strumenti personali. Se accedi, «Carica sul cloud» sostituisce il backup nel cloud del profilo selezionato con i dati attualmente presenti nel browser. «Sincronizza dal cloud» ti lascia combinare il backup con i dati del browser oppure sostituirli."
       },
       "ban_risk": {
         "question": "L’uso di gongeo.us può influire sul mio account di gioco?",

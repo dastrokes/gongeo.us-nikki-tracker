@@ -46,6 +46,7 @@ export const useSupabaseOutfits = () => {
           'makeups',
           'makeupItems',
           'makeupOutfits',
+          'abilities',
         ]),
       ])
 

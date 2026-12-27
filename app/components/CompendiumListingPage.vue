@@ -83,6 +83,29 @@
                 {{ t('common.clear') }}
               </n-button>
 
+              <slot
+                v-if="!exporting"
+                name="tool"
+              />
+              <n-button
+                v-if="!exporting && hasCustomImageExport"
+                size="small"
+                type="primary"
+                secondary
+                round
+                :disabled="editMode || loading || !!error"
+                aria-haspopup="dialog"
+                :aria-label="t('compendium.image.outfit_poster')"
+                @click="emit('export-image')"
+              >
+                <template #icon>
+                  <n-icon><ImagesRegular /></n-icon>
+                </template>
+                <span class="hidden sm:inline">{{
+                  t('compendium.image.outfit_poster')
+                }}</span>
+              </n-button>
+
               <n-tooltip
                 v-if="!exporting"
                 :disabled="totalCount <= COMPENDIUM_TIER_ENTRY_LIMIT"
@@ -110,25 +133,6 @@
                   })
                 }}
               </n-tooltip>
-
-              <n-button
-                v-if="!exporting && hasCustomImageExport"
-                size="small"
-                type="primary"
-                secondary
-                round
-                :disabled="editMode || loading || !!error"
-                aria-haspopup="dialog"
-                :aria-label="t('compendium.image.outfit_poster')"
-                @click="emit('export-image')"
-              >
-                <template #icon>
-                  <n-icon><ImagesRegular /></n-icon>
-                </template>
-                <span class="hidden sm:inline">{{
-                  t('compendium.image.outfit_poster')
-                }}</span>
-              </n-button>
 
               <n-tooltip
                 v-if="!exporting"

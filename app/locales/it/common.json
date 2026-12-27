@@ -1,9 +1,26 @@
 {
+  "studio": {
+    "title": "Laboratorio di Bellezza",
+    "description": "Prova set di trucco completi o combina i singoli elementi su quattro tonalità di pelle.",
+    "try_set": "Prova {name}",
+    "frame": "Inquadratura",
+    "full": "Intera",
+    "face": "Viso",
+    "eyes": "Occhi",
+    "natural": "Al naturale",
+    "undo": "Annulla",
+    "custom": "Trucco personalizzato",
+    "clear_all": "Rimuovi tutto",
+    "redo": "Ripeti",
+    "preview_error": "Impossibile caricare questo trucco.",
+    "invalid": "Alcuni elementi di questo link non sono disponibili."
+  },
   "common": {
     "banner": "Banner",
     "banners": "Banner",
     "outfit": "Completo",
     "outfits": "Completi",
+    "abilities": "Abilità",
     "item": "Capo",
     "items": "Capi",
     "prop": "Decorazione",
@@ -880,16 +897,28 @@
     }
   },
   "timeline": {
-    "banner_timer": "Timer replica: {days} giorni",
-    "upcoming_rerun": "Replica in arrivo",
+    "range": "Periodo visibile",
+    "range_6": "6 m",
+    "range_12": "1 anno",
+    "range_24": "2 anni",
+    "show_run": "Mostra nella cronologia",
+    "expand_all": "Espandi tutto",
+    "collapse_all": "Comprimi tutto",
+    "debut": "Debutto",
+    "between": "Giorni tra le edizioni",
+    "last_seen": "Ultima volta",
+    "runs": "{count} edizione | {count} edizioni",
+    "days": "{days} g",
+    "ago": "{days} g fa",
+    "active": "In corso",
     "run_gap": "Intervallo: {days} giorni",
-    "max_zoom": "Zoom massimo",
-    "reset_zoom": "Reimposta zoom",
     "view_banner": "Vedi banner",
     "sort": {
       "label": "Ordina cronologia",
-      "longest_gap": "Intervallo più lungo",
-      "shortest_gap": "Intervallo più corto"
+      "newest": "Più recenti",
+      "oldest": "Più vecchi",
+      "recently_available": "Ultima edizione",
+      "longest_wait": "Attesa più lunga"
     }
   },
   "faq": {
@@ -1209,6 +1238,17 @@
     "filter_style": "Filtra per stile",
     "filter_label": "Filtra per etichetta",
     "filter_obtain": "Filtra per fonte",
+    "filter_ability": "Filtra per abilità",
+    "ability_category": {
+      "travel": "Spostamento",
+      "gathering": "Raccolta",
+      "interaction": "Interazione",
+      "combat": "Combattimento",
+      "instrument": "Strumento",
+      "whimsicality": "Estrosità",
+      "spectacle": "Spettacolo",
+      "home": "Casa"
+    },
     "momo_search_placeholder": "Cerca mantelli di Momo",
     "prop_search_placeholder": "Cerca decorazioni",
     "item_piece_filter": {

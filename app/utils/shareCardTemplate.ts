@@ -1,3 +1,4 @@
+import { toBase64Url, fromBase64Url } from './base64Url'
 import { strFromU8, strToU8, unzlibSync, zlibSync } from 'fflate'
 
 export type ShareCardTemplateId = 'default' | 'custom'
@@ -22,19 +23,6 @@ export const cleanShareCardTemplateText = (value: unknown, maxLength: number) =>
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength)
-
-const toBase64Url = (bytes: Uint8Array) => {
-  let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
-const fromBase64Url = (value: string) => {
-  const base64 = value.replace(/-/g, '+').replace(/_/g, '/')
-  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
-  const binary = atob(padded)
-  return Uint8Array.from(binary, (character) => character.charCodeAt(0))
-}
 
 export const encodeShareCardTemplateParam = (template: ShareCardTemplate) => {
   const payload: ShareCardTemplatePayload = [

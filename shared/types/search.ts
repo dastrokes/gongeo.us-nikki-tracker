@@ -1,6 +1,6 @@
 export interface SearchResult {
   id: string
-  type: 'banner' | 'outfit' | 'item' | 'makeup'
+  type: 'ability' | 'banner' | 'outfit' | 'item' | 'makeup'
   name: string
   searchAliases?: string[]
   searchAbilityAliases?: string[]
@@ -12,6 +12,7 @@ export interface SearchResult {
 }
 
 export interface SearchIndex {
+  abilities: Map<string, SearchResult>
   banners: Map<string, SearchResult>
   outfits: Map<string, SearchResult>
   items: Map<string, SearchResult>

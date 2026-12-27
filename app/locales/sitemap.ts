@@ -35,6 +35,7 @@ const BASE_PATHS = [
   '/props',
   '/momo',
   '/makeups',
+  '/vanity',
   '/outfits',
   '/banners',
   '/tierlist',

@@ -1,9 +1,26 @@
 {
+  "studio": {
+    "title": "Laboratório de Beleza",
+    "description": "Experimente conjuntos completos de maquiagem ou combine peças individuais em quatro tons de pele.",
+    "try_set": "Experimentar {name}",
+    "frame": "Enquadramento",
+    "full": "Geral",
+    "face": "Rosto",
+    "eyes": "Olhos",
+    "natural": "Ao natural",
+    "undo": "Desfazer",
+    "custom": "Maquiagem personalizada",
+    "clear_all": "Remover tudo",
+    "redo": "Refazer",
+    "preview_error": "Não foi possível carregar esta maquiagem.",
+    "invalid": "Algumas opções deste link estão indisponíveis."
+  },
   "common": {
     "banner": "Banner",
     "banners": "Banners",
     "outfit": "Look",
     "outfits": "Looks",
+    "abilities": "Habilidades",
     "item": "Peça",
     "items": "Peças",
     "prop": "Decoração",
@@ -880,16 +897,28 @@
     }
   },
   "timeline": {
-    "banner_timer": "Temporizador de retorno: {days} dias",
-    "upcoming_rerun": "Retorno em breve",
+    "range": "Período visível",
+    "range_6": "6 m",
+    "range_12": "1 ano",
+    "range_24": "2 anos",
+    "show_run": "Mostrar na linha do tempo",
+    "expand_all": "Expandir tudo",
+    "collapse_all": "Recolher tudo",
+    "debut": "Estreia",
+    "between": "Dias entre aparições",
+    "last_seen": "Última vez",
+    "runs": "{count} aparição | {count} aparições",
+    "days": "{days} d",
+    "ago": "Há {days} d",
+    "active": "Disponível",
     "run_gap": "Intervalo: {days} dias",
-    "max_zoom": "Zoom máximo",
-    "reset_zoom": "Redefinir zoom",
     "view_banner": "Ver banner",
     "sort": {
       "label": "Ordenar linha do tempo",
-      "longest_gap": "Maior intervalo",
-      "shortest_gap": "Menor intervalo"
+      "newest": "Mais novos",
+      "oldest": "Mais antigos",
+      "recently_available": "Última aparição",
+      "longest_wait": "Maior espera"
     }
   },
   "faq": {
@@ -1209,6 +1238,17 @@
     "filter_style": "Filtrar por estilo",
     "filter_label": "Filtrar por etiqueta",
     "filter_obtain": "Filtrar por fonte",
+    "filter_ability": "Filtrar por habilidade",
+    "ability_category": {
+      "travel": "Locomoção",
+      "gathering": "Coleta",
+      "interaction": "Interação",
+      "combat": "Combate",
+      "instrument": "Instrumento",
+      "whimsicality": "Encantasia",
+      "spectacle": "Espetáculo",
+      "home": "Lar"
+    },
     "momo_search_placeholder": "Buscar capas do Momo",
     "prop_search_placeholder": "Buscar decorações",
     "item_piece_filter": {

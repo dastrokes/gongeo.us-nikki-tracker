@@ -76,13 +76,18 @@ export const getAutocompleteDisplayAlias = (result: {
   name: string
   matchedAlias?: string
   searchAliases?: string[]
+  searchAbilityAliases?: string[]
 }) => {
+  if (result.type === 'ability') return undefined
   if (result.type !== 'outfit') return result.matchedAlias
 
   const normalizedName = result.name.trim().toLocaleLowerCase()
   return (
     result.matchedAlias ??
-    result.searchAliases?.find(
+    [
+      ...(result.searchAliases ?? []),
+      ...(result.searchAbilityAliases ?? []),
+    ].find(
       (alias) =>
         alias.trim() && alias.trim().toLocaleLowerCase() !== normalizedName
     )

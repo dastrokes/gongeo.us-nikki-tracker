@@ -286,11 +286,25 @@ const matchesStableCatalogFilters = (
   matchesSource(entry, filters) &&
   matchesSourceDetailFilter(entry, filters, entity)
 
+const matchesAbility = (
+  outfitId: number,
+  filters: Record<string, unknown>,
+  index: CatalogLocalIndex
+) => {
+  const ability = getStringFilter(filters, 'ability')
+  return (
+    !ability ||
+    matchesAbilityFilter(index.abilitiesByOutfitId.get(outfitId), ability)
+  )
+}
+
 const matchesOutfitStableFilters = (
   outfit: CatalogLocalOutfit,
-  filters: Record<string, unknown>
+  filters: Record<string, unknown>,
+  index: CatalogLocalIndex
 ) =>
   matchesStableCatalogFilters(outfit, filters, 'outfit') &&
+  matchesAbility(outfit.id, filters, index) &&
   matchesCatalogVariationFilter(
     filters,
     getOutfitVariantType(String(outfit.id))
@@ -629,7 +643,7 @@ const getLocalOutfitMatchingIds = ({
   const regionScope = getCatalogQueryRegionScope(query)
   const stableFiltered = index.outfits.filter(
     (outfit) =>
-      matchesOutfitStableFilters(outfit, query.filters) &&
+      matchesOutfitStableFilters(outfit, query.filters, index) &&
       getRegionScopedItemIds(
         index.outfitItemsById.get(outfit.id) ?? [],
         regionScope
@@ -808,7 +822,7 @@ const filterStaticOutfitIds = ({
   const outfitIds = index.outfits
     .filter(
       (outfit) =>
-        matchesOutfitStableFilters(outfit, query.filters) &&
+        matchesOutfitStableFilters(outfit, query.filters, index) &&
         getRegionScopedItemIds(
           index.outfitItemsById.get(outfit.id) ?? [],
           getCatalogQueryRegionScope(query)

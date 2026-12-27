@@ -1,9 +1,26 @@
 {
+  "studio": {
+    "title": "コスメ工房",
+    "description": "メイクをセットで試したり、パーツを自由に組み合わせたりして、4種類の肌色で仕上がりを確認できます。",
+    "try_set": "「{name}」を試す",
+    "frame": "表示範囲",
+    "full": "全体",
+    "face": "顔",
+    "eyes": "目元",
+    "natural": "すっぴん",
+    "undo": "元に戻す",
+    "custom": "カスタムメイク",
+    "clear_all": "すべて外す",
+    "redo": "やり直す",
+    "preview_error": "このメイクを読み込めませんでした。",
+    "invalid": "リンク内の一部の項目は利用できません。"
+  },
   "common": {
     "banner": "バナー",
     "banners": "バナー",
     "outfit": "セットコーデ",
     "outfits": "セットコーデ",
+    "abilities": "能力",
     "item": "パーツ",
     "items": "パーツ",
     "prop": "装飾品",
@@ -880,16 +897,28 @@
     }
   },
   "timeline": {
-    "banner_timer": "復刻タイマー: {days}日",
-    "upcoming_rerun": "復刻開催予定",
+    "range": "表示期間",
+    "range_6": "6か月",
+    "range_12": "1年",
+    "range_24": "2年",
+    "show_run": "タイムラインで表示",
+    "expand_all": "すべて展開",
+    "collapse_all": "すべて折りたたむ",
+    "debut": "初開催",
+    "between": "開催間隔（日）",
+    "last_seen": "最終開催",
+    "runs": "開催{count}回",
+    "days": "{days}日",
+    "ago": "{days}日前",
+    "active": "開催中",
     "run_gap": "間隔: {days}日",
-    "max_zoom": "最大まで拡大",
-    "reset_zoom": "ズームをリセット",
     "view_banner": "バナーを見る",
     "sort": {
       "label": "タイムラインを並び替え",
-      "longest_gap": "間隔が長い順",
-      "shortest_gap": "間隔が短い順"
+      "newest": "新しいバナー順",
+      "oldest": "古いバナー順",
+      "recently_available": "最近の開催順",
+      "longest_wait": "最終開催が古い順"
     }
   },
   "faq": {
@@ -1209,6 +1238,17 @@
     "filter_style": "スタイルで絞り込む",
     "filter_label": "ラベルで絞り込む",
     "filter_obtain": "入手方法で絞り込む",
+    "filter_ability": "能力で絞り込む",
+    "ability_category": {
+      "travel": "移動",
+      "gathering": "素材収集",
+      "interaction": "インタラクション",
+      "combat": "戦闘",
+      "instrument": "楽器",
+      "whimsicality": "創想",
+      "spectacle": "演出",
+      "home": "ホーム"
+    },
     "momo_search_placeholder": "モモのマントを検索",
     "prop_search_placeholder": "装飾品を検索",
     "item_piece_filter": {

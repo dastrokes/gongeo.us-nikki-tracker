@@ -688,6 +688,7 @@
     Envelope,
     Gift,
     PaintBrush,
+    Palette,
     Shapes,
     Paw,
     Box,
@@ -816,6 +817,7 @@
           label: t('navigation.creation_hub'),
           icon: Shapes,
         },
+        { key: 'vanity', label: t('studio.title'), icon: Palette },
         { key: 'lookbook', label: t('navigation.lookbook'), icon: Th },
         {
           key: 'vote',

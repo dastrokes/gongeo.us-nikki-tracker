@@ -9,6 +9,7 @@ export const CATALOG_INDEX_PARTS = [
   'makeupItems',
   'makeupOutfits',
   'momoOutfits',
+  'abilities',
 ] as const satisfies readonly CatalogIndexPartKey[]
 
 const CATALOG_INDEX_MANIFEST_PATH = '/catalog/index.json'

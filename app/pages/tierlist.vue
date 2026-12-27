@@ -60,6 +60,22 @@
               class="max-w-40"
             />
 
+            <n-tree-select
+              v-if="mode === 'outfits'"
+              :value="isMounted ? abilityFilter : null"
+              :options="abilityTreeOptions"
+              :render-label="renderListingSourceTreeLabel"
+              :aria-label="t('compendium.filter_ability')"
+              size="small"
+              class="w-full max-w-40 self-start sm:w-40"
+              :consistent-menu-width="false"
+              clearable
+              filterable
+              :show-checkmark="false"
+              :placeholder="t('compendium.filter_ability')"
+              @update:value="(value) => (abilityFilter = value)"
+            />
+
             <div class="hidden min-w-0 overflow-x-auto sm:block">
               <CompendiumQualityFilter
                 v-if="mode !== 'banners'"
@@ -1147,7 +1163,7 @@
     }
   }
 
-  const { t, locale, getLocaleMessage } = useI18n()
+  const { t, te, locale, getLocaleMessage } = useI18n()
   const { translateFilterToken } = useFilterToken()
   const localePath = useLocalePath()
   const route = useRoute()
@@ -1510,6 +1526,11 @@
   const labelFilter = ref<string | null>(
     resolveLabel(route.query.label?.toString() ?? null)
   )
+  const abilityFilter = ref<string | null>(
+    initialMode === 'outfits'
+      ? resolveAbilityFilterValue(route.query.ability?.toString(), te)
+      : null
+  )
   const obtainFilter = ref<string | null>(
     resolveObtain(
       (route.query.source ?? route.query.obtain)?.toString() ?? null
@@ -1700,6 +1721,10 @@
       labelFilter.value = null
     }
 
+    if (nextMode !== 'outfits') {
+      abilityFilter.value = null
+    }
+
     if (!supportsTierlistStyleFilter(nextMode)) {
       styleFilter.value = null
     }
@@ -1760,6 +1785,7 @@
       versionFilter.value !== null ||
       (supportsStyleFilter.value && styleFilter.value !== null) ||
       effectiveLabelFilter.value !== null ||
+      abilityFilter.value !== null ||
       obtainFilter.value !== null ||
       sourceDetailFilter.value !== null ||
       (mode.value === 'items' &&
@@ -1909,6 +1935,7 @@
     label: effectiveLabelFilter.value,
     source: obtainFilter.value,
     sourceDetail: sourceDetailFilter.value,
+    ability: abilityFilter.value,
     variations: variationFilter.value,
     ...(mode.value === 'items' ? activeAdvancedFilters.value : {}),
   }))
@@ -1952,12 +1979,24 @@
         'label',
         'source',
         'sourceDetail',
+        'ability',
         'variations',
         'ownershipMode',
       ],
     })
   const getTierFacetEntries = (filter: string) =>
     tierFacetEntries.value[filter] ?? []
+  // The server has no ability data, so it renders the dropdown empty
+  const isMounted = useMounted()
+  const abilityTreeOptions = computed(() =>
+    buildAbilityTreeOptions({
+      index: catalogIndex.index.value,
+      facetEntries: tierFacetsReady.value
+        ? getTierFacetEntries('ability')
+        : null,
+      t,
+    })
+  )
   const isTierValueAvailable = (filter: string, value: string) => {
     if (mode.value === 'banners') {
       return Object.values(BANNER_DATA).some((banner) => {
@@ -2451,6 +2490,10 @@
       query.label = effectiveLabelFilter.value
     }
 
+    if (abilityFilter.value) {
+      query.ability = abilityFilter.value
+    }
+
     if (obtainFilter.value) {
       query.source = obtainFilter.value
     }
@@ -2499,6 +2542,7 @@
       versionFilter,
       styleFilter,
       labelFilter,
+      abilityFilter,
       obtainFilter,
       sourceDetailFilter,
       variationFilter,
@@ -2653,6 +2697,7 @@
           label: effectiveLabelFilter.value,
           source: obtainFilter.value,
           sourceDetail: sourceDetailFilter.value,
+          ability: abilityFilter.value,
           variations: variationFilter.value,
         },
         page: 1,
@@ -3242,6 +3287,7 @@
   const showCommunityInsightsAction = computed(
     () =>
       !isWardrobeFiltered.value &&
+      !abilityFilter.value &&
       (mode.value === 'banners' ||
         (mode.value === 'outfits' && !isOverLimit.value))
   )
@@ -3483,8 +3529,9 @@
     })
   }
 
+  // Community rankings have no ability scope
   const communityScope = computed(() =>
-    wishlistOnly.value
+    wishlistOnly.value || abilityFilter.value
       ? null
       : resolveCommunityScopeFromTierlistFilters({
           mode: mode.value,
@@ -4112,6 +4159,7 @@
     versionFilter.value = null
     styleFilter.value = null
     labelFilter.value = null
+    abilityFilter.value = null
     obtainFilter.value = null
     variationFilter.value = 'base'
     wardrobeFilter.value = 'all'

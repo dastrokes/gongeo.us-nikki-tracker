@@ -206,7 +206,13 @@
                     @click="selectEntitySuggestion(item)"
                   >
                     <div class="flex shrink-0 items-center justify-center">
-                      <template v-if="item.type === 'banner'">
+                      <span
+                        v-if="item.type === 'ability'"
+                        class="flex h-10 w-7 shrink-0 items-center justify-center text-rose-500 dark:text-rose-300"
+                        aria-hidden="true"
+                        ><n-icon size="18"><Magic /></n-icon
+                      ></span>
+                      <template v-else-if="item.type === 'banner'">
                         <NuxtImg
                           :src="getImageSrc('bannerThumb', item.id)"
                           preset="bannerThumb"
@@ -358,7 +364,7 @@
 </template>
 
 <script setup lang="ts">
-  import { Gift, Search, Times } from '@vicons/fa'
+  import { Gift, Magic, Search, Times } from '@vicons/fa'
 
   const props = defineProps<{ trigger: HTMLElement | null }>()
   const emit = defineEmits<{ ready: [] }>()
@@ -460,13 +466,15 @@
     `global-search-term-${term.id.replaceAll(':', '-')}`
   const getAutocompleteEntityTypeLabel = (result: SearchResult) =>
     t(
-      result.type === 'banner'
-        ? 'common.banners'
-        : result.type === 'outfit'
-          ? 'common.outfits'
-          : result.type === 'makeup'
-            ? 'common.makeups'
-            : 'common.items'
+      result.type === 'ability'
+        ? 'common.abilities'
+        : result.type === 'banner'
+          ? 'common.banners'
+          : result.type === 'outfit'
+            ? 'common.outfits'
+            : result.type === 'makeup'
+              ? 'common.makeups'
+              : 'common.items'
     )
   const autocompleteOptions = computed<GlobalSearchAutocompleteOption[]>(() =>
     autocompleteGroupOrder.value.flatMap((group) =>

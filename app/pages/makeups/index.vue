@@ -40,6 +40,31 @@
       />
     </template>
 
+    <template #tool
+      ><NuxtLinkLocale
+        v-slot="{ href, navigate }"
+        to="/vanity"
+        custom
+      >
+        <n-button
+          tag="a"
+          :href="editMode ? undefined : href"
+          type="primary"
+          secondary
+          round
+          size="small"
+          :disabled="editMode"
+          :aria-label="t('studio.title')"
+          :title="t('studio.title')"
+          @click="!editMode && navigate($event)"
+          ><template #icon
+            ><n-icon><Palette /></n-icon></template
+          ><span class="hidden sm:inline">{{
+            t('studio.title')
+          }}</span></n-button
+        >
+      </NuxtLinkLocale>
+    </template>
     <template #filter-controls>
       <CompendiumQualityFilter
         v-model:value="qualityFilter"
@@ -297,6 +322,7 @@
     Tshirt,
     ListAlt,
     PaintBrush,
+    Palette,
     Paw,
     Box,
     CheckCircle,

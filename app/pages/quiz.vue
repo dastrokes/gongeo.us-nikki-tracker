@@ -1,6 +1,13 @@
 <template>
   <div class="mx-auto max-w-5xl space-y-2 sm:space-y-3">
-    <h1 class="sr-only">{{ t('quiz.title') }}</h1>
+    <header class="mb-3 px-2 sm:mb-6 sm:px-0">
+      <h1 class="page-title">{{ t('quiz.title') }}</h1>
+      <p
+        class="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300"
+      >
+        {{ t('quiz.instructions') }}
+      </p>
+    </header>
     <n-card
       size="small"
       class="rounded-xl p-0 sm:p-2"
@@ -175,9 +182,12 @@
                     v-if="gameState === 'idle'"
                     class="flex flex-col items-center gap-3"
                   >
-                    <p class="text-sm text-gray-600 dark:text-gray-300">
-                      {{ t('quiz.instructions') }}
-                    </p>
+                    <n-icon
+                      size="36"
+                      class="text-slate-400 dark:text-slate-500"
+                      aria-hidden="true"
+                      ><Question
+                    /></n-icon>
                     <n-button
                       type="primary"
                       size="small"
@@ -417,7 +427,7 @@
 
 <script setup lang="ts">
   import type Fuse from 'fuse.js'
-  import { Check, Cog, Times } from '@vicons/fa'
+  import { Check, Cog, Question, Times } from '@vicons/fa'
 
   type RoundResult = 'unanswered' | 'correct' | 'wrong' | 'revealed'
   type GameState = 'idle' | 'playing' | 'done'

@@ -4,7 +4,7 @@
   >
     <!-- ═══ Hero Section ═══ -->
     <section
-      class="relative grid items-center gap-7 overflow-x-clip px-4 py-6 text-center sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-4 lg:gap-y-0 lg:overflow-visible lg:px-0 lg:text-left"
+      class="relative grid items-center gap-7 overflow-x-clip px-4 py-6 text-center sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-4 lg:overflow-visible lg:px-0 lg:text-left"
     >
       <!-- The selected look's banner art lights the hero -->
       <div
@@ -28,7 +28,7 @@
         </div>
       </div>
 
-      <div class="hero-copy relative lg:self-end">
+      <div class="hero-copy relative">
         <div
           class="mb-5 flex items-center justify-center gap-3 lg:justify-start"
         >
@@ -97,6 +97,30 @@
           </NuxtLinkLocale>
         </div>
 
+        <div
+          class="mx-auto mt-6 grid w-full max-w-md grid-cols-2 gap-2 sm:flex sm:max-w-full sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start"
+        >
+          <NuxtLinkLocale
+            v-for="quickLink in quickLinks"
+            :key="quickLink.path"
+            no-prefetch
+            :to="quickLink.path"
+            class="inline-flex min-w-0 items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md transition-colors duration-300 ease-out hover:border-rose-200 hover:bg-white hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden sm:px-4 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:hover:border-rose-300/25 dark:hover:bg-slate-900/60"
+          >
+            <n-icon>
+              <component
+                :is="quickLink.icon"
+                v-if="quickLink.icon"
+              />
+              <SvgIcon
+                v-else
+                name="wardrobe"
+              />
+            </n-icon>
+            {{ $t(quickLink.label) }}
+          </NuxtLinkLocale>
+        </div>
+
         <!-- Kept out of the grid: its placeholder would add an empty row -->
         <n-modal
           :show="showGongeousEasterEgg"
@@ -111,33 +135,8 @@
 
       <LandingOutfitStage
         v-model:active-index="activeLookIndex"
-        class="lg:col-start-2 lg:row-span-2 lg:row-start-1"
         :looks="looks"
       />
-
-      <div
-        class="relative mx-auto grid w-full max-w-md grid-cols-2 gap-2 sm:flex sm:max-w-full sm:flex-wrap sm:justify-center lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-6 lg:justify-start lg:self-start"
-      >
-        <NuxtLinkLocale
-          v-for="quickLink in quickLinks"
-          :key="quickLink.path"
-          no-prefetch
-          :to="quickLink.path"
-          class="inline-flex min-w-0 items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs backdrop-blur-md transition-colors duration-300 ease-out hover:border-rose-200 hover:bg-white hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden sm:px-4 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-100 dark:hover:border-rose-300/25 dark:hover:bg-slate-900/60"
-        >
-          <n-icon>
-            <component
-              :is="quickLink.icon"
-              v-if="quickLink.icon"
-            />
-            <SvgIcon
-              v-else
-              name="wardrobe"
-            />
-          </n-icon>
-          {{ $t(quickLink.label) }}
-        </NuxtLinkLocale>
-      </div>
     </section>
 
     <!-- ═══ Current Banners ═══ -->
@@ -602,7 +601,7 @@
 
   .hero-light {
     --light-x: 50%;
-    --light-y: 62%;
+    --light-y: 70%;
 
     mask-image: radial-gradient(
       ellipse closest-side at var(--light-x) var(--light-y),

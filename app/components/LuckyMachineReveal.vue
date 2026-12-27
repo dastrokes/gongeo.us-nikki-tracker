@@ -27,7 +27,7 @@
           :key="`${index}-${src}`"
           :src="src"
           alt=""
-          class="lucky-icon-image box-border block aspect-square w-full object-contain p-[10%]"
+          class="lucky-icon-image box-border block aspect-square w-full object-contain"
           preset="iconLg"
           sizes="120px"
           fit="contain"
@@ -133,6 +133,13 @@
 </script>
 
 <style scoped>
+  /* Sizes as fractions; everything below is derived from these. */
+  .lucky-machine-reveal {
+    --reel-width: 0.9; /* reel cell, relative to the card */
+    --icon-inset: 0.1; /* margin around an icon, relative to its cell */
+    --edge-trim: 0.01; /* clipped past the image edge, see below */
+  }
+
   .lucky-machine-frame {
     transition:
       opacity 450ms ease,
@@ -171,14 +178,25 @@
   .lucky-icon-track {
     position: absolute;
     top: 50%;
-    left: 7%;
-    width: 86%;
+    left: calc((1 - var(--reel-width)) * 50%);
+    width: calc(var(--reel-width) * 100%);
     transform: translateY(calc(-50% / var(--reel-count)));
   }
 
   :is(.is-spinning, .is-holding, .is-revealing) .lucky-icon-track {
-    animation: lucky-icon-spin 1.6s cubic-bezier(0.12, 0.65, 0.18, 1) forwards;
+    animation: lucky-icon-spin 2s forwards;
     will-change: transform;
+  }
+
+  /* Firefox Android draws a hairline around the scaled image box. Clip just
+     inside it; the icons have transparent margins, so no artwork is lost. */
+  .lucky-icon-image {
+    padding: calc(var(--icon-inset) * 100%);
+    clip-path: inset(calc((var(--icon-inset) + var(--edge-trim)) * 100%));
+  }
+
+  .lucky-machine-winner img {
+    clip-path: inset(calc(var(--edge-trim) * 100%));
   }
 
   .lucky-machine-winner {
@@ -186,9 +204,10 @@
     left: 50%;
     /* Match the final reel cell before expanding into the preview. */
     top: 50%;
-    width: 86%;
+    width: calc(var(--reel-width) * 100%);
     aspect-ratio: 1;
-    padding: 8.6%;
+    /* Padding percentages are relative to the card, not to this box. */
+    padding: calc(var(--reel-width) * var(--icon-inset) * 100%);
     box-sizing: border-box;
     opacity: 0;
     transform: translate(-50%, -50%);
@@ -207,13 +226,19 @@
     padding: 0;
   }
 
+  /* Long slow-down, a slight overshoot past the winner, then settle back. */
   @keyframes lucky-icon-spin {
     from {
       transform: translateY(calc(-50% / var(--reel-count)));
       filter: blur(4px);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.25, 1);
     }
-    70% {
+    65% {
       filter: blur(0);
+    }
+    88% {
+      transform: translateY(calc(-100% + 45% / var(--reel-count)));
+      animation-timing-function: ease-in-out;
     }
     to {
       transform: translateY(calc(-100% + 50% / var(--reel-count)));

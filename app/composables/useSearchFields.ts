@@ -1,13 +1,11 @@
-import {
-  getOutfitAbilityAliases,
-  getOutfitSearchAliases as getOutfitAliases,
-} from '~~/data/aliases'
+import { getOutfitSearchAliases as getOutfitAliases } from '~~/data/aliases'
 
 const CHINESE_CHAR_REGEX = /[\u4e00-\u9fff]/
-const DEFAULT_SEARCH_KEYS = ['name', 'searchAliases']
+const DEFAULT_SEARCH_KEYS = ['name', 'searchAliases', 'searchAbilityAliases']
 const CHINESE_SEARCH_KEYS = [
   'name',
   'searchAliases',
+  'searchAbilityAliases',
   'pinyin',
   'pinyinInitials',
 ]
@@ -23,6 +21,65 @@ export type SearchPinyinMeta = {
 
 const toUniqueValues = (values: string[]): string[] =>
   Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)))
+
+const ABILITY_NAME_SEPARATOR = /\s*[:：·・]\s*/
+
+// Players call an outfit by its ability plus 套, such as 漂浮套.
+const getAbilityNicknames = (name: string, locale: string) =>
+  locale === 'zh' ? [`${name}套`] : []
+
+/**
+ * Search names for abilities, from the game data and its localized names.
+ * `types` holds the ability types shared by several base outfits.
+ */
+const buildAbilitySearchNames = (
+  catalog: AbilityCatalog | null | undefined,
+  translate: (key: string) => string,
+  locale: string
+) => {
+  const groups = catalog?.groups ?? []
+  const getNameParts = (effectId: number) =>
+    translate(`ability.${effectId}.name`).split(ABILITY_NAME_SEPARATOR)
+
+  // A name part many abilities share, such as "Default", identifies none.
+  const partCounts = new Map<string, number>()
+  for (const { id } of groups.flatMap((group) => group.effects)) {
+    for (const part of new Set(getNameParts(id))) {
+      partCounts.set(part, (partCounts.get(part) ?? 0) + 1)
+    }
+  }
+
+  const byOutfitId = new Map<number, string[]>()
+  const types: Array<{ id: number; name: string; aliases: string[] }> = []
+
+  for (const group of groups) {
+    const name = translate(`abilityGroup.${group.id}.name`)
+    const aliases = getAbilityNicknames(name, locale)
+    const baseOutfitIds = new Set<number>()
+
+    for (const effect of group.effects) {
+      const names = [
+        // Too many outfits share this type for its name to find one.
+        ...(group.category === 'whimsicality' ? [] : [name, ...aliases]),
+        ...getNameParts(effect.id).filter(
+          (part) => (partCounts.get(part) ?? 0) < 3
+        ),
+      ]
+      for (const outfitId of effect.outfitIds) {
+        if (getOutfitVariantType(String(outfitId)) !== 'base') continue
+        baseOutfitIds.add(outfitId)
+        byOutfitId.set(
+          outfitId,
+          toUniqueValues([...(byOutfitId.get(outfitId) ?? []), ...names])
+        )
+      }
+    }
+
+    if (baseOutfitIds.size > 1) types.push({ id: group.id, name, aliases })
+  }
+
+  return { byOutfitId, types }
+}
 
 export const useSearchFields = (isChineseLocale: () => boolean) => {
   const pinyinFunction = shallowRef<PinyinFunction | null>(null)
@@ -109,7 +166,7 @@ export const useSearchFields = (isChineseLocale: () => boolean) => {
   return {
     ensurePinyinLoaded,
     getChineseSearchMeta,
-    getOutfitAbilityAliases,
+    buildAbilitySearchNames,
     getOutfitSearchAliases: getOutfitAliases,
     getSearchKeys,
     getSearchThreshold,

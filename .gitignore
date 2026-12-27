@@ -18,6 +18,7 @@ node_modules/
 # Generated image assets
 /public/images/outfits/
 /public/images/items/
+/public/images/makeups/
 /public/images/props/
 /public/images/momo/
 /public/images/eurekas/

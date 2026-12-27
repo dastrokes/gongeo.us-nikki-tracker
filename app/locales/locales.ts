@@ -26,6 +26,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: 'English',
     files: [
       'en/common.json',
+      'en/ability.json',
       'en/filter.json',
       'en/banner.json',
       'en/outfit.json',
@@ -43,6 +44,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: 'Deutsch',
     files: [
       'de/common.json',
+      'de/ability.json',
       'de/filter.json',
       'de/banner.json',
       'de/outfit.json',
@@ -60,6 +62,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: 'Español',
     files: [
       'es/common.json',
+      'es/ability.json',
       'es/filter.json',
       'es/banner.json',
       'es/outfit.json',
@@ -77,6 +80,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: 'Français',
     files: [
       'fr/common.json',
+      'fr/ability.json',
       'fr/filter.json',
       'fr/banner.json',
       'fr/outfit.json',
@@ -94,6 +98,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: 'Italiano',
     files: [
       'it/common.json',
+      'it/ability.json',
       'it/filter.json',
       'it/banner.json',
       'it/outfit.json',
@@ -111,6 +116,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: 'Português',
     files: [
       'pt/common.json',
+      'pt/ability.json',
       'pt/filter.json',
       'pt/banner.json',
       'pt/outfit.json',
@@ -128,6 +134,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: '日本語',
     files: [
       'ja/common.json',
+      'ja/ability.json',
       'ja/filter.json',
       'ja/banner.json',
       'ja/outfit.json',
@@ -145,6 +152,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: '한국어',
     files: [
       'ko/common.json',
+      'ko/ability.json',
       'ko/filter.json',
       'ko/banner.json',
       'ko/outfit.json',
@@ -163,6 +171,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: '简体中文',
     files: [
       'zh/common.json',
+      'zh/ability.json',
       'zh/filter.json',
       'zh/banner.json',
       'zh/outfit.json',
@@ -180,6 +189,7 @@ export const i18nLocales: LocaleObject<SupportedLocaleCode>[] = [
     name: '繁體中文',
     files: [
       'tw/common.json',
+      'tw/ability.json',
       'tw/filter.json',
       'tw/banner.json',
       'tw/outfit.json',

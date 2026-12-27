@@ -227,8 +227,14 @@
                         "
                         @click="selectEntitySuggestion(item)"
                       >
+                        <span
+                          v-if="item.type === 'ability'"
+                          class="flex h-10 w-7 shrink-0 items-center justify-center text-rose-500 dark:text-rose-300"
+                          aria-hidden="true"
+                          ><n-icon size="18"><Magic /></n-icon
+                        ></span>
                         <NuxtImg
-                          v-if="item.type === 'banner'"
+                          v-else-if="item.type === 'banner'"
                           :src="getImageSrc('bannerThumb', item.id)"
                           :alt="item.name"
                           preset="bannerThumb"
@@ -1735,6 +1741,7 @@
     Images,
     PencilAlt,
     SearchPlus,
+    Magic,
   } from '@vicons/fa'
 
   type SearchRouteMode = 'search' | 'random'
@@ -2240,13 +2247,15 @@
 
   const getAutocompleteEntityTypeLabel = (result: SearchResult) =>
     t(
-      result.type === 'banner'
-        ? 'common.banners'
-        : result.type === 'outfit'
-          ? 'common.outfits'
-          : result.type === 'makeup'
-            ? 'common.makeups'
-            : 'common.items'
+      result.type === 'ability'
+        ? 'common.abilities'
+        : result.type === 'banner'
+          ? 'common.banners'
+          : result.type === 'outfit'
+            ? 'common.outfits'
+            : result.type === 'makeup'
+              ? 'common.makeups'
+              : 'common.items'
     )
   const getAutocompleteEntityMetaLabel = (result: SearchResult) => {
     const alias = getAutocompleteDisplayAlias(result)

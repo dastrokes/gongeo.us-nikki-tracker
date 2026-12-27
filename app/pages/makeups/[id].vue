@@ -161,6 +161,13 @@
                   </button>
                 </div>
               </div>
+              <NuxtLinkLocale
+                v-if="studioLink"
+                :to="studioLink"
+                class="mt-3 flex min-h-10 items-center justify-center gap-2 rounded-full bg-rose-50 px-3 py-2 text-center text-sm font-medium text-rose-600 transition-colors hover:bg-rose-100 dark:bg-rose-400/15 dark:text-rose-300 dark:hover:bg-rose-400/25"
+                ><n-icon><Palette /></n-icon
+                >{{ t('studio.title') }}</NuxtLinkLocale
+              >
             </div>
           </div>
 
@@ -549,7 +556,7 @@
 </template>
 
 <script setup lang="ts">
-  import { Images, Store } from '@vicons/fa'
+  import { Images, Store, Palette } from '@vicons/fa'
 
   definePageMeta({ key: (route) => `makeup-detail-${route.params.id}` })
 
@@ -633,6 +640,9 @@
   }
 
   const isFullMakeup = computed(() => makeup.value?.type === 'fullMakeup')
+  const studioLink = computed(() =>
+    makeupStudioLink(makeupId.value, catalogIndex.index.value)
+  )
   const makeupName = computed(() => {
     if (!makeup.value) return ''
     return isFullMakeup.value

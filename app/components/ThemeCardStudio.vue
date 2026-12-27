@@ -549,7 +549,7 @@
   const { getImageSrc } = imageProvider()
   const catalog = useCatalogIndex()
   const message = useMessage()
-  const { getOutfitAbilityAliases, getOutfitSearchAliases } = useSearchFields(
+  const { buildAbilitySearchNames, getOutfitSearchAliases } = useSearchFields(
     () => locale.value === 'zh' || locale.value === 'tw'
   )
 
@@ -615,18 +615,25 @@
     value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase()
 
   const outfits = computed<NamedOutfit[]>(() => {
+    const aliasLocale = locale.value === 'tw' ? 'zh' : locale.value
+    const abilities = catalog.index.value?.abilities
+    const localAbilityNames = buildAbilitySearchNames(abilities, t, aliasLocale)
+    const englishAbilityNames = buildAbilitySearchNames(
+      abilities,
+      (key) => t(key, {}, { locale: 'en' }),
+      'en'
+    )
     const entries = (catalog.index.value?.outfits ?? [])
       .filter((outfit) => getOutfitVariantType(String(outfit.id)) === 'base')
       .map((outfit) => {
         const name = t(`outfit.${outfit.id}.name`)
-        const aliasLocale = locale.value === 'tw' ? 'zh' : locale.value
         const searchValues = Array.from(
           new Set([
             name,
             ...getOutfitSearchAliases(aliasLocale, outfit.id),
             ...getOutfitSearchAliases('en', outfit.id),
-            ...getOutfitAbilityAliases(aliasLocale, outfit.id),
-            ...getOutfitAbilityAliases('en', outfit.id),
+            ...(localAbilityNames.byOutfitId.get(outfit.id) ?? []),
+            ...(englishAbilityNames.byOutfitId.get(outfit.id) ?? []),
           ])
         )
         return {
@@ -1046,7 +1053,7 @@
           clearSharedTemplateQuery()
         }
       }
-      await catalog.load(['outfits'])
+      await catalog.load(['outfits', 'abilities'])
       if (
         savedMajorVersion &&
         majorVersions.value.includes(savedMajorVersion)

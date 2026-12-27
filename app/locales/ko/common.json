@@ -1,9 +1,26 @@
 {
+  "studio": {
+    "title": "뷰티 공방",
+    "description": "메이크업 세트를 그대로 적용하거나 원하는 부위를 조합해 네 가지 피부색으로 확인해 보세요.",
+    "try_set": "{name} 체험하기",
+    "frame": "화면 구도",
+    "full": "전체",
+    "face": "얼굴",
+    "eyes": "눈",
+    "natural": "민낯",
+    "undo": "실행 취소",
+    "custom": "맞춤 메이크업",
+    "clear_all": "모두 지우기",
+    "redo": "다시 실행",
+    "preview_error": "이 메이크업을 불러오지 못했습니다.",
+    "invalid": "링크에 포함된 일부 항목을 사용할 수 없습니다."
+  },
   "common": {
     "banner": "배너",
     "banners": "배너",
     "outfit": "세트",
     "outfits": "세트",
+    "abilities": "능력",
     "item": "파츠",
     "items": "파츠",
     "prop": "장식",
@@ -880,16 +897,28 @@
     }
   },
   "timeline": {
-    "banner_timer": "복각 타이머: {days}일",
-    "upcoming_rerun": "복각 예정",
+    "range": "표시 기간",
+    "range_6": "6개월",
+    "range_12": "1년",
+    "range_24": "2년",
+    "show_run": "타임라인에서 보기",
+    "expand_all": "모두 펼치기",
+    "collapse_all": "모두 접기",
+    "debut": "첫 개최",
+    "between": "개최 간격(일)",
+    "last_seen": "최근 개최",
+    "runs": "총 {count}회",
+    "days": "{days}일",
+    "ago": "{days}일 전",
+    "active": "개최 중",
     "run_gap": "간격: {days}일",
-    "max_zoom": "최대로 확대",
-    "reset_zoom": "확대 초기화",
     "view_banner": "배너 보기",
     "sort": {
       "label": "타임라인 정렬",
-      "longest_gap": "간격이 긴 순",
-      "shortest_gap": "간격이 짧은 순"
+      "newest": "최신 배너순",
+      "oldest": "오래된 배너순",
+      "recently_available": "최근 개최순",
+      "longest_wait": "미개최 기간순"
     }
   },
   "faq": {
@@ -1209,6 +1238,17 @@
     "filter_style": "스타일별 필터링",
     "filter_label": "라벨별 필터링",
     "filter_obtain": "획득처별 필터링",
+    "filter_ability": "능력별 필터링",
+    "ability_category": {
+      "travel": "이동",
+      "gathering": "채집",
+      "interaction": "상호작용",
+      "combat": "전투",
+      "instrument": "악기",
+      "whimsicality": "기발한 생각",
+      "spectacle": "연출",
+      "home": "정원"
+    },
     "momo_search_placeholder": "모모 망토 검색",
     "prop_search_placeholder": "장식 검색",
     "item_piece_filter": {

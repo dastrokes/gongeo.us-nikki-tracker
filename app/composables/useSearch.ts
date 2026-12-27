@@ -7,9 +7,11 @@ export const useSearch = () => {
   const { t, locale } = useI18n()
   const localePath = useLocalePath()
   const { activeRegionScope } = useWardrobeSettings()
+  const catalogIndex = useCatalogIndex()
   const isChineseLocale = computed(() => locale.value === 'zh')
 
   const searchIndex = ref<SearchIndex>({
+    abilities: new Map(),
     items: new Map(),
     makeups: new Map(),
     outfits: new Map(),
@@ -24,7 +26,7 @@ export const useSearch = () => {
   const {
     ensurePinyinLoaded,
     getChineseSearchMeta,
-    getOutfitAbilityAliases,
+    buildAbilitySearchNames,
     getOutfitSearchAliases,
     getSearchKeys,
     getSearchThreshold,
@@ -103,7 +105,11 @@ export const useSearch = () => {
     payload: Omit<SearchResult, 'pinyin' | 'pinyinInitials'>
   ): SearchResult => ({
     ...payload,
-    ...getChineseSearchMeta([payload.name, ...(payload.searchAliases ?? [])]),
+    ...getChineseSearchMeta([
+      payload.name,
+      ...(payload.searchAliases ?? []),
+      ...(payload.searchAbilityAliases ?? []),
+    ]),
   })
 
   const buildSearchIndex = async () => {
@@ -119,11 +125,36 @@ export const useSearch = () => {
           await ensurePinyinLoaded()
         }
         const { BANNER_DATA } = await import('~~/data/banners')
+        // Names stay searchable when the ability data is unavailable
+        await catalogIndex.load(['abilities']).catch(() => undefined)
+        const abilityNames = buildAbilitySearchNames(
+          catalogIndex.index.value?.abilities,
+          t,
+          locale.value
+        )
 
+        const abilities = new Map<string, SearchResult>()
         const banners = new Map<string, SearchResult>()
         const outfits = new Map<string, SearchResult>()
         const items = new Map<string, SearchResult>()
         const makeups = new Map<string, SearchResult>()
+
+        // Index ability types, which open the filtered outfit list
+        for (const { id, name, aliases } of abilityNames.types) {
+          abilities.set(
+            String(id),
+            createSearchResult({
+              id: String(id),
+              type: 'ability',
+              name,
+              ...(aliases.length > 0 ? { searchAliases: aliases } : {}),
+              route: localePath({
+                path: '/outfits',
+                query: { ability: String(id) },
+              }),
+            })
+          )
+        }
 
         // Index banners
         Object.entries(BANNER_DATA)
@@ -149,10 +180,8 @@ export const useSearch = () => {
         for (const outfitId of allOutfitIds) {
           const name = getLocalizedOutfitName(outfitId)
           const searchAliases = getOutfitSearchAliases(locale.value, outfitId)
-          const searchAbilityAliases = getOutfitAbilityAliases(
-            locale.value,
-            outfitId
-          )
+          const searchAbilityAliases =
+            abilityNames.byOutfitId.get(Number(outfitId)) ?? []
 
           // Only add if the outfit has a valid localized name
           if (name.en && name.en !== `outfit.${outfitId}.name`) {
@@ -209,10 +238,11 @@ export const useSearch = () => {
           }
         }
 
-        searchIndex.value = { banners, outfits, items, makeups }
+        searchIndex.value = { abilities, banners, outfits, items, makeups }
 
         // Create Fuse instance with all searchable items
         const allSearchableItems = [
+          ...Array.from(abilities.values()),
           ...Array.from(banners.values()),
           ...Array.from(outfits.values()),
           ...Array.from(items.values()),
@@ -234,17 +264,37 @@ export const useSearch = () => {
 
   const toSearchResult = (result: FuseResult<SearchResult>): SearchResult => {
     const aliasMatch = result.matches?.find(
-      (match) => match.key === 'searchAliases' && match.refIndex !== undefined
+      (match) =>
+        (match.key === 'searchAliases' ||
+          match.key === 'searchAbilityAliases') &&
+        match.refIndex !== undefined
     )
+    const aliases =
+      aliasMatch?.key === 'searchAbilityAliases'
+        ? result.item.searchAbilityAliases
+        : result.item.searchAliases
 
     return {
       ...result.item,
       matchedAlias:
         aliasMatch?.refIndex !== undefined
-          ? result.item.searchAliases?.[aliasMatch.refIndex]
+          ? aliases?.[aliasMatch.refIndex]
           : undefined,
     }
   }
+
+  const withoutDiacritics = (value: string) =>
+    value.normalize('NFKD').replace(/\p{M}/gu, '')
+
+  const isNamedAbility = (result: SearchResult, query: string) =>
+    result.type === 'ability' &&
+    [result.name, ...(result.searchAliases ?? [])].some(
+      (name) =>
+        getSearchMatchPriority(
+          withoutDiacritics(name),
+          withoutDiacritics(query)
+        ) < 2
+    )
 
   const searchEntities = (query: string, limit?: number): SearchResult[] => {
     // Only run on client side
@@ -271,6 +321,12 @@ export const useSearch = () => {
             Number(result.id),
             activeRegionScope.value
           )
+      )
+      // An ability leads its own outfits, which could push it past the limit
+      .sort(
+        (left, right) =>
+          Number(isNamedAbility(right, normalizedQuery)) -
+          Number(isNamedAbility(left, normalizedQuery))
       )
 
     return limit === undefined ? searchResults : searchResults.slice(0, limit)
@@ -331,6 +387,7 @@ export const useSearch = () => {
   }
 
   const clearSearchIndex = () => {
+    searchIndex.value.abilities.clear()
     searchIndex.value.items.clear()
     searchIndex.value.outfits.clear()
     searchIndex.value.banners.clear()

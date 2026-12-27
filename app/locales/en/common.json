@@ -1,9 +1,26 @@
 {
+  "studio": {
+    "title": "Beauty Lab",
+    "description": "Try full makeup sets or mix and match individual pieces across four skin tones.",
+    "try_set": "Try {name}",
+    "frame": "Framing",
+    "full": "Full",
+    "face": "Face",
+    "eyes": "Eyes",
+    "natural": "Natural",
+    "undo": "Undo",
+    "custom": "Custom look",
+    "clear_all": "Clear all",
+    "redo": "Redo",
+    "preview_error": "Couldn’t load this look.",
+    "invalid": "Some selections in this link are unavailable."
+  },
   "common": {
     "banner": "Banner",
     "banners": "Banners",
     "outfit": "Outfit",
     "outfits": "Outfits",
+    "abilities": "Abilities",
     "item": "Item",
     "items": "Items",
     "prop": "Decoration",
@@ -880,16 +897,28 @@
     }
   },
   "timeline": {
-    "banner_timer": "Rerun timer: {days} days",
-    "upcoming_rerun": "Upcoming rerun",
+    "range": "Visible time range",
+    "range_6": "6M",
+    "range_12": "1Y",
+    "range_24": "2Y",
+    "show_run": "Show on timeline",
+    "expand_all": "Expand all",
+    "collapse_all": "Collapse all",
+    "debut": "Debut",
+    "between": "Days between runs",
+    "last_seen": "Last seen",
+    "runs": "{count} run | {count} runs",
+    "days": "{days}d",
+    "ago": "{days}d ago",
+    "active": "Active",
     "run_gap": "Gap: {days} days",
-    "max_zoom": "Zoom to max",
-    "reset_zoom": "Reset zoom",
     "view_banner": "View banner",
     "sort": {
       "label": "Sort timeline",
-      "longest_gap": "Longest gap",
-      "shortest_gap": "Shortest gap"
+      "newest": "Newest banners",
+      "oldest": "Oldest banners",
+      "recently_available": "Recently available",
+      "longest_wait": "Longest wait"
     }
   },
   "faq": {
@@ -1209,6 +1238,17 @@
     "filter_style": "Filter by Style",
     "filter_label": "Filter by Label",
     "filter_obtain": "Filter by Source",
+    "filter_ability": "Filter by Ability",
+    "ability_category": {
+      "travel": "Travel",
+      "gathering": "Gathering",
+      "interaction": "Interaction",
+      "combat": "Combat",
+      "instrument": "Instrument",
+      "whimsicality": "Whimsicality",
+      "spectacle": "Spectacle",
+      "home": "Home"
+    },
     "momo_search_placeholder": "Search Momo's Cloaks",
     "prop_search_placeholder": "Search decorations",
     "item_piece_filter": {

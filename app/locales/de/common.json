@@ -1,9 +1,26 @@
 {
+  "studio": {
+    "title": "Schönheitslabor",
+    "description": "Probiere komplette Make-up-Sets aus oder kombiniere einzelne Teile auf vier verschiedenen Hauttönen.",
+    "try_set": "{name} ausprobieren",
+    "frame": "Bildausschnitt",
+    "full": "Gesamt",
+    "face": "Gesicht",
+    "eyes": "Augen",
+    "natural": "Ungeschminkt",
+    "undo": "Rückgängig",
+    "custom": "Eigener Look",
+    "clear_all": "Alles entfernen",
+    "redo": "Wiederholen",
+    "preview_error": "Dieser Look konnte nicht geladen werden.",
+    "invalid": "Einige Elemente aus diesem Link sind nicht verfügbar."
+  },
   "common": {
     "banner": "Banner",
     "banners": "Banner",
     "outfit": "Outfit",
     "outfits": "Outfits",
+    "abilities": "Fähigkeiten",
     "item": "Stück",
     "items": "Stücke",
     "prop": "Dekoration",
@@ -880,16 +897,28 @@
     }
   },
   "timeline": {
-    "banner_timer": "Wiederholungs-Timer: {days} Tage",
-    "upcoming_rerun": "Bevorstehende Wiederholung",
-    "run_gap": "Lücke: {days} Tage",
-    "max_zoom": "Auf max. vergrößern",
-    "reset_zoom": "Vergrößerung zurücksetzen",
+    "range": "Sichtbarer Zeitraum",
+    "range_6": "6 M",
+    "range_12": "1 J",
+    "range_24": "2 J",
+    "show_run": "Auf der Zeitleiste anzeigen",
+    "expand_all": "Alle ausklappen",
+    "collapse_all": "Alle einklappen",
+    "debut": "Debüt",
+    "between": "Tage dazwischen",
+    "last_seen": "Zuletzt verfügbar",
+    "runs": "{count} Auftritt | {count} Auftritte",
+    "days": "{days} T.",
+    "ago": "vor {days} T.",
+    "active": "Verfügbar",
+    "run_gap": "Abstand: {days} Tage",
     "view_banner": "Banner ansehen",
     "sort": {
       "label": "Zeitleiste sortieren",
-      "longest_gap": "Größte Lücke",
-      "shortest_gap": "Kleinste Lücke"
+      "newest": "Neueste Banner",
+      "oldest": "Älteste Banner",
+      "recently_available": "Zuletzt verfügbar",
+      "longest_wait": "Längste Wartezeit"
     }
   },
   "faq": {
@@ -1209,6 +1238,17 @@
     "filter_style": "Nach Style filtern",
     "filter_label": "Nach Label filtern",
     "filter_obtain": "Nach Herkunft filtern",
+    "filter_ability": "Nach Fähigkeit filtern",
+    "ability_category": {
+      "travel": "Fortbewegung",
+      "gathering": "Sammeln",
+      "interaction": "Interaktion",
+      "combat": "Kampf",
+      "instrument": "Instrument",
+      "whimsicality": "Wundersamkeit",
+      "spectacle": "Spektakel",
+      "home": "Zuhause"
+    },
     "momo_search_placeholder": "Momos Mäntel durchsuchen",
     "prop_search_placeholder": "Dekorationen durchsuchen",
     "item_piece_filter": {

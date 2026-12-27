@@ -37,6 +37,8 @@ export type CatalogLocalIndex = {
   outfitIdsByFullMakeupId: Map<number, number[]>
   momoIdsByOutfitId: Map<number, number[]>
   outfitIdsByMomoId: Map<number, number[]>
+  abilities: AbilityCatalog | null
+  abilitiesByOutfitId: Map<number, OutfitAbility[]>
 }
 
 const invertRelations = (relations: Map<number, number[]>) => {
@@ -99,6 +101,7 @@ export const createCatalogLocalIndex = ({
   makeupItems,
   makeupOutfits,
   momoOutfits,
+  abilities,
 }: {
   items?: readonly CatalogLocalItem[] | null
   outfits?: readonly CatalogLocalOutfit[] | null
@@ -108,6 +111,7 @@ export const createCatalogLocalIndex = ({
   makeupItems?: Record<string, number[]> | null | undefined
   makeupOutfits?: Record<string, number[]> | null | undefined
   momoOutfits?: Record<string, number[]> | null | undefined
+  abilities?: AbilityCatalog | null | undefined
 }): CatalogLocalIndex => {
   const itemRows = Array.from(items ?? [])
   const outfitRows = Array.from(outfits ?? [])
@@ -175,5 +179,7 @@ export const createCatalogLocalIndex = ({
     outfitIdsByFullMakeupId: invertRelations(fullMakeupIdsByOutfitId),
     momoIdsByOutfitId,
     outfitIdsByMomoId: invertRelations(momoIdsByOutfitId),
+    abilities: abilities ?? null,
+    abilitiesByOutfitId: buildOutfitAbilityIndex(abilities),
   }
 }

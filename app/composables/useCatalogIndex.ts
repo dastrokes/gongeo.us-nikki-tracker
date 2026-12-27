@@ -20,6 +20,7 @@ const catalogPartData: {
   makeupItems?: Record<string, number[]>
   makeupOutfits?: Record<string, number[]>
   momoOutfits?: Record<string, number[]>
+  abilities?: AbilityCatalog
 } = {}
 
 const isCatalogIndexPart = (part: string): part is CatalogIndexPartKey =>
@@ -39,17 +40,20 @@ const rebuildCatalogLocalIndex = () => {
     makeupItems: catalogPartData.makeupItems,
     makeupOutfits: catalogPartData.makeupOutfits,
     momoOutfits: catalogPartData.momoOutfits,
+    abilities: catalogPartData.abilities,
   })
 }
 
 const validateCatalogPart = (part: CatalogIndexPartKey, value: unknown) => {
   const valid =
-    part === 'outfitItems' ||
-    part === 'makeupItems' ||
-    part === 'makeupOutfits' ||
-    part === 'momoOutfits'
-      ? !!value && typeof value === 'object' && !Array.isArray(value)
-      : Array.isArray(value)
+    part === 'abilities'
+      ? Array.isArray((value as AbilityCatalog | null)?.groups)
+      : part === 'outfitItems' ||
+          part === 'makeupItems' ||
+          part === 'makeupOutfits' ||
+          part === 'momoOutfits'
+        ? !!value && typeof value === 'object' && !Array.isArray(value)
+        : Array.isArray(value)
 
   if (!valid) {
     throw new Error(`Catalog ${part} payload is malformed`)
@@ -141,7 +145,7 @@ const loadCatalogEntity = async (
     entity === 'item'
       ? ['items']
       : entity === 'outfit'
-        ? ['outfits', 'outfitItems']
+        ? ['outfits', 'outfitItems', 'abilities']
         : entity === 'makeup'
           ? ['makeups', 'makeupItems', 'makeupOutfits']
           : entity === 'momo'

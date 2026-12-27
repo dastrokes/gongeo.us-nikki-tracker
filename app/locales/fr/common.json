@@ -1,9 +1,26 @@
 {
+  "studio": {
+    "title": "Laboratoire esthétique",
+    "description": "Essayez des maquillages complets ou combinez des éléments au choix sur quatre teintes de peau.",
+    "try_set": "Essayer {name}",
+    "frame": "Cadrage",
+    "full": "Ensemble",
+    "face": "Visage",
+    "eyes": "Yeux",
+    "natural": "Au naturel",
+    "undo": "Annuler",
+    "custom": "Maquillage personnalisé",
+    "clear_all": "Tout retirer",
+    "redo": "Refaire",
+    "preview_error": "Impossible de charger ce maquillage.",
+    "invalid": "Certains éléments de ce lien sont indisponibles."
+  },
   "common": {
     "banner": "Bannière",
     "banners": "Bannières",
     "outfit": "Tenue",
     "outfits": "Tenues",
+    "abilities": "Capacités",
     "item": "Pièce",
     "items": "Pièces",
     "prop": "Décoration",
@@ -880,16 +897,28 @@
     }
   },
   "timeline": {
-    "banner_timer": "Compte à rebours de réédition : {days} jours",
-    "upcoming_rerun": "Réédition à venir",
+    "range": "Période visible",
+    "range_6": "6 m",
+    "range_12": "1 an",
+    "range_24": "2 ans",
+    "show_run": "Afficher sur la chronologie",
+    "expand_all": "Tout développer",
+    "collapse_all": "Tout réduire",
+    "debut": "Première édition",
+    "between": "Jours entre les éditions",
+    "last_seen": "Dernière édition",
+    "runs": "{count} édition | {count} éditions",
+    "days": "{days} j",
+    "ago": "Il y a {days} j",
+    "active": "En cours",
     "run_gap": "Intervalle : {days} jours",
-    "max_zoom": "Zoom maximal",
-    "reset_zoom": "Réinitialiser le zoom",
     "view_banner": "Voir la bannière",
     "sort": {
       "label": "Trier la chronologie",
-      "longest_gap": "Intervalle le plus long",
-      "shortest_gap": "Intervalle le plus court"
+      "newest": "Plus récentes",
+      "oldest": "Plus anciennes",
+      "recently_available": "Éditions récentes",
+      "longest_wait": "Plus longue attente"
     }
   },
   "faq": {
@@ -1209,6 +1238,17 @@
     "filter_style": "Filtrer par style",
     "filter_label": "Filtrer par étiquette",
     "filter_obtain": "Filtrer par source",
+    "filter_ability": "Filtrer par capacité",
+    "ability_category": {
+      "travel": "Déplacement",
+      "gathering": "Collecte",
+      "interaction": "Interaction",
+      "combat": "Combat",
+      "instrument": "Instrument",
+      "whimsicality": "Fantaisie",
+      "spectacle": "Spectacle",
+      "home": "Île de Nikki"
+    },
     "momo_search_placeholder": "Rechercher des capes de Momo",
     "prop_search_placeholder": "Rechercher des décorations",
     "item_piece_filter": {

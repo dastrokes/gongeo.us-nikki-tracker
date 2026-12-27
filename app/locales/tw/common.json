@@ -1,9 +1,26 @@
 {
+  "studio": {
+    "title": "美妝工坊",
+    "description": "試用整套妝容，或自由搭配單品，在四種膚色上查看效果。",
+    "try_set": "試用「{name}」",
+    "frame": "取景範圍",
+    "full": "全景",
+    "face": "臉部",
+    "eyes": "眼部",
+    "natural": "素顏",
+    "undo": "復原",
+    "custom": "自訂妝容",
+    "clear_all": "清空妝容",
+    "redo": "重做",
+    "preview_error": "無法載入此妝容。",
+    "invalid": "連結中的部分選項無法使用。"
+  },
   "common": {
     "banner": "卡池",
     "banners": "卡池",
     "outfit": "套裝",
     "outfits": "套裝",
+    "abilities": "能力",
     "item": "部件",
     "items": "部件",
     "prop": "擺件",
@@ -880,16 +897,28 @@
     }
   },
   "timeline": {
-    "banner_timer": "復刻計時：{days}天",
-    "upcoming_rerun": "即將復刻",
+    "range": "顯示範圍",
+    "range_6": "6個月",
+    "range_12": "1年",
+    "range_24": "2年",
+    "show_run": "在時間軸上查看",
+    "expand_all": "全部展開",
+    "collapse_all": "全部收合",
+    "debut": "首次開放",
+    "between": "間隔天數",
+    "last_seen": "上次開放",
+    "runs": "開放 {count} 次",
+    "days": "{days}天",
+    "ago": "{days}天前",
+    "active": "開放中",
     "run_gap": "間隔：{days}天",
-    "max_zoom": "縮放到最大",
-    "reset_zoom": "重設縮放",
     "view_banner": "查看卡池",
     "sort": {
       "label": "時間軸排序",
-      "longest_gap": "間隔最長優先",
-      "shortest_gap": "間隔最短優先"
+      "newest": "最新卡池",
+      "oldest": "最早卡池",
+      "recently_available": "最近開放",
+      "longest_wait": "最久未開放"
     }
   },
   "faq": {
@@ -1209,6 +1238,17 @@
     "filter_style": "依風格篩選",
     "filter_label": "依標籤篩選",
     "filter_obtain": "依來源篩選",
+    "filter_ability": "依能力篩選",
+    "ability_category": {
+      "travel": "移動",
+      "gathering": "採集",
+      "interaction": "互動",
+      "combat": "戰鬥",
+      "instrument": "樂器",
+      "whimsicality": "奇思妙想",
+      "spectacle": "演出",
+      "home": "家園"
+    },
     "momo_search_placeholder": "搜尋大喵斗篷",
     "prop_search_placeholder": "搜尋擺件",
     "item_piece_filter": {

@@ -70,6 +70,21 @@
         v-model:value="variationFilter"
         :unavailable-options="outfitUnavailableVariations"
       />
+
+      <n-tree-select
+        :value="isMounted ? abilityFilter : null"
+        :options="abilityTreeOptions"
+        :render-label="renderListingSourceTreeLabel"
+        :aria-label="t('compendium.filter_ability')"
+        size="small"
+        class="w-full self-start sm:w-40"
+        :consistent-menu-width="false"
+        clearable
+        filterable
+        :show-checkmark="false"
+        :placeholder="t('compendium.filter_ability')"
+        @update:value="(value) => (abilityFilter = value)"
+      />
     </template>
 
     <template #filter-row>
@@ -263,7 +278,7 @@
     key: 'outfits-listing',
   })
 
-  const { t, locale, getLocaleMessage } = useI18n()
+  const { t, te, locale, getLocaleMessage } = useI18n()
   const dialog = useDialog()
   const message = useMessage()
   const localePath = useLocalePath()
@@ -464,6 +479,9 @@
       sourceDetailFilter.value = next.sourceDetail
     },
   })
+  const resolveRouteAbilityFilter = () =>
+    resolveAbilityFilterValue(route.query.ability?.toString(), te)
+  const abilityFilter = ref<string | null>(resolveRouteAbilityFilter())
   const variationFilter = ref<CatalogVariationFilter>(
     resolveVariationFilter(route.query.variations?.toString() ?? null)
   )
@@ -514,12 +532,15 @@
     const definition = TAG_BY_KEY.get(tag)
     return definition ? t(definition.i18nKey) : null
   }
+  const getAbilityFilterLabel = (ability?: string | null) =>
+    ability ? t(getAbilityFilterLabelKey(ability)) : null
   const activeListFilterLabel = computed(
     () =>
       getQualityFilterLabel(qualityFilter.value) ??
       getVersionFilterLabel(versionFilter.value) ??
       getStyleFilterLabel(styleFilter.value) ??
       getTagFilterLabel(labelFilter.value) ??
+      getAbilityFilterLabel(abilityFilter.value) ??
       getSourceDetailFilterLabel(sourceDetailFilter.value) ??
       activeSourceLabel.value ??
       getSourceFilterLabel(obtainFilter.value)
@@ -593,7 +614,7 @@
     shallowRef<OutfitCollectionPosterSnapshot | null>(null)
   let outfitExportRequest = 0
   await catalogIndex
-    .load(['items', 'outfits', 'outfitItems'])
+    .load(['items', 'outfits', 'outfitItems', 'abilities'])
     .catch(() => undefined)
   const {
     initialized: wardrobeInitialized,
@@ -634,6 +655,7 @@
       labelFilter.value !== null ||
       obtainFilter.value !== null ||
       sourceDetailFilter.value !== null ||
+      abilityFilter.value !== null ||
       variationFilter.value !== 'base' ||
       wardrobeFilter.value !== 'all'
   )
@@ -645,6 +667,7 @@
       label: labelFilter.value,
       obtain: obtainFilter.value,
       sourceDetail: sourceDetailFilter.value,
+      ability: abilityFilter.value,
       variations: variationFilter.value,
       wardrobe: wardrobeFilter.value,
     })
@@ -656,7 +679,7 @@
         labelFilter.value ?? 'all'
       }-${versionFilter.value ?? 'all'}-${obtainFilter.value ?? 'all'}-${
         sourceDetailFilter.value ?? 'all'
-      }-${sourceGroupsReady.value}-${
+      }-${abilityFilter.value ?? 'all'}-${sourceGroupsReady.value}-${
         variationFilter.value
       }-${wardrobeFilter.value}-${activeRegionScope.value}-${getListingWardrobeCacheKey(
         wardrobeFilter.value,
@@ -670,6 +693,7 @@
     label: labelFilter.value,
     source: obtainFilter.value,
     sourceDetail: sourceDetailFilter.value,
+    ability: abilityFilter.value,
     variations: variationFilter.value,
   })
 
@@ -734,6 +758,7 @@
         'label',
         'source',
         'sourceDetail',
+        'ability',
         'variations',
         'ownershipMode',
       ],
@@ -772,6 +797,17 @@
         .map((detail) => `${detail.source}:${detail.key}`)
     )
   })
+  // The server has no ability data, so it renders the dropdown empty
+  const isMounted = useMounted()
+  const abilityTreeOptions = computed(() =>
+    buildAbilityTreeOptions({
+      index: catalogIndex.index.value,
+      facetEntries: outfitFacetsReady.value
+        ? getOutfitFacetEntries('ability')
+        : null,
+      t,
+    })
+  )
   const outfitQualityOptions = computed(() => {
     return [8, 5, 4, 3]
   })
@@ -970,6 +1006,7 @@
     ...(sourceDetailFilter.value && {
       sourceDetail: sourceDetailFilter.value,
     }),
+    ...(abilityFilter.value && { ability: abilityFilter.value }),
     ...(variationFilter.value !== 'base' && {
       variations: variationFilter.value,
     }),
@@ -1009,6 +1046,7 @@
       variations: variationFilter.value,
     }),
     ...(wardrobeFilter.value !== 'all' && { wardrobe: wardrobeFilter.value }),
+    ...(abilityFilter.value && { ability: abilityFilter.value }),
   })
 
   const goToTierlist = () => {
@@ -1504,7 +1542,8 @@
             getQualityFilterLabel(qualityFilter.value) ??
             (hasMissingVersionFilter ? getVersionFilterLabel(version) : null) ??
             getStyleFilterLabel(styleFilter.value) ??
-            getTagFilterLabel(labelFilter.value))
+            getTagFilterLabel(labelFilter.value) ??
+            getAbilityFilterLabel(abilityFilter.value))
 
       outfitExportSnapshot.value = {
         titleHighlight,
@@ -1996,6 +2035,20 @@
     currentPage.value = 1
   })
 
+  watch(abilityFilter, () => {
+    currentPage.value = 1
+  })
+
+  watch(
+    () => route.query.ability,
+    () => {
+      const nextAbility = resolveRouteAbilityFilter()
+      if (nextAbility !== abilityFilter.value) {
+        abilityFilter.value = nextAbility
+      }
+    }
+  )
+
   watch(variationFilter, () => {
     currentPage.value = 1
   })
@@ -2089,6 +2142,7 @@
       labelFilter,
       obtainFilter,
       sourceDetailFilter,
+      abilityFilter,
       variationFilter,
       wardrobeFilter,
       currentPage,
@@ -2129,6 +2183,7 @@
     labelFilter.value = null
     obtainFilter.value = null
     sourceDetailFilter.value = null
+    abilityFilter.value = null
     variationFilter.value = 'base'
     wardrobeFilter.value = 'all'
     currentPage.value = 1

@@ -260,6 +260,22 @@
                     </n-tag>
                   </NuxtLinkLocale>
                   <SourceDetailTags :lines="outfitSourceLines" />
+                  <NuxtLinkLocale
+                    v-for="ability in outfitAbilities"
+                    :key="`ability-${ability.effectId}`"
+                    :to="{ path: '/outfits', query: { ability: ability.type } }"
+                    class="transition-opacity hover:opacity-80"
+                  >
+                    <n-tag
+                      type="default"
+                      :bordered="false"
+                      round
+                      size="small"
+                      class="cursor-pointer"
+                    >
+                      {{ ability.name }}
+                    </n-tag>
+                  </NuxtLinkLocale>
                 </div>
 
                 <div
@@ -338,6 +354,15 @@
                 <CollapseSection
                   :title="`${$t('common.makeup')} (${makeupItems.length})`"
                 >
+                  <NuxtLinkLocale
+                    v-for="id in studioSets"
+                    :key="id"
+                    :to="{ path: '/vanity', query: { set: id } }"
+                    class="mb-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-sm font-medium text-rose-600 hover:underline dark:bg-rose-400/10 dark:text-rose-300"
+                    >{{
+                      $t('studio.try_set', { name: $t(`makeup.${id}.name`) })
+                    }}</NuxtLinkLocale
+                  >
                   <div
                     class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
                   >
@@ -542,7 +567,7 @@
     useItemSourceDetails()
   if (import.meta.client) {
     void catalogIndex
-      .load(['items', 'outfits', 'outfitItems'])
+      .load(['items', 'outfits', 'outfitItems', 'abilities'])
       .catch(() => undefined)
     void loadItemSourceCatalog().catch((error) => {
       console.warn(
@@ -611,6 +636,12 @@
   )
 
   // Computed full makeup component rows sorted by canonical makeup type order
+  const studioSets = computed(() =>
+    (outfit.value?.makeup_outfits ?? [])
+      .map((entry) => entry.makeups.id)
+      .filter((id) => studioSetIds.includes(id))
+  )
+
   const makeupItems = computed(() => {
     const components = (
       (outfit.value as OutfitWithItems | null)?.makeup_outfits || []
@@ -618,6 +649,16 @@
     const uniqueComponents = new Map(components.map((item) => [item.id, item]))
     return sortItemsByCategory(Array.from(uniqueComponents.values()))
   })
+
+  const outfitAbilities = computed(() =>
+    (
+      catalogIndex.index.value?.abilitiesByOutfitId.get(outfitId.value) ?? []
+    ).map((ability) => ({
+      effectId: ability.effectId,
+      type: String(ability.groupId),
+      name: t(`ability.${ability.effectId}.name`),
+    }))
+  )
 
   const outfitStyleLabels = computed(() => {
     const styleKey = outfitStyleKey.value

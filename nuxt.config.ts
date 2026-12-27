@@ -434,6 +434,7 @@ export default defineNuxtConfig({
             '/search',
             '/random',
             '/lookbook',
+            '/vanity',
             '/create',
             ...SEO_BANNER_LIST_PATHS,
             ...SEO_OUTFIT_LIST_PATHS,

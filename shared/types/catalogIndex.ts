@@ -9,6 +9,7 @@ export type CatalogIndexPartKey =
   | 'makeupItems'
   | 'makeupOutfits'
   | 'momoOutfits'
+  | 'abilities'
 
 export type CatalogIndexFileKey =
   | CatalogIndexPartKey
@@ -17,6 +18,25 @@ export type CatalogIndexFileKey =
   | 'shops'
   | 'sources'
   | 'sourceGroups'
+
+export type AbilityCategory =
+  | 'travel'
+  | 'gathering'
+  | 'interaction'
+  | 'combat'
+  | 'instrument'
+  | 'whimsicality'
+  | 'spectacle'
+  | 'home'
+
+export interface AbilityCatalog {
+  schemaVersion: 1
+  groups: Array<{
+    id: number
+    category: AbilityCategory
+    effects: Array<{ id: number; outfitIds: number[] }>
+  }>
+}
 
 export type ItemDyeUnlockGroups = [
   number[],

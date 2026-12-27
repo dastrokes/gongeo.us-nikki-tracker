@@ -1,6 +1,16 @@
 {
   "studio": {
     "title": "Laboratoire esthétique",
+    "short": {
+      "fullMakeup": "Looks",
+      "baseMakeup": "Teint",
+      "eyebrows": "Sourcils",
+      "eyelashes": "Cils",
+      "contactLenses": "Lentilles",
+      "lips": "Lèvres"
+    },
+    "include_details": "Inclure les détails du maquillage",
+    "filters": "Filtres",
     "description": "Essayez des maquillages complets ou combinez des éléments au choix sur quatre teintes de peau.",
     "try_set": "Essayer {name}",
     "frame": "Cadrage",

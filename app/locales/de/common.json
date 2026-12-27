@@ -911,7 +911,7 @@
     "days": "{days} T.",
     "ago": "vor {days} T.",
     "active": "Verfügbar",
-    "run_gap": "Abstand: {days} Tage",
+    "run_gap": "Lücke: {days} Tage",
     "view_banner": "Banner ansehen",
     "sort": {
       "label": "Zeitleiste sortieren",

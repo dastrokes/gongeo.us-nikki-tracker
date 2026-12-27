@@ -1,6 +1,16 @@
 {
   "studio": {
     "title": "뷰티 공방",
+    "short": {
+      "fullMakeup": "풀메이크",
+      "baseMakeup": "베이스",
+      "eyebrows": "눈썹",
+      "eyelashes": "속눈썹",
+      "contactLenses": "컬러렌즈",
+      "lips": "립"
+    },
+    "include_details": "메이크업 정보 포함",
+    "filters": "필터",
     "description": "메이크업 세트를 그대로 적용하거나 원하는 부위를 조합해 네 가지 피부색으로 확인해 보세요.",
     "try_set": "{name} 체험하기",
     "frame": "화면 구도",

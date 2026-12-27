@@ -1,6 +1,16 @@
 {
   "studio": {
     "title": "Laboratório de Beleza",
+    "short": {
+      "fullMakeup": "Conj.",
+      "baseMakeup": "Base",
+      "eyebrows": "Sobranc.",
+      "eyelashes": "Cílios",
+      "contactLenses": "Lentes",
+      "lips": "Boca"
+    },
+    "include_details": "Incluir detalhes da maquiagem",
+    "filters": "Filtros",
     "description": "Experimente conjuntos completos de maquiagem ou combine peças individuais em quatro tons de pele.",
     "try_set": "Experimentar {name}",
     "frame": "Enquadramento",

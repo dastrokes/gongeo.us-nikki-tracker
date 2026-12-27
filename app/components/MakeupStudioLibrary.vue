@@ -1,13 +1,10 @@
 <template>
   <section
     :aria-label="t('navigation.compendium')"
-    class="flex min-h-0 flex-1 flex-col px-2 pb-1 lg:p-3"
+    class="flex min-h-0 flex-col px-2 pb-2 lg:p-3"
   >
     <div
-      class="grid gap-1 py-1 lg:gap-2"
-      :class="
-        wideLabels ? 'grid-cols-3 min-[760px]:grid-cols-6' : 'grid-cols-6'
-      "
+      class="categories grid grid-cols-6 gap-1 bg-white py-1 lg:gap-2 dark:bg-[#1e2035]"
       role="group"
       :aria-label="t('common.slot')"
     >
@@ -16,9 +13,13 @@
         :key="slot"
         type="button"
         :aria-pressed="active === slot"
-        :class="wideLabels ? 'wide-label min-[760px]:flex-col' : 'flex-col'"
+        :aria-label="
+          !desktop && selected[slot]
+            ? t('type.' + slot) + ', ' + name(selected[slot])
+            : t('type.' + slot)
+        "
         :title="selected[slot] ? name(selected[slot]) : t('type.' + slot)"
-        class="category flex min-w-0 items-center justify-center rounded-xl bg-slate-50 py-1 text-xs font-medium text-slate-700 hover:bg-rose-50 aria-pressed:bg-rose-50 aria-pressed:text-rose-700 aria-pressed:ring-2 aria-pressed:ring-rose-500 aria-pressed:ring-inset sm:text-sm dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-rose-400/10 dark:aria-pressed:bg-rose-400/15 dark:aria-pressed:text-rose-200"
+        class="category flex min-w-0 flex-col items-center justify-center rounded-xl bg-slate-50 py-1 text-xs font-medium text-slate-700 hover:bg-rose-50 aria-pressed:bg-rose-50 aria-pressed:text-rose-700 aria-pressed:ring-2 aria-pressed:ring-rose-500 aria-pressed:ring-inset sm:text-sm dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-rose-400/10 dark:aria-pressed:bg-rose-400/15 dark:aria-pressed:text-rose-200"
         @click="active = slot"
       >
         <NuxtImg
@@ -51,11 +52,13 @@
           ><n-icon v-else><component :is="icons[slot]" /></n-icon
         ></span>
         <span class="max-w-full text-center leading-tight">{{
-          t('type.' + slot)
+          shortLabels && te('studio.short.' + slot)
+            ? t('studio.short.' + slot)
+            : t('type.' + slot)
         }}</span>
       </button>
     </div>
-    <div class="tools flex items-center gap-1 lg:gap-2 lg:py-1">
+    <div class="tools @container flex items-center gap-1 lg:gap-2 lg:py-1">
       <n-input
         v-if="desktop || searchOpen"
         ref="searchField"
@@ -64,6 +67,7 @@
         :aria-label="t('common.search')"
         :placeholder="t('common.search')"
         class="min-w-0 flex-1 lg:max-w-56 xl:max-w-64"
+        @keydown.enter="searchOpen = false"
         @keydown.esc="searchOpen = false"
       >
         <template #prefix
@@ -75,8 +79,30 @@
         class="shrink-0 text-xs text-slate-600 tabular-nums dark:text-slate-300"
         >{{ t('wardrobe.count.all', { count: filtered.length }) }}</span
       >
+      <div
+        v-if="!desktop && !searchOpen && search.trim()"
+        class="search-chip flex min-w-0 items-center rounded-full bg-rose-50 text-sm text-rose-800 dark:bg-rose-400/10 dark:text-rose-200"
+      >
+        <button
+          type="button"
+          class="flex min-h-10 min-w-0 items-center gap-1 pl-2"
+          :aria-label="t('common.search') + ' · ' + search.trim()"
+          @click="toggleSearch"
+        >
+          <n-icon class="shrink-0 @max-[360px]:hidden!"><Search /></n-icon>
+          <span class="truncate">{{ search.trim() }}</span>
+        </button>
+        <button
+          type="button"
+          class="action shrink-0"
+          :aria-label="t('creation_hub.remove', { name: search.trim() })"
+          @click="search = ''"
+        >
+          <n-icon><Times /></n-icon>
+        </button>
+      </div>
       <button
-        v-if="!desktop"
+        v-else-if="!desktop"
         type="button"
         class="action"
         :aria-label="searchOpen ? t('common.close') : t('common.search')"
@@ -86,26 +112,26 @@
       </button>
       <template v-if="desktop || !searchOpen">
         <n-button
-          v-if="!desktop"
+          v-if="!desktop || shortDesktop"
           size="small"
           secondary
           class="filter-toggle"
-          :type="expanded ? 'primary' : 'default'"
+          :type="expanded || (!desktop && filterCount) ? 'primary' : 'default'"
           :aria-expanded="expanded"
           :aria-controls="filterId"
           :aria-label="t('compendium.more_filters')"
           @click="toggleFilters"
         >
           <template #icon
-            ><n-icon v-if="compactToggle"><SlidersH /></n-icon
+            ><n-icon v-if="!desktop"><SlidersH /></n-icon
             ><n-icon
               v-else
               class="transition-transform duration-200 motion-reduce:transition-none"
               :class="{ 'rotate-180': expanded }"
               ><ChevronDown /></n-icon
           ></template>
-          <span class="hidden min-[540px]:inline">{{
-            t('compendium.more_filters')
+          <span class="filter-text">{{
+            desktop ? t('compendium.more_filters') : filterLabel
           }}</span>
           <template v-if="filterCount">&nbsp;({{ filterCount }})</template>
         </n-button>
@@ -166,9 +192,7 @@
           @click="emit('equip', 0)"
         >
           <n-icon><Times /></n-icon
-          ><span class="hidden min-[480px]:inline">{{
-            t('common.clear')
-          }}</span>
+          ><span class="clear-label">{{ t('common.clear') }}</span>
         </button>
       </template>
     </div>
@@ -177,16 +201,19 @@
       <div
         :id="filterId"
         class="studio-filters grid shrink-0 gap-2 pb-2"
-        :class="{ pieces: active !== 'fullMakeup' }"
+        :class="{
+          pieces: active !== 'fullMakeup',
+          collapsed: shortDesktop && !expanded,
+        }"
       >
         <CompendiumQualityFilter
-          v-model:value="quality"
+          v-model:value="controls.quality"
           class="rarity"
           fluid
           :quality-options="[8, 5, 4, 3]"
         />
         <n-select
-          :value="ownership === 'all' ? null : ownership"
+          :value="controls.ownership === 'all' ? null : controls.ownership"
           size="small"
           class="min-w-0"
           :disabled="!initialized || !!error"
@@ -196,28 +223,28 @@
           :consistent-menu-width="false"
           clearable
           :show-checkmark="false"
-          @update:value="ownership = $event ?? 'all'"
+          @update:value="controls.ownership = $event ?? 'all'"
         />
         <CatalogVariationToggle
-          v-model:value="variation"
+          v-model:value="controls.variation"
           :options="['base', 'all', 'evo3']"
           class="min-w-0 sm:w-full!"
         />
         <n-select
           v-if="active !== 'fullMakeup'"
-          :value="kind"
-          :clearable="kind !== 'all'"
+          :value="controls.kind"
+          :clearable="controls.kind !== 'all'"
           size="small"
           class="kind min-w-0"
           :options="kinds"
           :aria-label="t('compendium.set_filter_placeholder')"
           :show-checkmark="false"
           :consistent-menu-width="false"
-          @update:value="kind = $event ?? 'all'"
+          @update:value="controls.kind = $event ?? 'all'"
         />
 
         <n-select
-          v-model:value="version"
+          v-model:value="controls.version"
           clearable
           filterable
           size="small"
@@ -229,7 +256,7 @@
           :placeholder="t('compendium.filter_version')"
         />
         <n-select
-          v-model:value="style"
+          v-model:value="controls.style"
           clearable
           size="small"
           class="min-w-0"
@@ -238,7 +265,7 @@
           :placeholder="t('compendium.filter_style')"
         />
         <n-tree-select
-          v-model:value="sourceTree"
+          v-model:value="controls.sourceTree"
           clearable
           filterable
           size="small"
@@ -251,47 +278,77 @@
         />
       </div>
     </DefineFilters>
+    <DefineChips>
+      <div
+        v-if="chips.length"
+        class="flex shrink-0 items-center gap-1 overflow-x-auto pb-1"
+      >
+        <button
+          v-for="chip in chips"
+          :key="chip.key"
+          type="button"
+          class="inline-flex min-h-8 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3 text-xs text-rose-800 dark:bg-rose-400/10 dark:text-rose-200"
+          :aria-label="t('creation_hub.remove', { name: chip.label })"
+          @click="chip.remove"
+        >
+          <span class="max-w-44 truncate">{{ chip.label }}</span><n-icon
+            ><Times
+          /></n-icon>
+        </button>
+        <button
+          v-if="desktop"
+          type="button"
+          class="min-h-8 shrink-0 px-2 text-xs underline"
+          @click="clear"
+        >
+          {{ t('common.clear') }}
+        </button>
+      </div>
+    </DefineChips>
     <StudioFilters v-if="desktop" />
-    <div
-      v-if="chips.length"
-      class="flex shrink-0 items-center gap-1 overflow-x-auto pb-1"
+    <n-drawer
+      v-else
+      v-model:show="expanded"
+      placement="bottom"
+      :height="tablet ? 'min(315px, 90dvh)' : 'min(355px, 90dvh)'"
+      style="border-radius: 18px 18px 0 0"
     >
-      <button
-        v-for="chip in chips"
-        :key="chip.key"
-        type="button"
-        class="inline-flex min-h-8 shrink-0 items-center gap-2 rounded-full bg-rose-50 px-3 text-xs text-rose-800 dark:bg-rose-400/10 dark:text-rose-200"
-        :aria-label="t('creation_hub.remove', { name: chip.label })"
-        @click="chip.remove"
+      <n-drawer-content
+        :title="filterLabel"
+        closable
+        body-content-class="overscroll-y-contain"
       >
-        <span class="max-w-44 truncate">{{ chip.label }}</span><n-icon
-          ><Times
-        /></n-icon>
-      </button>
-      <button
-        type="button"
-        class="min-h-8 shrink-0 px-2 text-xs underline"
-        @click="clear"
-      >
-        {{ t('common.clear') }}
-      </button>
-    </div>
+        <div class="mx-auto max-w-2xl"><FilterChips /><StudioFilters /></div>
+        <template #footer
+          ><div
+            class="mx-auto flex w-full max-w-2xl items-center justify-between gap-2 pb-[env(safe-area-inset-bottom)]"
+          >
+            <n-button
+              secondary
+              @click="clearDraft"
+              >{{ t('common.clear') }}</n-button><span
+              role="status"
+              class="text-xs"
+              >{{ t('wardrobe.count.all', { count: draftCount }) }}</span
+            ><n-button
+              type="primary"
+              @click="applyFilters"
+              >{{ t('common.apply') }}</n-button
+            >
+          </div></template
+        >
+      </n-drawer-content>
+    </n-drawer>
+    <FilterChips v-if="desktop" />
     <div
       ref="results"
-      class="results min-h-0 flex-1 overflow-y-auto pt-1"
-      @scroll.passive="onScroll"
+      class="results pt-1"
     >
-      <div
-        v-if="!desktop"
-        v-show="expanded"
-        class="shrink-0"
-      >
-        <StudioFilters />
-      </div>
       <div class="shrink-0">
         <div
           v-if="filtered.length"
-          class="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:gap-2 xl:grid-cols-5"
+          ref="choicesGrid"
+          class="choices grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:gap-2 xl:grid-cols-5"
           role="group"
           :aria-label="t('type.' + active)"
         >
@@ -302,15 +359,17 @@
             :data-choice="id"
             :title="name(id)"
             :aria-pressed="id === current"
-            class="choice relative flex min-w-0 flex-col overflow-hidden rounded-xl bg-slate-50 text-left ring-1 ring-slate-200 ring-inset hover:ring-rose-300 aria-pressed:bg-rose-50 dark:bg-slate-800 dark:ring-slate-700 dark:aria-pressed:bg-rose-400/10"
-            @click="emit('equip', id)"
+            class="choice flex min-w-0 flex-col items-center gap-1 rounded-xl aria-pressed:text-rose-700 dark:aria-pressed:text-rose-300"
+            @click="pick($event, id)"
           >
             <span
-              class="relative block w-full overflow-hidden bg-slate-200 dark:bg-slate-800"
+              class="tile relative block aspect-[5/4] w-full overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-800"
               :class="
                 active === 'fullMakeup' || active === 'baseMakeup'
-                  ? 'portrait-tile'
-                  : 'aspect-[3/2]'
+                  ? 'lg:aspect-square'
+                  : active === 'eyebrows'
+                    ? 'lg:aspect-[2/1]'
+                    : 'lg:aspect-[3/2]'
               "
             >
               <MakeupStudioImage
@@ -333,9 +392,20 @@
               </span>
             </span>
             <span
-              class="my-1 line-clamp-2 w-full px-1 text-center text-xs leading-[1.2] font-medium"
-              >{{ name(id) }}</span
+              class="flex h-[2.4em] w-full items-center justify-center px-1 text-center text-xs leading-[1.2] font-medium"
             >
+              <span
+                v-if="!id"
+                class="inline-flex max-w-full items-center gap-1 rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-700"
+                ><n-icon aria-hidden="true"><Eraser /></n-icon
+                ><span class="truncate">{{ name(id) }}</span></span
+              >
+              <span
+                v-else
+                class="line-clamp-2"
+                >{{ name(id) }}</span
+              >
+            </span>
           </button>
         </div>
         <p
@@ -350,22 +420,17 @@
           >
         </p>
       </div>
-      <div
-        v-if="choices.length > pageSize"
-        class="pager bottom-0 mt-auto flex shrink-0 justify-center bg-white pt-1 lg:mt-0 lg:pt-3 dark:bg-[#1e2035]"
-      >
-        <n-pagination
-          :page="page"
-          :item-count="choices.length"
-          :page-size="pageSize"
-          :page-slot="5"
-          @update:page="goToPage"
-        />
-      </div>
+      <AppPagination
+        v-if="pageCount > 1"
+        v-model:page="page"
+        :page-count="pageCount"
+        class="bg-white pt-1 lg:pt-3 dark:bg-[#1e2035]"
+      />
     </div>
   </section>
 </template>
 <script setup lang="ts">
+  import { getOutfitSearchAliases } from '~~/data/aliases'
   import {
     Check,
     History,
@@ -400,17 +465,18 @@
     equip: [id: number]
     undo: []
     redo: []
-    browse: [compact: boolean]
     reset: []
     clearAll: []
   }>()
-  const { t, locale, getLocaleMessage } = useI18n()
+  const { t, te, locale, getLocaleMessage } = useI18n()
   const { getImageSrc } = imageProvider()
 
-  const compactToggle = useMediaQuery('(max-width:399px)')
   const desktop = useMediaQuery('(min-width:1024px)')
-  const wideLabels = computed(() =>
-    makeupItemTypes.some((slot) => t('type.' + slot).length > 10)
+  const shortLabels = useMediaQuery(
+    '(max-width: 759px), (max-width: 1023px) and (orientation: landscape)'
+  )
+  const shortDesktop = useMediaQuery(
+    '(min-width:1024px) and (max-height:800px)'
   )
   const icons = {
     fullMakeup: Palette,
@@ -426,12 +492,19 @@
     await nextTick()
     searchField.value?.focus()
   }
+  const [DefineChips, FilterChips] = createReusableTemplate()
   const [DefineFilters, StudioFilters] = createReusableTemplate()
+  const filterLabel = computed(() =>
+    te('studio.filters') ? t('studio.filters') : t('compendium.more_filters')
+  )
   const filterId = useId()
   const expanded = ref(false)
   function toggleFilters() {
+    if (!desktop.value) {
+      Object.assign(draft, filters)
+      draftSearch.value = search.value
+    }
     expanded.value = !expanded.value
-    if (viewport.value) viewport.value.scrollTop = 0
   }
   watch(desktop, () => {
     expanded.value = false
@@ -450,15 +523,7 @@
   onMounted(() => {
     void init()
   })
-  type Category = typeof active.value
-  const searches = reactive<Partial<Record<Category, string>>>({})
-  const search = computed({
-    get: () => searches[active.value] ?? '',
-    set: (value: string) => {
-      searches[active.value] = value
-    },
-  })
-
+  const search = ref('')
   const quality = ref<number | null>(null)
   const version = ref<string | null>(null)
 
@@ -469,6 +534,29 @@
   const sourceTree = ref<string | null>(null)
   const variation = ref('base')
   const kind = ref('all')
+  const filters = reactive({
+    quality,
+    version,
+    ownership,
+    variation,
+    style,
+    sourceTree,
+    kind,
+  })
+  const defaults = { ...filters }
+  const draft = reactive({ ...defaults })
+  const controls = computed(() => (desktop.value ? filters : draft))
+  const draftSearch = ref('')
+  function clearDraft() {
+    Object.assign(draft, defaults)
+    draftSearch.value = ''
+  }
+  const draftCount = computed(() => matching(draft, draftSearch.value).length)
+  function applyFilters() {
+    search.value = draftSearch.value
+    Object.assign(filters, draft)
+    expanded.value = false
+  }
   const filterCount = computed(
     () =>
       [
@@ -535,13 +623,7 @@
 
   function clear() {
     search.value = ''
-    quality.value = null
-    version.value = null
-    ownership.value = 'all'
-    variation.value = 'base'
-    style.value = null
-    sourceTree.value = null
-    kind.value = 'all'
+    Object.assign(filters, defaults)
   }
   watch(active, () => {
     if (ownership.value === 'partial') ownership.value = 'all'
@@ -567,73 +649,76 @@
   }
 
   const chips = computed(() => {
+    const values = controls.value
     const items: { key: string; label: string; remove: () => void }[] = []
     function add(key: string, label: string, remove: () => void) {
       items.push({ key, label, remove })
     }
-    if (search.value && !desktop.value && !searchOpen.value)
-      add('search', search.value, () => {
-        search.value = ''
+    if (draftSearch.value && !desktop.value && !searchOpen.value)
+      add('search', draftSearch.value, () => {
+        draftSearch.value = ''
       })
-    if (quality.value)
+    if (values.quality)
       add(
         'quality',
-        quality.value === 8 ? t('quality.8') : quality.value + ' ★',
+        values.quality === 8 ? t('quality.8') : values.quality + ' ★',
         () => {
-          quality.value = null
+          values.quality = null
         }
       )
-    if (version.value)
+    if (values.version)
       add(
         'version',
         String(
-          versions.value.find((v) => v.value === version.value)?.label ??
-            version.value
+          versions.value.find((v) => v.value === values.version)?.label ??
+            values.version
         ),
         () => {
-          version.value = null
+          values.version = null
         }
       )
-    if (variation.value !== 'base')
+    if (values.variation !== 'base')
       add(
         'variation',
         t(
-          variation.value === 'all'
+          values.variation === 'all'
             ? 'wardrobe.stats_scope.all'
             : 'banner.outfit.level.4'
         ),
         () => {
-          variation.value = 'base'
+          values.variation = 'base'
         }
       )
-    if (style.value)
+    if (values.style)
       add(
         'style',
-        styles.value.find((v) => v.value === style.value)?.label ?? style.value,
+        styles.value.find((v) => v.value === values.style)?.label ??
+          values.style,
         () => {
-          style.value = null
+          values.style = null
         }
       )
-    if (sourceTree.value)
+    if (values.sourceTree)
       add(
         'source',
         sources.value
           .flatMap((v) => [v, ...(v.children ?? [])])
-          .find((v) => v.value === sourceTree.value)?.label ?? sourceTree.value,
+          .find((v) => v.value === values.sourceTree)?.label ??
+          values.sourceTree,
         () => {
-          sourceTree.value = null
+          values.sourceTree = null
         }
       )
-    if (kind.value !== 'all')
-      add('kind', t('compendium.makeup_kind_filter.' + kind.value), () => {
-        kind.value = 'all'
+    if (values.kind !== 'all')
+      add('kind', t('compendium.makeup_kind_filter.' + values.kind), () => {
+        values.kind = 'all'
       })
-    if (ownership.value !== 'all')
+    if (values.ownership !== 'all')
       add(
         'ownership',
-        ownershipOptions.value.find((v) => v.value === ownership.value)!.label,
+        ownershipOptions.value.find((v) => v.value === values.ownership)!.label,
         () => {
-          ownership.value = 'all'
+          values.ownership = 'all'
         }
       )
     return items
@@ -642,38 +727,71 @@
   const wide = useMediaQuery('(min-width:1280px)')
   const tablet = useMediaQuery('(min-width:640px)')
   const pageSize = computed(() => (wide.value ? 10 : tablet.value ? 8 : 6))
-  const filtered = computed(() => {
+  const normalizeName = (value: string) =>
+    value
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .toLocaleLowerCase(locale.value)
+  const outfitNames = computed(() => {
+    const language = locale.value === 'tw' ? 'zh' : locale.value
+    const names = new Map<number, string[]>()
+    for (const id of index.value!.fullMakeupIdsByOutfitId.keys()) {
+      const key = 'outfit.' + id + '.name'
+      const labels = [t(key), ...getOutfitSearchAliases(language, id)]
+      if (language !== 'en')
+        labels.push(
+          t(key, {}, { locale: 'en' }),
+          ...getOutfitSearchAliases('en', id)
+        )
+      names.set(id, labels.map(normalizeName))
+    }
+    return names
+  })
+  const filtered = computed(() => matching(filters))
+  function matching(input: typeof filters, query = search.value) {
     const available = new Set(props.studio.idsFor(active.value))
-    const term = search.value.trim().toLocaleLowerCase(locale.value)
+    const term = normalizeName(query.trim())
+    const catalog = index.value!
     const { ids } = getLocalStaticCatalogListingMatchingIds({
-      index: index.value!,
+      index: catalog,
       query: {
         entity: 'makeup',
         page: 1,
         pageSize: pageSize.value,
         regionScope: activeRegionScope.value,
-        ownershipMode: ownership.value,
+        ownershipMode: input.ownership,
         wardrobe: {
           ownedMakeupIds: ownedMakeupIds.value,
           getFullMakeupProgress,
         },
         filters: {
           type: active.value,
-          quality: quality.value,
-          version: version.value,
-          style: style.value,
-          variations: variation.value,
-          kind: kind.value,
-          ...parseSourceTreeFilterValue(sourceTree.value, 'makeup'),
+          quality: input.quality,
+          version: input.version,
+          style: input.style,
+          variations: input.variation,
+          kind: input.kind,
+          ...parseSourceTreeFilterValue(input.sourceTree, 'makeup'),
         },
       },
     })
+    const matches = new Set<number>()
+    if (term) {
+      for (const [outfitId, labels] of outfitNames.value) {
+        if (!labels.some((label) => label.includes(term))) continue
+        for (const set of catalog.fullMakeupIdsByOutfitId.get(outfitId) ?? []) {
+          matches.add(set)
+          for (const piece of catalog.makeupItemsById.get(set) ?? [])
+            matches.add(piece)
+        }
+      }
+    }
     return ids.filter(
       (id) =>
         available.has(id) &&
-        (!term || name(id).toLocaleLowerCase(locale.value).includes(term))
+        (!term || matches.has(id) || normalizeName(name(id)).includes(term))
     )
-  })
+  }
   const choices = computed(() =>
     active.value === 'fullMakeup' ||
     search.value.trim() ||
@@ -682,82 +800,50 @@
       : [0, ...filtered.value]
   )
   const viewport = useTemplateRef('results')
+  // A failed layer can be shared by the preview and several visible cards.
+  function retryFailedImages(card?: HTMLElement) {
+    const failed = Array.from(
+      viewport.value?.querySelectorAll('img') ?? []
+    ).filter((img) => img.complete && !img.naturalWidth)
+    const sources = new Set(
+      failed.filter((img) => !card || card.contains(img)).map((img) => img.src)
+    )
+    for (const image of failed) {
+      if (sources.has(image.src)) image.src = image.currentSrc || image.src
+    }
+    return sources.size > 0
+  }
+  function pick(event: MouseEvent, id: number) {
+    if (!retryFailedImages(event.currentTarget as HTMLElement))
+      emit('equip', id)
+  }
+  defineExpose({ retryFailedImages })
+
   if (current.value && !filtered.value.includes(current.value))
     variation.value = 'all'
   const pageFor = (index: number) =>
     1 + Math.floor(Math.max(0, index) / pageSize.value)
   const page = ref(pageFor(choices.value.indexOf(current.value)))
   const offset = computed(() => (page.value - 1) * pageSize.value)
-  const positions = new Map<
-    Category,
-    { top: number; offset: number; ids: readonly number[] }
-  >()
-  const scrolled = ref(false)
-  watch(
-    () =>
-      expanded.value ||
-      scrolled.value ||
-      !!chips.value.length ||
-      searchOpen.value,
-    (compact) => emit('browse', compact)
+  const pageCount = computed(() =>
+    Math.ceil(choices.value.length / pageSize.value)
   )
-  function onScroll() {
-    const top = viewport.value?.scrollTop ?? 0
-    if (top > 60 || top < 6) scrolled.value = top > 60
-  }
-  function goToPage(next: number) {
-    page.value = next
-    if (viewport.value) viewport.value.scrollTop = 0
-    onScroll()
-  }
-  // Restore only when the category still has the same matching items.
+  const choicesGrid = useTemplateRef('choicesGrid')
+  usePaginationSwipe(choicesGrid, page, pageCount, desktop)
+
+  // Reopen a category at its equipped item. New search and filter results start on page one.
   watch(
     [active, choices, pageSize],
-    async ([category, ids, size], [previous, oldIds, oldSize], onCleanup) => {
-      let stale = false
-      onCleanup(() => {
-        stale = true
-      })
-      if (previous !== category)
-        positions.set(previous, {
-          top: viewport.value?.scrollTop ?? 0,
-          offset: (page.value - 1) * oldSize,
-          ids: oldIds,
-        })
-      const saved = category !== previous ? positions.get(category) : undefined
-      const restore =
-        saved &&
-        saved.ids.length === ids.length &&
-        saved.ids.every((id, i) => id === ids[i])
+    ([category, ids, size], [previous, , oldSize]) => {
       const target =
         previous !== category
           ? ids.indexOf(current.value)
           : size !== oldSize
             ? (page.value - 1) * oldSize
             : 0
-      page.value = pageFor(restore ? saved.offset : target)
-      await nextTick()
-      if (stale || !viewport.value) return
-      viewport.value.scrollTop = restore ? saved.top : 0
-      if (!restore && previous !== category) reveal()
-      onScroll()
+      page.value = pageFor(target)
     }
   )
-  function reveal() {
-    const grid = viewport.value
-    const card = grid?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!card || !grid) return
-    const offset =
-      card.getBoundingClientRect().top - grid.getBoundingClientRect().top
-    if (
-      offset > 8 &&
-      offset + card.offsetHeight >
-        grid.clientHeight -
-          (grid.querySelector<HTMLElement>('.pager')?.offsetHeight ?? 0)
-    )
-      grid.scrollTop += offset
-  }
-  onMounted(reveal)
 
   // Preview the result of choosing this item, including the other equipped pieces.
   const cards = computed(() =>
@@ -772,7 +858,7 @@
         return {
           id,
           scene: studioComposition(
-            { tone: props.look.tone, frame: 'full', pieces },
+            { ...props.look, frame: 'full', pieces },
             props.url,
             category
           ),
@@ -805,39 +891,52 @@
       order: 0;
     }
   }
+  .studio-filters.collapsed > :nth-last-child(-n + 3) {
+    display: none;
+  }
   .choice:focus-visible {
     outline-offset: 1px;
   }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .choice {
-      transition:
-        transform 0.18s ease,
-        box-shadow 0.18s ease;
+  @media (hover: hover) {
+    .choice:hover .tile {
+      outline: 1px solid var(--color-rose-300);
+      outline-offset: 1px;
     }
-    .choice:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgb(244 63 94 / 0.16);
-    }
+  }
+  .choice[aria-pressed='true'] .tile {
+    outline: 2px solid var(--color-rose-500);
+    outline-offset: 1px;
   }
   .category {
     hyphens: auto;
     overflow-wrap: anywhere;
   }
-  @media (max-width: 639px) {
+  @media (max-width: 1023px) {
     .category {
       font-size: 11px;
+      min-height: 46px;
     }
-  }
-  @media (max-width: 759px) {
-    .category.wide-label {
-      min-height: 38px;
-      gap: 3px;
-      font-size: 11px;
-    }
-    .category.wide-label > :first-child {
-      width: 20px;
-      height: 20px;
+    .category > :first-child {
+      width: 24px;
+      height: 24px;
       flex-shrink: 0;
+    }
+    .category > :last-child {
+      line-height: 14px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .filter-toggle {
+      min-height: 36px;
+      min-width: 40px;
+    }
+    .choices {
+      touch-action: pan-y pinch-zoom;
+    }
+    .tools {
+      height: 46px;
     }
   }
   .action {
@@ -856,36 +955,9 @@
   .action:enabled:hover {
     background: rgb(244 63 94/0.1);
   }
-  .choice[aria-pressed='true']::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 2px solid var(--color-rose-500);
-    border-radius: inherit;
-    pointer-events: none;
-  }
-
-  .pager {
-    position: sticky;
-  }
-  .portrait-tile {
-    aspect-ratio: 1;
-  }
-  @media (max-width: 639px) and (max-height: 760px) {
-    .pager {
-      position: static;
-    }
-    .portrait-tile {
-      aspect-ratio: 5/4;
-    }
-  }
   .results {
-    display: flex;
-    flex-direction: column;
-    scrollbar-width: thin;
     overflow-anchor: none;
   }
-
   .action:disabled {
     opacity: 0.55;
   }
@@ -897,9 +969,29 @@
       padding-bottom: 2px;
     }
   }
-  @media (max-width: 399px) {
-    .filter-toggle {
+  @container (width < 500px) {
+    .search-chip ~ .action .clear-label {
+      display: none;
+    }
+    .search-chip .action {
       min-width: 36px;
+    }
+    .search-chip ~ .filter-toggle .filter-text {
+      display: none;
+    }
+    .search-chip ~ .filter-toggle {
+      padding-inline: 6px !important;
+    }
+    .search-chip ~ .filter-toggle :deep(.n-button__icon) {
+      margin: 0 !important;
+    }
+  }
+  @media (max-width: 399px),
+    (min-width: 640px) and (max-width: 780px) and (orientation: landscape) {
+    .filter-text {
+      display: none;
+    }
+    .filter-toggle {
       padding-inline: 6px !important;
     }
     .filter-toggle :deep(.n-button__icon) {
@@ -907,6 +999,9 @@
     }
   }
   @media (max-width: 359px) {
+    .clear-label {
+      display: none;
+    }
     .action {
       min-width: 36px;
       padding-inline: 3px;

@@ -421,18 +421,13 @@
       </n-card>
     </div>
 
-    <div
-      v-if="filteredEntries.length > pageSize"
-      class="flex items-center justify-center py-2 sm:pr-2"
-    >
-      <n-pagination
-        v-model:page="page"
-        :page-size="pageSize"
-        :item-count="filteredEntries.length"
-        :show-size-picker="false"
-        :page-slot="5"
-      />
-    </div>
+    <AppPagination
+      v-if="loading || pageCount > 1"
+      v-model:page="page"
+      class="py-2"
+      :page-count="pageCount"
+      :loading="loading"
+    />
   </div>
 </template>
 
@@ -461,7 +456,8 @@
   const position = ref<EurekaPosition | null>(null)
   const style = ref<EurekaStyle | null>(null)
   const ownershipStatus = ref<EurekaOwnershipStatus | null>(null)
-  const page = ref(1)
+  const route = useRoute()
+  const router = useRouter()
   const pageSize = 18
   const savingEurekaIds = ref(new Set<number>())
   const initialLoadPending = ref(true)
@@ -654,6 +650,32 @@
         )
       })
   })
+  const pageCount = computed(() =>
+    Math.ceil(filteredEntries.value.length / pageSize)
+  )
+  const pageLocation = (next: number) => ({
+    query: { ...route.query, page: next > 1 ? String(next) : undefined },
+    hash: route.hash,
+  })
+  const page = computed({
+    get() {
+      const requested = normalizeCatalogListingPage(route.query.page)
+      return loading.value
+        ? requested
+        : Math.min(requested, pageCount.value || 1)
+    },
+    set(next: number) {
+      void router.push(pageLocation(next))
+    },
+  })
+
+  // Normalize stale links only once the catalog and ownership filters are ready.
+  watch([loading, page, () => route.query.page], () => {
+    if (loading.value || catalogError.value) return
+    const location = pageLocation(page.value)
+    if (route.query.page !== location.query.page) void router.replace(location)
+  })
+
   const pageEntries = computed(() =>
     filteredEntries.value.slice(
       (page.value - 1) * pageSize,
@@ -728,7 +750,7 @@
   const retry = () => Promise.all([catalog.retry(), wardrobe.retry()])
 
   watch([search, quality, position, style, ownershipStatus], () => {
-    page.value = 1
+    if (route.query.page !== undefined) void router.replace(pageLocation(1))
   })
 
   onMounted(() => {

@@ -1,16 +1,18 @@
-// From the tracker root: node scripts/import-makeup-studio.mjs <rendered-site>
+// From the tracker root: node scripts/import-makeup-studio.mjs <renderer>/data/makeup
 // Read the Wardrobe PNG masters and placement data without modifying the renderer.
+// hairs.json there lists the hairstyles and which of them supplies the shared layers;
+// each hairstyle has its own folder with masters and layers.json.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { decodeCatalogPartPayload } from '../app/utils/catalogCompactFormat.ts'
 import {
+  studioBasePath,
   studioLayerPath,
   studioSlots,
 } from '../shared/utils/makeupStudioAssets.ts'
 
 const site = process.argv[2]
 if (!site) throw new Error('Provide the rendered site directory')
-const source = join(site, 'masters')
 const dest = 'public/images/makeups'
 const read = async (path) => JSON.parse(await readFile(path, 'utf8'))
 const { files } = await read('public/catalog/index.json')
@@ -20,8 +22,24 @@ const types = new Map(
   (await catalog('makeups')).map((row) => [row.id, row.type])
 )
 const members = await catalog('makeupItems')
-const input = await read(join(site, 'layers.json'))
+const config = await read(join(site, 'hairs.json'))
+const hairNames = Object.keys(config.hairs).sort(
+  (a, b) => (b === config.default) - (a === config.default)
+)
+if (
+  !config.hairs[config.default] ||
+  !hairNames.every((name) => /^h[1-9]\d?$/.test(name))
+)
+  throw new Error('Invalid hairstyles')
+const inputs = new Map()
+for (const name of hairNames)
+  inputs.set(name, await read(join(site, name, 'layers.json')))
+const input = inputs.get(config.default)
 const { tones, views } = input
+for (const [name, other] of inputs)
+  for (const field of ['tones', 'views', 'sets'])
+    if (JSON.stringify(other[field]) !== JSON.stringify(input[field]))
+      throw new Error('Hairstyles differ in ' + field + ': ' + name)
 for (const frame of ['full', 'face']) {
   const view = views?.[frame]
   if (
@@ -44,7 +62,12 @@ const slots = {
 const layers = {}
 const images = new Map()
 const pieces = new Map()
-for (const [key, rect] of Object.entries(input.layers)) {
+const entries = hairNames.flatMap((name) =>
+  Object.entries(inputs.get(name).layers)
+    .filter(([key]) => (config.shared[key[0]] ?? name) === name)
+    .map(([key, rect]) => [name, key, rect])
+)
+for (const [hair, key, rect] of entries) {
   const match = /^(?:B|([FMJEL])_(plain|\d+))(?:@(\d{2}))?$/.exec(key)
   if (
     !match ||
@@ -72,8 +95,10 @@ for (const [key, rect] of Object.entries(input.layers)) {
     pieces.set(id, slot)
   } else if (slot === 'baseMakeup' || slot === 'lips')
     throw new Error('Unexpected natural layer: ' + key)
-  const path = slot ? studioLayerPath(slot, id, tone) : 'base/' + tone
-  const file = join(source, key + '.png')
+  const path = slot
+    ? studioLayerPath(slot, id, tone, hair)
+    : studioBasePath(hair, tone)
+  const file = join(site, hair, 'masters', key + '.png')
   if (
     images.has(path) &&
     (!(await readFile(images.get(path))).equals(await readFile(file)) ||
@@ -84,15 +109,16 @@ for (const [key, rect] of Object.entries(input.layers)) {
   layers[path] = rect
 }
 
-for (const tone of tones) {
-  const required = ['base/' + tone]
-  for (const slot of ['eyebrows', 'eyelashes', 'contactLenses'])
-    required.push(studioLayerPath(slot, 0, tone))
-  for (const [id, slot] of pieces)
-    required.push(studioLayerPath(slot, id, tone))
-  for (const key of required)
-    if (!images.has(key)) throw new Error('Missing layer: ' + key)
-}
+for (const hair of hairNames)
+  for (const tone of tones) {
+    const required = [studioBasePath(hair, tone)]
+    for (const slot of ['eyebrows', 'eyelashes', 'contactLenses'])
+      required.push(studioLayerPath(slot, 0, tone, hair))
+    for (const [id, slot] of pieces)
+      required.push(studioLayerPath(slot, id, tone, hair))
+    for (const key of required)
+      if (!images.has(key)) throw new Error('Missing layer: ' + key)
+  }
 
 // Item availability is independent of set membership. Offer a set only when
 // the catalog supplies exactly one available piece for every slot.
@@ -115,8 +141,14 @@ for (const [path, original] of images) {
 }
 await writeFile(
   'shared/data/makeupStudio.json',
-  JSON.stringify({ sets, tones, views, layers }) + '\n'
+  JSON.stringify({
+    sets,
+    tones,
+    views,
+    hairs: hairNames.map((id) => ({ id, ...config.hairs[id] })),
+    layers,
+  }) + '\n'
 )
 console.log(
-  `Imported ${images.size} layers for ${pieces.size} pieces and ${sets.length} complete sets.`
+  `Imported ${images.size} layers for ${pieces.size} pieces, ${sets.length} complete sets and ${hairNames.length} hairstyles.`
 )

@@ -407,40 +407,23 @@
               </div>
             </template>
 
-            <div class="flex items-center justify-center sm:pr-2">
-              <n-skeleton
-                v-if="!preferencesReady || loading"
-                width="min(100%, 28rem)"
-                :height="28"
-                round
-              />
-              <n-pagination
-                v-else
-                v-model:page="page"
-                :page-size="pageSize"
-                :item-count="totalCount"
-                :show-size-picker="false"
-                :disabled="loading || !!error"
-                :page-slot="5"
-              >
-                <template #prefix="{ itemCount }">
-                  <div
-                    class="inline-flex items-baseline gap-1 text-sm font-medium whitespace-nowrap text-gray-600 dark:text-gray-300"
-                  >
-                    <span class="font-semibold text-gray-900 dark:text-white">
-                      {{ formatNumber(totalCount) }}
-                    </span>
-                    <span>
-                      {{
-                        itemCount === 1
-                          ? entryCountLabels.singular
-                          : entryCountLabels.plural
-                      }}
-                    </span>
-                  </div>
-                </template>
-              </n-pagination>
-            </div>
+            <AppPagination
+              v-model:page="page"
+              :page-count="Math.ceil(paginationTotal / pageSize)"
+              :loading="!preferencesReady || loading"
+              :disabled="!!error"
+            >
+              <template #count>
+                <span class="font-semibold text-slate-900 dark:text-white">
+                  {{ formatNumber(paginationTotal) }}
+                </span>
+                {{
+                  paginationTotal === 1
+                    ? entryCountLabels.singular
+                    : entryCountLabels.plural
+                }}
+              </template>
+            </AppPagination>
           </div>
         </div>
       </n-card>
@@ -538,6 +521,12 @@
     gridClass,
     pageSize,
   } = useCompendiumListingViewContext()
+  // A pending catalog query can temporarily return an empty result.
+  const paginationTotal = computed<number>((previous) =>
+    !preferencesReady.value || props.loading
+      ? (previous ?? props.totalCount)
+      : props.totalCount
+  )
   const listingExportRef = ref<HTMLElement | null>(null)
   const exporting = ref(false)
   const filterRowId = useId()

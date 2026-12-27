@@ -1,6 +1,16 @@
 {
   "studio": {
     "title": "Schönheitslabor",
+    "short": {
+      "fullMakeup": "Sets",
+      "baseMakeup": "Basis",
+      "eyebrows": "Brauen",
+      "eyelashes": "Wimpern",
+      "contactLenses": "Linsen",
+      "lips": "Lippen"
+    },
+    "include_details": "Make-up-Details einfügen",
+    "filters": "Filter",
     "description": "Probiere komplette Make-up-Sets aus oder kombiniere einzelne Teile auf vier verschiedenen Hauttönen.",
     "try_set": "{name} ausprobieren",
     "frame": "Bildausschnitt",

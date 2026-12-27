@@ -1,8 +1,5 @@
 <template>
-  <div
-    :class="{ browsing }"
-    class="studio mx-auto max-w-7xl px-2 sm:px-0"
-  >
+  <div class="studio mx-auto max-w-7xl px-2 sm:px-0">
     <header class="mb-3 flex min-h-11 items-center gap-1 sm:mb-6 sm:gap-3">
       <NuxtLinkLocale
         v-slot="{ href, navigate }"
@@ -42,7 +39,7 @@
             secondary
             :disabled="!look"
             :aria-label="t('common.export_as_image')"
-            :title="exportSize"
+            :title="t('common.export_as_image')"
             :loading="exporting"
           >
             <template #icon
@@ -53,8 +50,10 @@
             }}</span>
           </n-button>
         </template>
-        <div class="grid gap-2 text-center text-sm">
-          <span>{{ exportSize }}</span>
+        <div class="grid max-w-[80vw] gap-3 py-1">
+          <n-checkbox v-model:checked="includeDetails">{{
+            t('studio.include_details')
+          }}</n-checkbox>
           <n-button
             type="primary"
             :loading="exporting"
@@ -112,10 +111,10 @@
     </n-result>
     <div
       v-else-if="studio && look"
-      class="workspace grid min-h-0 items-start lg:gap-5"
+      class="workspace min-h-0 items-start lg:gap-5"
     >
       <section
-        class="studio-stage min-w-0 bg-white px-1 pt-1 lg:top-2 lg:rounded-2xl lg:p-3 lg:shadow-sm dark:bg-[#1e2035]"
+        class="studio-stage min-w-0 bg-white px-1 pt-1 lg:rounded-2xl lg:p-3 lg:shadow-sm dark:bg-[#1e2035]"
         :aria-label="previewLabel"
       >
         <MakeupStudioPreview
@@ -123,16 +122,27 @@
           :url="layerUrl"
           :label="previewLabel"
           :set="set"
+          @retry="library?.retryFailedImages()"
         />
         <div
-          class="view-controls flex items-center justify-between gap-1 lg:mt-2 lg:flex-wrap lg:gap-2"
+          v-if="toneHint"
+          role="status"
+          class="pointer-events-none absolute inset-x-0 bottom-14 z-30 flex justify-center"
+        >
+          <span
+            class="rounded-full bg-slate-900/75 px-3 py-1 text-xs text-white"
+            >{{ toneHint }}</span
+          >
+        </div>
+        <div
+          class="view-controls flex items-center justify-between gap-1 lg:mt-2 lg:flex-wrap"
         >
           <n-button-group
             role="group"
             :aria-label="t('studio.frame')"
           >
             <n-button
-              v-for="frame in frames"
+              v-for="frame in studioFrames"
               :key="frame"
               size="small"
               :aria-pressed="look.frame === frame"
@@ -141,42 +151,88 @@
               >{{ t('studio.' + frame) }}</n-button
             >
           </n-button-group>
-          <div
-            class="flex"
-            role="group"
-            :aria-label="t('type.skinTones')"
-          >
-            <button
-              v-for="tone in studioTones"
-              :key="tone"
-              type="button"
-              :aria-label="toneName(tone)"
-              :title="toneName(tone)"
-              :aria-pressed="look.tone === tone"
-              class="swatch grid size-10 place-items-center rounded-full"
-              @click="update({ tone })"
+          <div class="flex">
+            <n-popover
+              v-if="studioHairs.length > 1"
+              v-model:show="hairOpen"
+              trigger="click"
+              placement="top"
             >
-              <span
-                class="grid size-6 place-items-center rounded-full shadow-inner ring-1 ring-black/10 lg:size-7"
-                :class="{
-                  'ring-2! ring-rose-500! ring-offset-2 dark:ring-offset-slate-900':
-                    look.tone === tone,
-                }"
-                :style="{ backgroundColor: tones[tone]?.color }"
+              <template #trigger>
+                <button
+                  type="button"
+                  class="swatch grid size-10 place-items-center rounded-full"
+                  :aria-label="t('type.hair') + ', ' + hairLabel(look.hair)"
+                  :aria-expanded="hairOpen"
+                  :title="t('type.hair')"
+                >
+                  <img
+                    :src="hairImage(look.hair)"
+                    alt=""
+                    class="size-7 rounded-full object-cover object-top ring-1 ring-black/10 lg:size-8"
+                  />
+                </button>
+              </template>
+              <div
+                class="grid gap-1"
+                role="group"
+                :aria-label="t('type.hair')"
               >
-                <n-icon
-                  v-if="look.tone === tone"
-                  :class="tone === '02' ? 'text-white' : 'text-slate-900'"
-                  size="12"
-                  ><Check
-                /></n-icon>
-              </span>
-            </button>
+                <button
+                  v-for="{ id } in studioHairs"
+                  :key="id"
+                  type="button"
+                  :aria-pressed="look.hair === id"
+                  class="flex min-h-14 items-center gap-3 rounded-xl p-1 pr-3 text-left text-sm font-medium hover:bg-rose-50 aria-pressed:text-rose-700 aria-pressed:ring-2 aria-pressed:ring-rose-500 aria-pressed:ring-inset dark:hover:bg-rose-400/10 dark:aria-pressed:text-rose-200"
+                  @click="selectHair(id)"
+                >
+                  <img
+                    :src="hairImage(id)"
+                    alt=""
+                    class="size-14 rounded-lg object-cover object-top"
+                  />
+                  <span class="flex-1">{{ hairLabel(id) }}</span>
+                  <n-icon v-if="look.hair === id"><Check /></n-icon>
+                </button>
+              </div>
+            </n-popover>
+            <div
+              class="flex"
+              role="group"
+              :aria-label="t('type.skinTones')"
+            >
+              <button
+                v-for="tone in studioTones"
+                :key="tone"
+                type="button"
+                :aria-label="toneName(tone)"
+                :title="toneName(tone)"
+                :aria-pressed="look.tone === tone"
+                class="swatch grid size-10 place-items-center rounded-full"
+                @click="selectTone(tone)"
+              >
+                <span
+                  class="grid size-6 place-items-center rounded-full shadow-inner ring-1 ring-black/10 lg:size-7"
+                  :class="{
+                    'ring-2! ring-rose-500! ring-offset-2 dark:ring-offset-slate-900':
+                      look.tone === tone,
+                  }"
+                  :style="{ backgroundColor: tones[tone]?.color }"
+                >
+                  <n-icon
+                    v-if="look.tone === tone"
+                    :class="tone === '02' ? 'text-white' : 'text-slate-900'"
+                    size="12"
+                    ><Check
+                  /></n-icon>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
       <div
-        class="studio-controls flex h-full min-h-0 min-w-0 flex-col rounded-b-2xl bg-white lg:rounded-2xl lg:shadow-sm dark:bg-[#1e2035]"
+        class="studio-controls flex min-h-0 min-w-0 flex-col rounded-b-2xl bg-white lg:rounded-2xl lg:shadow-sm dark:bg-[#1e2035]"
       >
         <n-alert
           v-if="invalid"
@@ -184,6 +240,7 @@
           >{{ t('studio.invalid') }}</n-alert
         >
         <MakeupStudioLibrary
+          ref="library"
           v-model:active="active"
           :url="layerUrl"
           :studio="studio"
@@ -194,7 +251,6 @@
           :can-reset="canReset"
           :show-reset="showReset"
           @redo="redo"
-          @browse="browsing = $event"
           @equip="equip"
           @undo="undo"
           @reset="reset"
@@ -229,7 +285,12 @@
 </template>
 <script setup lang="ts">
   import { ArrowLeft, Link, Check, Download } from '@vicons/fa'
+  import {
+    studioBasePath,
+    studioSlots,
+  } from '~~/shared/utils/makeupStudioAssets'
   definePageMeta({ key: (route) => route.fullPath })
+  const library = useTemplateRef('library')
   const linkField = useTemplateRef('linkField')
   const { t } = useI18n()
   useSeoMeta({
@@ -272,19 +333,7 @@
       quality: 80,
       width,
     })
-  const browsing = ref(false)
-  const exportSize = computed(() => {
-    if (!look.value) return ''
-    const { viewWidth: width, viewHeight: height } = studioComposition(
-      look.value,
-      layerUrl
-    )
-    return [
-      t('studio.' + look.value.frame),
-      width + ' × ' + height + ' px',
-      'PNG',
-    ].join(' · ')
-  })
+  const includeDetails = ref(true)
   const message = useMessage()
   const exporting = ref(false)
   async function exportPortrait() {
@@ -292,10 +341,25 @@
     exporting.value = true
     try {
       const scene = studioComposition(look.value, layerUrl)
+      const pieces = look.value.pieces
+      const details = includeDetails.value
+        ? studioSlots.map((slot) => ({
+            label: t('type.' + slot),
+            name: pieces[slot]
+              ? t('item.' + pieces[slot] + '.name')
+              : t('studio.natural'),
+          }))
+        : []
       const canvas = document.createElement('canvas')
       canvas.width = scene.viewWidth
-      canvas.height = scene.viewHeight
+      const rowHeight = Math.round(canvas.width * 0.061)
+      const footerHeight = details.length ? rowHeight * (details.length + 1) : 0
+      canvas.height = scene.viewHeight + footerHeight
       const ctx = canvas.getContext('2d')!
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(0, 0, canvas.width, scene.viewHeight)
+      ctx.clip()
       ctx.translate(-scene.left, -scene.top)
       const images = await Promise.all(
         scene.layers.map(async (layer) => {
@@ -309,6 +373,36 @@
       scene.layers.forEach((layer, i) =>
         ctx.drawImage(images[i]!, ...layer.rect)
       )
+      ctx.restore()
+      if (details.length) {
+        await document.fonts.ready
+        ctx.translate(0, scene.viewHeight)
+        ctx.fillStyle = '#fff8fa'
+        ctx.fillRect(0, 0, canvas.width, footerHeight)
+        ctx.textBaseline = 'middle'
+        const padding = Math.round(canvas.width * 0.05)
+        const size = Math.round(canvas.width * 0.03)
+        details.forEach(({ label, name }, i) => {
+          const y = (i + 1) * rowHeight
+          ctx.fillStyle = '#695869'
+          ctx.font = '500 ' + Math.round(size * 0.85) + 'px Outfit, sans-serif'
+          ctx.textAlign = 'left'
+          const labelWidth = Math.min(
+            ctx.measureText(label).width,
+            canvas.width * 0.34
+          )
+          ctx.fillText(label, padding, y, labelWidth)
+          ctx.fillStyle = '#261e31'
+          ctx.font = '600 ' + size + 'px Outfit, sans-serif'
+          ctx.textAlign = 'right'
+          ctx.fillText(
+            name,
+            canvas.width - padding,
+            y,
+            canvas.width - 2.5 * padding - labelWidth
+          )
+        })
+      }
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, 'image/png')
       )
@@ -320,18 +414,45 @@
       exporting.value = false
     }
   }
-  const frames = ['full', 'face', 'eyes'] as const
   const tones: Record<string, { id: number; color: string }> = {
     '01': { id: 1020860042, color: '#f0d3ca' },
     '04': { id: 1023860042, color: '#f8e4e2' },
     '03': { id: 1022860042, color: '#c08d63' },
     '02': { id: 1021860042, color: '#74503f' },
   }
+  const hairOpen = ref(false)
+  // The bare portrait in the chosen skin tone doubles as the hairstyle's picture.
+  const hairImage = (hair: string) =>
+    layerUrl(studioBasePath(hair, look.value!.tone), 160)
+  const hairLabel = (hair: string) =>
+    t(
+      studioHairs.find(({ id }) => id === hair)!.bangs
+        ? 'compendium.search_field.bangs'
+        : 'filter.bangs.no_bangs'
+    )
+  function selectHair(hair: string) {
+    update({ hair })
+    hairOpen.value = false
+  }
+  const toneHint = ref('')
+  const { start: hideTone } = useTimeoutFn(
+    () => {
+      toneHint.value = ''
+    },
+    1600,
+    { immediate: false }
+  )
+  function selectTone(tone: string) {
+    update({ tone })
+    toneHint.value = toneName(tone)
+    hideTone()
+  }
   const toneName = (tone: string) => t('item.' + tones[tone]!.id + '.name')
   const previewLabel = computed(() =>
     [
       t('common.makeup'),
       look.value ? toneName(look.value.tone) : '',
+      look.value ? hairLabel(look.value.hair) : '',
       ...Object.values(look.value?.pieces ?? {})
         .filter(Boolean)
         .map((id) => t('item.' + id + '.name')),
@@ -340,17 +461,8 @@
 </script>
 <style scoped>
   .studio {
-    --preview-height: min(43dvh, 116vw, 490px);
-    display: flex;
-    flex-direction: column;
-    height: max(555px, calc(100dvh - 68px));
+    --preview-height: min(38svh, 110vw, 420px);
     --stage-height: calc(var(--preview-height) + 52px);
-  }
-
-  .workspace {
-    flex: 1;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
   }
   .studio :deep(header .n-button) {
     min-width: 38px;
@@ -389,26 +501,7 @@
     .studio-stage {
       overflow: hidden;
       border-radius: 16px 16px 0 0;
-    }
-    .studio.browsing {
-      --preview-height: min(34dvh, 95vw, 390px);
-    }
-
-    @media (max-height: 720px) {
-      .studio {
-        --preview-height: 38dvh;
-      }
-      .studio.browsing {
-        --preview-height: 32dvh;
-      }
-    }
-    @media (max-height: 560px) {
-      .studio {
-        --preview-height: 190px;
-      }
-      .studio.browsing {
-        --preview-height: 166px;
-      }
+      position: relative;
     }
   }
   @media (max-width: 389px) {
@@ -423,15 +516,22 @@
     }
   }
 
-  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 540px) {
-    .studio,
-    .studio.browsing {
-      height: max(360px, calc(100dvh - 74px));
-      --preview-height: max(222px, calc(100dvh - 208px));
+  @media (min-width: 640px) and (max-width: 1023px) and (orientation: portrait) {
+    .studio {
+      --plate-ratio: 1.18;
     }
     .workspace {
+      max-width: 760px;
+      margin-inline: auto;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) and (orientation: landscape) {
+    .studio {
+      --preview-height: clamp(198px, calc(100svh - 160px), 48vw);
+    }
+    .workspace {
+      display: grid;
       grid-template-columns: minmax(290px, 40%) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
       gap: 8px;
     }
     .studio-stage,
@@ -444,26 +544,15 @@
     .swatch {
       width: 35px;
     }
-    .studio-controls :deep(.category) {
-      font-size: 11px;
-    }
-    .studio-controls :deep(.action) {
-      padding-inline: 4px;
-      min-width: 36px;
-    }
-    .studio-controls :deep(.action span:not(.tabular-nums)) {
-      display: none !important;
-    }
   }
   @media (min-width: 1024px) {
-    .studio {
-      height: max(620px, calc(100dvh - 80px));
-    }
     .workspace {
+      display: grid;
       grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
     }
     .studio-stage {
+      position: sticky;
+      top: 8px;
       width: min(100%, max(350px, calc((100dvh - 232px) * 0.8)));
       justify-self: center;
     }

@@ -1,6 +1,16 @@
 {
   "studio": {
     "title": "Beauty Lab",
+    "short": {
+      "fullMakeup": "Sets",
+      "baseMakeup": "Base",
+      "eyebrows": "Brows",
+      "eyelashes": "Lashes",
+      "contactLenses": "Lenses",
+      "lips": "Lips"
+    },
+    "include_details": "Include makeup details",
+    "filters": "Filters",
     "description": "Try full makeup sets or mix and match individual pieces across four skin tones.",
     "try_set": "Try {name}",
     "frame": "Framing",

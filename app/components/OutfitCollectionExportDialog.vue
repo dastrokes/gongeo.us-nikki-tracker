@@ -187,32 +187,21 @@
         #footer
       >
         <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-2">
-          <div
-            v-if="!loading && !loadError"
-            class="flex flex-wrap items-center gap-2 sm:gap-3"
+          <AppPagination
+            v-if="!loadError"
+            v-model:page="previewPage"
+            class="min-w-0 flex-[1_1_20rem]"
+            :page-count="pages.length"
+            :loading="loading"
+            :disabled="exporting"
           >
-            <span
-              class="inline-flex items-baseline gap-1 text-sm font-medium text-gray-600 dark:text-gray-300"
-              aria-live="polite"
-            >
-              <span class="font-semibold text-gray-900 dark:text-white">
+            <template #count>
+              <span class="font-semibold text-slate-900 dark:text-white">
                 {{ n(entries.length) }}
               </span>
-              <span>
-                {{
-                  t(entries.length === 1 ? 'common.outfit' : 'common.outfits')
-                }}
-              </span>
-            </span>
-            <n-pagination
-              v-if="pages.length > 1"
-              v-model:page="previewPage"
-              class="flex-wrap justify-center gap-y-2"
-              :page-count="pages.length"
-              :page-slot="5"
-              :disabled="exporting"
-            />
-          </div>
+              {{ t(entries.length === 1 ? 'common.outfit' : 'common.outfits') }}
+            </template>
+          </AppPagination>
           <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
             <span
               v-if="exporting"

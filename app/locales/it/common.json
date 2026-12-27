@@ -1,6 +1,16 @@
 {
   "studio": {
     "title": "Laboratorio di Bellezza",
+    "short": {
+      "fullMakeup": "Set",
+      "baseMakeup": "Base",
+      "eyebrows": "Sopracc.",
+      "eyelashes": "Ciglia",
+      "contactLenses": "Lenti",
+      "lips": "Labbra"
+    },
+    "include_details": "Includi i dettagli del trucco",
+    "filters": "Filtri",
     "description": "Prova set di trucco completi o combina i singoli elementi su quattro tonalità di pelle.",
     "try_set": "Prova {name}",
     "frame": "Inquadratura",

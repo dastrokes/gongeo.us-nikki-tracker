@@ -1,6 +1,16 @@
 {
   "studio": {
     "title": "美妝工坊",
+    "short": {
+      "fullMakeup": "全妝",
+      "baseMakeup": "底妝",
+      "eyebrows": "眉妝",
+      "eyelashes": "睫毛",
+      "contactLenses": "美瞳",
+      "lips": "唇妝"
+    },
+    "include_details": "包含妝容明細",
+    "filters": "篩選",
     "description": "試用整套妝容，或自由搭配單品，在四種膚色上查看效果。",
     "try_set": "試用「{name}」",
     "frame": "取景範圍",

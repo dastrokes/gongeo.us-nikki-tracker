@@ -1388,7 +1388,8 @@
           >
             <div
               v-if="activeSharePickCandidates.length > 0"
-              class="grid gap-2 p-1 sm:content-start sm:gap-3"
+              ref="sharePickerGrid"
+              class="grid touch-pan-y touch-pinch-zoom gap-2 p-1 sm:content-start sm:gap-3"
               :class="
                 activeSharePickSlot?.entity === 'banner'
                   ? 'grid-cols-2 lg:grid-cols-3'
@@ -1468,36 +1469,23 @@
             />
           </n-scrollbar>
 
-          <div
-            v-if="activeSharePickCandidates.length > 0"
-            class="shrink-0 overflow-hidden pt-1"
+          <AppPagination
+            v-if="activeSharePickCandidates.length"
+            v-model:page="sharePickerPage"
+            class="shrink-0 pt-1"
+            :page-count="sharePickerPageCount"
           >
-            <n-pagination
-              v-model:page="sharePickerPage"
-              class="flex-wrap justify-center gap-y-2"
-              :page-size="sharePickerPageSize"
-              :item-count="activeSharePickCandidates.length"
-              :show-size-picker="false"
-              :page-slot="5"
-            >
-              <template #prefix="{ itemCount }">
-                <div
-                  class="inline-flex items-baseline gap-1 text-sm text-gray-600 dark:text-gray-400"
-                >
-                  <span class="font-semibold text-gray-900 dark:text-white">
-                    {{ activeSharePickCandidates.length }}
-                  </span>
-                  <span>
-                    {{
-                      itemCount === 1
-                        ? t('wardrobe.share.match')
-                        : t('wardrobe.share.matches')
-                    }}
-                  </span>
-                </div>
-              </template>
-            </n-pagination>
-          </div>
+            <template #count>
+              <span class="font-semibold text-slate-900 dark:text-white">
+                {{ activeSharePickCandidates.length }}
+              </span>
+              {{
+                activeSharePickCandidates.length === 1
+                  ? t('wardrobe.share.match')
+                  : t('wardrobe.share.matches')
+              }}
+            </template>
+          </AppPagination>
         </div>
       </div>
     </n-modal>
@@ -2165,6 +2153,17 @@
     )
   })
 
+  const sharePickerPageCount = computed(() =>
+    Math.ceil(activeSharePickCandidates.value.length / sharePickerPageSize)
+  )
+  usePaginationSwipe(
+    useTemplateRef<HTMLElement>('sharePickerGrid'),
+    sharePickerPage,
+    sharePickerPageCount
+  )
+  watch(sharePickerPageCount, (count) => {
+    sharePickerPage.value = Math.min(sharePickerPage.value, count || 1)
+  })
   const paginatedSharePickCandidates = computed(() => {
     const start = (sharePickerPage.value - 1) * sharePickerPageSize
     return activeSharePickCandidates.value.slice(

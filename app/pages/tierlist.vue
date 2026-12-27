@@ -754,18 +754,13 @@
               </div>
             </div>
 
-            <div
-              v-if="showCommunityPoolPagination"
-              class="flex items-center justify-center px-2 pb-2"
-            >
-              <n-pagination
-                v-model:page="communityPoolPage"
-                :page-size="POOL_PAGE_SIZE"
-                :item-count="communityAggregateUnrankedEntries.length"
-                :show-size-picker="false"
-                :page-slot="5"
-              />
-            </div>
+            <AppPagination
+              v-if="communityPoolTotalPages > 1"
+              v-model:page="communityPoolPage"
+              class="px-2 pb-2"
+              :page-count="communityPoolTotalPages"
+              :loading="communityBoardLoading"
+            />
           </div>
         </div>
       </div>
@@ -974,49 +969,23 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-center px-2 pb-2">
-          <n-pagination
-            v-if="showPoolPagination"
-            v-model:page="poolPage"
-            :page-size="POOL_PAGE_SIZE"
-            :item-count="resolvedUnrankedEntries.length"
-            :show-size-picker="false"
-            :page-slot="5"
-          >
-            <template #prefix>
-              <div
-                class="inline-flex items-baseline gap-1 text-sm text-gray-600 dark:text-gray-400"
-              >
-                <span class="font-semibold text-gray-900 dark:text-white">{{
-                  entries.length
-                }}</span>
-                <span>
-                  {{
-                    entries.length === 1
-                      ? poolCountLabels.singular
-                      : poolCountLabels.plural
-                  }}
-                </span>
-              </div>
-            </template>
-          </n-pagination>
-
-          <div
-            v-else
-            class="inline-flex items-baseline gap-1 text-sm text-gray-600 dark:text-gray-400"
-          >
-            <span class="font-semibold text-gray-900 dark:text-white">{{
-              entries.length
-            }}</span>
-            <span>
-              {{
-                entries.length === 1
-                  ? poolCountLabels.singular
-                  : poolCountLabels.plural
-              }}
+        <AppPagination
+          v-model:page="poolPage"
+          class="px-2 pb-2"
+          :page-count="poolTotalPages"
+          :loading="boardLoading"
+        >
+          <template #count>
+            <span class="font-semibold text-slate-900 dark:text-white">
+              {{ entries.length }}
             </span>
-          </div>
-        </div>
+            {{
+              entries.length === 1
+                ? poolCountLabels.singular
+                : poolCountLabels.plural
+            }}
+          </template>
+        </AppPagination>
       </div>
     </n-card>
 
@@ -3240,9 +3209,6 @@
     const start = poolPageStartIndex.value
     return resolvedUnrankedEntries.value.slice(start, start + POOL_PAGE_SIZE)
   })
-  const showPoolPagination = computed(
-    () => resolvedUnrankedEntries.value.length > POOL_PAGE_SIZE
-  )
 
   watch(poolTotalPages, (nextTotalPages) => {
     if (poolPage.value > nextTotalPages) {
@@ -3441,9 +3407,6 @@
       start + POOL_PAGE_SIZE
     )
   })
-  const showCommunityPoolPagination = computed(
-    () => communityAggregateUnrankedEntries.value.length > POOL_PAGE_SIZE
-  )
 
   watch(communityPoolTotalPages, (nextTotalPages) => {
     if (communityPoolPage.value > nextTotalPages) {

@@ -1,5 +1,6 @@
 import manifest from '~~/shared/data/makeupStudio.json'
 import {
+  studioBasePath,
   studioLayerPath,
   studioSlots,
   type StudioSlot,
@@ -12,18 +13,33 @@ export function studioSetLabel(label: string, locale: string) {
 
 export const studioSetIds = manifest.sets
 export const studioTones = manifest.tones
+// The first hairstyle is the default. Names are h1, h2, … and never reused.
+const { hairs } = manifest as typeof manifest & {
+  hairs?: { id: string; item: number; bangs: boolean }[]
+}
+// The original portrait predates hairstyle folders and uses unprefixed layer paths.
+export const studioHairs = hairs ?? [
+  { id: 'h2', item: 1020109042, bangs: true },
+]
+const assetKey = (key: string) => (hairs ? key : key.replace(/^h2\//, ''))
+const defaultHair = studioHairs[0]!.id
+export const isStudioHair = (id: unknown): id is string =>
+  studioHairs.some((hair) => hair.id === id)
 const bounds: Record<string, number[]> = manifest.layers
 
 function availableSlot(id: number, type?: string) {
   return studioSlots.find(
-    (slot) => slot === type && studioLayerPath(slot, id, '01') in bounds
+    (slot) =>
+      slot === type &&
+      assetKey(studioLayerPath(slot, id, '01', defaultHair)) in bounds
   )
 }
 export type StudioPieces = Record<StudioSlot, number>
 export type StudioLook = {
   pieces: StudioPieces
+  hair: string
   tone: string
-  frame: 'full' | 'face' | 'eyes'
+  frame: (typeof studioFrames)[number]
 }
 export const naturalPieces = (): StudioPieces => ({
   baseMakeup: 0,
@@ -88,13 +104,14 @@ export function studioCatalog(index: CatalogLocalIndex) {
     }
     const look: StudioLook = {
       pieces,
+      hair: isStudioHair(q.hair) ? q.hair : defaultHair,
       tone:
         typeof q.tone === 'string' && studioTones.includes(q.tone)
           ? q.tone
           : '01',
       frame: q.frame === 'eyes' || q.frame === 'full' ? q.frame : 'face',
     }
-    for (const field of ['tone', 'frame'] as const) {
+    for (const field of ['hair', 'tone', 'frame'] as const) {
       if (field in q && q[field] !== look[field]) invalid = true
     }
     return { look, invalid }
@@ -108,14 +125,15 @@ export function studioComposition(
   url: StudioLayerUrl,
   thumbnail?: StudioSlot | 'fullMakeup'
 ) {
-  const { tone, pieces, frame } = look
+  const { hair, tone, pieces, frame } = look
   const rect = (key: string) => {
     const values = bounds[key]
     if (!values || values.length !== 4) throw new Error('Invalid layer: ' + key)
     return values as [number, number, number, number]
   }
-  const source = (slot: StudioSlot) => studioLayerPath(slot, pieces[slot], tone)
-  const baseKey = 'base/' + tone
+  const source = (slot: StudioSlot) =>
+    assetKey(studioLayerPath(slot, pieces[slot], tone, hair))
+  const baseKey = assetKey(studioBasePath(hair, tone))
   const keys = [baseKey]
   if (pieces.baseMakeup) keys.push(source('baseMakeup'))
   if (pieces.lips) keys.push(source('lips'))
@@ -175,7 +193,8 @@ export function studioComposition(
 
 export type StudioLayerUrl = (key: string, width?: number) => string
 
-// Version 1 stores tone, frame and five unsigned item IDs in a stable slot order.
+// Version 2 stores tone, frame, five unsigned item IDs in a stable slot order
+// and the hairstyle number. Version 1 links have no hairstyle.
 const linkSlots = [
   'baseMakeup',
   'eyebrows',
@@ -183,10 +202,11 @@ const linkSlots = [
   'contactLenses',
   'lips',
 ] as const
-const frames = ['full', 'face', 'eyes'] as const
+export const studioFrames = ['full', 'face', 'eyes'] as const
 function encodeLook(look: StudioLook) {
-  const bytes = new Uint8Array(23)
-  bytes.set([1, Number(look.tone), frames.indexOf(look.frame)])
+  const bytes = new Uint8Array(24)
+  bytes.set([2, Number(look.tone), studioFrames.indexOf(look.frame)])
+  bytes[23] = Number(look.hair.slice(1))
   const view = new DataView(bytes.buffer)
   linkSlots.forEach((slot, i) => view.setUint32(3 + i * 4, look.pieces[slot]))
   return toBase64Url(bytes)
@@ -194,15 +214,17 @@ function encodeLook(look: StudioLook) {
 function decodeLook(
   value: LocationQuery[string] | undefined
 ): LocationQuery | undefined {
-  if (typeof value !== 'string' || !/^[-_a-zA-Z0-9]{31}$/.test(value)) return
+  if (typeof value !== 'string' || !/^[-_a-zA-Z0-9]{31,32}$/.test(value)) return
   const bytes = fromBase64Url(value)
-  const frame = frames[bytes[2]!]
-  if (bytes[0] !== 1 || !frame || toBase64Url(bytes) !== value) return
+  const frame = studioFrames[bytes[2]!]
+  const version = bytes.length - 22
+  if (bytes[0] !== version || !frame || toBase64Url(bytes) !== value) return
   const view = new DataView(bytes.buffer)
   const result: LocationQuery = {
     tone: String(bytes[1]).padStart(2, '0'),
     frame,
   }
+  if (version === 2) result.hair = 'h' + bytes[23]
   linkSlots.forEach((slot, i) => {
     result[slot] = String(view.getUint32(3 + i * 4))
   })

@@ -123,16 +123,12 @@
       content-class="p-3 sm:p-4"
     >
       <div class="space-y-4 sm:space-y-5">
-        <div
-          v-if="showPagination"
-          class="flex justify-center"
-        >
-          <n-pagination
-            v-model:page="page"
-            :page-count="totalPages"
-            :page-slot="7"
-          />
-        </div>
+        <AppPagination
+          v-if="!isVoteMode && (loading || totalPages > 1)"
+          v-model:page="page"
+          :page-count="totalPages"
+          :loading="loading"
+        />
 
         <n-spin :show="loading">
           <div
@@ -339,9 +335,6 @@
     isMineScope.value ? 'all' : reviewState.value
   )
   const isVoteMode = computed(() => viewMode.value === 'vote')
-  const showPagination = computed(
-    () => !isVoteMode.value && totalPages.value > 1
-  )
 
   const handleScopeChange = (value: string) => {
     const nextScope = parseScope(value)

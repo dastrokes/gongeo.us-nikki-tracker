@@ -261,9 +261,6 @@
       itemColorActive: isDark.value ? palette.dark : palette.light,
       itemColorActiveHover: isDark.value ? palette.dark : palette.light,
     },
-    Pagination: {
-      itemTextColorActive: 'var(--accent-text-primary)',
-    },
     // Radio button groups are segmented controls: match the solid rose of a
     // selected primary button in both themes.
     Radio: {

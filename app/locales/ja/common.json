@@ -1,6 +1,16 @@
 {
   "studio": {
     "title": "コスメ工房",
+    "short": {
+      "fullMakeup": "セット",
+      "baseMakeup": "ベース",
+      "eyebrows": "眉",
+      "eyelashes": "まつげ",
+      "contactLenses": "カラコン",
+      "lips": "リップ"
+    },
+    "include_details": "メイクの詳細を含める",
+    "filters": "フィルター",
     "description": "メイクをセットで試したり、パーツを自由に組み合わせたりして、4種類の肌色で仕上がりを確認できます。",
     "try_set": "「{name}」を試す",
     "frame": "表示範囲",

@@ -265,7 +265,8 @@
             >
               <div
                 v-if="pagedOutfits.length"
-                class="grid grid-cols-3 gap-2 p-1 sm:grid-cols-4 md:grid-cols-5"
+                ref="outfitGrid"
+                class="grid touch-pan-y touch-pinch-zoom grid-cols-3 gap-2 p-1 sm:grid-cols-4 md:grid-cols-5"
               >
                 <button
                   v-for="outfit in pagedOutfits"
@@ -290,19 +291,13 @@
               />
             </n-scrollbar>
           </div>
-          <div
-            v-if="filteredOutfits.length > 0"
-            class="shrink-0 overflow-hidden pt-1"
-          >
-            <n-pagination
-              v-model:page="page"
-              class="justify-center"
-              :page-size="PAGE_SIZE"
-              :item-count="filteredOutfits.length"
-              :show-size-picker="false"
-              :page-slot="5"
-            />
-          </div>
+          <AppPagination
+            v-if="loading || pageCount > 1"
+            v-model:page="page"
+            class="shrink-0 pt-1"
+            :page-count="pageCount"
+            :loading="loading"
+          />
         </div>
       </n-card>
     </n-modal>
@@ -786,6 +781,15 @@
         (!sourceFilter.value || outfit.sourceKey === sourceFilter.value)
     )
   })
+  const pageCount = computed(() =>
+    Math.ceil(filteredOutfits.value.length / PAGE_SIZE)
+  )
+  usePaginationSwipe(
+    useTemplateRef<HTMLElement>('outfitGrid'),
+    page,
+    pageCount,
+    loading
+  )
   const pagedOutfits = computed(() =>
     filteredOutfits.value.slice(
       (page.value - 1) * PAGE_SIZE,

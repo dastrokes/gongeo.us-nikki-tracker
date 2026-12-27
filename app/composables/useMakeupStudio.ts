@@ -5,6 +5,17 @@ import {
 
 export function useMakeupStudio() {
   const route = useRoute()
+  const savedTone = useLocalStorage('gongeous-vanity-skin-tone', '01', {
+    writeDefaults: false,
+  })
+  const savedFrame = useLocalStorage<StudioLook['frame']>(
+    'gongeous-vanity-frame',
+    'face',
+    { writeDefaults: false }
+  )
+  const savedHair = useLocalStorage('gongeous-vanity-hair', '', {
+    writeDefaults: false,
+  })
   const look = shallowRef<StudioLook>()
   const invalid = ref(false)
   const manualLink = ref('')
@@ -28,9 +39,21 @@ export function useMakeupStudio() {
   const load = async () => {
     failed.value = false
     try {
-      await catalog.load(['makeups', 'makeupItems'])
+      await catalog.loadEntity('makeup')
       studio.value = studioCatalog(catalog.index.value!)
       const opening = studio.value.parse(route.query)
+      // Shared looks override display preferences for this visit only.
+      if (!('look' in route.query)) {
+        if (!('tone' in route.query) && studioTones.includes(savedTone.value))
+          opening.look.tone = savedTone.value
+        if (!('hair' in route.query) && isStudioHair(savedHair.value))
+          opening.look.hair = savedHair.value
+        if (
+          !('frame' in route.query) &&
+          studioFrames.includes(savedFrame.value)
+        )
+          opening.look.frame = savedFrame.value
+      }
       look.value = opening.look
       invalid.value = opening.invalid
       initial.value = opening.look.pieces
@@ -52,6 +75,10 @@ export function useMakeupStudio() {
   function update(change: Partial<StudioLook>) {
     const current = look.value!
     const next = { ...current, ...change }
+    if (change.tone && studioTones.includes(change.tone))
+      savedTone.value = change.tone
+    if (change.hair) savedHair.value = change.hair
+    if (change.frame) savedFrame.value = change.frame
     if (JSON.stringify(current) === JSON.stringify(next)) return
     if (change.pieces) {
       future.value = []

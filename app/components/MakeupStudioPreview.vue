@@ -22,6 +22,7 @@
           v-if="ready"
           :key="ready.key"
           :scene="ready"
+          :images="ready.images"
           :label="label"
       /></Transition>
     </div>
@@ -72,7 +73,7 @@
       }}<n-button
         type="primary"
         size="small"
-        @click="attempt++"
+        @click="retry"
         >{{ t('common.retry') }}</n-button
       >
     </div>
@@ -94,11 +95,18 @@
     url: StudioLayerUrl
   }>()
   const { t, locale } = useI18n()
-  const ready = shallowRef<ReturnType<typeof studioComposition>>()
+  const ready = shallowRef<
+    ReturnType<typeof studioComposition> & { images: HTMLImageElement[] }
+  >()
 
   const loading = ref(false)
   const error = ref(false)
+  const emit = defineEmits<{ retry: [] }>()
   const attempt = ref(0)
+  function retry() {
+    attempt.value++
+    emit('retry')
+  }
   const empty = computed(() => !Object.values(props.look.pieces).some(Boolean))
 
   const title = computed(() =>
@@ -106,10 +114,11 @@
       ? studioSetLabel(t('makeup.' + props.set + '.name'), locale.value)
       : t(empty.value ? 'studio.natural' : 'studio.custom')
   )
-  function decode(src: string) {
+  async function decode(src: string) {
     const image = new Image()
     image.src = src
-    return image.decode()
+    await image.decode()
+    return image
   }
   watch(
     [() => props.look, attempt],
@@ -121,13 +130,19 @@
       error.value = false
       try {
         const next = studioComposition(props.look, props.url)
-        const pending = next.layers.filter(
-          (layer) =>
-            !ready.value?.layers.some((existing) => existing.src === layer.src)
+        const previous = ready.value
+        if (previous?.key === next.key) {
+          ready.value = { ...next, images: previous.images }
+          return
+        }
+        loading.value = true
+        const decoded = new Map(
+          previous?.layers.map(({ src }, i) => [src, previous.images[i]])
         )
-        loading.value = !!pending.length
-        await Promise.all(pending.map((layer) => decode(layer.src)))
-        if (!stale) ready.value = next
+        const images = await Promise.all(
+          next.layers.map(({ src }) => decoded.get(src) ?? decode(src))
+        )
+        if (!stale) ready.value = { ...next, images }
       } catch {
         if (!stale) error.value = true
       } finally {
@@ -172,11 +187,6 @@
   .look-title {
     max-width: 90%;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .preview {
-      transition: height 0.22s ease;
-    }
-  }
   .preview {
     height: var(--preview-height);
     background: linear-gradient(135deg, #aaaed0, #efe2e6 55%, #f5d9c9);
@@ -188,7 +198,7 @@
     top: 50%;
     transform: translate(-50%, -50%);
     aspect-ratio: 4/5;
-    width: min(100%, calc(var(--preview-height) * 1.49));
+    width: min(100%, calc(var(--preview-height) * var(--plate-ratio, 1.49)));
   }
   .plate.whole {
     height: 100%;

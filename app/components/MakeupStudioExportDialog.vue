@@ -1,7 +1,7 @@
 <template>
   <n-modal v-model:show="show">
     <n-card
-      class="flex max-h-[calc(100dvh-24px)] w-[min(calc(100vw-24px),max(27rem,calc((100dvh-15rem)*3/4+2rem)))] max-w-2xl flex-col overflow-hidden rounded-2xl"
+      class="flex max-h-[calc(100dvh-24px)] w-[min(calc(100vw-24px),27rem)] flex-col overflow-hidden rounded-2xl"
       content-class="app-layout-native-scrollbar min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
       size="small"
       :bordered="false"

@@ -6,6 +6,7 @@
     :entries="entries"
     :total-count="totalItems"
     :loading="loading"
+    :refreshing="isListingPending"
     :error="error"
     :wardrobe-error="wardrobeError"
     :grid-key="cacheKey"
@@ -284,7 +285,6 @@
   const localePath = useLocalePath()
   const NuxtLinkLocaleComponent = resolveComponent('NuxtLinkLocale')
   const route = useRoute()
-  const router = useRouter()
 
   const routeSeoFilter = computed(() =>
     getSeoListRouteFilter(route.path, 'outfits')
@@ -1993,18 +1993,20 @@
     )
   }
 
-  const syncListingRoute = () => {
-    const listingPath = currentListingPath.value
-    router.replace({
-      path: localePath(listingPath.path),
-      query: {
-        ...buildListingQuery({ primaryFilter: listingPath.primaryFilter }),
-        ...(route.query.poster === '1' && !outfitExportOpen.value
-          ? { poster: '1' }
-          : {}),
-      },
+  const { syncRoute } = useListingHistory(currentPage)
+  const syncListingRoute = () =>
+    syncRoute(() => {
+      const listingPath = currentListingPath.value
+      return {
+        path: localePath(listingPath.path),
+        query: {
+          ...buildListingQuery({ primaryFilter: listingPath.primaryFilter }),
+          ...(route.query.poster === '1' && !outfitExportOpen.value
+            ? { poster: '1' }
+            : {}),
+        },
+      }
     })
-  }
 
   watch(qualityFilter, () => {
     currentPage.value = 1

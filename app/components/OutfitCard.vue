@@ -46,24 +46,24 @@
       :class="thumbnailMetaPaddingClass"
     >
       <p
-        class="relative z-10 line-clamp-2 w-full min-w-0 text-left text-[10px] leading-normal font-semibold text-white"
+        class="card-name-shadow relative z-10 line-clamp-2 w-full min-w-0 text-left text-[10px] leading-normal font-semibold text-white"
       >
         {{ name }}
       </p>
     </div>
     <div
       v-else-if="showInfo"
-      class="absolute right-0 bottom-0 left-0 z-20 flex flex-col justify-end overflow-hidden"
+      class="@container absolute right-0 bottom-0 left-0 z-20 flex flex-col justify-end overflow-hidden"
       :class="metaPaddingClass"
     >
       <p
-        class="relative z-10 line-clamp-2 text-xs leading-normal font-semibold text-white sm:text-sm"
+        class="card-name-shadow relative z-10 line-clamp-2 text-xs leading-normal font-semibold text-white sm:@min-[6.5rem]:text-sm"
       >
         {{ name }}
       </p>
       <div
         v-if="showMetaTags && styleLabel"
-        class="relative z-10 mt-1 hidden flex-wrap gap-1 sm:flex"
+        class="relative z-10 mt-1 hidden flex-wrap gap-1 sm:@min-[6.5rem]:flex"
       >
         <n-tag
           size="tiny"
@@ -77,7 +77,7 @@
       </div>
       <div
         v-if="showMetaTags && normalizedLabels.length"
-        class="relative z-10 mt-1 hidden flex-wrap gap-0.5 sm:flex"
+        class="relative z-10 mt-1 hidden flex-wrap gap-0.5 sm:@min-[6.5rem]:flex"
       >
         <n-tag
           v-for="label in normalizedLabels"

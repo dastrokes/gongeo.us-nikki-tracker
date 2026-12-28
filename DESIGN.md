@@ -197,9 +197,9 @@ Use `AppPagination` for paged lists. Wide containers show 32px round buttons wit
 - The stage follows a drag and settles with a spring. The windows are the main control; two small arrows on the caption line are the only buttons, with no dots. It never moves on its own; the banner carousels below already do. No decorative stars or sparkles around it.
 - The hero title is two rows in every locale, broken next to the game's name. It shrinks to fit rather than wrapping to a third row.
 - Sections sit directly on the canvas under a 24px heading. Do not wrap them in an outer card.
-- Repeated media share one size and framing at every width: one compendium card is open and the rest are equal (two fixed rows on phones), with the art itself never resizing, feature previews are drawn within 96px, and the hero windows scale with their container.
+- Repeated media share one size and framing at every width: one compendium card is open and the rest are equal (two fixed rows on phones), with the art itself never resizing, feature previews share one 112 × 96px frame, and the hero windows scale with their container.
 - Compendium cards name their category in a strip below the art. Each strip has its own pastel tint, with the icon in a small round badge on the edge of the art. A label on the art reads as the name of the piece shown, as it does on the banners.
-- Feature tiles each keep their own pastel tint. Hover is a slight zoom; only the Whim-O-Matic lever and the quiz silhouette do more.
+- Feature tiles share one construction: a pastel tint, a 112 × 96px framed preview, and the label below. Each tile has one hue and its preview is drawn in shades of it; only real art (portraits, outfits, the Whim-O-Matic) brings other colors. Hues match the compendium where the subject does. Hover brightens the border, adds a soft shadow, and plays one small motion under a second that hints at the tool (a lever pull, a piece moving up a tier); it plays once and never loops.
 
 ### Filters and Form Controls
 

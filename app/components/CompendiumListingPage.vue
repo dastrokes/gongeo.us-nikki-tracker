@@ -16,7 +16,14 @@
         content-class="p-2 sm:p-4"
       >
         <div class="flex flex-col gap-2">
-          <div class="flex flex-wrap items-start gap-2 sm:flex-nowrap">
+          <div
+            class="flex flex-wrap items-start gap-2"
+            :class="
+              collapsibleFilterRow
+                ? 'compendium-toolbar-folded sm:max-lg:gap-y-1 lg:flex-nowrap'
+                : 'sm:flex-nowrap'
+            "
+          >
             <div
               v-if="$slots.section"
               class="compendium-section order-1 flex min-h-7 shrink-0 items-center"
@@ -25,7 +32,8 @@
             </div>
 
             <div
-              class="compendium-filter-controls order-3 grid w-full min-w-0 grid-cols-2 gap-2 sm:order-2 sm:flex sm:w-auto sm:flex-1 sm:flex-wrap sm:items-center"
+              class="compendium-filter-controls order-3 grid w-full min-w-0 grid-cols-2 gap-2 sm:order-2 sm:w-auto sm:flex-1 sm:flex-wrap sm:items-center lg:flex-nowrap lg:*:min-w-0"
+              :class="collapsibleFilterRow ? 'sm:contents lg:flex' : 'sm:flex'"
             >
               <slot name="filter-controls" />
 
@@ -33,7 +41,7 @@
                 v-if="collapsibleFilterRow"
                 size="small"
                 secondary
-                class="compendium-more-toggle w-full font-medium sm:hidden!"
+                class="compendium-more-toggle w-full font-medium lg:hidden!"
                 :aria-expanded="filterRowExpanded"
                 :aria-controls="filterRowId"
                 @click="filterRowExpanded = !filterRowExpanded"
@@ -54,7 +62,8 @@
             </div>
 
             <div
-              class="order-2 ml-auto flex min-h-7 max-w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:order-3"
+              class="order-2 ml-auto flex min-h-7 max-w-full shrink-0 flex-wrap items-center justify-end gap-1"
+              :class="collapsibleFilterRow ? 'lg:order-3' : 'sm:order-3'"
             >
               <div
                 v-if="exporting"
@@ -101,7 +110,7 @@
                 <template #icon>
                   <n-icon><ImagesRegular /></n-icon>
                 </template>
-                <span class="hidden sm:inline">{{
+                <span class="hidden xl:inline">{{
                   t('compendium.image.outfit_poster')
                 }}</span>
               </n-button>
@@ -122,7 +131,7 @@
                     <template #icon>
                       <n-icon><SortAmountDown /></n-icon>
                     </template>
-                    <span class="hidden sm:inline">{{
+                    <span class="hidden xl:inline">{{
                       t('navigation.tierlist')
                     }}</span>
                   </n-button>
@@ -253,7 +262,7 @@
           <div
             v-if="$slots['filter-row']"
             :id="filterRowId"
-            class="compendium-filter-row flex-col gap-2 sm:flex"
+            class="compendium-filter-row flex-col gap-2 lg:flex"
             :class="
               collapsibleFilterRow && !filterRowExpanded ? 'hidden' : 'flex'
             "
@@ -329,12 +338,12 @@
 
             <div
               v-else-if="!preferencesReady"
-              class="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3"
+              :class="gridClass"
             >
               <div
-                v-for="index in 12"
+                v-for="index in pageSize"
                 :key="`preferences-placeholder-${index}`"
-                class="relative animate-pulse overflow-hidden rounded-lg bg-linear-to-b from-slate-100 to-slate-200 ring-1 ring-black/5 dark:from-slate-700 dark:to-slate-800 dark:ring-white/8"
+                class="relative animate-pulse overflow-hidden rounded-lg bg-linear-to-b from-slate-100 to-slate-200 ring-1 ring-black/5 motion-reduce:animate-none dark:from-slate-700 dark:to-slate-800 dark:ring-white/8"
                 :class="skeletonAspectClass"
                 :style="getListingCardAnimationStyle(index - 1)"
               ></div>
@@ -378,19 +387,27 @@
             <template v-else>
               <div
                 v-if="!error && entries.length > 0"
-                :key="gridKey"
-                :class="gridClass"
+                class="transition-opacity duration-150 motion-reduce:transition-none"
+                :class="{
+                  'pointer-events-none opacity-60 delay-150': refreshing,
+                }"
+                :aria-busy="refreshing"
               >
-                <template
-                  v-for="(entry, index) in entries"
-                  :key="entryKey(entry, index)"
+                <div
+                  :key="gridKey"
+                  :class="gridClass"
                 >
-                  <slot
-                    name="entry"
-                    :entry="entry"
-                    :index="index"
-                  />
-                </template>
+                  <template
+                    v-for="(entry, index) in entries"
+                    :key="entryKey(entry, index)"
+                  >
+                    <slot
+                      name="entry"
+                      :entry="entry"
+                      :index="index"
+                    />
+                  </template>
+                </div>
               </div>
               <div
                 v-else-if="loading"
@@ -400,7 +417,7 @@
                 <div
                   v-for="(i, index) in pageSize"
                   :key="`skeleton-${i}`"
-                  class="relative animate-pulse overflow-hidden rounded-lg bg-linear-to-b from-slate-100 to-slate-200 ring-1 ring-black/5 dark:from-slate-700 dark:to-slate-800 dark:ring-white/8"
+                  class="relative animate-pulse overflow-hidden rounded-lg bg-linear-to-b from-slate-100 to-slate-200 ring-1 ring-black/5 motion-reduce:animate-none dark:from-slate-700 dark:to-slate-800 dark:ring-white/8"
                   :class="skeletonAspectClass"
                   :style="getListingCardAnimationStyle(index)"
                 ></div>
@@ -459,6 +476,8 @@
       entries: readonly unknown[]
       totalCount: number
       loading: boolean
+      /** New results are on the way while the current entries stay visible. */
+      refreshing?: boolean
       error: unknown
       wardrobeError: unknown
       gridKey: string | number
@@ -473,7 +492,7 @@
       entryKey?: (entry: unknown, index: number) => string | number
       markOwnedMenuOptions?: WardrobeBatchMenuOption[]
       /**
-       * Active filters inside the filter row. Passing it lets phones fold the
+       * Active filters inside the filter row. Passing it lets small screens fold the
        * row behind a "More filters (n)" button; leave it out to keep the row
        * open (e.g. when it holds the search box).
        */
@@ -481,6 +500,7 @@
     }>(),
     {
       heading: undefined,
+      refreshing: false,
       secondaryFilterCount: undefined,
       showClearFilters: false,
       skeletonAspectClass: 'aspect-2/3',
@@ -617,6 +637,30 @@
     .compendium-filter-controls:has(> .col-span-2)
       > .compendium-more-toggle:nth-child(even) {
       grid-column: span 2;
+    }
+  }
+
+  /* On tablets the section switch, rarity and tools share the first row, and
+     the selects with More filters split the second one evenly. The line break
+     adds a second row gap, so gap-y is halved here. */
+  @media (40rem <= width < 64rem) {
+    .compendium-toolbar-folded::after {
+      content: '';
+      order: 2;
+      flex-basis: 100%;
+    }
+
+    .compendium-toolbar-folded > .compendium-filter-controls > :deep(*) {
+      order: 3;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .compendium-toolbar-folded
+      > .compendium-filter-controls
+      > :deep(:first-child) {
+      order: 1;
+      flex: none;
     }
   }
 

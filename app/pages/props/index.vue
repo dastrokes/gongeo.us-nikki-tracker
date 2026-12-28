@@ -218,15 +218,15 @@
             :class="
               isThumbnailView
                 ? [propNameFadeThumbnailClass, 'pr-6']
-                : [propNameFadeStandardClass, 'p-2', 'pr-8']
+                : [propNameFadeStandardClass, 'min-h-0! p-2 pr-8']
             "
           >
             <p
-              class="relative z-10 leading-normal font-semibold text-white"
+              class="card-name-shadow relative z-10 leading-normal font-semibold text-white"
               :class="
                 isThumbnailView
                   ? 'line-clamp-2 w-full min-w-0 text-left text-[10px]'
-                  : 'line-clamp-2 text-xs sm:text-sm'
+                  : 'line-clamp-2 text-xs sm:@min-[6.5rem]:text-sm'
               "
             >
               {{ entry.name }}
@@ -798,6 +798,7 @@
     )
   }
   let applyingRouteQuery = false
+  let replaceNextPage = false
 
   const syncRoute = () => {
     const qualitySlug = resolveSeoPropQualitySlug(qualityFilter.value)
@@ -833,7 +834,12 @@
       }),
       ...(currentPage.value > 1 && { page: currentPage.value }),
     }
-    router.replace({ path: localePath(path), query })
+    const location = { path: localePath(path), query }
+    const isPageChange =
+      !replaceNextPage &&
+      isListingPageChange(router.currentRoute.value, router.resolve(location))
+    replaceNextPage = false
+    void (isPageChange ? router.push(location) : router.replace(location))
   }
 
   const applyRouteQuery = () => {
@@ -898,7 +904,11 @@
         1,
         Math.ceil(filteredEntries.value.length / pageSize.value)
       )
-      if (currentPage.value > maxPage) currentPage.value = maxPage
+      if (currentPage.value > maxPage) {
+        // Correcting an out-of-range page must not trap the Back button.
+        replaceNextPage = true
+        currentPage.value = maxPage
+      }
     }
   )
 

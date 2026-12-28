@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full min-w-0 self-start sm:w-auto">
+  <div class="w-full min-w-0 self-start sm:w-auto sm:shrink-0">
     <n-button-group
       class="flex w-full"
       :class="{ 'sm:w-auto sm:min-w-max': !fluid }"

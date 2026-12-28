@@ -635,7 +635,7 @@
               <div
                 v-if="!loading && hasResults"
                 key="grid"
-                class="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:content-start sm:gap-3"
+                class="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:content-start sm:gap-3 lg:grid-cols-6"
               >
                 <button
                   v-for="(item, index) in displayResults"
@@ -740,7 +740,7 @@
               <div
                 v-else-if="loading"
                 key="loading"
-                class="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:content-start sm:gap-3"
+                class="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:content-start sm:gap-3 lg:grid-cols-6"
               >
                 <div
                   v-for="(i, index) in 18"

@@ -128,7 +128,8 @@
         </h2>
       </div>
 
-      <!-- Feature tiles: every preview is drawn inside the same 96px height -->
+      <!-- Feature tiles: every preview sits in the same 112 x 96px frame and is
+           drawn in its tile's one hue. -->
       <div
         ref="featureRowRef"
         class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:flex-1 lg:grid-rows-2"
@@ -139,120 +140,167 @@
           no-prefetch
           :to="tile.path"
           class="feature-tile group flex min-h-38 flex-col overflow-hidden rounded-2xl border bg-linear-to-b transition-[border-color,box-shadow] duration-300 ease-out hover:shadow-[0_6px_18px_rgb(15_23_42/0.08)] focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden"
-          :class="tile.surfaceClass"
-          @pointerenter="isLeverPulling ||= tile.key === 'random'"
+          :class="[
+            tile.surfaceClass,
+            { 'is-playing': playingTiles.has(tile.key) },
+          ]"
+          @pointerenter="playingTiles.add(tile.key)"
+          @animationend="playingTiles.delete(tile.key)"
         >
           <span
             aria-hidden="true"
-            class="flex min-h-26 flex-1 items-center justify-center pt-2"
-            :class="
-              tile.key === 'random'
-                ? ''
-                : 'transition-[scale] duration-300 ease-out will-change-transform motion-safe:group-hover:scale-[1.04]'
-            "
+            class="flex shrink-0 justify-center pt-3"
           >
-            <template v-if="shouldRenderFeatureAssets">
-              <span
-                v-if="tile.key === 'create'"
-                class="grid h-24 w-20 grid-cols-3 gap-1"
-              >
+            <span
+              class="flex h-24 w-28 items-center justify-center overflow-hidden rounded-xl bg-white/80 ring-1 dark:bg-slate-950/35"
+              :class="tile.frameClass"
+            >
+              <template v-if="shouldRenderFeatureAssets">
+                <!-- The Makeups card's look and a palette -->
                 <span
-                  v-for="index in 9"
-                  :key="index"
-                  class="flex items-center justify-center rounded-md"
-                  :class="
-                    creationPreviewCardClasses[
-                      (index - 1 + Math.floor((index - 1) / 3)) %
-                        creationPreviewCardClasses.length
-                    ]
-                  "
-                >
-                  <n-icon size="13"><Tshirt /></n-icon>
-                </span>
-              </span>
-
-              <LazyGachaponMachineSvg
-                v-else-if="tile.key === 'random'"
-                variant="compact"
-                :pulling="isLeverPulling"
-                class="h-24 w-20 shrink-0"
-                @animationend="isLeverPulling = false"
-              />
-
-              <span
-                v-else-if="tile.key === 'tierlist'"
-                class="flex h-24 flex-col justify-between"
-              >
-                <span
-                  v-for="(row, rowIndex) in tierPreviewRows"
-                  :key="rowIndex"
-                  class="flex gap-1"
+                  v-if="tile.key === 'vanity'"
+                  class="flex h-full w-full items-center"
                 >
                   <span
-                    v-for="(chipClass, chipIndex) in row"
-                    :key="chipIndex"
-                    class="size-3 rounded-[3px]"
-                    :class="chipClass"
-                  />
-                </span>
-              </span>
-
-              <span
-                v-else-if="tile.key === 'eurekas'"
-                class="flex gap-2.5"
-              >
-                <n-icon
-                  v-for="(variant, index) in eurekaPreviewVariants"
-                  :key="index"
-                  size="36"
-                  :class="variant.iconClass"
-                >
-                  <SvgIcon
-                    name="sparkles"
-                    :gradient="variant.gradient"
-                  />
-                </n-icon>
-              </span>
-
-              <span
-                v-else-if="tile.key === 'lookbook'"
-                class="flex h-24 flex-col items-center justify-between"
-              >
-                <span
-                  class="flex h-6 items-center gap-1.5 rounded-full bg-white/90 px-2.5 font-mono text-[10px] font-semibold tracking-wider text-slate-600 dark:bg-slate-950/60 dark:text-slate-300"
-                >
-                  <span class="size-1.5 rounded-full bg-sky-400" />
-                  gongeous#
-                </span>
-                <span class="grid grid-cols-5 gap-1.5">
+                    class="h-full w-15 shrink-0 overflow-hidden bg-fuchsia-100/70 dark:bg-fuchsia-400/10"
+                  >
+                    <NuxtImg
+                      v-if="compendiumPreview?.makeup"
+                      :src="getImageSrc('fullMakeup', compendiumPreview.makeup)"
+                      width="200"
+                      sizes="100px"
+                      loading="lazy"
+                      alt=""
+                      class="beauty-lab-face h-full w-full object-cover"
+                    />
+                  </span>
                   <span
-                    v-for="(squareClass, index) in lookbookPreviewSquares"
+                    class="grid flex-1 grid-cols-2 justify-items-center gap-y-2 px-1.5"
+                  >
+                    <span
+                      v-for="(swatchClass, index) in beautyLabSwatchClasses"
+                      :key="index"
+                      class="size-4.5 rounded-full"
+                      :class="[swatchClass, index === 2 ? 'tile-swatch' : '']"
+                    />
+                  </span>
+                </span>
+
+                <span
+                  v-else-if="tile.key === 'create'"
+                  class="grid grid-cols-3 gap-1"
+                >
+                  <span
+                    v-for="index in 9"
                     :key="index"
-                    class="size-4 rounded-[3px]"
-                    :class="squareClass"
-                  />
+                    class="flex h-6 w-7 items-center justify-center rounded-md"
+                    :class="
+                      index % 2
+                        ? 'bg-sky-100 text-sky-500 dark:bg-sky-400/15 dark:text-sky-300'
+                        : 'bg-sky-300 text-white dark:bg-sky-400/45 dark:text-sky-50'
+                    "
+                  >
+                    <n-icon
+                      size="13"
+                      :class="index === 5 ? 'tile-shirt' : ''"
+                      ><Tshirt
+                    /></n-icon>
+                  </span>
                 </span>
-              </span>
 
-              <span
-                v-else
-                class="h-24 w-16 overflow-hidden rounded-xl border border-[#DDD2E8] bg-[#F5F0FA] dark:border-[#3A3858] dark:bg-[#1E2035]"
-              >
-                <NuxtImg
-                  :src="getImageSrc('outfit', featuredOutfitId)"
-                  preset="tallSm"
-                  sizes="100px"
-                  fit="cover"
-                  loading="lazy"
-                  alt=""
-                  class="tile-silhouette h-full w-full object-cover object-top [--glow:rgb(0_0_0/0.25)] dark:[--glow:rgb(255_255_255/0.45)]"
+                <LazyGachaponMachineSvg
+                  v-else-if="tile.key === 'random'"
+                  variant="compact"
+                  :pulling="playingTiles.has('random')"
+                  class="h-22 w-18 shrink-0"
                 />
-              </span>
-            </template>
+
+                <span
+                  v-else-if="tile.key === 'tierlist'"
+                  class="flex flex-col gap-1"
+                >
+                  <span
+                    v-for="row in tierPreviewRows"
+                    :key="row.tier"
+                    class="flex gap-1"
+                  >
+                    <span
+                      class="flex h-4.5 w-5 items-center justify-center rounded-[5px] text-[10px] font-bold"
+                      :class="row.labelClass"
+                    >
+                      {{ row.tier }}
+                    </span>
+                    <span
+                      v-for="index in row.count"
+                      :key="index"
+                      class="size-4.5 rounded-[5px] bg-amber-100 dark:bg-amber-400/15"
+                      :class="
+                        row.tier === 'B' && index === 3 ? 'tile-chip' : ''
+                      "
+                    />
+                  </span>
+                </span>
+
+                <span
+                  v-else-if="tile.key === 'lookbook'"
+                  class="flex flex-col items-center gap-2"
+                >
+                  <span
+                    class="flex h-5.5 w-23 items-center justify-center rounded-full bg-teal-100 font-mono text-[10px] font-semibold tracking-wider text-teal-600 dark:bg-teal-400/15 dark:text-teal-200"
+                  >
+                    <span class="tile-code">gongeous#</span>
+                  </span>
+                  <span class="grid grid-cols-4 gap-1">
+                    <span
+                      v-for="index in 8"
+                      :key="index"
+                      class="size-5 rounded-[5px]"
+                      :class="
+                        lookbookPreviewClasses[
+                          index % lookbookPreviewClasses.length
+                        ]
+                      "
+                    />
+                  </span>
+                </span>
+
+                <!-- The silhouette and its answers -->
+                <span
+                  v-else
+                  class="flex h-full w-full items-center gap-2 pr-2.5"
+                >
+                  <span
+                    class="h-full w-15 shrink-0 overflow-hidden bg-rose-100/70 dark:bg-rose-400/10"
+                  >
+                    <NuxtImg
+                      :src="getImageSrc('outfit', featuredOutfitId)"
+                      preset="tallSm"
+                      sizes="100px"
+                      fit="cover"
+                      loading="lazy"
+                      alt=""
+                      class="tile-silhouette h-full w-full object-cover object-top [--glow:rgb(0_0_0/0.25)] dark:[--glow:rgb(255_255_255/0.45)]"
+                    />
+                  </span>
+                  <span class="flex flex-1 flex-col gap-1.5">
+                    <span
+                      v-for="index in 4"
+                      :key="index"
+                      class="h-3 rounded-full"
+                      :class="
+                        index === 2
+                          ? 'bg-rose-400 dark:bg-rose-400/80'
+                          : 'bg-rose-100 dark:bg-rose-400/15'
+                      "
+                    />
+                  </span>
+                </span>
+              </template>
+            </span>
           </span>
 
           <span
-            class="px-2 pt-1.5 pb-3 text-center text-sm/snug font-semibold text-slate-800 dark:text-slate-100"
+            class="flex flex-1 items-center justify-center px-2 py-2 text-center text-sm/snug font-semibold text-slate-800 dark:text-slate-100"
           >
             {{ $t(tile.label) }}
           </span>
@@ -437,15 +485,28 @@
   )
 
   // ── Feature tiles ──────────────────────────────
-  // Stays on until the pull finishes, so leaving early does not snap it back.
-  const isLeverPulling = ref(false)
+  // Hovering plays one small motion per tile. A tile stays here until its motion
+  // finishes, so leaving early does not snap it back.
+  const playingTiles = reactive(new Set<string>())
+
+  // Hues follow the compendium where the subject matches: makeup is fuchsia and
+  // outfits are rose.
   const featureTiles = [
+    {
+      key: 'vanity',
+      path: '/vanity',
+      label: 'studio.title',
+      surfaceClass:
+        'border-fuchsia-200/70 from-fuchsia-100/80 to-fuchsia-50/40 hover:border-fuchsia-300 dark:border-fuchsia-300/15 dark:from-fuchsia-950/60 dark:to-[#1E2035] dark:hover:border-fuchsia-300/40',
+      frameClass: 'ring-fuchsia-200/80 dark:ring-fuchsia-300/20',
+    },
     {
       key: 'create',
       path: '/create',
       label: 'navigation.creation_hub',
       surfaceClass:
-        'border-rose-200/70 from-rose-100/80 to-rose-50/40 hover:border-rose-300 dark:border-rose-300/15 dark:from-rose-950/60 dark:to-[#1E2035] dark:hover:border-rose-300/40',
+        'border-sky-200/70 from-sky-100/80 to-sky-50/40 hover:border-sky-300 dark:border-sky-300/15 dark:from-sky-950/60 dark:to-[#1E2035] dark:hover:border-sky-300/40',
+      frameClass: 'ring-sky-200/80 dark:ring-sky-300/20',
     },
     {
       key: 'random',
@@ -453,120 +514,72 @@
       label: 'search_page.lucky_machine_title',
       surfaceClass:
         'border-violet-200/70 from-violet-100/80 to-violet-50/40 hover:border-violet-300 dark:border-violet-300/15 dark:from-violet-950/60 dark:to-[#1E2035] dark:hover:border-violet-300/40',
+      frameClass: 'ring-violet-200/80 dark:ring-violet-300/20',
     },
     {
       key: 'tierlist',
       path: '/tierlist',
       label: 'navigation.tierlist',
       surfaceClass:
-        'border-amber-200/70 from-amber-100/70 to-amber-50/40 hover:border-amber-300 dark:border-amber-300/15 dark:from-amber-950/50 dark:to-[#1E2035] dark:hover:border-amber-300/40',
-    },
-    {
-      key: 'eurekas',
-      path: '/eurekas',
-      label: 'navigation.eurekas',
-      surfaceClass:
-        'border-sky-200/70 from-sky-100/80 to-sky-50/40 hover:border-sky-300 dark:border-sky-300/15 dark:from-sky-950/60 dark:to-[#1E2035] dark:hover:border-sky-300/40',
+        'border-amber-200/70 from-amber-100/80 to-amber-50/40 hover:border-amber-300 dark:border-amber-300/15 dark:from-amber-950/60 dark:to-[#1E2035] dark:hover:border-amber-300/40',
+      frameClass: 'ring-amber-200/80 dark:ring-amber-300/20',
     },
     {
       key: 'lookbook',
       path: '/lookbook',
       label: 'navigation.lookbook',
       surfaceClass:
-        'border-teal-200/70 from-teal-100/70 to-teal-50/40 hover:border-teal-300 dark:border-teal-300/15 dark:from-teal-950/60 dark:to-[#1E2035] dark:hover:border-teal-300/40',
+        'border-teal-200/70 from-teal-100/80 to-teal-50/40 hover:border-teal-300 dark:border-teal-300/15 dark:from-teal-950/60 dark:to-[#1E2035] dark:hover:border-teal-300/40',
+      frameClass: 'ring-teal-200/80 dark:ring-teal-300/20',
     },
     {
       key: 'quiz',
       path: '/quiz',
       label: 'quiz.title',
       surfaceClass:
-        'border-fuchsia-200/70 from-fuchsia-100/70 to-fuchsia-50/40 hover:border-fuchsia-300 dark:border-fuchsia-300/15 dark:from-fuchsia-950/50 dark:to-[#1E2035] dark:hover:border-fuchsia-300/40',
+        'border-rose-200/70 from-rose-100/80 to-rose-50/40 hover:border-rose-300 dark:border-rose-300/15 dark:from-rose-950/60 dark:to-[#1E2035] dark:hover:border-rose-300/40',
+      frameClass: 'ring-rose-200/80 dark:ring-rose-300/20',
     },
   ] as const
 
-  const creationPreviewCardClasses = [
-    'bg-white/85 text-rose-400 dark:bg-white/8 dark:text-rose-300',
-    'bg-white/85 text-indigo-400 dark:bg-white/8 dark:text-indigo-300',
-    'bg-white/85 text-amber-500 dark:bg-white/8 dark:text-amber-300',
+  const beautyLabSwatchClasses = [
+    'bg-fuchsia-100 dark:bg-fuchsia-400/15',
+    'bg-fuchsia-200 dark:bg-fuchsia-400/35',
+    'bg-fuchsia-400 dark:bg-fuchsia-400/80',
+    'bg-fuchsia-100 dark:bg-fuchsia-400/15',
+    'bg-fuchsia-200 dark:bg-fuchsia-400/35',
+    'bg-fuchsia-300 dark:bg-fuchsia-400/55',
   ] as const
 
-  // ── Tier preview ───────────────────────────────
   const tierPreviewRows = [
-    [
-      'bg-red-500/90',
-      'bg-red-500/80',
-      'bg-red-500/70',
-      'bg-red-500/60',
-      'bg-red-500/50',
-    ],
-    [
-      'bg-orange-500/90',
-      'bg-orange-500/80',
-      'bg-orange-500/70',
-      'bg-orange-500/60',
-      'bg-orange-500/50',
-      'bg-orange-500/40',
-    ],
-    [
-      'bg-yellow-500/90',
-      'bg-yellow-500/80',
-      'bg-yellow-500/70',
-      'bg-yellow-500/60',
-      'bg-yellow-500/50',
-      'bg-yellow-500/40',
-      'bg-yellow-500/30',
-    ],
-    [
-      'bg-emerald-500/90',
-      'bg-emerald-500/80',
-      'bg-emerald-500/70',
-      'bg-emerald-500/60',
-      'bg-emerald-500/50',
-      'bg-emerald-500/40',
-    ],
-    [
-      'bg-cyan-500/90',
-      'bg-cyan-500/80',
-      'bg-cyan-500/70',
-      'bg-cyan-500/60',
-      'bg-cyan-500/50',
-    ],
-    [
-      'bg-gray-500/90',
-      'bg-gray-500/80',
-      'bg-gray-500/70',
-      'bg-gray-500/60',
-      'bg-gray-500/50',
-      'bg-gray-500/40',
-    ],
+    {
+      tier: 'S',
+      count: 3,
+      labelClass: 'bg-amber-500 text-white dark:bg-amber-400/80',
+    },
+    {
+      tier: 'A',
+      count: 2,
+      labelClass: 'bg-amber-400 text-white dark:bg-amber-400/60',
+    },
+    {
+      tier: 'B',
+      count: 3,
+      labelClass: 'bg-amber-300 text-white dark:bg-amber-400/45',
+    },
+    {
+      tier: 'C',
+      count: 1,
+      labelClass:
+        'bg-amber-200 text-amber-600 dark:bg-amber-400/30 dark:text-amber-100',
+    },
   ] as const
 
-  const eurekaPreviewVariants: ReadonlyArray<{
-    iconClass: string
-    gradient?: 'iridescent'
-  }> = [
-    {
-      iconClass: 'text-yellow-400 dark:text-yellow-300',
-    },
-    {
-      iconClass: 'text-blue-400 dark:text-blue-300',
-    },
-    {
-      iconClass:
-        'drop-shadow-[0_0_4px_rgba(217,70,239,0.55)] dark:drop-shadow-[0_0_5px_rgba(34,211,238,0.6)]',
-      gradient: 'iridescent',
-    },
-  ]
-
-  const lookbookPreviewColors = [
-    'bg-amber-500/80',
-    'bg-sky-500/80',
-    'bg-teal-500/80',
+  const lookbookPreviewClasses = [
+    'bg-teal-400 dark:bg-teal-400/70',
+    'bg-teal-200 dark:bg-teal-400/35',
+    'bg-teal-100 dark:bg-teal-400/15',
   ] as const
-  const lookbookPreviewSquares = Array.from(
-    { length: 15 },
-    (_, index) => lookbookPreviewColors[index % lookbookPreviewColors.length]
-  )
 </script>
 
 <style scoped>
@@ -597,6 +610,13 @@
     }
   }
 
+  /* Closer than the Makeups card, which shows the same portrait. */
+  .beauty-lab-face {
+    object-position: 52% 50%;
+    transform: scale(1.3);
+    transform-origin: 50% 65%;
+  }
+
   /* A small version of the quiz: black art with a glow on the panel color. */
   .tile-silhouette {
     filter: brightness(0) drop-shadow(0 0 5px var(--glow));
@@ -612,7 +632,60 @@
     }
   }
 
+  /* The selected shade is picked. */
+  .is-playing .tile-swatch {
+    animation: tile-swatch 500ms ease-in-out;
+  }
+
+  /* The middle outfit turns around once. */
+  .is-playing .tile-shirt {
+    animation: tile-shirt 600ms ease-in-out;
+  }
+
+  /* A piece tries the empty spot one tier up. */
+  .is-playing .tile-chip {
+    animation: tile-chip 800ms ease-in-out;
+  }
+
+  /* The code is typed, one of its nine characters at a time. */
+  .is-playing .tile-code {
+    animation: tile-code 600ms steps(9);
+  }
+
+  @keyframes tile-swatch {
+    50% {
+      transform: scale(1.18);
+    }
+  }
+
+  @keyframes tile-shirt {
+    to {
+      transform: rotateY(360deg);
+    }
+  }
+
+  /* One row: an 18px chip and a 4px gap. */
+  @keyframes tile-chip {
+    35%,
+    60% {
+      transform: translateY(-22px);
+    }
+  }
+
+  @keyframes tile-code {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .feature-tile :is(.tile-swatch, .tile-shirt, .tile-chip, .tile-code) {
+      animation: none;
+    }
+
     .compendium-card,
     .tile-silhouette {
       transition: none;

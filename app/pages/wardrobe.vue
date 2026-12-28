@@ -1393,7 +1393,7 @@
               :class="
                 activeSharePickSlot?.entity === 'banner'
                   ? 'grid-cols-2 lg:grid-cols-3'
-                  : 'grid-cols-3 sm:grid-cols-6'
+                  : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6'
               "
             >
               <button
@@ -1455,7 +1455,7 @@
                     class="absolute right-0 bottom-0 left-0 z-20 flex h-20 flex-col justify-end overflow-hidden px-2 py-3 sm:h-24"
                   >
                     <p
-                      class="relative z-10 line-clamp-2 text-xs leading-normal font-semibold text-white sm:text-sm"
+                      class="card-name-shadow relative z-10 line-clamp-2 text-xs leading-normal font-semibold text-white sm:text-sm"
                     >
                       {{ candidate.name }}
                     </p>

@@ -6,6 +6,7 @@
     :entries="entries"
     :total-count="totalItems"
     :loading="loading"
+    :refreshing="isListingPending"
     :error="error"
     :wardrobe-error="wardrobeError"
     :grid-key="cacheKey"
@@ -287,11 +288,11 @@
             "
           >
             <p
-              class="relative z-10 leading-normal font-semibold text-white"
+              class="card-name-shadow relative z-10 leading-normal font-semibold text-white"
               :class="
                 isThumbnailView
                   ? 'line-clamp-2 w-full min-w-0 text-left text-[10px]'
-                  : 'line-clamp-2 text-xs sm:text-sm'
+                  : 'line-clamp-2 text-xs sm:@min-[6.5rem]:text-sm'
               "
             >
               {{ entry.name }}
@@ -343,7 +344,6 @@
   const localePath = useLocalePath()
   const NuxtLinkLocaleComponent = resolveComponent('NuxtLinkLocale')
   const route = useRoute()
-  const router = useRouter()
   const { getImageSrc } = imageProvider()
 
   type MakeupSlot = (typeof makeupItemTypes)[number]
@@ -1302,15 +1302,17 @@
     )
   }
 
-  const syncListingRoute = () => {
-    const listingPath = currentListingPath.value
-    router.replace({
-      path: localePath(listingPath.path),
-      query: buildListingQuery({
-        primaryFilter: listingPath.primaryFilter,
-      }),
+  const { syncRoute } = useListingHistory(currentPage)
+  const syncListingRoute = () =>
+    syncRoute(() => {
+      const listingPath = currentListingPath.value
+      return {
+        path: localePath(listingPath.path),
+        query: buildListingQuery({
+          primaryFilter: listingPath.primaryFilter,
+        }),
+      }
     })
-  }
 
   watch([routeMakeupType, () => route.query.type], () => {
     const nextSlot = resolveRouteSlotFilter()

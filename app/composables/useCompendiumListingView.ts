@@ -38,8 +38,8 @@ export const useCompendiumListingView = (
 
   const gridClass = computed(() =>
     isThumbnailView.value
-      ? 'grid grid-cols-6 gap-1.5 sm:grid-cols-12 sm:gap-2 sm:content-start'
-      : 'grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3 sm:content-start'
+      ? 'grid grid-cols-6 gap-1.5 sm:grid-cols-9 sm:gap-2 lg:grid-cols-12 sm:content-start'
+      : 'grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6 sm:content-start'
   )
 
   const overlayCornerClasses = computed(() => {
@@ -61,8 +61,9 @@ export const useCompendiumListingView = (
   const nameFadeThumbnailClass =
     'absolute inset-x-0 bottom-0 z-20 flex h-10 w-full flex-col justify-end overflow-hidden px-1.5 pb-1 sm:h-12'
 
+  // Name size and style tags follow the card width through this container.
   const nameFadeStandardClass =
-    'absolute right-0 bottom-0 left-0 z-20 flex min-h-20 flex-col justify-end overflow-hidden sm:min-h-24'
+    '@container absolute right-0 bottom-0 left-0 z-20 flex min-h-20 flex-col justify-end overflow-hidden sm:min-h-24'
 
   const setViewMode = (mode: ListingDisplayMode) => {
     if (viewMode.value === mode) return

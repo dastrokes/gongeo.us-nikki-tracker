@@ -6,6 +6,7 @@
     :entries="entries"
     :total-count="totalItems"
     :loading="loading"
+    :refreshing="isListingPending"
     :error="error"
     :wardrobe-error="wardrobeError"
     :grid-key="cacheKey"
@@ -210,11 +211,11 @@
             "
           >
             <p
-              class="relative z-10 leading-normal font-semibold text-white"
+              class="card-name-shadow relative z-10 leading-normal font-semibold text-white"
               :class="
                 isThumbnailView
                   ? 'line-clamp-2 w-full min-w-0 text-left text-[10px]'
-                  : 'line-clamp-2 text-xs sm:text-sm'
+                  : 'line-clamp-2 text-xs sm:@min-[6.5rem]:text-sm'
               "
             >
               {{ entry.name }}
@@ -251,7 +252,6 @@
   const localePath = useLocalePath()
   const NuxtLinkLocaleComponent = resolveComponent('NuxtLinkLocale')
   const route = useRoute()
-  const router = useRouter()
   const { getImageSrc } = imageProvider()
 
   const routeSeoFilter = computed(() =>
@@ -955,15 +955,17 @@
     }
   }
 
-  const syncListingRoute = () => {
-    const listingLocation = buildListingLocation()
-    router.replace({
-      path: localePath(listingLocation.path),
-      query: buildListingQuery({
-        primaryFilter: listingLocation.primaryFilter,
-      }),
+  const { syncRoute } = useListingHistory(currentPage)
+  const syncListingRoute = () =>
+    syncRoute(() => {
+      const listingLocation = buildListingLocation()
+      return {
+        path: localePath(listingLocation.path),
+        query: buildListingQuery({
+          primaryFilter: listingLocation.primaryFilter,
+        }),
+      }
     })
-  }
 
   watch(qualityFilter, () => {
     currentPage.value = 1

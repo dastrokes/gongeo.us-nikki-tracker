@@ -91,3 +91,26 @@ export const getListingQualityOverlayClass = (quality: number) => {
       return 'bg-gray-500/5'
   }
 }
+
+type ListingRouteLocation = { path: string; query: Record<string, unknown> }
+
+/** True when two listing URLs differ only by their page number. */
+export const isListingPageChange = (
+  from: ListingRouteLocation,
+  to: ListingRouteLocation
+) => {
+  if (from.path !== to.path) return false
+
+  const keys = new Set([...Object.keys(from.query), ...Object.keys(to.query)])
+  keys.delete('page')
+  for (const key of keys) {
+    if (String(from.query[key] ?? '') !== String(to.query[key] ?? '')) {
+      return false
+    }
+  }
+
+  return (
+    normalizeCatalogListingPage(from.query.page) !==
+    normalizeCatalogListingPage(to.query.page)
+  )
+}

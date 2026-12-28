@@ -9,8 +9,8 @@
       :options="variationOptions"
       :consistent-menu-width="false"
       :aria-label="t('compendium.variation_placeholder')"
-      :clearable="value !== 'base'"
-      :class="{ 'compendium-filter-default': value === 'base' }"
+      :clearable="value !== defaultValue"
+      :class="{ 'compendium-filter-default': value === defaultValue }"
       @update:value="handleUpdate"
     />
   </div>
@@ -25,10 +25,12 @@
   const props = withDefaults(
     defineProps<{
       value: CatalogVariationFilter
+      defaultValue?: CatalogVariationFilter
       options?: readonly CatalogVariationFilter[]
       unavailableOptions?: readonly CatalogVariationFilter[]
     }>(),
     {
+      defaultValue: 'base',
       options: () => [
         'base',
         'all',
@@ -72,8 +74,8 @@
     }))
   )
 
-  // Clearing returns to the default, base variations only.
+  // Clearing returns to the default.
   const handleUpdate = (value: CatalogVariationFilter | null) => {
-    emit('update:value', value ?? 'base')
+    emit('update:value', value ?? props.defaultValue)
   }
 </script>

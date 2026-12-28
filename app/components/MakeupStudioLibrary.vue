@@ -227,7 +227,8 @@
         />
         <CatalogVariationToggle
           v-model:value="controls.variation"
-          :options="['base', 'all', 'evo3']"
+          default-value="all"
+          :options="['all', 'base', 'evo3']"
           class="min-w-0 sm:w-full!"
         />
         <n-select
@@ -532,7 +533,7 @@
   const ownership = ref<MakeupOwnershipMode>('all')
   const style = ref<string | null>(null)
   const sourceTree = ref<string | null>(null)
-  const variation = ref('base')
+  const variation = ref('all')
   const kind = ref('all')
   const filters = reactive({
     quality,
@@ -564,7 +565,7 @@
         version.value,
         style.value,
         sourceTree.value,
-        variation.value !== 'base',
+        variation.value !== 'all',
         kind.value !== 'all',
         ownership.value !== 'all',
       ].filter(Boolean).length
@@ -677,16 +678,16 @@
           values.version = null
         }
       )
-    if (values.variation !== 'base')
+    if (values.variation !== 'all')
       add(
         'variation',
         t(
-          values.variation === 'all'
-            ? 'wardrobe.stats_scope.all'
+          values.variation === 'base'
+            ? 'compendium.variation_base_only'
             : 'banner.outfit.level.4'
         ),
         () => {
-          values.variation = 'base'
+          values.variation = 'all'
         }
       )
     if (values.style)
@@ -819,8 +820,6 @@
   }
   defineExpose({ retryFailedImages })
 
-  if (current.value && !filtered.value.includes(current.value))
-    variation.value = 'all'
   const pageFor = (index: number) =>
     1 + Math.floor(Math.max(0, index) / pageSize.value)
   const page = ref(pageFor(choices.value.indexOf(current.value)))

@@ -164,7 +164,7 @@
     "makeup": "妆容图鉴",
     "item_detail": "部件详情",
     "tierlist": "排行榜单",
-    "creation_hub": "创作工坊",
+    "creation_hub": "创作空间",
     "compendium": "游戏图鉴",
     "vote": "卡池投票",
     "faq": "常见问题",
@@ -1083,7 +1083,7 @@
   },
   "creation_hub": {
     "description": "用你的收藏制作个人卡片，然后保存为图片，随时随地分享。",
-    "back": "返回创作工坊",
+    "back": "返回创作空间",
     "open": "打开创作工具",
     "remove": "移除 {name}",
     "outfit_poster": {

@@ -200,6 +200,7 @@
       "lookbook": "Visualizza in anteprima un codice Lookbook a colori di Infinity Nikki come una scheda condivisibile con elenco articoli, icone e link al compendio.",
       "momo": "Esplora tutti i Mantelli di Momo di Infinity Nikki con filtri per qualità, versione e fonte, oltre alle illustrazioni degli oggetti in un compendio dedicato.",
       "momo_detail": "Visualizza informazioni dettagliate su {name}, inclusi qualità, fonte, descrizione, anteprima e icona.",
+      "prop_detail": "Visualizza informazioni dettagliate sulla decorazione {name}, inclusi qualità, versione, fonte, immagini e varianti.",
       "item_detail": "Visualizza informazioni dettagliate sull'oggetto {name}, inclusi qualità, evoluzione e luminosità, statistiche e relativi abiti e stendardi.",
       "search": "Scopri le straordinarie capacità di ricerca di Infinity Nikki con la Ricerca dei Capricci. Trova articoli e outfit utilizzando il linguaggio naturale, i tag di stile e gli attributi semantici.",
       "random": "Estrai un articolo casuale di Infinity Nikki con Estromatic. Aggiungi indizi o filtri opzionali, scopri pezzi a sorpresa e apri i dettagli nel compendio.",

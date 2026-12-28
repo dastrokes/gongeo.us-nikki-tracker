@@ -27,7 +27,14 @@
         <!-- Info Skeleton -->
         <div class="space-y-3">
           <div class="space-y-2">
+            <h1
+              v-if="outfitName"
+              class="text-xl leading-tight font-bold sm:text-2xl"
+            >
+              {{ outfitName }}
+            </h1>
             <n-skeleton
+              v-else
               text
               width="60%"
               height="32px"
@@ -601,7 +608,11 @@
     () => outfitPending.value || outfitStatus.value === 'idle'
   )
 
-  if (import.meta.server && requestEvent && !Number.isFinite(outfitId.value)) {
+  if (
+    import.meta.server &&
+    requestEvent &&
+    !outfitSlugHelpers.hasId(outfitId.value)
+  ) {
     setResponseStatus(requestEvent, 404)
     applyPageCacheHeaders(requestEvent, 'noStore')
   }
@@ -796,8 +807,10 @@
 
   // Get outfit name from i18n
   const outfitName = computed(() => {
-    if (!outfit.value) return ''
-    return t(`outfit.${outfitId.value}.name`)
+    const key = `outfit.${outfitId.value}.name`
+    const name = t(key)
+    // Resolve from the route ID so server HTML has the name before data loads
+    return outfit.value || name !== key ? name : ''
   })
   const outfitSeoName = computed(
     () => outfitName.value || t('navigation.outfit_detail')
@@ -1232,7 +1245,7 @@
 
   // SEO Meta Tags
   const ogOutfitImage = computed(() =>
-    outfit.value ? getOgImageSrc('outfit', outfit.value.id) : undefined
+    outfitName.value ? getOgImageSrc('outfit', outfitId.value) : undefined
   )
 
   useSeoMeta({

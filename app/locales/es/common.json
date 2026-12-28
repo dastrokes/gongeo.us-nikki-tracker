@@ -200,6 +200,7 @@
       "lookbook": "Visualiza un código de Atlas estelar de Infinity Nikki como una tarjeta compartible con lista de artículos, iconos y enlaces al compendio.",
       "momo": "Explora todas las Capas de Momo de Infinity Nikki con filtros por calidad, versión y origen, junto con ilustraciones de los artículos en un compendio dedicado.",
       "momo_detail": "Consulta información detallada sobre {name}, incluida la calidad, el origen, la descripción, la vista previa y el icono.",
+      "prop_detail": "Consulta información detallada sobre la decoración {name}, incluida la calidad, la versión, la fuente, las imágenes y las variantes.",
       "item_detail": "Vea información detallada sobre el artículo {name}, incluida la calidad, la evolución y el brillo, las estadísticas y los atuendos y banners relacionados.",
       "search": "Descubre las capacidades de búsqueda únicas de Infinity Nikki con la Búsqueda de Caprichos. Encuentra artículos y atuendos usando lenguaje natural, etiquetas de estilo y atributos semánticos.",
       "random": "Saca un artículo aleatorio de Infinity Nikki con Maravie-O-Matic. Añade pistas o filtros opcionales, descubre piezas sorpresa y abre sus detalles en el compendio.",

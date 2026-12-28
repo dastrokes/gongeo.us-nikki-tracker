@@ -22,7 +22,14 @@
           </div>
         </div>
         <div class="space-y-3">
+          <h1
+            v-if="makeupName"
+            class="text-xl leading-tight font-bold sm:text-2xl"
+          >
+            {{ makeupName }}
+          </h1>
           <n-skeleton
+            v-else
             text
             width="60%"
             height="32px"
@@ -634,20 +641,29 @@
     () => makeupPending.value || makeupStatus.value === 'idle'
   )
 
-  if (import.meta.server && requestEvent && !Number.isFinite(makeupId.value)) {
+  if (
+    import.meta.server &&
+    requestEvent &&
+    !makeupSlugHelpers.hasId(makeupId.value)
+  ) {
     setResponseStatus(requestEvent, 404)
     applyPageCacheHeaders(requestEvent, 'noStore')
   }
 
-  const isFullMakeup = computed(() => makeup.value?.type === 'fullMakeup')
+  // Full makeup IDs have 8 digits, single makeup item IDs have 10
+  const isFullMakeup = computed(() =>
+    makeup.value
+      ? makeup.value.type === 'fullMakeup'
+      : String(makeupId.value).length === 8
+  )
   const studioLink = computed(() =>
     makeupStudioLink(makeupId.value, catalogIndex.index.value)
   )
   const makeupName = computed(() => {
-    if (!makeup.value) return ''
-    return isFullMakeup.value
-      ? t(`makeup.${makeup.value.id}.name`)
-      : t(`item.${makeup.value.id}.name`)
+    const key = `${isFullMakeup.value ? 'makeup' : 'item'}.${makeupId.value}.name`
+    const name = t(key)
+    // Resolve from the route ID so server HTML has the name before data loads
+    return makeup.value || name !== key ? name : ''
   })
   const makeupSeoName = computed(
     () => makeupName.value || t('navigation.makeup')
@@ -949,10 +965,10 @@
   })
 
   const ogImage = computed(() =>
-    makeup.value
+    makeupName.value
       ? getOgImageSrc(
           isFullMakeup.value ? 'fullMakeup' : 'item',
-          makeup.value.id
+          makeupId.value
         )
       : undefined
   )

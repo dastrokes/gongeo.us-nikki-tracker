@@ -33,6 +33,10 @@ export const createEntitySlugHelpers = (
 
   return {
     getIds: () => data.map(([id]) => String(id)),
+    hasId: (id: number | string) => {
+      ensureIndexes()
+      return byId!.has(String(id))
+    },
     getSlug,
     getDetailPath: (id: number | string) => `/${routePrefix}/${getSlug(id)}`,
     resolveRouteId: (routeParam: unknown) => {

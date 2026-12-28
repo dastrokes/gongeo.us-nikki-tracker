@@ -32,6 +32,9 @@ export const getItemEntitySlugType = (
 export const getEntitySlugIds = (entity: EntitySlugType) =>
   helpersByEntity[entity].getIds()
 
+export const hasEntitySlugId = (entity: EntitySlugType, id: number | string) =>
+  helpersByEntity[entity].hasId(id)
+
 export const getEntitySlug = (entity: EntitySlugType, id: number | string) =>
   helpersByEntity[entity].getSlug(id)
 

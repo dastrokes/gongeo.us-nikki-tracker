@@ -27,7 +27,14 @@
         <!-- Info Skeleton -->
         <div class="space-y-3">
           <div class="space-y-2">
+            <h1
+              v-if="itemName"
+              class="text-xl leading-tight font-bold sm:text-2xl"
+            >
+              {{ itemName }}
+            </h1>
             <n-skeleton
+              v-else
               text
               width="60%"
               height="32px"
@@ -975,7 +982,11 @@
     () => itemPending.value || itemStatus.value === 'idle'
   )
 
-  if (import.meta.server && requestEvent && !Number.isFinite(itemId.value)) {
+  if (
+    import.meta.server &&
+    requestEvent &&
+    !itemSlugHelpers.hasId(itemId.value)
+  ) {
     setResponseStatus(requestEvent, 404)
     applyPageCacheHeaders(requestEvent, 'noStore')
   }
@@ -1180,8 +1191,10 @@
 
   // Get item name from i18n
   const itemName = computed(() => {
-    if (!item.value) return ''
-    return t(`item.${itemId.value}.name`)
+    const key = `item.${itemId.value}.name`
+    const name = t(key)
+    // Resolve from the route ID so server HTML has the name before data loads
+    return item.value || name !== key ? name : ''
   })
   const itemSeoName = computed(
     () => itemName.value || t('navigation.item_detail')
@@ -1612,7 +1625,7 @@
 
   // SEO Meta Tags
   const ogItemImage = computed(() =>
-    item.value ? getOgImageSrc('item', item.value.id) : undefined
+    itemName.value ? getOgImageSrc('item', itemId.value) : undefined
   )
 
   useSeoMeta({

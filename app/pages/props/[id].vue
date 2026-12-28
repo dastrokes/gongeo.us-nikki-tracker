@@ -23,7 +23,14 @@
         </div>
         <div class="space-y-3">
           <div class="space-y-2">
+            <h1
+              v-if="propName"
+              class="text-xl leading-tight font-bold sm:text-2xl"
+            >
+              {{ propName }}
+            </h1>
             <n-skeleton
+              v-else
               text
               width="60%"
               height="32px"
@@ -328,10 +335,7 @@
   }
   const propSourceLines = computed(() => getSourceLines(propId.value))
 
-  const knownPropIds = new Set(getPropSlugIds().map(Number))
-  const isKnownPropId = computed(
-    () => Number.isInteger(propId.value) && knownPropIds.has(propId.value)
-  )
+  const isKnownPropId = computed(() => propSlugHelpers.hasId(propId.value))
 
   if (import.meta.server && requestEvent && !isKnownPropId.value) {
     setResponseStatus(requestEvent, 404)
@@ -358,6 +362,12 @@
     const key = `prop.${propId.value}.name`
     return te(key) ? t(key) : ''
   })
+  const propSeoName = computed(() => propName.value || t('common.props'))
+  const propSeoTitle = computed(() =>
+    propName.value
+      ? `${propName.value} - ${t('common.props')}`
+      : t('common.props')
+  )
   const propBaseId = computed(
     () => prop.value?.variantRootId ?? prop.value?.id ?? null
   )
@@ -451,14 +461,31 @@
     void initWardrobe()
   })
 
+  const ogPropImage = computed(() =>
+    propName.value ? getOgImageSrc('prop', propId.value) : undefined
+  )
+
   useSeoMeta({
     title: () =>
-      propName.value
-        ? `${propName.value} - ${t('navigation.title')}`
-        : `${t('common.props')} - ${t('navigation.title')}`,
-    description: () => t('meta.description.props'),
-    ogTitle: () => propName.value || t('common.props'),
-    ogDescription: () => t('meta.description.props'),
+      `${propSeoTitle.value} - ${t('meta.game_title')} - ${t('navigation.title')}`,
+    description: () =>
+      t('meta.description.prop_detail', {
+        name: propSeoName.value,
+      }),
+    ogTitle: () =>
+      `${propSeoTitle.value} - ${t('meta.game_title')} - ${t('navigation.title')}`,
+    ogDescription: () =>
+      t('meta.description.prop_detail', {
+        name: propSeoName.value,
+      }),
+    ogImage: () => ogPropImage.value,
+    twitterTitle: () =>
+      `${propSeoTitle.value} - ${t('meta.game_title')} - ${t('navigation.title')}`,
+    twitterDescription: () =>
+      t('meta.description.prop_detail', {
+        name: propSeoName.value,
+      }),
+    twitterImage: () => ogPropImage.value,
   })
 
   useHead({

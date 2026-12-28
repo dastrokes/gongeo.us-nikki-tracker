@@ -24,7 +24,14 @@
 
         <div class="space-y-3">
           <div class="space-y-2">
+            <h1
+              v-if="momoName"
+              class="text-xl leading-tight font-bold sm:text-2xl"
+            >
+              {{ momoName }}
+            </h1>
             <n-skeleton
+              v-else
               text
               width="60%"
               height="32px"
@@ -367,7 +374,11 @@
     () => momoPending.value || momoStatus.value === 'idle'
   )
 
-  if (import.meta.server && requestEvent && !Number.isFinite(momoId.value)) {
+  if (
+    import.meta.server &&
+    requestEvent &&
+    !momoSlugHelpers.hasId(momoId.value)
+  ) {
     setResponseStatus(requestEvent, 404)
     applyPageCacheHeaders(requestEvent, 'noStore')
   }
@@ -483,7 +494,7 @@
   })
 
   const ogMomoImage = computed(() =>
-    momo.value ? getOgImageSrc('momo', momo.value.id) : undefined
+    momoName.value ? getOgImageSrc('momo', momoId.value) : undefined
   )
 
   useSeoMeta({

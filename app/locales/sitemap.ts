@@ -13,7 +13,11 @@ import {
   SEO_OUTFIT_LIST_PATHS,
   SEO_PROP_LIST_PATHS,
 } from '../utils/seoListRouteDefinitions'
-import { getEntityDetailPath, type EntitySlugType } from '../utils/entitySlugs'
+import {
+  getEntityDetailPath,
+  hasEntitySlugId,
+  type EntitySlugType,
+} from '../utils/entitySlugs'
 
 const BASE_PATHS = [
   '/',
@@ -420,9 +424,10 @@ const loadContentConfig = async (
 
   const promise = loadTranslations(defaultLocale, localeKey).then(
     (translations) => ({
+      // Named entities missing from the catalog have no detail page
       ids: getEntityNameMessageIds(translations, localeKey, {
         idFilter: options.idFilter,
-      }),
+      }).filter((id) => hasEntitySlugId(entity, id)),
       entity,
       localeKey,
       routePrefix,

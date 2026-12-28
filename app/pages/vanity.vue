@@ -29,39 +29,20 @@
           {{ t('studio.description') }}
         </p>
       </div>
-      <n-popover
-        trigger="click"
-        placement="bottom-end"
+      <n-button
+        round
+        secondary
+        :disabled="!look"
+        :aria-label="t('common.export_as_image')"
+        :title="t('common.export_as_image')"
+        aria-haspopup="dialog"
+        @click="exportOpen = true"
       >
-        <template #trigger>
-          <n-button
-            round
-            secondary
-            :disabled="!look"
-            :aria-label="t('common.export_as_image')"
-            :title="t('common.export_as_image')"
-            :loading="exporting"
-          >
-            <template #icon
-              ><n-icon><Download /></n-icon
-            ></template>
-            <span class="hidden sm:inline">{{
-              t('common.export_as_image')
-            }}</span>
-          </n-button>
-        </template>
-        <div class="grid max-w-[80vw] gap-3 py-1">
-          <n-checkbox v-model:checked="includeDetails">{{
-            t('studio.include_details')
-          }}</n-checkbox>
-          <n-button
-            type="primary"
-            :loading="exporting"
-            @click="exportPortrait"
-            >{{ t('common.export_as_image') }}</n-button
-          >
-        </div>
-      </n-popover>
+        <template #icon
+          ><n-icon><Download /></n-icon
+        ></template>
+        <span class="hidden sm:inline">{{ t('common.export_as_image') }}</span>
+      </n-button>
       <n-button
         round
         type="primary"
@@ -78,6 +59,12 @@
         }}</span>
       </n-button>
     </header>
+    <MakeupStudioExportDialog
+      v-if="look"
+      v-model:show="exportOpen"
+      :look="look"
+      :url="layerUrl"
+    />
     <n-modal
       :show="!!manualLink"
       preset="card"
@@ -285,14 +272,11 @@
 </template>
 <script setup lang="ts">
   import { ArrowLeft, Link, Check, Download } from '@vicons/fa'
-  import {
-    studioBasePath,
-    studioSlots,
-  } from '~~/shared/utils/makeupStudioAssets'
+  import { studioBasePath } from '~~/shared/utils/makeupStudioAssets'
   definePageMeta({ key: (route) => route.fullPath })
   const library = useTemplateRef('library')
   const linkField = useTemplateRef('linkField')
-  const { t, locale } = useI18n()
+  const { t } = useI18n()
   useSeoMeta({
     title: () =>
       t('studio.title') +
@@ -333,32 +317,7 @@
       quality: 80,
       width,
     })
-  const includeDetails = ref(true)
-  const message = useMessage()
-  const exporting = ref(false)
-  async function exportPortrait() {
-    if (!look.value || exporting.value) return
-    exporting.value = true
-    try {
-      const scene = studioComposition(look.value, layerUrl)
-      const pieces = look.value.pieces
-      const details = includeDetails.value
-        ? studioSlots
-            .filter((slot) => pieces[slot])
-            .map((slot) => ({
-              slot,
-              label: t('type.' + slot),
-              name: t('item.' + pieces[slot] + '.name'),
-            }))
-        : null
-      const blob = await renderStudioExport(scene, details, locale.value)
-      downloadImageExportBlob(blob, 'makeup-studio.png')
-    } catch {
-      message.error(t('tracker.export.error'))
-    } finally {
-      exporting.value = false
-    }
-  }
+  const exportOpen = ref(false)
   const tones: Record<string, { id: number; color: string }> = {
     '01': { id: 1020860042, color: '#f0d3ca' },
     '04': { id: 1023860042, color: '#f8e4e2' },

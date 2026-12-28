@@ -272,6 +272,25 @@ body {
   --n-text-color-focus: var(--secondary-text-active, var(--secondary-text));
 }
 
+/* Tailwind's preflight clears button backgrounds; restore Naive's. */
+.n-button {
+  background-color: var(--n-color);
+}
+
+/* Keep browser autofill from repainting Naive inputs. */
+input:-webkit-autofill,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--n-text-color);
+  transition:
+    background-color 0s 600000s,
+    color 0s 600000s !important;
+}
+
+.n-input__textarea-mirror {
+  min-height: var(--n-height);
+}
+
 /* Sections that fade in on scroll; see useScrollReveal. */
 [data-reveal='waiting'] {
   opacity: 0;

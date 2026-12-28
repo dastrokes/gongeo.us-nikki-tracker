@@ -24,6 +24,7 @@
     "lint": "eslint . && tsc --noEmit"
   },
   "dependencies": {
+    "@css-render/vue3-ssr": "0.15.14",
     "@fingerprintjs/fingerprintjs": "5.3.0",
     "@netlify/functions": "6.1.1",
     "@nuxt/eslint": "1.17.0",
@@ -51,7 +52,6 @@
     "sortablejs": "1.15.7"
   },
   "devDependencies": {
-    "@bg-dev/nuxt-naiveui": "2.0.0",
     "@netlify/edge-functions": "4.0.4",
     "@nuxt/cli": "4.2.0",
     "@tailwindcss/vite": "4.3.5",

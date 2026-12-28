@@ -95,7 +95,6 @@ export default defineNuxtConfig({
     '@nuxtjs/sitemap',
     '@pinia/nuxt',
     '@vueuse/nuxt',
-    '@bg-dev/nuxt-naiveui',
     '@sentry/nuxt/module',
     'nuxt-echarts',
   ],

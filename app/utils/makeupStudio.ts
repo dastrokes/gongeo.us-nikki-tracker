@@ -154,6 +154,7 @@ export function studioComposition(
           ? Math.ceil(w / divisor)
           : undefined
       ),
+      slot: studioSlots.find((slot) => pieces[slot] && source(slot) === key),
       rect: [x, y, w, h] as const,
       style: {
         left: (x * 100) / width + '%',
@@ -173,6 +174,7 @@ export function studioComposition(
   ]
   return {
     layers,
+    frame,
     key: keys.join('|'),
     width,
     height,

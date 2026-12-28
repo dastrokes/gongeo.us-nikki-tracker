@@ -173,7 +173,7 @@ Use radius as a hierarchy, not a single universal value:
 
 ### Pagination
 
-Use `AppPagination` for paged lists. Wide containers show 32px round buttons with an Action Rose selection, at most five slots: the first, current, and last pages with ellipses between. Omitted page numbers collapse into an ellipsis that opens a grid of the hidden pages (`AppPageMenu`); do not add a separate page field. Narrow containers show a page pill between 44px arrows that opens the same grid with every page. Keep it mounted and locked while loading: pulse the current page without dimming the rest, and use skeletons only before the first page count is known. Keep the count visible on a single page. Limit swipe to grids without drag interactions.
+Use `AppPagination` for paged lists. Wide containers show 32px round buttons with an Action Rose selection, showing every page up to seven. Longer lists use five slots: the first, current, and last pages with ellipses between. Omitted page numbers collapse into an ellipsis that opens a grid of the hidden pages (`AppPageMenu`); do not add a separate page field. Narrow containers show a page pill between 44px arrows that opens the same grid with every page. Keep it mounted and locked while loading: pulse the current page without dimming the rest, and use skeletons only before the first page count is known. Keep the count visible on a single page. Limit swipe to grids without drag interactions.
 
 ### Titles, Segments and Tabs
 

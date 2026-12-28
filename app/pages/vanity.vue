@@ -292,7 +292,7 @@
   definePageMeta({ key: (route) => route.fullPath })
   const library = useTemplateRef('library')
   const linkField = useTemplateRef('linkField')
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   useSeoMeta({
     title: () =>
       t('studio.title') +
@@ -343,70 +343,15 @@
       const scene = studioComposition(look.value, layerUrl)
       const pieces = look.value.pieces
       const details = includeDetails.value
-        ? studioSlots.map((slot) => ({
-            label: t('type.' + slot),
-            name: pieces[slot]
-              ? t('item.' + pieces[slot] + '.name')
-              : t('studio.natural'),
-          }))
-        : []
-      const canvas = document.createElement('canvas')
-      canvas.width = scene.viewWidth
-      const rowHeight = Math.round(canvas.width * 0.061)
-      const footerHeight = details.length ? rowHeight * (details.length + 1) : 0
-      canvas.height = scene.viewHeight + footerHeight
-      const ctx = canvas.getContext('2d')!
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(0, 0, canvas.width, scene.viewHeight)
-      ctx.clip()
-      ctx.translate(-scene.left, -scene.top)
-      const images = await Promise.all(
-        scene.layers.map(async (layer) => {
-          const img = new Image()
-          img.crossOrigin = 'anonymous'
-          img.src = layer.src
-          await img.decode()
-          return img
-        })
-      )
-      scene.layers.forEach((layer, i) =>
-        ctx.drawImage(images[i]!, ...layer.rect)
-      )
-      ctx.restore()
-      if (details.length) {
-        await document.fonts.ready
-        ctx.translate(0, scene.viewHeight)
-        ctx.fillStyle = '#fff8fa'
-        ctx.fillRect(0, 0, canvas.width, footerHeight)
-        ctx.textBaseline = 'middle'
-        const padding = Math.round(canvas.width * 0.05)
-        const size = Math.round(canvas.width * 0.03)
-        details.forEach(({ label, name }, i) => {
-          const y = (i + 1) * rowHeight
-          ctx.fillStyle = '#695869'
-          ctx.font = '500 ' + Math.round(size * 0.85) + 'px Outfit, sans-serif'
-          ctx.textAlign = 'left'
-          const labelWidth = Math.min(
-            ctx.measureText(label).width,
-            canvas.width * 0.34
-          )
-          ctx.fillText(label, padding, y, labelWidth)
-          ctx.fillStyle = '#261e31'
-          ctx.font = '600 ' + size + 'px Outfit, sans-serif'
-          ctx.textAlign = 'right'
-          ctx.fillText(
-            name,
-            canvas.width - padding,
-            y,
-            canvas.width - 2.5 * padding - labelWidth
-          )
-        })
-      }
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, 'image/png')
-      )
-      if (!blob) throw new Error('PNG export failed')
+        ? studioSlots
+            .filter((slot) => pieces[slot])
+            .map((slot) => ({
+              slot,
+              label: t('type.' + slot),
+              name: t('item.' + pieces[slot] + '.name'),
+            }))
+        : null
+      const blob = await renderStudioExport(scene, details, locale.value)
       downloadImageExportBlob(blob, 'makeup-studio.png')
     } catch {
       message.error(t('tracker.export.error'))

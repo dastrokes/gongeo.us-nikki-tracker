@@ -24,7 +24,8 @@
     </template>
     <div
       ref="grid"
-      class="relative -mx-2 grid max-h-60 [scrollbar-width:thin] [scrollbar-color:#94a3b880_transparent] grid-cols-5 gap-1 overflow-y-auto overscroll-contain p-1 text-[13px] font-medium text-slate-700 tabular-nums dark:text-slate-200"
+      class="relative -mx-2 grid max-h-60 [scrollbar-width:thin] [scrollbar-color:#94a3b880_transparent] gap-1 overflow-y-auto overscroll-contain p-1 text-[13px] font-medium text-slate-700 tabular-nums dark:text-slate-200"
+      :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }"
       @keydown.esc.stop.prevent="open = false"
       @keydown="moveFocus"
     >
@@ -68,6 +69,14 @@
     Math.min(Math.max(props.page, props.pages[0]!), props.pages.at(-1)!)
   )
 
+  // Short ranges get a snug, even grid instead of a mostly empty panel.
+  const columns = computed(() => {
+    const count = props.pages.length
+    if (count <= 5) return count
+    if (count === 6) return 3
+    return count <= 8 ? 4 : 5
+  })
+
   function focusPage(n: number) {
     const el = grid.value
     const button = el?.children[n - props.pages[0]!] as HTMLElement | undefined
@@ -90,8 +99,8 @@
     const next = {
       ArrowLeft: index - 1,
       ArrowRight: index + 1,
-      ArrowUp: index - 5,
-      ArrowDown: index + 5,
+      ArrowUp: index - columns.value,
+      ArrowDown: index + columns.value,
       Home: 0,
       End: last,
     }[event.key]

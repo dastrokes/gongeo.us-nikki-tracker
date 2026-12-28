@@ -157,7 +157,8 @@
     return Array.from({ length: to - from + 1 }, (_, i) => from + i)
   }
 
-  // Past five pages there are always five slots, so the arrows stay put.
+  // Up to seven pages are all shown, so a menu never hides just a few of them.
+  // Longer lists always use five slots, which keeps the arrows in place.
   const entries = computed<{ key: number; hidden?: number[] }[]>(() => {
     const last = props.pageCount
     const numbers = (from: number, to: number) =>
@@ -166,7 +167,7 @@
     const before = (to: number) => ({ key: -1, hidden: range(2, to) })
     const after = (from: number) => ({ key: -2, hidden: range(from, last - 1) })
 
-    if (last <= 5) return numbers(1, last)
+    if (last <= 7) return numbers(1, last)
     const current = page.value
     if (current <= 3) return [...numbers(1, 3), after(4), { key: last }]
     if (current >= last - 2)

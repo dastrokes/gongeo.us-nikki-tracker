@@ -570,7 +570,15 @@
     "password_too_short": "密码至少需要6个字符。",
     "reset_session_expired": "重置会话已过期，请重新申请重置邮件。",
     "account_not_found": "未找到与此邮箱关联的账户。",
-    "reset_rate_limit": "尝试次数过多，请稍后再试。"
+    "reset_rate_limit": "尝试次数过多，请稍后再试。",
+    "confirm_email": "确认邮箱",
+    "confirm_email_description": "点击下方按钮确认邮箱并激活账号。",
+    "confirm_email_success": "邮箱确认成功！您已登录。",
+    "reset_link_description": "点击下方按钮继续设置新密码。",
+    "link_expired": "此链接已失效",
+    "confirm_link_expired_description": "链接可能已过期或已被使用。如果您已确认过邮箱，请直接登录；否则请重新注册以获取新链接。",
+    "reset_link_expired_description": "链接可能已过期或已被使用。请在登录页面重新申请重置邮件。",
+    "confirm_link_error": "无法验证此链接，请重试。"
   },
   "error": {
     "404": "\"暖暖，我们还是待在水浅的地方吧！\"",

@@ -570,7 +570,15 @@
     "password_too_short": "密碼至少需要6個字元。",
     "reset_session_expired": "重置工作階段已過期，請重新申請重置郵件。",
     "account_not_found": "找不到與此電子郵件相關的帳戶。",
-    "reset_rate_limit": "嘗試次數過多，請稍後再試。"
+    "reset_rate_limit": "嘗試次數過多，請稍後再試。",
+    "confirm_email": "確認電子郵件",
+    "confirm_email_description": "點擊下方按鈕確認電子郵件並啟用帳號。",
+    "confirm_email_success": "電子郵件確認成功！您已登入。",
+    "reset_link_description": "點擊下方按鈕繼續設定新密碼。",
+    "link_expired": "此連結已失效",
+    "confirm_link_expired_description": "連結可能已過期或已被使用。如果您已確認過電子郵件，請直接登入；否則請重新註冊以取得新連結。",
+    "reset_link_expired_description": "連結可能已過期或已被使用。請在登入頁面重新申請重置郵件。",
+    "confirm_link_error": "無法驗證此連結，請重試。"
   },
   "error": {
     "404": "\"暖暖，我們還是待在水淺的地方吧！\"",

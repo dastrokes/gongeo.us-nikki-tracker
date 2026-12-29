@@ -322,7 +322,8 @@
   const showResetPassword = ref(false)
   const resetLoading = ref(false)
   const recoveryLoading = ref(false)
-  const isRecoveryMode = ref(false)
+  // Set before the redirect below runs: /auth/confirm arrives already signed in.
+  const isRecoveryMode = ref(route.query.type === 'recovery')
 
   // Form data
   const formData = ref({

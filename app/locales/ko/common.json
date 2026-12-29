@@ -570,7 +570,15 @@
     "password_too_short": "비밀번호는 최소 6자 이상이어야 합니다.",
     "reset_session_expired": "재설정 세션이 만료되었습니다. 새 재설정 이메일을 요청해 주세요.",
     "account_not_found": "이 이메일 주소로 등록된 계정을 찾을 수 없습니다.",
-    "reset_rate_limit": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요."
+    "reset_rate_limit": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+    "confirm_email": "이메일 확인",
+    "confirm_email_description": "아래 버튼을 눌러 이메일 주소를 확인하고 계정을 활성화하세요.",
+    "confirm_email_success": "이메일이 확인되었습니다! 로그인되었습니다.",
+    "reset_link_description": "아래 버튼을 눌러 새 비밀번호를 설정하세요.",
+    "link_expired": "더 이상 유효하지 않은 링크입니다",
+    "confirm_link_expired_description": "만료되었거나 이미 사용된 링크일 수 있습니다. 이미 이메일을 확인하셨다면 로그인하세요. 아직이라면 다시 가입하여 새 링크를 받으세요.",
+    "reset_link_expired_description": "만료되었거나 이미 사용된 링크일 수 있습니다. 로그인 페이지에서 새 재설정 이메일을 요청해 주세요.",
+    "confirm_link_error": "링크를 확인하지 못했습니다. 다시 시도해 주세요."
   },
   "error": {
     "404": "\"니키, 얕은 물에 있자\"",

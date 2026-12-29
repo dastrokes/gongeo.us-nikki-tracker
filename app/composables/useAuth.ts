@@ -61,7 +61,11 @@ export const useAuth = () => {
 
       // Listen for auth changes once per app lifecycle.
       supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN' && session?.user) {
+        // A verified reset link reports PASSWORD_RECOVERY instead of SIGNED_IN.
+        if (
+          (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') &&
+          session?.user
+        ) {
           user.value = session.user
         } else if (event === 'SIGNED_OUT') {
           user.value = null

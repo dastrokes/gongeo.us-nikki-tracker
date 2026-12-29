@@ -575,6 +575,8 @@
     "confirm_email_description": "下のボタンを押すと、メールアドレスの確認が完了し、アカウントが有効になります。",
     "confirm_email_success": "メールアドレスを確認しました。サインイン済みです。",
     "reset_link_description": "下のボタンを押して、新しいパスワードの設定に進んでください。",
+    "link_incomplete": "メールのリンクをもう一度開いてください",
+    "link_incomplete_description": "このページには、メールに含まれるコードがありません。メールに戻り、もう一度ボタンを押してください。",
     "link_expired": "このリンクは無効です",
     "confirm_link_expired_description": "有効期限が切れているか、すでに使用されています。確認がお済みの場合はサインインしてください。まだの場合は、もう一度サインアップすると新しいリンクが届きます。",
     "reset_link_expired_description": "有効期限が切れているか、すでに使用されています。サインインページから新しいリセットメールをリクエストしてください。",

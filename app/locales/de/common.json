@@ -575,6 +575,8 @@
     "confirm_email_description": "Klicke auf die Schaltfläche unten, um deine E-Mail-Adresse zu bestätigen und dein Konto zu aktivieren.",
     "confirm_email_success": "E-Mail-Adresse bestätigt! Du bist jetzt angemeldet.",
     "reset_link_description": "Klicke auf die Schaltfläche unten, um fortzufahren und ein neues Passwort festzulegen.",
+    "link_incomplete": "Öffne den Link aus deiner E-Mail erneut",
+    "link_incomplete_description": "Auf dieser Seite fehlt der Code aus deiner E-Mail. Geh zurück zur E-Mail und klicke dort erneut auf die Schaltfläche.",
     "link_expired": "Dieser Link ist nicht mehr gültig",
     "confirm_link_expired_description": "Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Wenn du deine E-Mail-Adresse schon bestätigt hast, melde dich an. Andernfalls registriere dich erneut, um einen neuen Link zu erhalten.",
     "reset_link_expired_description": "Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Fordere auf der Anmeldeseite eine neue Zurücksetzungs-E-Mail an.",

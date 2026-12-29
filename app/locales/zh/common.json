@@ -575,6 +575,8 @@
     "confirm_email_description": "点击下方按钮确认邮箱并激活账号。",
     "confirm_email_success": "邮箱确认成功！您已登录。",
     "reset_link_description": "点击下方按钮继续设置新密码。",
+    "link_incomplete": "请重新打开邮件中的链接",
+    "link_incomplete_description": "此页面缺少邮件链接中的验证信息。请返回邮件，再次点击其中的按钮。",
     "link_expired": "此链接已失效",
     "confirm_link_expired_description": "链接可能已过期或已被使用。如果您已确认过邮箱，请直接登录；否则请重新注册以获取新链接。",
     "reset_link_expired_description": "链接可能已过期或已被使用。请在登录页面重新申请重置邮件。",

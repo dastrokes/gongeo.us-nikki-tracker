@@ -575,6 +575,8 @@
     "confirm_email_description": "點擊下方按鈕確認電子郵件並啟用帳號。",
     "confirm_email_success": "電子郵件確認成功！您已登入。",
     "reset_link_description": "點擊下方按鈕繼續設定新密碼。",
+    "link_incomplete": "請重新開啟郵件中的連結",
+    "link_incomplete_description": "此頁面缺少郵件連結中的驗證資訊。請返回郵件，再次點擊其中的按鈕。",
     "link_expired": "此連結已失效",
     "confirm_link_expired_description": "連結可能已過期或已被使用。如果您已確認過電子郵件，請直接登入；否則請重新註冊以取得新連結。",
     "reset_link_expired_description": "連結可能已過期或已被使用。請在登入頁面重新申請重置郵件。",

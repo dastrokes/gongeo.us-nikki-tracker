@@ -24,6 +24,11 @@ import {
 } from './shared/utils/cacheProfiles'
 import { getImageProvider } from './app/utils/imageProvider'
 
+// Moves the one-time token of an auth email link out of the address before the
+// ad, analytics and error scripts can read it. app/pages/confirm.vue reads
+// it back; without session storage the token stays in the address.
+const authTokenScript = `(function(){if(!/^(\\/[a-z]{2})?\\/confirm\\/?$/.test(location.pathname))return;var q=new URLSearchParams(location.search),t=q.get('token_hash');if(!t)return;try{sessionStorage.setItem('auth-token-hash',t);q.delete('token_hash');history.replaceState(null,'',location.pathname+'?'+q)}catch(e){}})()`
+
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://gongeo.us'
 const dataApiBaseUrl = process.env.NUXT_PUBLIC_DATA_API_BASE_URL || ''
 const useDataApiDevProxy =
@@ -102,6 +107,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       script: [
+        {
+          'data-cfasync': 'false',
+          innerHTML: authTokenScript,
+          tagPriority: 'critical',
+        },
         ...(isAdSenseEnabled
           ? [
               {
@@ -466,7 +476,7 @@ export default defineNuxtConfig({
         ),
         ...buildLocalizedRules(
           [
-            '/auth/confirm',
+            '/confirm',
             '/ranking',
             '/ranking/1x',
             '/ranking/2x',

@@ -575,6 +575,8 @@
     "confirm_email_description": "Premi il pulsante qui sotto per confermare la tua e-mail e attivare il tuo account.",
     "confirm_email_success": "E-mail confermata! Hai effettuato l'accesso.",
     "reset_link_description": "Premi il pulsante qui sotto per continuare e scegliere una nuova password.",
+    "link_incomplete": "Apri di nuovo il link nella tua e-mail",
+    "link_incomplete_description": "In questa pagina manca il codice della tua e-mail. Torna all'e-mail e premi di nuovo il pulsante.",
     "link_expired": "Questo link non è più valido",
     "confirm_link_expired_description": "Potrebbe essere scaduto o già stato utilizzato. Se hai già confermato la tua e-mail, accedi. Altrimenti, registrati di nuovo per ricevere un nuovo link.",
     "reset_link_expired_description": "Potrebbe essere scaduto o già stato utilizzato. Richiedi una nuova e-mail di reimpostazione dalla pagina di accesso.",

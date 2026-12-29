@@ -52,28 +52,49 @@
   const localePath = useLocalePath()
   const getSupabase = useSupabaseClient()
 
-  const tokenHash = computed(() =>
-    typeof route.query.token_hash === 'string' ? route.query.token_hash : ''
-  )
+  // An inline script in nuxt.config.ts moves the token here from the address.
+  const TOKEN_KEY = 'auth-token-hash'
+  const readToken = () => {
+    if (typeof route.query.token_hash === 'string') {
+      return route.query.token_hash
+    }
+    try {
+      return sessionStorage.getItem(TOKEN_KEY) ?? ''
+    } catch {
+      return ''
+    }
+  }
+  const clearToken = () => {
+    try {
+      sessionStorage.removeItem(TOKEN_KEY)
+    } catch {
+      // Storage is blocked, so nothing was stored.
+    }
+  }
+
+  const tokenHash = ref(import.meta.client ? readToken() : '')
   const isRecovery = computed(() => route.query.type === 'recovery')
 
   const verifying = ref(false)
   const expired = ref(false)
-  const isLinkValid = computed(
+  // The address no longer holds the token, so opening it in another browser
+  // (common from in-app mail browsers) arrives here without one.
+  const isIncomplete = computed(
     () =>
-      !expired.value &&
-      !!tokenHash.value &&
-      (isRecovery.value || route.query.type === 'email')
+      !tokenHash.value || !(isRecovery.value || route.query.type === 'email')
   )
+  const isLinkValid = computed(() => !expired.value && !isIncomplete.value)
 
   const title = computed(() => {
-    if (!isLinkValid.value) return t('login.link_expired')
+    if (isIncomplete.value) return t('login.link_incomplete')
+    if (expired.value) return t('login.link_expired')
     return isRecovery.value
       ? t('login.reset_password')
       : t('login.confirm_email')
   })
 
   const description = computed(() => {
+    if (isIncomplete.value) return t('login.link_incomplete_description')
     if (isRecovery.value) {
       return isLinkValid.value
         ? t('login.reset_link_description')
@@ -97,11 +118,14 @@
 
       if (error) {
         if (error.code === 'otp_expired') {
+          clearToken()
           expired.value = true
           return
         }
         throw error
       }
+
+      clearToken()
 
       if (isRecovery.value) {
         await navigateTo(

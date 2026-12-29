@@ -575,6 +575,8 @@
     "confirm_email_description": "아래 버튼을 눌러 이메일 주소를 확인하고 계정을 활성화하세요.",
     "confirm_email_success": "이메일이 확인되었습니다! 로그인되었습니다.",
     "reset_link_description": "아래 버튼을 눌러 새 비밀번호를 설정하세요.",
+    "link_incomplete": "이메일의 링크를 다시 열어 주세요",
+    "link_incomplete_description": "이 페이지에 이메일의 인증 코드가 없습니다. 이메일로 돌아가 버튼을 다시 눌러 주세요.",
     "link_expired": "더 이상 유효하지 않은 링크입니다",
     "confirm_link_expired_description": "만료되었거나 이미 사용된 링크일 수 있습니다. 이미 이메일을 확인하셨다면 로그인하세요. 아직이라면 다시 가입하여 새 링크를 받으세요.",
     "reset_link_expired_description": "만료되었거나 이미 사용된 링크일 수 있습니다. 로그인 페이지에서 새 재설정 이메일을 요청해 주세요.",

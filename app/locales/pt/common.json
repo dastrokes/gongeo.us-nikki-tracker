@@ -575,6 +575,8 @@
     "confirm_email_description": "Pressione o botão abaixo para confirmar seu e-mail e ativar sua conta.",
     "confirm_email_success": "E-mail confirmado! Você já está conectado.",
     "reset_link_description": "Pressione o botão abaixo para continuar e escolher uma nova senha.",
+    "link_incomplete": "Abra novamente o link do seu e-mail",
+    "link_incomplete_description": "Falta nesta página o código do seu e-mail. Volte ao e-mail e pressione o botão novamente.",
     "link_expired": "Este link não é mais válido",
     "confirm_link_expired_description": "Ele pode ter expirado ou já ter sido usado. Se você já confirmou seu e-mail, entre na sua conta. Caso contrário, cadastre-se novamente para receber um novo link.",
     "reset_link_expired_description": "Ele pode ter expirado ou já ter sido usado. Solicite um novo e-mail de redefinição na página de login.",

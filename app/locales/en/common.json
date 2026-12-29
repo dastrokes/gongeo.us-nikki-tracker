@@ -575,6 +575,8 @@
     "confirm_email_description": "Press the button below to confirm your email and activate your account.",
     "confirm_email_success": "Email confirmed! You are now signed in.",
     "reset_link_description": "Press the button below to continue and choose a new password.",
+    "link_incomplete": "Open the link from your email again",
+    "link_incomplete_description": "This page is missing the code from your email. Go back to the email and press the button there again.",
     "link_expired": "This link is no longer valid",
     "confirm_link_expired_description": "It may have expired or already been used. If you already confirmed your email, sign in. Otherwise, sign up again to get a new link.",
     "reset_link_expired_description": "It may have expired or already been used. Request a new reset email from the sign-in page.",

@@ -571,7 +571,7 @@
     "reset_session_expired": "Sitzung zum Zurücksetzen abgelaufen. Bitte fordere eine neue Zurücksetzungs-E-Mail an.",
     "account_not_found": "Kein Konto mit dieser E-Mail-Adresse gefunden.",
     "reset_rate_limit": "Zu viele Versuche. Bitte warte, bevor du es erneut versucht.",
-    "confirm_email": "E-Mail bestätigen",
+    "confirm_email": "E-Mail-Adresse bestätigen",
     "confirm_email_description": "Klicke auf die Schaltfläche unten, um deine E-Mail-Adresse zu bestätigen und dein Konto zu aktivieren.",
     "confirm_email_success": "E-Mail-Adresse bestätigt! Du bist jetzt angemeldet.",
     "reset_link_description": "Klicke auf die Schaltfläche unten, um fortzufahren und ein neues Passwort festzulegen.",

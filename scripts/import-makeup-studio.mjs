@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path'
 import { decodeCatalogPartPayload } from '../app/utils/catalogCompactFormat.ts'
 import {
   studioBasePath,
+  studioHairFolder,
   studioLayerPath,
   studioSlots,
 } from '../shared/utils/makeupStudioAssets.ts'
@@ -31,6 +32,14 @@ if (
   !hairNames.every((name) => /^h[1-9]\d?$/.test(name))
 )
   throw new Error('Invalid hairstyles')
+// Folder of a hairstyle's own files on the site (hairs.json: folder)
+const folderOf = (name) => studioHairFolder({ id: name, ...config.hairs[name] })
+const folders = hairNames.map(folderOf)
+if (
+  new Set(folders).size !== folders.length ||
+  !folders.every((name) => /^\d{2}$/.test(name))
+)
+  throw new Error('Invalid hairstyle folders')
 const inputs = new Map()
 for (const name of hairNames)
   inputs.set(name, await read(join(site, name, 'layers.json')))
@@ -96,8 +105,8 @@ for (const [hair, key, rect] of entries) {
   } else if (slot === 'baseMakeup' || slot === 'lips')
     throw new Error('Unexpected natural layer: ' + key)
   const path = slot
-    ? studioLayerPath(slot, id, tone, hair)
-    : studioBasePath(hair, tone)
+    ? studioLayerPath(slot, id, tone, folderOf(hair))
+    : studioBasePath(folderOf(hair), tone)
   const file = join(site, hair, 'masters', key + '.png')
   if (
     images.has(path) &&
@@ -111,11 +120,11 @@ for (const [hair, key, rect] of entries) {
 
 for (const hair of hairNames)
   for (const tone of tones) {
-    const required = [studioBasePath(hair, tone)]
+    const required = [studioBasePath(folderOf(hair), tone)]
     for (const slot of ['eyebrows', 'eyelashes', 'contactLenses'])
-      required.push(studioLayerPath(slot, 0, tone, hair))
+      required.push(studioLayerPath(slot, 0, tone, folderOf(hair)))
     for (const [id, slot] of pieces)
-      required.push(studioLayerPath(slot, id, tone, hair))
+      required.push(studioLayerPath(slot, id, tone, folderOf(hair)))
     for (const key of required)
       if (!images.has(key)) throw new Error('Missing layer: ' + key)
   }

@@ -29,7 +29,6 @@
               "
               :disabled="!canEdit(boxIndex)"
               :aria-label="slotLabel(threshold, boxIndex)"
-              :title="slotLabel(threshold, boxIndex)"
             >
               <NuxtImg
                 v-if="selections[boxIndex]"
@@ -53,44 +52,46 @@
 
           <!-- Piece picker -->
           <div class="flex max-w-72 flex-wrap justify-center gap-2">
-            <button
+            <n-tooltip
               v-for="itemId in boxOptions(boxIndex)"
               :key="itemId"
-              type="button"
-              class="relative size-12 rounded-md transition focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden"
-              :class="[
-                getQualityGradient(STAR_CROWN_QUALITY),
-                selections[boxIndex] === itemId
-                  ? 'ring-2 ring-violet-500 dark:ring-violet-400'
-                  : 'ring-1',
-              ]"
-              :aria-label="optionTitle(boxIndex, itemId)"
-              :aria-pressed="selections[boxIndex] === itemId"
-              :title="optionTitle(boxIndex, itemId)"
-              @click="pickPiece(boxIndex, itemId)"
+              ><template #trigger
+                ><button
+                  type="button"
+                  class="relative size-12 rounded-md transition focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:outline-hidden"
+                  :class="[
+                    getQualityGradient(STAR_CROWN_QUALITY),
+                    selections[boxIndex] === itemId
+                      ? 'ring-2 ring-violet-500 dark:ring-violet-400'
+                      : 'ring-1',
+                  ]"
+                  :aria-label="optionTitle(boxIndex, itemId)"
+                  :aria-pressed="selections[boxIndex] === itemId"
+                  @click="pickPiece(boxIndex, itemId)"
+                >
+                  <NuxtImg
+                    :src="getImageSrc('itemIcon', itemId)"
+                    alt=""
+                    class="size-full rounded-md object-cover"
+                    preset="iconLg"
+                    fit="cover"
+                    loading="lazy"
+                    sizes="60px"
+                  />
+                  <span
+                    v-if="selections[boxIndex] === itemId"
+                    class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-violet-500 text-white shadow-sm dark:bg-violet-400 dark:text-slate-950"
+                  >
+                    <n-icon size="11"><Check /></n-icon>
+                  </span>
+                  <span
+                    v-else-if="swapBoxIndex(boxIndex, itemId) !== null"
+                    class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-white text-violet-600 shadow-sm ring-1 ring-violet-300 dark:bg-slate-900 dark:text-violet-300 dark:ring-violet-500/60"
+                  >
+                    <n-icon size="10"><ExchangeAlt /></n-icon>
+                  </span></button></template
+              >{{ optionTitle(boxIndex, itemId) }}</n-tooltip
             >
-              <NuxtImg
-                :src="getImageSrc('itemIcon', itemId)"
-                alt=""
-                class="size-full rounded-md object-cover"
-                preset="iconLg"
-                fit="cover"
-                loading="lazy"
-                sizes="60px"
-              />
-              <span
-                v-if="selections[boxIndex] === itemId"
-                class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-violet-500 text-white shadow-sm dark:bg-violet-400 dark:text-slate-950"
-              >
-                <n-icon size="11"><Check /></n-icon>
-              </span>
-              <span
-                v-else-if="swapBoxIndex(boxIndex, itemId) !== null"
-                class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-white text-violet-600 shadow-sm ring-1 ring-violet-300 dark:bg-slate-900 dark:text-violet-300 dark:ring-violet-500/60"
-              >
-                <n-icon size="10"><ExchangeAlt /></n-icon>
-              </span>
-            </button>
           </div>
           <div
             v-if="selections[boxIndex]"

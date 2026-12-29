@@ -6,6 +6,8 @@ export type StudioExportDetail = {
   slot: StudioSlot
   label: string
   name: string
+  /** Nothing equipped: drawn as an empty strip. */
+  natural: boolean
 }
 
 // Left iris in the original 1200 × 1562 portrait: center X, center Y, radius.
@@ -160,6 +162,43 @@ function samplePalette(
     .map(toCss)
 }
 
+const palettes = new Map<string, Promise<string[]>>()
+let basePixels: { src: string; data: Promise<Uint8ClampedArray> } | undefined
+
+/** Colors an equipped piece shows on the bare face, as on the share card. */
+export function studioPalette(scene: Scene, slot: StudioSlot) {
+  const base = scene.layers[0]!
+  const layer = scene.layers.find((layer) => layer.slot === slot)
+  if (!layer) return Promise.resolve([])
+  const key = base.src + '|' + layer.src
+  const cached = palettes.get(key)
+  if (cached) return cached
+  if (basePixels?.src !== base.src)
+    basePixels = {
+      src: base.src,
+      data: loadImage(base.src).then((image) =>
+        pixels(image, scene.width, scene.height)
+      ),
+    }
+  const [, , width, height] = layer.rect
+  const palette = Promise.all([loadImage(layer.src), basePixels.data]).then(
+    ([image, data]) =>
+      samplePalette(
+        slot,
+        pixels(image, width, height),
+        layer.rect,
+        data,
+        scene.width
+      )
+  )
+  palettes.set(key, palette)
+  palette.catch(() => {
+    palettes.delete(key)
+    basePixels = undefined
+  })
+  return palette
+}
+
 const labelStyle = '500 18px '
 const nameStyle = (size: number) => '600 ' + size + 'px '
 const maxNameLines = 2
@@ -228,18 +267,9 @@ export async function renderStudioExport(
     ]).catch(() => undefined),
   ])
 
-  const base = pixels(images[0]!, scene.width, scene.height)
-  const palettes = details.map(({ slot }) => {
-    const index = scene.layers.findIndex((layer) => layer.slot === slot)
-    const { rect } = scene.layers[index]!
-    return samplePalette(
-      slot,
-      pixels(images[index]!, rect[2], rect[3]),
-      rect,
-      base,
-      scene.width
-    )
-  })
+  const colorStrips = await Promise.all(
+    details.map(({ slot }) => studioPalette(scene, slot))
+  )
 
   // One name size per card: the largest that keeps every name to two lines.
   const column =
@@ -296,9 +326,10 @@ export async function renderStudioExport(
   ctx.textBaseline = 'top'
   ctx.lineCap = 'round'
   ctx.lineWidth = barHeight
-  details.forEach(({ label }, i) => {
+  details.forEach(({ label, natural }, i) => {
+    ctx.globalAlpha = 1
     const x = padding + i * (column + gap)
-    const colors = palettes[i]!
+    const colors = colorStrips[i]!
     if (colors.length) {
       const gradient = ctx.createLinearGradient(x, 0, x + column, 0)
       colors.forEach((color, j) =>
@@ -309,16 +340,26 @@ export async function renderStudioExport(
       ctx.moveTo(x + barHeight / 2, 28 + barHeight / 2)
       ctx.lineTo(x + column - barHeight / 2, 28 + barHeight / 2)
       ctx.stroke()
+    } else if (natural) {
+      ctx.save()
+      ctx.strokeStyle = 'rgb(148 163 184 / 0.7)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.roundRect(x + 1, 29, column - 2, barHeight - 2, barHeight / 2)
+      ctx.stroke()
+      ctx.restore()
     }
+    ctx.globalAlpha = natural ? 0.7 : 1
     ctx.fillStyle = '#695869'
     ctx.font = labelStyle + font
     ctx.fillText(label, x, 28 + barHeight + 14, column)
-    ctx.fillStyle = '#261e31'
+    if (!natural) ctx.fillStyle = '#261e31'
     ctx.font = nameStyle(nameSize) + font
     names[i]!.forEach((line, j) =>
       ctx.fillText(line, x, nameTop + j * lineHeight, column)
     )
   })
+  ctx.globalAlpha = 1
 
   ctx.fillStyle = '#695869'
   ctx.font = '600 18px ' + font

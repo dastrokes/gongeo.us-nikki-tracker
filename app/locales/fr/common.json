@@ -19,7 +19,6 @@
     "eyes": "Yeux",
     "natural": "Au naturel",
     "undo": "Annuler",
-    "custom": "Maquillage personnalisé",
     "clear_all": "Tout retirer",
     "redo": "Refaire",
     "preview_error": "Impossible de charger ce maquillage.",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "4★ Distribution (Bannière 5★)",
       "four_star_type3_distribution": "4★ Distribution (Bannière 4★)",
       "first_item_distribution": "Distribution du premier article",
-      "all_banners": "Toutes les bannières",
       "five_star_banners": "Bannières 5★",
       "four_star_banners": "Bannières 4★",
       "recent_only": "Récent",
@@ -1065,7 +1063,6 @@
       "votingClosed": "Le vote communautaire est indisponible. Vous pouvez toujours utiliser le mode personnel."
     },
     "rankings": {
-      "title": "Classement des bannières",
       "description": "Découvrez les bannières les plus populaires selon les votes de la communauté.",
       "voteMore": "Votez plus",
       "creatorConfirm": "Utiliser votre top 10 actuel ? Cela remplacera votre classement enregistré des bannières limitées de {season}.",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "Événement",
-      "miracle": "Tenues miraculeuses",
       "limited": "Bannières limitées",
-      "pear": "Premium de Poir'pote",
-      "management": "Gestion"
+      "pear": "Premium de Poir'pote"
     },
     "view_larger_image": "Agrandir l’image",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "Objets possédés",
     "find_similar": "Trouver des similaires",
     "similar_prefix": "Similaire",
-    "error_description": "Échec de la requête à l'index de recherche.",
     "lucky_machine_title": "Chic-o-matic",
     "lucky_pull_action": "Tirer",
     "mode_search_description": "Trouver des objets par détail",
@@ -1409,7 +1403,6 @@
     "card_title": "Atlas stellaire",
     "area_heading": "Zone",
     "color_number": "N° couleur",
-    "custom_colors": "Couleurs personnalisées",
     "dye_available": "Teinture disponible",
     "dye_unavailable": "Teinture indisponible",
     "dye_availability_unknown": "Disponibilité de la teinture inconnue"

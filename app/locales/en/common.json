@@ -19,7 +19,6 @@
     "eyes": "Eyes",
     "natural": "Natural",
     "undo": "Undo",
-    "custom": "Custom look",
     "clear_all": "Clear all",
     "redo": "Redo",
     "preview_error": "Couldn’t load this look.",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "4★ Distribution (5★ Banner)",
       "four_star_type3_distribution": "4★ Distribution (4★ Banner)",
       "first_item_distribution": "First Item Distribution",
-      "all_banners": "All Banners",
       "five_star_banners": "5★ Banners",
       "four_star_banners": "4★ Banners",
       "recent_only": "Recent",
@@ -1065,7 +1063,6 @@
       "votingClosed": "Community voting is unavailable. You can still use Personal mode."
     },
     "rankings": {
-      "title": "Banner Rankings",
       "description": "See which banners are the most popular based on community votes.",
       "voteMore": "Vote More",
       "creatorConfirm": "Use your current top 10? This replaces your saved {season} limited banner draft.",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "Event",
-      "miracle": "Miracle Outfits",
       "limited": "Limited Banners",
-      "pear": "Pear-Pal Premium",
-      "management": "Management"
+      "pear": "Pear-Pal Premium"
     },
     "view_larger_image": "View larger image",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "Owned items",
     "find_similar": "Find Similar",
     "similar_prefix": "Similar",
-    "error_description": "Failed to query search index.",
     "lucky_machine_title": "Whim-O-Matic",
     "lucky_pull_action": "Pull",
     "mode_search_description": "Find items by detail",
@@ -1409,7 +1403,6 @@
     "card_title": "Color Lookbook",
     "area_heading": "Area",
     "color_number": "Color No.",
-    "custom_colors": "Custom Colors",
     "dye_available": "Dye available",
     "dye_unavailable": "Dye unavailable",
     "dye_availability_unknown": "Dye availability unknown"

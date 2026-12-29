@@ -105,7 +105,6 @@
           circle
           class="size-8 shrink-0 px-0 pointer-coarse:size-11"
           :aria-label="$t('common.turntable_left')"
-          :title="$t('common.turntable_left')"
           :disabled="status !== 'ready'"
           @click="rotate(-buttonStep)"
         >
@@ -145,7 +144,6 @@
           circle
           class="size-8 shrink-0 px-0 pointer-coarse:size-11"
           :aria-label="$t('common.turntable_right')"
-          :title="$t('common.turntable_right')"
           :disabled="status !== 'ready'"
           @click="rotate(buttonStep)"
         >
@@ -161,24 +159,26 @@
           class="h-4 w-px shrink-0 bg-slate-300/80 dark:bg-white/15"
           aria-hidden="true"
         />
-        <n-button
-          size="small"
-          quaternary
-          circle
-          class="size-8 shrink-0 px-0 pointer-coarse:size-11"
-          :aria-label="$t('common.turntable_reset_label')"
-          :title="$t('common.turntable_reset_label')"
-          :disabled="status !== 'ready'"
-          @click="resetView"
+        <n-tooltip
+          ><template #trigger
+            ><n-button
+              size="small"
+              quaternary
+              circle
+              class="size-8 shrink-0 px-0 pointer-coarse:size-11"
+              :aria-label="$t('common.turntable_reset_label')"
+              :disabled="status !== 'ready'"
+              @click="resetView"
+            >
+              <template #icon>
+                <n-icon
+                  size="13"
+                  aria-hidden="true"
+                  ><UndoAlt
+                /></n-icon>
+              </template> </n-button></template
+          >{{ $t('common.turntable_reset_label') }}</n-tooltip
         >
-          <template #icon>
-            <n-icon
-              size="13"
-              aria-hidden="true"
-              ><UndoAlt
-            /></n-icon>
-          </template>
-        </n-button>
       </div>
     </figcaption>
   </figure>

@@ -19,7 +19,6 @@
     "eyes": "Olhos",
     "natural": "Ao natural",
     "undo": "Desfazer",
-    "custom": "Maquiagem personalizada",
     "clear_all": "Remover tudo",
     "redo": "Refazer",
     "preview_error": "Não foi possível carregar esta maquiagem.",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "Distribuição 4★ (Banner 5★)",
       "four_star_type3_distribution": "Distribuição 4★ (Banner 4★)",
       "first_item_distribution": "Distribuição do primeiro item",
-      "all_banners": "Todos os banners",
       "five_star_banners": "Banners 5★",
       "four_star_banners": "Banners 4★",
       "recent_only": "Recente",
@@ -1065,7 +1063,6 @@
       "votingClosed": "A votação da comunidade está indisponível. Você ainda pode usar o modo pessoal."
     },
     "rankings": {
-      "title": "Classificações de banners",
       "description": "Veja quais banners são os mais populares de acordo com os votos da comunidade.",
       "voteMore": "Vote mais",
       "creatorConfirm": "Usar seu top 10 atual? Isso substituirá seu rascunho salvo de banners limitados de {season}.",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "Evento",
-      "miracle": "Looks Milagrosos",
       "limited": "Banners Limitados",
-      "pear": "Item Premium da Loja da Pera-miga",
-      "management": "Gestão"
+      "pear": "Item Premium da Loja da Pera-miga"
     },
     "view_larger_image": "Ver imagem maior",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "Itens possuídos",
     "find_similar": "Encontrar similares",
     "similar_prefix": "Similar",
-    "error_description": "Falha ao consultar o índice de pesquisa.",
     "lucky_machine_title": "Gira-encantos",
     "lucky_pull_action": "Puxar",
     "mode_search_description": "Encontrar itens por detalhe",
@@ -1409,7 +1403,6 @@
     "card_title": "Lookbook de cores",
     "area_heading": "Área",
     "color_number": "Nº da cor",
-    "custom_colors": "Cores personalizadas",
     "dye_available": "Tingimento disponível",
     "dye_unavailable": "Tingimento indisponível",
     "dye_availability_unknown": "Disponibilidade do tingimento desconhecida"

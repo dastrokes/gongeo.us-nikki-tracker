@@ -14,16 +14,21 @@ export const studioSlots = Object.keys(studioFolders) as StudioSlot[]
 // layers hold the strands and shadows over them, so each hairstyle has its own.
 const hairSlots: StudioSlot[] = ['baseMakeup', 'eyebrows']
 
-export const studioBasePath = (hair: string, tone: string) =>
-  hair + '/base/' + tone
+// The files of a hairstyle move to a new folder when they are redrawn, so that no
+// cache serves an old picture. Its id stays, because links and share codes hold it.
+export const studioHairFolder = (hair: { id: string; folder?: string }) =>
+  hair.folder ?? hair.id
+
+export const studioBasePath = (folder: string, tone: string) =>
+  folder + '/base/' + tone
 
 export function studioLayerPath(
   slot: StudioSlot,
   id: number,
   tone: string,
-  hair: string
+  hairFolder: string
 ) {
-  const folder = hairSlots.includes(slot) ? hair + '/' : ''
+  const folder = hairSlots.includes(slot) ? hairFolder + '/' : ''
   const path = folder + studioFolders[slot] + '/' + (id || 'natural')
   return slot === 'eyebrows' || slot === 'eyelashes' ? path : path + '/' + tone
 }

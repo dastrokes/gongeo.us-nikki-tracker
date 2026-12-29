@@ -489,7 +489,6 @@
                       quaternary
                       circle
                       size="small"
-                      :title="t('common.export')"
                       :aria-label="t('common.export')"
                       :aria-expanded="showPopover"
                       @click="showPopover = !showPopover"
@@ -544,7 +543,6 @@
                       quaternary
                       circle
                       size="small"
-                      :title="t('lookbook.display_options')"
                       :aria-label="t('lookbook.display_options')"
                     >
                       <template #icon>
@@ -847,7 +845,6 @@
                       quaternary
                       circle
                       size="small"
-                      :title="t('tracker.stats.title')"
                       :aria-label="`${t('tracker.stats.title')}: ${t(`banner.${banner.bannerId}.name`)}`"
                       :aria-expanded="openStatsBannerId === banner.bannerId"
                       @click="toggleStatsPopover(banner.bannerId)"
@@ -975,24 +972,25 @@
                   </div>
                 </n-popover>
 
-                <n-button
-                  v-if="!exporting"
-                  quaternary
-                  circle
-                  size="small"
-                  :title="t('tracker.manual_log.open_editor')"
-                  :aria-label="`${t('tracker.manual_log.open_editor')}: ${t(`banner.${banner.bannerId}.name`)}`"
-                  @click="
-                    () => {
-                      selectedBannerId = banner.bannerId
-                      showCollectionEditor = true
-                    }
-                  "
+                <n-tooltip v-if="!exporting"
+                  ><template #trigger
+                    ><n-button
+                      quaternary
+                      circle
+                      size="small"
+                      :aria-label="`${t('tracker.manual_log.open_editor')}: ${t(`banner.${banner.bannerId}.name`)}`"
+                      @click="
+                        () => {
+                          selectedBannerId = banner.bannerId
+                          showCollectionEditor = true
+                        }
+                      "
+                    >
+                      <template #icon>
+                        <n-icon :depth="3"><Edit /></n-icon>
+                      </template> </n-button></template
+                  >{{ t('tracker.manual_log.open_editor') }}</n-tooltip
                 >
-                  <template #icon>
-                    <n-icon :depth="3"><Edit /></n-icon>
-                  </template>
-                </n-button>
               </div>
 
               <!-- Combined Outfits View -->

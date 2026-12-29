@@ -81,7 +81,6 @@
               size="small"
               class="shrink-0"
               :type="maximized ? 'primary' : 'default'"
-              :title="maximizeLabel"
               :aria-label="maximizeLabel"
               @click="emit('toggle')"
             >

@@ -455,7 +455,7 @@
                                   class="relative flex h-4 w-4 items-center justify-center justify-self-center rounded-full ring-1 ring-black/10 dark:ring-white/15"
                                   :style="{ backgroundColor: row.color }"
                                 >
-                                  <n-icon
+                                  <n-tooltip
                                     v-if="
                                       showOwnership &&
                                       wardrobeInitialized &&
@@ -463,17 +463,19 @@
                                         'item-owned' &&
                                       row.available === false
                                     "
-                                    :size="8"
-                                    class="text-white drop-shadow-sm"
-                                    :aria-label="
+                                    ><template #trigger
+                                      ><n-icon
+                                        :size="8"
+                                        class="text-white drop-shadow-sm"
+                                        :aria-label="
+                                          getDyeAvailabilityLabel(row.available)
+                                        "
+                                      >
+                                        <Lock /> </n-icon></template
+                                    >{{
                                       getDyeAvailabilityLabel(row.available)
-                                    "
-                                    :title="
-                                      getDyeAvailabilityLabel(row.available)
-                                    "
+                                    }}</n-tooltip
                                   >
-                                    <Lock />
-                                  </n-icon>
                                 </span>
                               </div>
                             </div>
@@ -691,7 +693,7 @@
     const [{ default: component }, studioUtils] = await Promise.all([
       import('~/components/LookbookMakeupPreview.vue'),
       import('~/utils/makeupStudio'),
-      catalogIndex.load(['makeupItems']),
+      catalogIndex.load(['makeupItems', 'makeupOutfits']),
     ])
     const index = catalogIndex.index.value!
     const initial = studioUtils.lookbookStudioLook(ids, index)

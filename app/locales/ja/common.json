@@ -19,7 +19,6 @@
     "eyes": "目元",
     "natural": "すっぴん",
     "undo": "元に戻す",
-    "custom": "カスタムメイク",
     "clear_all": "すべて外す",
     "redo": "やり直す",
     "preview_error": "このメイクを読み込めませんでした。",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "4★分布（5★バナー）",
       "four_star_type3_distribution": "4★分布（4★バナー）",
       "first_item_distribution": "最初のアイテム分布",
-      "all_banners": "すべてのバナー",
       "five_star_banners": "5★バナー",
       "four_star_banners": "4★バナー",
       "recent_only": "最近",
@@ -1065,7 +1063,6 @@
       "votingClosed": "コミュニティ投票を利用できません。パーソナルモードは引き続き利用できます。"
     },
     "rankings": {
-      "title": "バナーランキング",
       "description": "コミュニティの投票結果から、人気のバナーを確認できます。",
       "voteMore": "もっと投票する",
       "creatorConfirm": "現在のトップ10を使いますか？{season}の限定バナーランキングの保存内容は上書きされます。",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "イベント",
-      "miracle": "ミラクル",
       "limited": "限定バナー",
-      "pear": "ビアリーモール特選品",
-      "management": "経営"
+      "pear": "ビアリーモール特選品"
     },
     "view_larger_image": "大きな画像を表示",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "所持アイテム",
     "find_similar": "似たものを探す",
     "similar_prefix": "似ている",
-    "error_description": "検索インデックスのクエリに失敗しました。",
     "lucky_machine_title": "奇想ガチャ",
     "lucky_pull_action": "引く",
     "mode_search_description": "詳細からアイテムを探す",
@@ -1409,7 +1403,6 @@
     "card_title": "星彩の画集",
     "area_heading": "エリア",
     "color_number": "色番号",
-    "custom_colors": "カスタムカラー",
     "dye_available": "染色可能",
     "dye_unavailable": "染色不可",
     "dye_availability_unknown": "染色可否不明"

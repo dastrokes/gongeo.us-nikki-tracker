@@ -181,6 +181,7 @@ Use `AppPagination` for paged lists. Wide containers show 32px round buttons wit
 - **Segmented control:** choosing one of a few values. The selected segment is solid Action Rose with light text, in both themes. Use `n-radio-group` with `role="radiogroup"`, or `n-button-group` with `role="group"` and `aria-pressed`. Give the group a label. Rarity segments keep their own fill.
 - **Tabs:** moving between sibling pages or sections. Links in a `<nav>`, as in `BannerVoteSeasonHeader`: rose text and underline on the entry with `aria-current="page"`. Avoid `n-tabs`, which cannot be reached by keyboard.
 - **Icon-only buttons:** a localized `aria-label` (include the subject when the button repeats, such as a banner name), a tooltip when the icon is not obvious, and `quaternary circle size="small"` for a real 28px button. Avoid `text` on icon buttons: it drops the height and shrinks the target to the icon.
+- **Tooltips:** use `n-tooltip`, never a native `title` attribute on an element. Skip the tooltip when its text is already visible, the icon is familiar (back, undo, search, export), or clicking opens a labeled popover. Use `n-ellipsis` for text that may be cut off.
 
 ### Cards and Panels
 

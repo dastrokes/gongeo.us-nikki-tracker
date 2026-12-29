@@ -10,7 +10,6 @@
         size="small"
         secondary
         :aria-label="t('banner.browse')"
-        :title="t('banner.browse')"
         class="browse"
         @click="
           navigateTo(
@@ -131,16 +130,18 @@
             >
           </div>
           <div class="order-2 flex items-center gap-2 lg:order-3">
-            <n-button
-              size="small"
-              class="px-2!"
-              :aria-label="toggleAllLabel"
-              :title="toggleAllLabel"
-              @click="toggleAll"
-              ><n-icon size="11"
-                ><AngleDoubleUp v-if="allExpanded" /><AngleDoubleDown
-                  v-else /></n-icon
-            ></n-button>
+            <n-tooltip
+              ><template #trigger
+                ><n-button
+                  size="small"
+                  class="px-2!"
+                  :aria-label="toggleAllLabel"
+                  @click="toggleAll"
+                  ><n-icon size="11"
+                    ><AngleDoubleUp v-if="allExpanded" /><AngleDoubleDown
+                      v-else /></n-icon></n-button></template
+              >{{ toggleAllLabel }}</n-tooltip
+            >
             <n-button-group>
               <n-button
                 size="small"

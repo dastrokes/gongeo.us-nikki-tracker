@@ -1,6 +1,6 @@
 <template>
   <section
-    class="relative min-w-0"
+    class="@container relative min-w-0"
     :aria-label="previewLabel"
   >
     <MakeupStudioPreview
@@ -14,14 +14,14 @@
     <div
       v-if="toneHint"
       role="status"
-      class="pointer-events-none absolute inset-x-0 bottom-14 z-30 flex justify-center"
+      class="pointer-events-none absolute inset-x-0 bottom-25 z-30 flex justify-center lg:bottom-34"
     >
       <span class="rounded-full bg-slate-900/75 px-3 py-1 text-xs text-white">{{
         toneHint
       }}</span>
     </div>
     <div
-      class="view-controls flex flex-wrap items-center justify-between gap-1 lg:mt-2"
+      class="view-controls flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1 lg:mt-2"
     >
       <n-button-group
         role="group"
@@ -37,53 +37,33 @@
           >{{ t('studio.' + frame) }}</n-button
         >
       </n-button-group>
-      <div class="flex">
-        <n-popover
-          v-if="studioHairs.length > 1"
-          v-model:show="hairOpen"
-          trigger="click"
-          placement="top"
-        >
-          <template #trigger>
-            <button
-              type="button"
-              class="swatch grid size-10 place-items-center rounded-full"
-              :aria-label="t('type.hair') + ', ' + hairLabel(look.hair)"
-              :aria-expanded="hairOpen"
-              :title="t('type.hair')"
-            >
-              <img
-                :src="hairImage(look.hair)"
-                alt=""
-                class="size-7 rounded-full object-cover object-top ring-1 ring-black/10 lg:size-8"
-              />
-            </button>
-          </template>
-          <div
-            class="grid gap-1"
-            role="group"
-            :aria-label="t('type.hair')"
-          >
-            <button
-              v-for="{ id } in studioHairs"
-              :key="id"
-              type="button"
-              :aria-pressed="look.hair === id"
-              class="flex min-h-14 items-center gap-3 rounded-xl p-1 pr-3 text-left text-sm font-medium hover:bg-rose-50 aria-pressed:text-rose-700 aria-pressed:ring-2 aria-pressed:ring-rose-500 aria-pressed:ring-inset dark:hover:bg-rose-400/10 dark:aria-pressed:text-rose-200"
-              @click="selectHair(id)"
-            >
-              <img
-                :src="hairImage(id)"
-                alt=""
-                class="size-14 rounded-lg object-cover object-top"
-              />
-              <span class="flex-1">{{ hairLabel(id) }}</span>
-              <n-icon v-if="look.hair === id"><Check /></n-icon>
-            </button>
-          </div>
-        </n-popover>
+      <!-- Keeps hair and skin on opposite edges when they wrap to their own row. -->
+      <div class="flex grow items-center justify-between gap-2">
         <div
-          class="flex"
+          v-if="studioHairs.length > 1"
+          class="flex items-center rounded-full bg-slate-100 px-0.5 @min-[21rem]:mx-auto dark:bg-slate-800"
+          role="group"
+          :aria-label="t('type.hair')"
+        >
+          <button
+            v-for="{ id } in studioHairs"
+            :key="id"
+            type="button"
+            :aria-label="hairLabel(id)"
+            :aria-pressed="look.hair === id"
+            class="swatch grid h-10 place-items-center rounded-full"
+            @click="update({ hair: id })"
+          >
+            <img
+              :src="hairImage(id)"
+              alt=""
+              class="size-6 rounded-full object-cover object-top ring-1 ring-black/10 xl:size-7"
+              :class="{ [selectedRing]: look.hair === id }"
+            />
+          </button>
+        </div>
+        <div
+          class="flex items-center rounded-full bg-slate-100 px-0.5 dark:bg-slate-800"
           role="group"
           :aria-label="t('type.skinTones')"
         >
@@ -92,17 +72,13 @@
             :key="tone"
             type="button"
             :aria-label="toneName(tone)"
-            :title="toneName(tone)"
             :aria-pressed="look.tone === tone"
-            class="swatch grid size-10 place-items-center rounded-full"
+            class="swatch grid h-10 place-items-center rounded-full"
             @click="selectTone(tone)"
           >
             <span
-              class="grid size-6 place-items-center rounded-full shadow-inner ring-1 ring-black/10 lg:size-7"
-              :class="{
-                'ring-2! ring-rose-500! ring-offset-2 dark:ring-offset-slate-900':
-                  look.tone === tone,
-              }"
+              class="grid size-6 place-items-center rounded-full shadow-inner ring-1 ring-black/10 xl:size-7"
+              :class="{ [selectedRing]: look.tone === tone }"
               :style="{ backgroundColor: studioToneInfo[tone]?.color }"
             >
               <n-icon
@@ -133,20 +109,17 @@
   }>()
   const { t } = useI18n()
   const update = (change: Partial<StudioLook>) => emit('update', change)
-  const hairOpen = ref(false)
+  const selectedRing =
+    'ring-2! ring-rose-500! ring-offset-2 ring-offset-slate-100 dark:ring-offset-slate-800'
   // The bare portrait in the chosen skin tone doubles as the hairstyle's picture.
   const hairImage = (hair: string) =>
-    props.url(studioBasePath(hair, props.look.tone), 160)
+    props.url(studioBasePath(studioFolderOf(hair), props.look.tone), 160)
   const hairLabel = (hair: string) =>
     t(
       studioHairs.find(({ id }) => id === hair)!.bangs
         ? 'compendium.search_field.bangs'
         : 'filter.bangs.no_bangs'
     )
-  function selectHair(hair: string) {
-    update({ hair })
-    hairOpen.value = false
-  }
   const toneHint = ref('')
   const { start: hideTone } = useTimeoutFn(
     () => {
@@ -183,6 +156,7 @@
   }
 
   .swatch {
+    width: 36px;
     cursor: pointer;
   }
   .swatch:focus-visible {
@@ -194,7 +168,15 @@
       padding-inline: 4px;
     }
     .swatch {
-      width: 34px !important;
+      width: 34px;
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .view-controls :deep(.n-button) {
+      padding-inline: 5px;
+    }
+    .swatch {
+      width: 32px;
     }
   }
   @media (min-width: 640px) and (max-width: 1023px) and (orientation: landscape) {

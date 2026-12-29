@@ -2,7 +2,6 @@
   <span
     v-if="isStarCrownQuality(quality)"
     class="flex items-center gap-1"
-    :title="t('quality.8')"
   >
     <n-icon
       class="shrink-0"

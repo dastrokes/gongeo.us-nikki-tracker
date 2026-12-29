@@ -3,6 +3,27 @@ import {
   type StudioSlot,
 } from '~~/shared/utils/makeupStudioAssets'
 
+/** Search, filters and page of the makeup grid. */
+export interface StudioBrowse {
+  search: string
+  filters: Record<string, string | number | null>
+  page: number
+}
+
+interface StudioReturn {
+  position: number
+  from: string
+  /** Page the studio was left for. */
+  leftTo: string
+  look: StudioLook
+  active: StudioSlot | 'fullMakeup'
+  history: StudioPieces[]
+  future: StudioPieces[]
+  browse?: StudioBrowse
+}
+
+const returnKey = 'gongeous-vanity-return'
+
 export function useMakeupStudio() {
   const route = useRoute()
   const savedTone = useLocalStorage('gongeous-vanity-skin-tone', '01', {
@@ -36,6 +57,52 @@ export function useMakeupStudio() {
   )
   const initial = shallowRef<StudioPieces>()
   const active = ref<StudioSlot | 'fullMakeup'>('fullMakeup')
+  const browse = shallowRef<StudioBrowse>()
+  // On browser back, history.state already belongs to the next page when the
+  // leave guard runs, so note this entry's position while it is current.
+  const position = import.meta.client ? window.history.state?.position : null
+
+  onBeforeRouteLeave((to) => {
+    if (!look.value) return
+    const record: StudioReturn = {
+      position,
+      from: route.fullPath,
+      leftTo: to.fullPath,
+      look: look.value,
+      active: active.value,
+      history: history.value,
+      future: future.value,
+      browse: browse.value,
+    }
+    try {
+      sessionStorage.setItem(returnKey, JSON.stringify(record))
+    } catch {
+      // Without storage the studio simply opens from its URL.
+    }
+  })
+
+  // Vue Router stores the page we came back from in history.state.forward, so
+  // shared links and fresh visits never pick up an earlier look.
+  function takeReturn() {
+    try {
+      const record: StudioReturn | null = JSON.parse(
+        sessionStorage.getItem(returnKey) ?? 'null'
+      )
+      if (
+        !record ||
+        record.position !== position ||
+        record.from !== route.fullPath ||
+        record.leftTo !== window.history.state?.forward
+      )
+        return
+      sessionStorage.removeItem(returnKey)
+      const { query, parse } = studio.value!
+      if (!parse(query(record.look)).invalid) return record
+    } catch {
+      // Fall back to the look in the URL.
+    }
+  }
+
   const load = async () => {
     failed.value = false
     try {
@@ -54,9 +121,18 @@ export function useMakeupStudio() {
         )
           opening.look.frame = savedFrame.value
       }
+      initial.value = opening.look.pieces
+      const returned = takeReturn()
+      if (returned) {
+        history.value = returned.history
+        future.value = returned.future
+        active.value = returned.active
+        browse.value = returned.browse
+        look.value = returned.look
+        return
+      }
       look.value = opening.look
       invalid.value = opening.invalid
-      initial.value = opening.look.pieces
       const slots = studioSlots.filter((slot) => initial.value![slot])
       if (slots.length && !studio.value.match(initial.value))
         active.value = slots[0]!
@@ -162,6 +238,7 @@ export function useMakeupStudio() {
     failed,
     load,
     active,
+    browse,
     look,
     set,
     invalid,

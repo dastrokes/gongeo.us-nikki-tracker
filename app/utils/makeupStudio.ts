@@ -1,6 +1,7 @@
 import manifest from '~~/shared/data/makeupStudio.json'
 import {
   studioBasePath,
+  studioHairFolder,
   studioLayerPath,
   studioSlots,
   type StudioSlot,
@@ -13,16 +14,19 @@ export function studioSetLabel(label: string, locale: string) {
 
 export const studioSetIds = manifest.sets
 export const studioTones = manifest.tones
+type StudioHair = { id: string; item: number; bangs: boolean; folder?: string }
 // The first hairstyle is the default. Names are h1, h2, … and never reused.
 const { hairs } = manifest as typeof manifest & {
-  hairs?: { id: string; item: number; bangs: boolean }[]
+  hairs?: StudioHair[]
 }
 // The original portrait predates hairstyle folders and uses unprefixed layer paths.
-export const studioHairs = hairs ?? [
+export const studioHairs: StudioHair[] = hairs ?? [
   { id: 'h2', item: 1020109042, bangs: true },
 ]
 const assetKey = (key: string) => (hairs ? key : key.replace(/^h2\//, ''))
 const defaultHair = studioHairs[0]!.id
+export const studioFolderOf = (id: string) =>
+  studioHairFolder(studioHairs.find((hair) => hair.id === id)!)
 export const isStudioHair = (id: unknown): id is string =>
   studioHairs.some((hair) => hair.id === id)
 const bounds: Record<string, number[]> = manifest.layers
@@ -31,7 +35,8 @@ function availableSlot(id: number, type?: string) {
   return studioSlots.find(
     (slot) =>
       slot === type &&
-      assetKey(studioLayerPath(slot, id, '01', defaultHair)) in bounds
+      assetKey(studioLayerPath(slot, id, '01', studioFolderOf(defaultHair))) in
+        bounds
   )
 }
 export type StudioPieces = Record<StudioSlot, number>
@@ -156,15 +161,16 @@ export function studioComposition(
   url: StudioLayerUrl,
   thumbnail?: StudioSlot | 'fullMakeup'
 ) {
-  const { hair, tone, pieces, frame } = look
+  const { tone, pieces, frame } = look
+  const folder = studioFolderOf(look.hair)
   const rect = (key: string) => {
     const values = bounds[key]
     if (!values || values.length !== 4) throw new Error('Invalid layer: ' + key)
     return values as [number, number, number, number]
   }
   const source = (slot: StudioSlot) =>
-    assetKey(studioLayerPath(slot, pieces[slot], tone, hair))
-  const baseKey = assetKey(studioBasePath(hair, tone))
+    assetKey(studioLayerPath(slot, pieces[slot], tone, folder))
+  const baseKey = assetKey(studioBasePath(folder, tone))
   const keys = [baseKey]
   if (pieces.baseMakeup) keys.push(source('baseMakeup'))
   if (pieces.lips) keys.push(source('lips'))

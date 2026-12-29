@@ -13,7 +13,6 @@
           quaternary
           size="large"
           :aria-label="t('navigation.makeup')"
-          :title="t('navigation.makeup')"
           @click="navigate"
         >
           <template #icon
@@ -34,7 +33,6 @@
         secondary
         :disabled="!look"
         :aria-label="t('common.export_as_image')"
-        :title="t('common.export_as_image')"
         aria-haspopup="dialog"
         @click="exportOpen = true"
       >
@@ -48,7 +46,6 @@
         type="primary"
         :disabled="!look"
         :aria-label="t('tierlist.share.copy_link')"
-        :title="t('tierlist.share.copy_link')"
         @click="share"
       >
         <template #icon
@@ -119,6 +116,7 @@
         <MakeupStudioLibrary
           ref="library"
           v-model:active="active"
+          v-model:browse="browse"
           :url="layerUrl"
           :studio="studio"
           :look="look"
@@ -180,6 +178,7 @@
     failed,
     load,
     active,
+    browse,
     look,
     set,
     invalid,

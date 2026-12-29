@@ -19,7 +19,6 @@
     "eyes": "Augen",
     "natural": "Ungeschminkt",
     "undo": "Rückgängig",
-    "custom": "Eigener Look",
     "clear_all": "Alles entfernen",
     "redo": "Wiederholen",
     "preview_error": "Dieser Look konnte nicht geladen werden.",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "4★-Verteilung (5★-Banner)",
       "four_star_type3_distribution": "4★-Verteilung (4★-Banner)",
       "first_item_distribution": "Verteilung des ersten Stückes",
-      "all_banners": "Alle Banner",
       "five_star_banners": "5★-Banner",
       "four_star_banners": "4★-Banner",
       "recent_only": "Neueste",
@@ -1065,7 +1063,6 @@
       "votingClosed": "Die Community-Abstimmung ist nicht verfügbar. Du kannst weiterhin den persönlichen Modus nutzen."
     },
     "rankings": {
-      "title": "Banner-Rankings",
       "description": "Schau dir an, welche Banner die beliebtesten sind, basierend auf Community-Abstimmungen.",
       "voteMore": "Abstimmen",
       "creatorConfirm": "Deine aktuelle Top 10 übernehmen? Dadurch wird dein gespeicherter Entwurf für limitierte Banner aus {season} ersetzt.",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "Event",
-      "miracle": "Wunder-Outfits",
       "limited": "Limitierte Banner",
-      "pear": "Birnen-Buddy – Premium",
-      "management": "Management"
+      "pear": "Birnen-Buddy – Premium"
     },
     "view_larger_image": "Größeres Bild anzeigen",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "Stücke im Besitz",
     "find_similar": "Ähnliches finden",
     "similar_prefix": "Ähnlich",
-    "error_description": "Suchindex konnte nicht abgerufen werden.",
     "lucky_machine_title": "Wunder-O-Mat",
     "lucky_pull_action": "Ziehen",
     "mode_search_description": "Stück nach Details finden",
@@ -1409,7 +1403,6 @@
     "card_title": "Farb-Lookbook",
     "area_heading": "Bereich",
     "color_number": "Farb-Nr.",
-    "custom_colors": "Benutzerdefinierte Farben",
     "dye_available": "Farbstoff verfügbar",
     "dye_unavailable": "Farbstoff nicht verfügbar",
     "dye_availability_unknown": "Verfügbarkeit des Farbstoffes unbekannt"

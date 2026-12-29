@@ -131,24 +131,25 @@
                 class="m-0 mt-3 grid gap-1.5 text-sm text-slate-600 dark:text-slate-300"
                 :class="{ 'sm:grid-cols-3 sm:gap-4': !isMultiProfile }"
               >
-                <div
+                <n-tooltip
                   v-for="row in getStatusRows(slot)"
                   :key="row.key"
-                  class="flex min-w-0 items-center gap-2"
-                  :title="row.label"
+                  ><template #trigger
+                    ><div class="flex min-w-0 items-center gap-2">
+                      <dt class="flex shrink-0 items-center">
+                        <n-icon
+                          size="16"
+                          :class="row.iconClass"
+                          aria-hidden="true"
+                        >
+                          <component :is="row.icon" />
+                        </n-icon>
+                        <span class="sr-only">{{ row.label }}</span>
+                      </dt>
+                      <dd class="m-0 truncate">{{ row.value }}</dd>
+                    </div></template
+                  >{{ row.label }}</n-tooltip
                 >
-                  <dt class="flex shrink-0 items-center">
-                    <n-icon
-                      size="16"
-                      :class="row.iconClass"
-                      aria-hidden="true"
-                    >
-                      <component :is="row.icon" />
-                    </n-icon>
-                    <span class="sr-only">{{ row.label }}</span>
-                  </dt>
-                  <dd class="m-0 truncate">{{ row.value }}</dd>
-                </div>
               </dl>
             </n-card>
           </div>

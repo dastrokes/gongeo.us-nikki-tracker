@@ -19,7 +19,6 @@
     "eyes": "Ojos",
     "natural": "Al natural",
     "undo": "Deshacer",
-    "custom": "Maquillaje personalizado",
     "clear_all": "Quitar todo",
     "redo": "Rehacer",
     "preview_error": "No se pudo cargar este maquillaje.",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "4★ Distribución (Banner 5★)",
       "four_star_type3_distribution": "4★ Distribución (Banner 4★)",
       "first_item_distribution": "Distribución del primer artículo",
-      "all_banners": "Todos los banners",
       "five_star_banners": "Banners de 5★",
       "four_star_banners": "Banners de 4★",
       "recent_only": "Reciente",
@@ -1065,7 +1063,6 @@
       "votingClosed": "La votación comunitaria no está disponible. Puedes seguir usando el modo personal."
     },
     "rankings": {
-      "title": "Clasificaciones de banner",
       "description": "Consulta qué banners son los más populares según los votos de la comunidad.",
       "voteMore": "Vota más",
       "creatorConfirm": "¿Usar tu top 10 actual? Se reemplazará tu borrador guardado de banners limitados de {season}.",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "Evento",
-      "miracle": "Atuendos Milagrosos",
       "limited": "Banners limitados",
-      "pear": "Objeto premium de la tienda de Amipera",
-      "management": "Gestión"
+      "pear": "Objeto premium de la tienda de Amipera"
     },
     "view_larger_image": "Ver imagen más grande",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "Objetos propios",
     "find_similar": "Buscar similares",
     "similar_prefix": "Similar",
-    "error_description": "No se pudo consultar el índice de búsqueda.",
     "lucky_machine_title": "Maravie-O-Matic",
     "lucky_pull_action": "Tirar",
     "mode_search_description": "Buscar objetos por detalle",
@@ -1409,7 +1403,6 @@
     "card_title": "Atlas estelar",
     "area_heading": "Zona",
     "color_number": "N.º color",
-    "custom_colors": "Colores personalizados",
     "dye_available": "Tinte disponible",
     "dye_unavailable": "Tinte no disponible",
     "dye_availability_unknown": "Disponibilidad del tinte desconocida"

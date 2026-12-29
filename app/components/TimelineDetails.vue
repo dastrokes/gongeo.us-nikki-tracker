@@ -55,7 +55,6 @@
                   invisible: inView[index] === '1',
                 }"
                 :aria-label="t('timeline.show_run')"
-                :title="t('timeline.show_run')"
                 @click="emit('reveal', run.begin)"
               >
                 <n-icon size="14"><Crosshairs /></n-icon>

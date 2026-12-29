@@ -120,13 +120,14 @@
       try {
         const { pieces } = props.look
         const details = includeDetails.value
-          ? studioSlots
-              .filter((slot) => pieces[slot])
-              .map((slot) => ({
-                slot,
-                label: t('type.' + slot),
-                name: t('item.' + pieces[slot] + '.name'),
-              }))
+          ? studioSlots.map((slot) => ({
+              slot,
+              label: t('type.' + slot),
+              name: pieces[slot]
+                ? t('item.' + pieces[slot] + '.name')
+                : t('studio.natural'),
+              natural: !pieces[slot],
+            }))
           : null
         const result = await renderStudioExport(
           studioComposition({ ...props.look, frame: frame.value }, props.url),

@@ -19,7 +19,6 @@
     "eyes": "眼部",
     "natural": "素颜",
     "undo": "撤销",
-    "custom": "自定义妆容",
     "clear_all": "清空妆容",
     "redo": "重做",
     "preview_error": "无法加载此妆容。",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "4★分布（5★卡池）",
       "four_star_type3_distribution": "4★分布（4★卡池）",
       "first_item_distribution": "首件部件分布",
-      "all_banners": "所有卡池",
       "five_star_banners": "5★卡池",
       "four_star_banners": "4★卡池",
       "recent_only": "近期",
@@ -1065,7 +1063,6 @@
       "votingClosed": "社区投票暂不可用，仍可使用个人模式。"
     },
     "rankings": {
-      "title": "卡池排名",
       "description": "查看社区投票中最受欢迎的卡池。",
       "voteMore": "继续投票",
       "creatorConfirm": "使用当前个人排名前 10 名？这会覆盖已保存的 {season} 限定卡池排名草稿。",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "活动",
-      "miracle": "奇迹套装",
       "limited": "限定卡池",
-      "pear": "美鸭梨商城精品",
-      "management": "经营"
+      "pear": "美鸭梨商城精品"
     },
     "view_larger_image": "查看大图",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "已拥有部件",
     "find_similar": "查找相似",
     "similar_prefix": "相似",
-    "error_description": "搜索索引查询失败。",
     "lucky_machine_title": "奇想滚滚机",
     "lucky_pull_action": "抽取",
     "mode_search_description": "按细节查找物品",
@@ -1409,7 +1403,6 @@
     "card_title": "星绘图册",
     "area_heading": "区域",
     "color_number": "色号",
-    "custom_colors": "自定义颜色",
     "dye_available": "染色可用",
     "dye_unavailable": "染色不可用",
     "dye_availability_unknown": "染色可用状态未知"

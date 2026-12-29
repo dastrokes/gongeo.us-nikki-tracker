@@ -291,6 +291,16 @@ input:-webkit-autofill:hover {
   min-height: var(--n-height);
 }
 
+/* Clipping the arrow at the popover edge leaves a seam between device pixels.
+   Unclipped, its inner half blends into the popover padding. */
+.n-popover.n-popover-shared .n-popover-arrow-wrapper {
+  overflow: visible;
+
+  .n-popover-arrow {
+    box-shadow: none;
+  }
+}
+
 /* Sections that fade in on scroll; see useScrollReveal. */
 [data-reveal='waiting'] {
   opacity: 0;

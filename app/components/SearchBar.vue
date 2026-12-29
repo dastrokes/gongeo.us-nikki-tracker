@@ -3,7 +3,6 @@
     type="button"
     :aria-busy="showSearch && !dialogReady"
     :aria-label="$t('common.search')"
-    :title="$t('default.search.helper')"
     class="flex size-11 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 lg:hidden dark:text-slate-300 dark:hover:bg-white/8"
     @click.stop="openSearch"
   >
@@ -24,7 +23,6 @@
     class="hidden cursor-pointer items-center gap-2 rounded-xl border border-gray-300 bg-white px-2 py-1 hover:border-gray-400 focus-visible:ring-1 focus-visible:ring-rose-500/80 focus-visible:outline-hidden lg:flex dark:border-gray-600 dark:bg-gray-800 dark:hover:border-gray-500"
     :aria-busy="showSearch && !dialogReady"
     :aria-label="$t('common.search')"
-    :title="$t('default.search.helper')"
     @click.stop="openSearch"
   >
     <n-spin

@@ -6,7 +6,11 @@
   >
     <button
       v-if="drawer"
-      :title="$t('default.accessibility.language_switcher')"
+      :aria-label="
+        $t('default.accessibility.language_switcher') +
+        ', ' +
+        localeProperties.name
+      "
       type="button"
       class="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left hover:bg-black/3 focus-visible:ring-2 focus-visible:ring-rose-500/80 dark:hover:bg-white/8"
     >

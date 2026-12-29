@@ -19,7 +19,6 @@
     "eyes": "눈",
     "natural": "민낯",
     "undo": "실행 취소",
-    "custom": "맞춤 메이크업",
     "clear_all": "모두 지우기",
     "redo": "다시 실행",
     "preview_error": "이 메이크업을 불러오지 못했습니다.",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "4★ 분포 (5★ 배너)",
       "four_star_type3_distribution": "4★ 분포 (4★ 배너)",
       "first_item_distribution": "첫 번째 아이템 분포",
-      "all_banners": "모든 배너",
       "five_star_banners": "5★ 배너",
       "four_star_banners": "4★ 배너",
       "recent_only": "최근",
@@ -1065,7 +1063,6 @@
       "votingClosed": "커뮤니티 투표를 이용할 수 없습니다. 개인 모드는 계속 이용할 수 있습니다."
     },
     "rankings": {
-      "title": "배너 순위",
       "description": "커뮤니티 투표에서 가장 인기 있는 배너를 확인하세요.",
       "voteMore": "더 많이 투표하세요",
       "creatorConfirm": "현재 개인 랭킹 상위 10개를 사용할까요? {season} 한정 배너의 저장된 랭킹 초안은 덮어씁니다.",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "이벤트",
-      "miracle": "기적 세트",
       "limited": "제한된 배너",
-      "pear": "큐티 페어 상점 우수 제품",
-      "management": "경영"
+      "pear": "큐티 페어 상점 우수 제품"
     },
     "view_larger_image": "큰 이미지 보기",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "보유 아이템",
     "find_similar": "유사한 항목 찾기",
     "similar_prefix": "유사",
-    "error_description": "검색 인덱스 쿼리에 실패했습니다.",
     "lucky_machine_title": "상상 가챠",
     "lucky_pull_action": "뽑기",
     "mode_search_description": "상세 내용으로 아이템 찾기",
@@ -1409,7 +1403,6 @@
     "card_title": "별그림 앨범",
     "area_heading": "구역",
     "color_number": "색상 번호",
-    "custom_colors": "사용자 지정 색상",
     "dye_available": "염색 가능",
     "dye_unavailable": "염색 불가",
     "dye_availability_unknown": "염색 가능 여부 알 수 없음"

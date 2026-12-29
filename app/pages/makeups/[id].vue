@@ -172,6 +172,7 @@
                 v-if="studioLink"
                 :to="studioLink"
                 class="mt-3 flex min-h-10 items-center justify-center gap-2 rounded-full bg-rose-50 px-3 py-2 text-center text-sm font-medium text-rose-600 transition-colors hover:bg-rose-100 dark:bg-rose-400/15 dark:text-rose-300 dark:hover:bg-rose-400/25"
+                @click.capture="returnToStudio"
                 ><n-icon><Palette /></n-icon
                 >{{ t('studio.title') }}</NuxtLinkLocale
               >
@@ -947,6 +948,19 @@
     } finally {
       wardrobeToggleLoading.value = false
     }
+  }
+  // Coming from the studio, go back to the look in progress instead of opening
+  // a new one with only this makeup.
+  const returnToStudio = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const back = window.history.state?.back
+    if (
+      typeof back !== 'string' ||
+      back.split(/[?#]/)[0] !== localePath('/vanity')
+    )
+      return
+    event.preventDefault()
+    router.back()
   }
   const navigateToList = () => {
     if (canNavigateBackToList.value) {

@@ -56,7 +56,6 @@
           size="small"
           :disabled="editMode"
           :aria-label="t('studio.title')"
-          :title="t('studio.title')"
           @click="!editMode && navigate($event)"
           ><template #icon
             ><n-icon><Palette /></n-icon></template
@@ -213,9 +212,8 @@
               :bordered="false"
               type="warning"
               class="max-w-full bg-black/60 px-1.5 text-white backdrop-blur-xs lg:px-2 [&_.n-tag\_\_content]:min-w-0"
-              :title="entry.type"
             >
-              <span class="block truncate">{{ entry.type }}</span>
+              <n-ellipsis>{{ entry.type }}</n-ellipsis>
             </n-tag>
             <n-checkbox
               v-else-if="editMode"

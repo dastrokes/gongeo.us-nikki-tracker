@@ -179,7 +179,6 @@
           >
             <NuxtLinkLocale
               :to="getBannerDetailPath(banner.bannerId)"
-              :title="t('navigation.banner_detail')"
               class="flex min-w-0 items-center justify-center gap-2 rounded-md text-left no-underline transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-rose-500"
             >
               <NuxtImg

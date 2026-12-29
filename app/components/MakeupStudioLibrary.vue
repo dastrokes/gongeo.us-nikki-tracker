@@ -18,7 +18,6 @@
             ? t('type.' + slot) + ', ' + name(selected[slot])
             : t('type.' + slot)
         "
-        :title="selected[slot] ? name(selected[slot]) : t('type.' + slot)"
         class="category flex min-w-0 flex-col items-center justify-center rounded-xl bg-slate-50 py-1 text-xs font-medium text-slate-700 hover:bg-rose-50 aria-pressed:bg-rose-50 aria-pressed:text-rose-700 aria-pressed:ring-2 aria-pressed:ring-rose-500 aria-pressed:ring-inset sm:text-sm dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-rose-400/10 dark:aria-pressed:bg-rose-400/15 dark:aria-pressed:text-rose-200"
         @click="active = slot"
       >
@@ -141,7 +140,6 @@
             class="action"
             :disabled="!canUndo"
             :aria-label="t('studio.undo')"
-            :title="t('studio.undo')"
             @click="emit('undo')"
           >
             <n-icon><Undo /></n-icon>
@@ -151,31 +149,33 @@
             class="action"
             :disabled="!canRedo"
             :aria-label="t('studio.redo')"
-            :title="t('studio.redo')"
             @click="emit('redo')"
           >
             <n-icon><Redo /></n-icon>
           </button>
-          <button
+          <n-tooltip
             v-if="showReset"
-            type="button"
-            class="action"
-            :disabled="!canReset"
-            :aria-label="t('profile.restore.confirm')"
-            :title="t('profile.restore.confirm')"
-            @click="emit('reset')"
+            :disabled="wide"
+            ><template #trigger
+              ><button
+                type="button"
+                class="action"
+                :disabled="!canReset"
+                :aria-label="t('profile.restore.confirm')"
+                @click="emit('reset')"
+              >
+                <n-icon><History /></n-icon
+                ><span class="hidden xl:inline">{{
+                  t('profile.restore.confirm')
+                }}</span>
+              </button></template
+            >{{ t('profile.restore.confirm') }}</n-tooltip
           >
-            <n-icon><History /></n-icon
-            ><span class="hidden xl:inline">{{
-              t('profile.restore.confirm')
-            }}</span>
-          </button>
           <button
             type="button"
             class="action"
             :disabled="empty"
             :aria-label="t('studio.clear_all')"
-            :title="t('studio.clear_all')"
             @click="emit('clearAll')"
           >
             <n-icon><Eraser /></n-icon
@@ -187,7 +187,6 @@
           type="button"
           class="action bg-rose-50 text-rose-700 dark:bg-rose-400/15 dark:text-rose-200"
           :aria-label="t('common.clear') + ' · ' + t('type.' + active)"
-          :title="t('common.clear') + ' · ' + t('type.' + active)"
           :disabled="!current"
           @click="emit('equip', 0)"
         >
@@ -358,7 +357,6 @@
             :key="id"
             type="button"
             :data-choice="id"
-            :title="name(id)"
             :aria-pressed="id === current"
             class="choice flex min-w-0 flex-col items-center gap-1 rounded-xl aria-pressed:text-rose-700 dark:aria-pressed:text-rose-300"
             @click="pick($event, id)"
@@ -462,6 +460,8 @@
   const active = defineModel<StudioSlot | 'fullMakeup'>('active', {
     required: true,
   })
+  const browse = defineModel<StudioBrowse>('browse')
+  const returned = browse.value
   const emit = defineEmits<{
     equip: [id: number]
     undo: []
@@ -524,7 +524,7 @@
   onMounted(() => {
     void init()
   })
-  const search = ref('')
+  const search = ref(returned?.search ?? '')
   const quality = ref<number | null>(null)
   const version = ref<string | null>(null)
 
@@ -545,6 +545,7 @@
     kind,
   })
   const defaults = { ...filters }
+  if (returned) Object.assign(filters, returned.filters)
   const draft = reactive({ ...defaults })
   const controls = computed(() => (desktop.value ? filters : draft))
   const draftSearch = ref('')
@@ -822,7 +823,16 @@
 
   const pageFor = (index: number) =>
     1 + Math.floor(Math.max(0, index) / pageSize.value)
-  const page = ref(pageFor(choices.value.indexOf(current.value)))
+  const page = ref(
+    returned?.page ?? pageFor(choices.value.indexOf(current.value))
+  )
+  watch([search, filters, page], () => {
+    browse.value = {
+      search: search.value,
+      filters: { ...filters },
+      page: page.value,
+    }
+  })
   const offset = computed(() => (page.value - 1) * pageSize.value)
   const pageCount = computed(() =>
     Math.ceil(choices.value.length / pageSize.value)

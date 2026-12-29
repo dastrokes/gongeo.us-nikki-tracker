@@ -28,7 +28,6 @@
         secondary
         :disabled="previousId === null"
         :aria-label="t('common.previous')"
-        :title="t('common.previous')"
         @click="goPrevious"
       >
         <template #icon>
@@ -40,7 +39,6 @@
         secondary
         :disabled="nextId === null"
         :aria-label="t('common.next')"
-        :title="t('common.next')"
         @click="goNext"
       >
         <template #icon>

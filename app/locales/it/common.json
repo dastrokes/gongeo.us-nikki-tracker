@@ -19,7 +19,6 @@
     "eyes": "Occhi",
     "natural": "Al naturale",
     "undo": "Annulla",
-    "custom": "Trucco personalizzato",
     "clear_all": "Rimuovi tutto",
     "redo": "Ripeti",
     "preview_error": "Impossibile caricare questo trucco.",
@@ -881,7 +880,6 @@
       "four_star_type2_distribution": "Distribuzione 4★ (banner 5★)",
       "four_star_type3_distribution": "Distribuzione 4★ (Banner 4★)",
       "first_item_distribution": "Distribuzione del primo articolo",
-      "all_banners": "Tutti i banner",
       "five_star_banners": "Banner 5★",
       "four_star_banners": "Banner 4★",
       "recent_only": "Recente",
@@ -1065,7 +1063,6 @@
       "votingClosed": "La votazione della community non è disponibile. Puoi comunque usare la modalità personale."
     },
     "rankings": {
-      "title": "Classifiche dei banner",
       "description": "Scopri quali banner sono i più popolari secondo i voti della community.",
       "voteMore": "Vota di più",
       "creatorConfirm": "Usare la tua attuale top 10? Sostituirà la bozza salvata dei banner limitati di {season}.",
@@ -1322,10 +1319,8 @@
     },
     "source": {
       "event": "Evento",
-      "miracle": "Completi Mirabilia",
       "limited": "Banner limitati",
-      "pear": "Oggetto premium del Negozio Pa-Pero",
-      "management": "Gestione"
+      "pear": "Oggetto premium del Negozio Pa-Pero"
     },
     "view_larger_image": "Visualizza immagine più grande",
     "source_detail": {
@@ -1374,7 +1369,6 @@
     "scope_owned": "Oggetti posseduti",
     "find_similar": "Trova simili",
     "similar_prefix": "Simile",
-    "error_description": "Impossibile interrogare l'indice di ricerca.",
     "lucky_machine_title": "Estromatic",
     "lucky_pull_action": "Tira",
     "mode_search_description": "Trova oggetti per dettaglio",
@@ -1409,7 +1403,6 @@
     "card_title": "Lookbook a colori",
     "area_heading": "Area",
     "color_number": "N. colore",
-    "custom_colors": "Colori personalizzati",
     "dye_available": "Tintura disponibile",
     "dye_unavailable": "Tintura non disponibile",
     "dye_availability_unknown": "Disponibilità della tintura sconosciuta"

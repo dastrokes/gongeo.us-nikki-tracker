@@ -570,7 +570,17 @@
     "password_too_short": "Passwort muss mindestens 6 Zeichen enthalten.",
     "reset_session_expired": "Sitzung zum Zurücksetzen abgelaufen. Bitte fordere eine neue Zurücksetzungs-E-Mail an.",
     "account_not_found": "Kein Konto mit dieser E-Mail-Adresse gefunden.",
-    "reset_rate_limit": "Zu viele Versuche. Bitte warte, bevor du es erneut versucht."
+    "reset_rate_limit": "Zu viele Versuche. Bitte warte, bevor du es erneut versucht.",
+    "confirm_email": "E-Mail bestätigen",
+    "confirm_email_description": "Klicke auf die Schaltfläche unten, um deine E-Mail-Adresse zu bestätigen und dein Konto zu aktivieren.",
+    "confirm_email_success": "E-Mail-Adresse bestätigt! Du bist jetzt angemeldet.",
+    "reset_link_description": "Klicke auf die Schaltfläche unten, um fortzufahren und ein neues Passwort festzulegen.",
+    "link_incomplete": "Öffne den Link aus deiner E-Mail erneut",
+    "link_incomplete_description": "Auf dieser Seite fehlt der Code aus deiner E-Mail. Geh zurück zur E-Mail und klicke dort erneut auf die Schaltfläche.",
+    "link_expired": "Dieser Link ist nicht mehr gültig",
+    "confirm_link_expired_description": "Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Wenn du deine E-Mail-Adresse schon bestätigt hast, melde dich an. Andernfalls registriere dich erneut, um einen neuen Link zu erhalten.",
+    "reset_link_expired_description": "Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Fordere auf der Anmeldeseite eine neue Zurücksetzungs-E-Mail an.",
+    "confirm_link_error": "Der Link konnte nicht überprüft werden. Bitte versuche es erneut."
   },
   "error": {
     "404": "\"Nikki, lass uns im seichten Wasser bleiben.\"",

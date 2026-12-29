@@ -3,16 +3,15 @@
     class="preview flex flex-col overflow-hidden rounded-2xl"
     :aria-busy="loading"
   >
-    <div class="picture relative isolate min-h-0 flex-1 overflow-hidden">
+    <div class="picture relative isolate min-h-0 flex-auto overflow-hidden">
       <n-skeleton
         v-if="!ready"
         height="100%"
       />
-      <MakeupStudioImage
+      <div
         v-if="ready"
-        :scene="ready"
-        aria-hidden="true"
-        class="scale-150 blur-3xl"
+        class="sky"
+        :style="focus"
       />
       <div
         class="plate"
@@ -319,7 +318,7 @@
   // X, center Y, width, height, and the lowest point to show. Eyes stops above
   // the lips instead of cutting through them.
   const focuses = {
-    full: [600, 685, 1200, 1370, 1562],
+    full: [600, 781, 1200, 1562, 1562],
     face: [596, 875, 1036, 990, 1562],
     eyes: [596, 800, 690, 480, 1105],
   }
@@ -421,18 +420,18 @@
   .preview {
     width: 100%;
     height: var(--preview-height);
-    aspect-ratio: 10/13;
   }
   .picture {
     container-type: size;
-    background: linear-gradient(135deg, #aaaed0, #efe2e6 55%, #f5d9c9);
+    aspect-ratio: 1200/1562;
   }
   /* Fit the view's focus area into the picture and center it.
      --unit is the displayed size of one portrait pixel. */
-  .plate {
+  .plate,
+  .sky {
     --unit: min(100cqw / var(--focus-w), 100cqh / var(--focus-h));
     position: absolute;
-    left: calc(50cqw - var(--focus-x) * var(--unit));
+    height: calc(1562 * var(--unit));
     top: min(
       0px,
       max(
@@ -440,21 +439,35 @@
         100cqh - var(--focus-end) * var(--unit)
       )
     );
+  }
+  /* Continues the portraits' own sky where the picture is wider than they are. */
+  .sky {
+    inset-inline: 0;
+    background: linear-gradient(
+      #7899d2,
+      #98b6e0 26%,
+      #a7c4e7 51%,
+      #b8d3ee 77%,
+      #bfd9ef
+    );
+  }
+  .plate {
+    left: calc(50cqw - var(--focus-x) * var(--unit));
     width: calc(1200 * var(--unit));
-    aspect-ratio: 1200/1562;
-    /* Where the box is wider than the portrait, blend into the backdrop. */
+    --fade: clamp(0px, 50cqw - 600 * var(--unit), 32px);
     mask-image: linear-gradient(
       to right,
       transparent,
-      #000 6%,
-      #000 94%,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
       transparent
     );
   }
   @media (prefers-reduced-motion: no-preference) {
-    .plate {
+    .plate,
+    .sky {
       transition: 200ms ease;
-      transition-property: left, top, width;
+      transition-property: left, top, width, height;
     }
   }
   @media (max-width: 1023px) {
@@ -470,6 +483,8 @@
   @media (min-width: 1024px) {
     .preview {
       height: auto;
+      /* Keeps the controls below on screen. */
+      max-height: max(440px, 100dvh - 263px);
     }
   }
 </style>

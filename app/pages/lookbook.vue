@@ -87,6 +87,37 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+            <n-button
+              v-if="hasMakeup"
+              secondary
+              type="primary"
+              :disabled="loading || preparingMakeup"
+              :aria-busy="preparingMakeup"
+              aria-haspopup="dialog"
+              @click="openMakeup"
+            >
+              <span class="relative grid place-items-center">
+                <span
+                  :class="{
+                    'opacity-0 transition-opacity delay-150 duration-100':
+                      preparingMakeup,
+                  }"
+                  >{{ t('lookbook.preview_makeup') }}</span
+                >
+                <span
+                  class="absolute flex"
+                  :class="
+                    preparingMakeup
+                      ? 'opacity-100 transition-opacity delay-150 duration-100'
+                      : 'opacity-0'
+                  "
+                  aria-hidden="true"
+                  ><n-spin
+                    v-if="preparingMakeup"
+                    size="small"
+                /></span>
+              </span>
+            </n-button>
             <div class="flex items-center gap-2">
               <n-popover
                 trigger="click"
@@ -531,6 +562,21 @@
     </div>
 
     <n-modal
+      v-model:show="showMakeup"
+      transform-origin="center"
+      preset="card"
+      :title="t('lookbook.preview_makeup')"
+      class="pointer-events-auto mx-auto w-[calc(100vw-2rem)] max-w-md"
+      @after-leave="makeupPreview = undefined"
+    >
+      <component
+        :is="makeupPreview.component"
+        v-if="makeupPreview"
+        v-bind="makeupPreview.props"
+      />
+    </n-modal>
+
+    <n-modal
       v-model:show="showItemListDialog"
       preset="card"
       :title="t('lookbook.copy_item_list')"
@@ -636,7 +682,53 @@
 
   const lookbookInput = ref('')
   const decodedCode = ref('')
-  const wearingClothes = ref<number[]>([])
+  const decodedIds = ref<number[]>([])
+  const showMakeup = ref(false)
+  const preparingMakeup = ref(false)
+  const layerUrl = useStudioLayerUrl()
+  const makeupPreview = shallowRef<Awaited<ReturnType<typeof prepareMakeup>>>()
+  async function prepareMakeup(ids: number[]) {
+    const [{ default: component }, studioUtils] = await Promise.all([
+      import('~/components/LookbookMakeupPreview.vue'),
+      import('~/utils/makeupStudio'),
+      catalogIndex.load(['makeupItems']),
+    ])
+    const index = catalogIndex.index.value!
+    const initial = studioUtils.lookbookStudioLook(ids, index)
+    if (!initial) throw new Error('No supported makeup')
+    const studio = studioUtils.studioCatalog(index)
+    const portrait = await studioUtils.loadStudioPortrait(
+      studioUtils.studioComposition(initial, layerUrl)
+    )
+    return { component, props: { initial, portrait, studio, url: layerUrl } }
+  }
+  async function openMakeup() {
+    if (preparingMakeup.value || makeupPreview.value) return
+    const ids = decodedIds.value
+    preparingMakeup.value = true
+    try {
+      const preview = await prepareMakeup(ids)
+      if (ids !== decodedIds.value) return
+      makeupPreview.value = preview
+      showMakeup.value = true
+    } catch {
+      if (ids === decodedIds.value) message.error(t('studio.preview_error'))
+    } finally {
+      if (ids === decodedIds.value) preparingMakeup.value = false
+    }
+  }
+  const hasMakeup = computed(() =>
+    decodedIds.value.some((id) => catalogIndex.index.value?.makeupById.has(id))
+  )
+  const wearingClothes = computed(() =>
+    decodedIds.value.filter(
+      (id) => Math.floor(id / 10000) % 100 !== SKIN_TONE_CLOTH_TYPE
+    )
+  )
+  watch(decodedIds, () => {
+    preparingMakeup.value = false
+    showMakeup.value = false
+  })
   const dyeItems = ref<LookbookDyeItem[]>([])
   const loading = ref(false)
   const exporting = ref(false)
@@ -1052,11 +1144,8 @@
       )
 
       decodedCode.value = response.code
-      const previewItems = response.wearingClothes.filter(
-        (id) => Math.floor(id / 10000) % 100 !== SKIN_TONE_CLOTH_TYPE
-      )
-      const previewItemIds = new Set(previewItems)
-      wearingClothes.value = previewItems
+      decodedIds.value = response.wearingClothes
+      const previewItemIds = new Set(wearingClothes.value)
       dyeItems.value = response.dyeItems.flatMap((item) => {
         if (!previewItemIds.has(item.itemId)) return []
         const dyes = item.dyes.filter((dye) => 'color' in dye)
@@ -1087,7 +1176,7 @@
       }
 
       decodedCode.value = ''
-      wearingClothes.value = []
+      decodedIds.value = []
       dyeItems.value = []
     } finally {
       loading.value = false
@@ -1230,7 +1319,7 @@
       if (!code) {
         lookbookInput.value = ''
         decodedCode.value = ''
-        wearingClothes.value = []
+        decodedIds.value = []
         dyeItems.value = []
         errorType.value = null
         return

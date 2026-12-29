@@ -100,124 +100,14 @@
       v-else-if="studio && look"
       class="workspace min-h-0 items-start lg:gap-5"
     >
-      <section
+      <MakeupStudioStage
         class="studio-stage min-w-0 bg-white px-1 pt-1 lg:rounded-2xl lg:p-3 lg:shadow-sm dark:bg-[#1e2035]"
-        :aria-label="previewLabel"
-      >
-        <MakeupStudioPreview
-          :look="look"
-          :url="layerUrl"
-          :label="previewLabel"
-          :set="set"
-          @retry="library?.retryFailedImages()"
-        />
-        <div
-          v-if="toneHint"
-          role="status"
-          class="pointer-events-none absolute inset-x-0 bottom-14 z-30 flex justify-center"
-        >
-          <span
-            class="rounded-full bg-slate-900/75 px-3 py-1 text-xs text-white"
-            >{{ toneHint }}</span
-          >
-        </div>
-        <div
-          class="view-controls flex items-center justify-between gap-1 lg:mt-2 lg:flex-wrap"
-        >
-          <n-button-group
-            role="group"
-            :aria-label="t('studio.frame')"
-          >
-            <n-button
-              v-for="frame in studioFrames"
-              :key="frame"
-              size="small"
-              :aria-pressed="look.frame === frame"
-              :type="look.frame === frame ? 'primary' : 'default'"
-              @click="update({ frame })"
-              >{{ t('studio.' + frame) }}</n-button
-            >
-          </n-button-group>
-          <div class="flex">
-            <n-popover
-              v-if="studioHairs.length > 1"
-              v-model:show="hairOpen"
-              trigger="click"
-              placement="top"
-            >
-              <template #trigger>
-                <button
-                  type="button"
-                  class="swatch grid size-10 place-items-center rounded-full"
-                  :aria-label="t('type.hair') + ', ' + hairLabel(look.hair)"
-                  :aria-expanded="hairOpen"
-                  :title="t('type.hair')"
-                >
-                  <img
-                    :src="hairImage(look.hair)"
-                    alt=""
-                    class="size-7 rounded-full object-cover object-top ring-1 ring-black/10 lg:size-8"
-                  />
-                </button>
-              </template>
-              <div
-                class="grid gap-1"
-                role="group"
-                :aria-label="t('type.hair')"
-              >
-                <button
-                  v-for="{ id } in studioHairs"
-                  :key="id"
-                  type="button"
-                  :aria-pressed="look.hair === id"
-                  class="flex min-h-14 items-center gap-3 rounded-xl p-1 pr-3 text-left text-sm font-medium hover:bg-rose-50 aria-pressed:text-rose-700 aria-pressed:ring-2 aria-pressed:ring-rose-500 aria-pressed:ring-inset dark:hover:bg-rose-400/10 dark:aria-pressed:text-rose-200"
-                  @click="selectHair(id)"
-                >
-                  <img
-                    :src="hairImage(id)"
-                    alt=""
-                    class="size-14 rounded-lg object-cover object-top"
-                  />
-                  <span class="flex-1">{{ hairLabel(id) }}</span>
-                  <n-icon v-if="look.hair === id"><Check /></n-icon>
-                </button>
-              </div>
-            </n-popover>
-            <div
-              class="flex"
-              role="group"
-              :aria-label="t('type.skinTones')"
-            >
-              <button
-                v-for="tone in studioTones"
-                :key="tone"
-                type="button"
-                :aria-label="toneName(tone)"
-                :title="toneName(tone)"
-                :aria-pressed="look.tone === tone"
-                class="swatch grid size-10 place-items-center rounded-full"
-                @click="selectTone(tone)"
-              >
-                <span
-                  class="grid size-6 place-items-center rounded-full shadow-inner ring-1 ring-black/10 lg:size-7"
-                  :class="{
-                    'ring-2! ring-rose-500! ring-offset-2 dark:ring-offset-slate-900':
-                      look.tone === tone,
-                  }"
-                  :style="{ backgroundColor: tones[tone]?.color }"
-                >
-                  <n-icon
-                    v-if="look.tone === tone"
-                    :class="tone === '02' ? 'text-white' : 'text-slate-900'"
-                    size="12"
-                    ><Check
-                  /></n-icon>
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+        :look="look"
+        :url="layerUrl"
+        :set="set"
+        @update="update"
+        @retry="library?.retryFailedImages()"
+      />
       <div
         class="studio-controls flex min-h-0 min-w-0 flex-col rounded-b-2xl bg-white lg:rounded-2xl lg:shadow-sm dark:bg-[#1e2035]"
       >
@@ -272,7 +162,6 @@
 </template>
 <script setup lang="ts">
   import { ArrowLeft, Link, Check, Download } from '@vicons/fa'
-  import { studioBasePath } from '~~/shared/utils/makeupStudioAssets'
   definePageMeta({ key: (route) => route.fullPath })
   const library = useTemplateRef('library')
   const linkField = useTemplateRef('linkField')
@@ -309,59 +198,8 @@
     share,
   } = useMakeupStudio()
 
-  const image = useImage()
-  const { getImageSrc } = imageProvider()
-  const layerUrl: StudioLayerUrl = (key, width) =>
-    image(getImageSrc('static', '/images/makeups/' + key + '.png'), {
-      format: 'webp',
-      quality: 80,
-      width,
-    })
+  const layerUrl = useStudioLayerUrl()
   const exportOpen = ref(false)
-  const tones: Record<string, { id: number; color: string }> = {
-    '01': { id: 1020860042, color: '#f0d3ca' },
-    '04': { id: 1023860042, color: '#f8e4e2' },
-    '03': { id: 1022860042, color: '#c08d63' },
-    '02': { id: 1021860042, color: '#74503f' },
-  }
-  const hairOpen = ref(false)
-  // The bare portrait in the chosen skin tone doubles as the hairstyle's picture.
-  const hairImage = (hair: string) =>
-    layerUrl(studioBasePath(hair, look.value!.tone), 160)
-  const hairLabel = (hair: string) =>
-    t(
-      studioHairs.find(({ id }) => id === hair)!.bangs
-        ? 'compendium.search_field.bangs'
-        : 'filter.bangs.no_bangs'
-    )
-  function selectHair(hair: string) {
-    update({ hair })
-    hairOpen.value = false
-  }
-  const toneHint = ref('')
-  const { start: hideTone } = useTimeoutFn(
-    () => {
-      toneHint.value = ''
-    },
-    1600,
-    { immediate: false }
-  )
-  function selectTone(tone: string) {
-    update({ tone })
-    toneHint.value = toneName(tone)
-    hideTone()
-  }
-  const toneName = (tone: string) => t('item.' + tones[tone]!.id + '.name')
-  const previewLabel = computed(() =>
-    [
-      t('common.makeup'),
-      look.value ? toneName(look.value.tone) : '',
-      look.value ? hairLabel(look.value.hair) : '',
-      ...Object.values(look.value?.pieces ?? {})
-        .filter(Boolean)
-        .map((id) => t('item.' + id + '.name')),
-    ].join(', ')
-  )
 </script>
 <style scoped>
   .studio {
@@ -394,13 +232,6 @@
     outline: 2px solid var(--accent-text-primary, #e11d48);
     outline-offset: 2px;
   }
-  .view-controls {
-    min-height: 48px;
-  }
-  .view-controls :deep(.n-button) {
-    height: 40px;
-    padding-inline: 7px;
-  }
   @media (max-width: 1023px) {
     .studio-stage {
       overflow: hidden;
@@ -411,12 +242,6 @@
   @media (max-width: 389px) {
     .page-title {
       font-size: 19px;
-    }
-    .view-controls :deep(.n-button) {
-      padding-inline: 4px;
-    }
-    .swatch {
-      width: 34px !important;
     }
   }
 
@@ -441,12 +266,6 @@
     .studio-stage,
     .studio-controls {
       border-radius: 16px;
-    }
-    .view-controls :deep(.n-button) {
-      padding-inline: 5px;
-    }
-    .swatch {
-      width: 35px;
     }
   }
   @media (min-width: 1024px) {

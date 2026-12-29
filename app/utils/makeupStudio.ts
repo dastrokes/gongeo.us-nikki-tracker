@@ -49,6 +49,37 @@ export const naturalPieces = (): StudioPieces => ({
   lips: 0,
 })
 
+export const studioToneInfo: Record<string, { id: number; color: string }> = {
+  '01': { id: 1020860042, color: '#f0d3ca' },
+  '04': { id: 1023860042, color: '#f8e4e2' },
+  '03': { id: 1022860042, color: '#c08d63' },
+  '02': { id: 1021860042, color: '#74503f' },
+}
+
+export function lookbookStudioLook(
+  ids: number[],
+  index: CatalogLocalIndex
+): StudioLook | null {
+  const pieces = naturalPieces()
+  const apply = (id: number) => {
+    const slot = availableSlot(id, index.makeupById.get(id)?.type)
+    if (slot) pieces[slot] = id
+  }
+  // Individual pieces override any set included in the code.
+  for (const id of ids) index.makeupItemsById.get(id)?.forEach(apply)
+  ids.forEach(apply)
+  if (!Object.values(pieces).some(Boolean)) return null
+  return {
+    pieces,
+    frame: 'face',
+    tone:
+      studioTones.find((tone) => ids.includes(studioToneInfo[tone]!.id)) ??
+      '01',
+    hair:
+      studioHairs.find((hair) => ids.includes(hair.item))?.id ?? defaultHair,
+  }
+}
+
 export function makeupStudioLink(id: number, index: CatalogLocalIndex | null) {
   const path = '/vanity'
   if (studioSetIds.includes(id)) return { path, query: { set: id } }
@@ -231,4 +262,28 @@ function decodeLook(
     result[slot] = String(view.getUint32(3 + i * 4))
   })
   return result
+}
+
+export type StudioPortrait = ReturnType<typeof studioComposition> & {
+  images: HTMLImageElement[]
+}
+
+export async function loadStudioPortrait(
+  scene: ReturnType<typeof studioComposition>,
+  previous?: StudioPortrait
+): Promise<StudioPortrait> {
+  const decoded = new Map(
+    previous?.layers.map(({ src }, i) => [src, previous.images[i]])
+  )
+  const images = await Promise.all(
+    scene.layers.map(async ({ src }) => {
+      const cached = decoded.get(src)
+      if (cached) return cached
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      return image
+    })
+  )
+  return { ...scene, images }
 }

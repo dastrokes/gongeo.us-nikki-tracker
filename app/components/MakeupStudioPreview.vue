@@ -15,7 +15,7 @@
     />
     <div
       class="plate"
-      :class="{ whole: look.frame === 'full' }"
+      :class="{ whole: ready?.frame === 'full' }"
     >
       <Transition name="apply"
         ><MakeupStudioImage
@@ -77,12 +77,14 @@
         >{{ t('common.retry') }}</n-button
       >
     </div>
-    <n-spin
-      v-else-if="loading"
-      class="absolute top-3 right-3"
-      size="small"
-      :aria-label="t('common.loading')"
-    />
+    <Transition name="pending">
+      <n-spin
+        v-if="loading && !error"
+        class="absolute top-3 right-3"
+        size="small"
+        :aria-label="t('common.loading')"
+      />
+    </Transition>
   </div>
 </template>
 <script setup lang="ts">
@@ -90,14 +92,13 @@
   import { studioSlots } from '~~/shared/utils/makeupStudioAssets'
   const props = defineProps<{
     look: StudioLook
+    initialPortrait?: StudioPortrait
     label: string
     set?: number
     url: StudioLayerUrl
   }>()
   const { t, locale } = useI18n()
-  const ready = shallowRef<
-    ReturnType<typeof studioComposition> & { images: HTMLImageElement[] }
-  >()
+  const ready = shallowRef<StudioPortrait>(props.initialPortrait)
 
   const loading = ref(false)
   const error = ref(false)
@@ -114,12 +115,6 @@
       ? studioSetLabel(t('makeup.' + props.set + '.name'), locale.value)
       : t(empty.value ? 'studio.natural' : 'studio.custom')
   )
-  async function decode(src: string) {
-    const image = new Image()
-    image.src = src
-    await image.decode()
-    return image
-  }
   watch(
     [() => props.look, attempt],
     async (_, __, onCleanup) => {
@@ -129,30 +124,34 @@
       })
       error.value = false
       try {
-        const next = studioComposition(props.look, props.url)
         const previous = ready.value
+        const next = studioComposition(props.look, props.url)
         if (previous?.key === next.key) {
-          ready.value = { ...next, images: previous.images }
+          ready.value = {
+            ...next,
+            images: previous.images,
+          }
           return
         }
         loading.value = true
-        const decoded = new Map(
-          previous?.layers.map(({ src }, i) => [src, previous.images[i]])
-        )
-        const images = await Promise.all(
-          next.layers.map(({ src }) => decoded.get(src) ?? decode(src))
-        )
-        if (!stale) ready.value = { ...next, images }
+        const portrait = await loadStudioPortrait(next, previous)
+        if (!stale) ready.value = portrait
       } catch {
         if (!stale) error.value = true
       } finally {
         if (!stale) loading.value = false
       }
     },
-    { immediate: true }
+    { immediate: !props.initialPortrait }
   )
 </script>
 <style scoped>
+  .pending-enter-active {
+    transition: opacity 100ms ease 150ms;
+  }
+  .pending-enter-from {
+    opacity: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .apply-enter-active {
       transition: opacity 180ms ease;
@@ -209,7 +208,7 @@
       padding-inline: 8px;
     }
     .plate:not(.whole) {
-      top: 46%;
+      top: var(--plate-top, 46%);
     }
   }
   @media (max-height: 540px) and (min-width: 640px) and (max-width: 1023px) {

@@ -570,7 +570,17 @@
     "password_too_short": "La contraseña debe tener al menos 6 caracteres.",
     "reset_session_expired": "La sesión de restablecimiento ha caducado. Solicita un nuevo correo de restablecimiento.",
     "account_not_found": "No se encontró una cuenta con este correo electrónico.",
-    "reset_rate_limit": "Demasiados intentos. Espera antes de volver a intentarlo."
+    "reset_rate_limit": "Demasiados intentos. Espera antes de volver a intentarlo.",
+    "confirm_email": "Confirmar correo",
+    "confirm_email_description": "Pulsa el botón de abajo para confirmar tu correo y activar tu cuenta.",
+    "confirm_email_success": "¡Correo confirmado! Ya has iniciado sesión.",
+    "reset_link_description": "Pulsa el botón de abajo para continuar y elegir una nueva contraseña.",
+    "link_incomplete": "Vuelve a abrir el enlace de tu correo",
+    "link_incomplete_description": "A esta página le falta el código de tu correo. Vuelve al correo y pulsa de nuevo el botón.",
+    "link_expired": "Este enlace ya no es válido",
+    "confirm_link_expired_description": "Puede que haya caducado o que ya se haya usado. Si ya confirmaste tu correo, inicia sesión. Si no, regístrate de nuevo para recibir otro enlace.",
+    "reset_link_expired_description": "Puede que haya caducado o que ya se haya usado. Solicita un nuevo correo de restablecimiento desde la página de inicio de sesión.",
+    "confirm_link_error": "No se pudo comprobar el enlace. Inténtalo de nuevo."
   },
   "error": {
     "404": "\"Nikki, quedémonos en aguas poco profundas\"",

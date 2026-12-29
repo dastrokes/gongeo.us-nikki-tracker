@@ -86,8 +86,7 @@
                   alt=""
                   class="h-20 w-14 shrink-0 object-contain"
                   preset="tallSm"
-                  fit="inside"
-                  sizes="60px"
+                  sizes="50px"
                 />
                 <div class="max-w-40">
                   <div class="font-medium">{{ name }}</div>

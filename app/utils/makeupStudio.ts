@@ -219,14 +219,6 @@ export function studioComposition(
     top,
     viewWidth,
     viewHeight,
-    transform:
-      'scale(' +
-      width / viewWidth +
-      ') translate(' +
-      (-left * 100) / width +
-      '%,' +
-      (-top * 100) / height +
-      '%)',
   }
 }
 

@@ -202,7 +202,7 @@
 </script>
 <style scoped>
   .studio {
-    --preview-height: min(38svh, 110vw, 420px);
+    --preview-height: min(max(44svh, 330px), 110vw, 460px);
     --stage-height: calc(var(--preview-height) + 52px);
   }
   .studio :deep(header .n-button) {
@@ -245,9 +245,6 @@
   }
 
   @media (min-width: 640px) and (max-width: 1023px) and (orientation: portrait) {
-    .studio {
-      --plate-ratio: 1.18;
-    }
     .workspace {
       max-width: 760px;
       margin-inline: auto;
@@ -275,7 +272,7 @@
     .studio-stage {
       position: sticky;
       top: 8px;
-      width: min(100%, max(350px, calc((100dvh - 232px) * 0.8)));
+      width: min(100%, max(350px, calc((100dvh - 232px) * 0.77)));
       justify-self: center;
     }
   }

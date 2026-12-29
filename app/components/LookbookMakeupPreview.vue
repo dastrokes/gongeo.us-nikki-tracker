@@ -1,12 +1,7 @@
 <template>
   <div
     class="mx-auto flex flex-col gap-3"
-    style="
-      --preview-height: min(50svh, 480px);
-      --plate-ratio: 0.8;
-      --plate-top: 50%;
-      max-width: clamp(240px, 40svh, 384px);
-    "
+    style="--preview-height: auto; max-width: clamp(240px, 40svh, 384px)"
   >
     <MakeupStudioStage
       :look="look"

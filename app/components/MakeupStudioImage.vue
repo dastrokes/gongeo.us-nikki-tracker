@@ -19,11 +19,7 @@
     <span
       ref="canvas"
       class="canvas absolute block"
-      :class="{
-        invisible: crop && !loaded,
-        'transition-transform duration-200 motion-reduce:transition-none':
-          !!label,
-      }"
+      :class="{ invisible: crop && !loaded }"
       :style="style"
     >
       <canvas
@@ -109,8 +105,7 @@
     lips: [588, 1162, 324],
   }
   const style = computed(() => {
-    if (!props.crop)
-      return { transform: props.scene.transform, transformOrigin: 'top left' }
+    if (!props.crop) return
     const [x, y, w] = crops[props.crop]
     return {
       width: (props.scene.width / w) * 100 + '%',

@@ -1,34 +1,42 @@
 <template>
   <div
-    class="preview relative isolate overflow-hidden rounded-2xl bg-slate-200 dark:bg-slate-800"
+    class="preview flex flex-col overflow-hidden rounded-2xl"
     :aria-busy="loading"
   >
-    <n-skeleton
-      v-if="!ready"
-      height="100%"
-    />
-    <MakeupStudioImage
-      v-if="ready"
-      :scene="ready"
-      aria-hidden="true"
-      class="scale-125 blur-xl lg:hidden"
-    />
-    <div
-      class="plate"
-      :class="{ whole: ready?.frame === 'full' }"
-    >
-      <Transition name="apply"
-        ><MakeupStudioImage
-          v-if="ready"
-          :key="ready.key"
-          :scene="ready"
-          :images="ready.images"
-          :label="label"
-      /></Transition>
-    </div>
-    <template v-if="ready && !error">
+    <div class="picture relative isolate min-h-0 flex-1 overflow-hidden">
+      <n-skeleton
+        v-if="!ready"
+        height="100%"
+      />
+      <MakeupStudioImage
+        v-if="ready"
+        :scene="ready"
+        aria-hidden="true"
+        class="scale-150 blur-3xl"
+      />
+      <div
+        class="plate"
+        :style="focus"
+      >
+        <Transition name="apply"
+          ><MakeupStudioImage
+            v-if="ready"
+            :key="ready.key"
+            :scene="ready"
+            :images="ready.images"
+            :label="label"
+        /></Transition>
+        <Transition name="bare"
+          ><MakeupStudioImage
+            v-if="bare"
+            :key="bare.key"
+            class="z-2"
+            :scene="bare"
+            :images="bare.images"
+        /></Transition>
+      </div>
       <NuxtLinkLocale
-        v-if="set"
+        v-if="set && ready && !error"
         :to="getMakeupDetailPath(set)"
         class="look-title overlay absolute top-2 left-2"
       >
@@ -36,101 +44,122 @@
           studioSetLabel(t('makeup.' + set + '.name'), locale)
         }}</span><n-icon><ChevronRight /></n-icon>
       </NuxtLinkLocale>
-      <!-- The share card's strips, one fixed column per slot. -->
-      <ul
-        class="pieces @container absolute inset-x-0 bottom-0 z-20 flex gap-2 px-2.5"
+      <div
+        v-if="error"
+        role="alert"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/60 text-white"
       >
-        <li
-          v-for="{ slot, name, outfit, to } in columns"
-          :key="slot"
-          class="min-w-0 flex-1"
+        {{ t('studio.preview_error')
+        }}<n-button
+          type="primary"
+          size="small"
+          @click="retry"
+          >{{ t('common.retry') }}</n-button
         >
-          <component
-            :is="to ? NuxtLinkLocale : 'div'"
-            :to="to"
-            class="group block rounded-md"
-          >
-            <n-tooltip :disabled="!to"
-              ><template #trigger
-                ><span class="block py-2.5 lg:py-3">
-                  <span
-                    class="block h-2.5 rounded-full lg:h-3"
-                    :class="
-                      to
-                        ? 'bg-slate-300 dark:bg-slate-600'
-                        : 'border border-slate-400/70 dark:border-slate-500'
-                    "
-                    :style="{ backgroundImage: to && strips[slot] }"
-                  />
-                  <span
-                    class="mt-1 flex items-center gap-0.5 text-[11px] leading-tight font-medium text-[#695869] lg:mt-1.5 @min-[22rem]:text-xs dark:text-slate-300"
-                    :class="to ? 'group-hover:underline' : 'opacity-70'"
-                    aria-hidden="true"
-                  >
-                    <span class="min-w-0 wrap-break-word hyphens-auto">{{
-                      te('studio.short.' + slot)
-                        ? t('studio.short.' + slot)
-                        : t('type.' + slot)
-                    }}</span><n-icon
-                      v-if="to"
-                      class="shrink-0 @max-[17rem]:hidden!"
-                      size="8"
-                      ><ChevronRight
-                    /></n-icon>
-                  </span> </span
-              ></template>
-              <div class="flex items-center gap-2.5">
-                <NuxtImg
-                  v-if="outfit"
-                  :src="getImageSrc('outfit', outfit.id)"
-                  alt=""
-                  class="h-20 w-14 shrink-0 object-contain"
-                  preset="tallSm"
-                  sizes="50px"
+      </div>
+      <Transition name="pending">
+        <n-spin
+          v-if="loading && !error"
+          class="absolute top-3 right-3"
+          size="small"
+          :aria-label="t('common.loading')"
+        />
+      </Transition>
+    </div>
+    <!-- The share card's strips, one fixed column per slot. -->
+    <ul class="pieces @container flex shrink-0 gap-2 px-2.5">
+      <li
+        v-for="{ slot, name, outfit, to } in columns"
+        :key="slot"
+        class="min-w-0 flex-1"
+        @pointerenter="$event.pointerType === 'mouse' && preview(slot)"
+        @pointerleave="$event.pointerType === 'mouse' && closePreview()"
+        @focusin="isKeyboardFocus($event) && preview(slot)"
+        @focusout="!opened?.tapped && closePreview()"
+        @pointerdown="touched = $event.pointerType === 'touch'"
+        @click.capture="touched && tap($event, slot)"
+      >
+        <component
+          :is="to ? NuxtLinkLocale : 'div'"
+          :to="to"
+          class="group block rounded-md"
+        >
+          <n-tooltip
+            trigger="manual"
+            placement="bottom"
+            arrow-point-to-center
+            :show="!!to && opened?.slot === slot"
+            style="margin-top: 0"
+            @clickoutside="closeOutside"
+            ><template #trigger
+              ><span class="block py-2.5 lg:py-3">
+                <span
+                  class="block h-2.5 rounded-full lg:h-3"
+                  :class="
+                    to
+                      ? 'bg-slate-300 dark:bg-slate-600'
+                      : 'border border-slate-400/70 dark:border-slate-500'
+                  "
+                  :style="{ backgroundImage: to && strips[slot] }"
                 />
-                <div class="max-w-40">
-                  <div class="font-medium">{{ name }}</div>
-                  <div
-                    v-if="outfit"
-                    class="mt-0.5 text-xs opacity-75"
-                  >
-                    {{ outfit.name }}
-                  </div>
+                <span
+                  class="mt-1 flex items-center gap-0.5 text-[11px] leading-tight font-medium text-[#695869] lg:mt-1.5 @min-[22rem]:text-xs dark:text-slate-300"
+                  :class="to ? 'group-hover:underline' : 'opacity-70'"
+                  aria-hidden="true"
+                >
+                  <span class="min-w-0 wrap-break-word hyphens-auto">{{
+                    te('studio.short.' + slot)
+                      ? t('studio.short.' + slot)
+                      : t('type.' + slot)
+                  }}</span><n-icon
+                    v-if="to"
+                    class="shrink-0 @max-[17rem]:hidden!"
+                    size="8"
+                    ><ChevronRight
+                  /></n-icon>
+                </span> </span
+            ></template>
+            <component
+              :is="opened?.tapped ? NuxtLinkLocale : 'div'"
+              :to="opened?.tapped ? to : undefined"
+              class="flex min-h-10 items-center gap-2.5"
+            >
+              <NuxtImg
+                v-if="outfit"
+                :src="getImageSrc('outfit', outfit.id)"
+                alt=""
+                class="h-20 w-14 shrink-0 object-contain"
+                preset="tallSm"
+                sizes="50px"
+              />
+              <div class="max-w-40">
+                <div class="font-medium">{{ name }}</div>
+                <div
+                  v-if="outfit"
+                  class="mt-0.5 text-xs opacity-75"
+                >
+                  {{ outfit.name }}
                 </div>
               </div>
-            </n-tooltip>
-            <span class="sr-only">{{
-              [t('type.' + slot), name, outfit?.name].filter(Boolean).join(', ')
-            }}</span>
-          </component>
-        </li>
-      </ul>
-    </template>
-    <div
-      v-if="error"
-      role="alert"
-      class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/60 text-white"
-    >
-      {{ t('studio.preview_error')
-      }}<n-button
-        type="primary"
-        size="small"
-        @click="retry"
-        >{{ t('common.retry') }}</n-button
-      >
-    </div>
-    <Transition name="pending">
-      <n-spin
-        v-if="loading && !error"
-        class="absolute top-3 right-3"
-        size="small"
-        :aria-label="t('common.loading')"
-      />
-    </Transition>
+              <n-icon
+                v-if="opened?.tapped"
+                class="shrink-0"
+                size="12"
+                ><ChevronRight
+              /></n-icon>
+            </component>
+          </n-tooltip>
+          <span class="sr-only">{{
+            [t('type.' + slot), name, outfit?.name].filter(Boolean).join(', ')
+          }}</span>
+        </component>
+      </li>
+    </ul>
   </div>
 </template>
 <script setup lang="ts">
   import { ChevronRight } from '@vicons/fa'
+  import { promiseTimeout } from '@vueuse/core'
   import {
     studioSlots,
     type StudioSlot,
@@ -207,6 +236,103 @@
       }
     })
   )
+  // Hovering a strip fades its makeup to natural and back once.
+  const bare = shallowRef<StudioPortrait>()
+  const reducedMotion = usePreferredReducedMotion()
+  const { start: holdBare, stop: releaseBare } = useTimeoutFn(
+    () => {
+      bare.value = undefined
+    },
+    900,
+    { immediate: false }
+  )
+  let comparison = 0
+  async function compare(slot: StudioSlot) {
+    endCompare()
+    const { look, url } = props
+    if (!look.pieces[slot] || loading.value || reducedMotion.value === 'reduce')
+      return
+    const current = comparison
+    // Passing over the strips should not set off every one of them.
+    await promiseTimeout(120)
+    if (current !== comparison) return
+    try {
+      const portrait = await loadStudioPortrait(
+        studioComposition(
+          { ...look, pieces: { ...look.pieces, [slot]: 0 } },
+          url
+        ),
+        ready.value
+      )
+      if (current !== comparison) return
+      bare.value = portrait
+      holdBare()
+    } catch {
+      // The portrait simply stays as it is.
+    }
+  }
+  function endCompare() {
+    comparison++
+    releaseBare()
+    bare.value = undefined
+  }
+  // Hover and keyboard focus show a strip's makeup and outfit. On touch the first
+  // tap does, and the card it opens is the link.
+  const opened = shallowRef<{ slot: StudioSlot; tapped: boolean }>()
+  const touched = ref(false)
+  const { start: openSoon, stop: cancelOpen } = useTimeoutFn(
+    (slot: StudioSlot) => {
+      opened.value = { slot, tapped: false }
+    },
+    100,
+    { immediate: false }
+  )
+  function closePreview() {
+    cancelOpen()
+    opened.value = undefined
+    endCompare()
+  }
+  function preview(slot: StudioSlot) {
+    closePreview()
+    openSoon(slot)
+    compare(slot)
+  }
+  function tap(event: MouseEvent, slot: StudioSlot) {
+    event.preventDefault()
+    const again = opened.value?.slot === slot
+    closePreview()
+    if (again || !props.look.pieces[slot]) return
+    opened.value = { slot, tapped: true }
+    compare(slot)
+  }
+  function closeOutside(event: MouseEvent) {
+    // Taps on the strips are handled above.
+    if (event.target instanceof Element && event.target.closest('.pieces'))
+      return
+    if (opened.value?.tapped) closePreview()
+  }
+  const isKeyboardFocus = (event: FocusEvent) =>
+    event.target instanceof Element && event.target.matches(':focus-visible')
+  watch(() => props.look, endCompare)
+  onBeforeUnmount(endCompare)
+  // What each view keeps in sight, in the original 1200 × 1562 portrait: center
+  // X, center Y, width, height, and the lowest point to show. Eyes stops above
+  // the lips instead of cutting through them.
+  const focuses = {
+    full: [600, 685, 1200, 1370, 1562],
+    face: [596, 875, 1036, 990, 1562],
+    eyes: [596, 800, 690, 480, 1105],
+  }
+  const focus = computed(() => {
+    const [x, y, w, h, end] = focuses[ready.value?.frame ?? 'face']
+    return {
+      '--focus-x': x,
+      '--focus-y': y,
+      '--focus-w': w,
+      '--focus-h': h,
+      '--focus-end': end,
+    }
+  })
   const strips = shallowRef<Partial<Record<StudioSlot, string>>>({})
   watch(
     ready,
@@ -244,6 +370,14 @@
   .pending-enter-from {
     opacity: 0;
   }
+  .bare-enter-active,
+  .bare-leave-active {
+    transition: opacity 450ms ease-in-out;
+  }
+  .bare-enter-from,
+  .bare-leave-to {
+    opacity: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .apply-enter-active {
       transition: opacity 180ms ease;
@@ -276,37 +410,56 @@
     outline-offset: -4px;
   }
   .pieces {
-    background: rgb(255 250 251/0.9);
+    background: rgb(255 250 251);
   }
   .dark .pieces {
-    background: rgb(30 32 53/0.88);
+    background: rgb(39 42 68);
   }
   .look-title {
     max-width: 90%;
   }
   .preview {
+    width: 100%;
     height: var(--preview-height);
+    aspect-ratio: 10/13;
+  }
+  .picture {
+    container-type: size;
     background: linear-gradient(135deg, #aaaed0, #efe2e6 55%, #f5d9c9);
   }
+  /* Fit the view's focus area into the picture and center it.
+     --unit is the displayed size of one portrait pixel. */
   .plate {
-    display: block;
+    --unit: min(100cqw / var(--focus-w), 100cqh / var(--focus-h));
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    aspect-ratio: 4/5;
-    width: min(100%, calc(var(--preview-height) * var(--plate-ratio, 1.49)));
+    left: calc(50cqw - var(--focus-x) * var(--unit));
+    top: min(
+      0px,
+      max(
+        100cqh / 2 - var(--focus-y) * var(--unit),
+        100cqh - var(--focus-end) * var(--unit)
+      )
+    );
+    width: calc(1200 * var(--unit));
+    aspect-ratio: 1200/1562;
+    /* Where the box is wider than the portrait, blend into the backdrop. */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 6%,
+      #000 94%,
+      transparent
+    );
   }
-  .plate.whole {
-    height: 100%;
-    width: auto;
+  @media (prefers-reduced-motion: no-preference) {
+    .plate {
+      transition: 200ms ease;
+      transition-property: left, top, width;
+    }
   }
   @media (max-width: 1023px) {
     .overlay {
       padding-inline: 8px;
-    }
-    .plate:not(.whole) {
-      top: var(--plate-top, 44%);
     }
   }
   @media (max-height: 540px) and (min-width: 640px) and (max-width: 1023px) {
@@ -317,12 +470,6 @@
   @media (min-width: 1024px) {
     .preview {
       height: auto;
-      aspect-ratio: 4/5;
-    }
-    .plate,
-    .plate.whole {
-      height: auto;
-      width: 100%;
     }
   }
 </style>

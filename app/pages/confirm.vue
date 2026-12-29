@@ -52,33 +52,13 @@
   const localePath = useLocalePath()
   const getSupabase = useSupabaseClient()
 
-  // An inline script in nuxt.config.ts moves the token here from the address.
-  const TOKEN_KEY = 'auth-token-hash'
-  const readToken = () => {
-    if (typeof route.query.token_hash === 'string') {
-      return route.query.token_hash
-    }
-    try {
-      return sessionStorage.getItem(TOKEN_KEY) ?? ''
-    } catch {
-      return ''
-    }
-  }
-  const clearToken = () => {
-    try {
-      sessionStorage.removeItem(TOKEN_KEY)
-    } catch {
-      // Storage is blocked, so nothing was stored.
-    }
-  }
-
-  const tokenHash = ref(import.meta.client ? readToken() : '')
+  const tokenHash = computed(() =>
+    typeof route.query.token_hash === 'string' ? route.query.token_hash : ''
+  )
   const isRecovery = computed(() => route.query.type === 'recovery')
 
   const verifying = ref(false)
   const expired = ref(false)
-  // The address no longer holds the token, so opening it in another browser
-  // (common from in-app mail browsers) arrives here without one.
   const isIncomplete = computed(
     () =>
       !tokenHash.value || !(isRecovery.value || route.query.type === 'email')
@@ -118,14 +98,11 @@
 
       if (error) {
         if (error.code === 'otp_expired') {
-          clearToken()
           expired.value = true
           return
         }
         throw error
       }
-
-      clearToken()
 
       if (isRecovery.value) {
         await navigateTo(

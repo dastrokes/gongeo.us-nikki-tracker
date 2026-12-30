@@ -1295,6 +1295,8 @@
     "variation_base_only": "기본만",
     "advanced_filters_empty": "이 부위에 사용할 수 있는 고급 필터가 없습니다.",
     "advanced_filter_placeholder": "{field} 선택",
+    "advanced_filter_any": "전체",
+    "show_results": "결과 보기 ({count})",
     "uncategorized": "미분류",
     "missing_value": "값 없음",
     "search_field": {
@@ -1330,8 +1332,10 @@
     },
     "source": {
       "event": "이벤트",
+      "miracle": "기적 세트",
       "limited": "제한된 배너",
-      "pear": "큐티 페어 상점 우수 제품"
+      "pear": "큐티 페어 상점 우수 제품",
+      "management": "경영"
     },
     "view_larger_image": "큰 이미지 보기",
     "source_detail": {

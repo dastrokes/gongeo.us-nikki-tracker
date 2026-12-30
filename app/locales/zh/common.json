@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "活动",
+      "miracle": "奇迹套装",
       "limited": "限定卡池",
-      "pear": "美鸭梨商城精品"
+      "pear": "美鸭梨商城精品",
+      "management": "经营"
     },
     "view_larger_image": "查看大图",
     "source_detail": {

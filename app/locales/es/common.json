@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "Evento",
+      "miracle": "Atuendos Milagrosos",
       "limited": "Banners limitados",
-      "pear": "Objeto premium de la tienda de Amipera"
+      "pear": "Objeto premium de la tienda de Amipera",
+      "management": "Gestión"
     },
     "view_larger_image": "Ver imagen más grande",
     "source_detail": {

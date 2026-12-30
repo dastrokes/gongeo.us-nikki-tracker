@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "이벤트",
+      "miracle": "기적 세트",
       "limited": "제한된 배너",
-      "pear": "큐티 페어 상점 우수 제품"
+      "pear": "큐티 페어 상점 우수 제품",
+      "management": "경영"
     },
     "view_larger_image": "큰 이미지 보기",
     "source_detail": {

@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "Evento",
+      "miracle": "Completi Mirabilia",
       "limited": "Banner limitati",
-      "pear": "Oggetto premium del Negozio Pa-Pero"
+      "pear": "Oggetto premium del Negozio Pa-Pero",
+      "management": "Gestione"
     },
     "view_larger_image": "Visualizza immagine più grande",
     "source_detail": {

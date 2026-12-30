@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "Event",
+      "miracle": "Miracle Outfits",
       "limited": "Limited Banners",
-      "pear": "Pear-Pal Premium"
+      "pear": "Pear-Pal Premium",
+      "management": "Management"
     },
     "view_larger_image": "View larger image",
     "source_detail": {

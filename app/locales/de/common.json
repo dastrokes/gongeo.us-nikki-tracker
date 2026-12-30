@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "Event",
+      "miracle": "Wunder-Outfits",
       "limited": "Limitierte Banner",
-      "pear": "Birnen-Buddy – Premium"
+      "pear": "Birnen-Buddy – Premium",
+      "management": "Management"
     },
     "view_larger_image": "Größeres Bild anzeigen",
     "source_detail": {

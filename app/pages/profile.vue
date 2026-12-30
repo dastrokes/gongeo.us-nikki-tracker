@@ -135,7 +135,9 @@
                   v-for="row in getStatusRows(slot)"
                   :key="row.key"
                   ><template #trigger
-                    ><div class="flex min-w-0 items-center gap-2">
+                    ><div
+                      class="flex w-fit max-w-full min-w-0 items-center gap-2"
+                    >
                       <dt class="flex shrink-0 items-center">
                         <n-icon
                           size="16"

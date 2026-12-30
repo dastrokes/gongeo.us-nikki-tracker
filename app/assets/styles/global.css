@@ -301,6 +301,50 @@ input:-webkit-autofill:hover {
   }
 }
 
+/* Naive UI never shifts a popover back on screen. At this width a tooltip fits
+   beside or around its trigger wherever that is. */
+.n-popover.n-tooltip {
+  max-width: 60vw;
+}
+
+/* Near a screen edge Naive UI aligns the popover with its trigger's side and
+   leaves the arrow at a fixed distance from the corner. Point it at the middle
+   of the trigger instead, and nudge the popover when the trigger is so small
+   that the arrow would end up in the rounded corner. */
+:is([v-placement$='-start'], [v-placement$='-end'])
+  > .n-popover.n-popover-shared--show-arrow {
+  --arrow-size: calc(var(--n-arrow-height) * 1.414);
+  --arrow-middle: calc((var(--v-target-width) - var(--arrow-size)) / 2);
+}
+
+:is([v-placement='top-start'], [v-placement='bottom-start'])
+  > .n-popover.n-popover-shared--show-arrow {
+  --arrow-at: calc(var(--arrow-middle) - var(--v-offset-left));
+  margin-left: min(0px, var(--arrow-at) - var(--n-arrow-offset));
+
+  .n-popover-arrow-wrapper .n-popover-arrow {
+    left: clamp(
+      var(--n-arrow-offset),
+      var(--arrow-at),
+      100% - var(--n-arrow-offset) - var(--arrow-size)
+    );
+  }
+}
+
+:is([v-placement='top-end'], [v-placement='bottom-end'])
+  > .n-popover.n-popover-shared--show-arrow {
+  --arrow-at: calc(var(--arrow-middle) + var(--v-offset-left));
+  margin-right: min(0px, var(--arrow-at) - var(--n-arrow-offset));
+
+  .n-popover-arrow-wrapper .n-popover-arrow {
+    right: clamp(
+      var(--n-arrow-offset),
+      var(--arrow-at),
+      100% - var(--n-arrow-offset) - var(--arrow-size)
+    );
+  }
+}
+
 /* Sections that fade in on scroll; see useScrollReveal. */
 [data-reveal='waiting'] {
   opacity: 0;

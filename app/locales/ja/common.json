@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "イベント",
+      "miracle": "ミラクル",
       "limited": "限定バナー",
-      "pear": "ビアリーモール特選品"
+      "pear": "ビアリーモール特選品",
+      "management": "経営"
     },
     "view_larger_image": "大きな画像を表示",
     "source_detail": {

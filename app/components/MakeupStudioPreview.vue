@@ -86,7 +86,6 @@
           <n-tooltip
             trigger="manual"
             placement="bottom"
-            arrow-point-to-center
             :show="!!to && opened?.slot === slot"
             style="margin-top: 0"
             @clickoutside="closeOutside"

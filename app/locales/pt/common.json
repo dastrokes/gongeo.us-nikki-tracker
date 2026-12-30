@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "Evento",
+      "miracle": "Looks Milagrosos",
       "limited": "Banners Limitados",
-      "pear": "Item Premium da Loja da Pera-miga"
+      "pear": "Item Premium da Loja da Pera-miga",
+      "management": "Gestão"
     },
     "view_larger_image": "Ver imagem maior",
     "source_detail": {

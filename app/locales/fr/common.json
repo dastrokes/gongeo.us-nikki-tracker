@@ -1330,8 +1330,10 @@
     },
     "source": {
       "event": "Événement",
+      "miracle": "Tenues miraculeuses",
       "limited": "Bannières limitées",
-      "pear": "Premium de Poir'pote"
+      "pear": "Premium de Poir'pote",
+      "management": "Gestion"
     },
     "view_larger_image": "Agrandir l’image",
     "source_detail": {

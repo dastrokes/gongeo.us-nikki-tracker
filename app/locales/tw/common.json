@@ -1295,6 +1295,8 @@
     "variation_base_only": "僅初始",
     "advanced_filters_empty": "此部位沒有可用的進階篩選。",
     "advanced_filter_placeholder": "選擇{field}",
+    "advanced_filter_any": "不限",
+    "show_results": "顯示結果 ({count})",
     "uncategorized": "未分類",
     "missing_value": "缺少值",
     "search_field": {

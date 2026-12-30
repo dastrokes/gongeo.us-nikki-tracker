@@ -291,6 +291,7 @@ export const useSupabaseItems = () => {
         categories: [],
         subcategories: [],
         advanced: {},
+        failed: true,
       }
     } finally {
       loading.value = false

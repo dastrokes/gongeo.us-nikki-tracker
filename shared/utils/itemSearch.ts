@@ -240,6 +240,67 @@ export const sortItemSearchFacetValues = (values: string[]) => {
   })
 }
 
+// Fields whose values have a natural order, such as short to long.
+const ITEM_SEARCH_FIELD_VALUE_ORDER: Partial<
+  Record<ItemSearchField, readonly string[]>
+> = {
+  bottom_length: [
+    'upper_thigh',
+    'mini',
+    'mid_thigh',
+    'knee_length',
+    'midi',
+    'mid_calf',
+    'ankle_length',
+    'maxi',
+    'floor_length',
+  ],
+  fit: ['bodycon', 'fitted', 'regular', 'loose', 'oversized'],
+  hair_length: ['short', 'medium', 'long', 'very_long'],
+  heel_height: ['flat', 'low', 'high'],
+  shaft_height: ['ankle', 'mid_calf', 'knee_high', 'over_knee'],
+  sleeve_length: [
+    'sleeveless',
+    'short',
+    'elbow',
+    'three_quarter',
+    'long',
+    'extra_long',
+  ],
+  sock_height: ['ankle', 'crew', 'knee_high', 'thigh_high'],
+  sole_height: ['flat', 'low', 'high'],
+  top_length: [
+    'ultra_crop',
+    'crop',
+    'waist_length',
+    'hip_length',
+    'upper_thigh',
+    'mid_thigh',
+    'maxi',
+    'floor_length',
+  ],
+  waist_height: ['low_rise', 'mid_rise', 'high_rise'],
+}
+
+export const hasItemSearchFieldValueOrder = (field: ItemSearchField) =>
+  field in ITEM_SEARCH_FIELD_VALUE_ORDER
+
+/** Natural order where the field has one, alphabetical otherwise. */
+export const sortItemSearchFieldValues = (
+  field: ItemSearchField,
+  values: string[]
+) => {
+  const sorted = sortItemSearchFacetValues(values)
+  const order = ITEM_SEARCH_FIELD_VALUE_ORDER[field]
+  if (!order) return sorted
+
+  const rank = (value: string) => {
+    const index = order.indexOf(value)
+    return index === -1 ? order.length : index
+  }
+  return sorted.sort((a, b) => rank(a) - rank(b))
+}
+
 export const sortItemSearchFacetMap = (
   facets: ItemSearchAdvancedFacetMap
 ): ItemSearchAdvancedFacetMap => {

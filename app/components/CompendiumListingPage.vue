@@ -19,9 +19,11 @@
           <div
             class="flex flex-wrap items-start gap-2"
             :class="
-              collapsibleFilterRow
-                ? 'compendium-toolbar-folded sm:max-lg:gap-y-1 lg:flex-nowrap'
-                : 'sm:flex-nowrap'
+              narrowToolbar
+                ? 'compendium-toolbar-narrow gap-y-1'
+                : collapsibleFilterRow
+                  ? 'compendium-toolbar-folded sm:max-lg:gap-y-1 lg:flex-nowrap'
+                  : 'sm:flex-nowrap'
             "
           >
             <div
@@ -33,7 +35,13 @@
 
             <div
               class="compendium-filter-controls order-3 grid w-full min-w-0 grid-cols-2 gap-2 sm:order-2 sm:w-auto sm:flex-1 sm:flex-wrap sm:items-center lg:flex-nowrap lg:*:min-w-0"
-              :class="collapsibleFilterRow ? 'sm:contents lg:flex' : 'sm:flex'"
+              :class="
+                narrowToolbar
+                  ? 'sm:contents'
+                  : collapsibleFilterRow
+                    ? 'sm:contents lg:flex'
+                    : 'sm:flex'
+              "
             >
               <slot name="filter-controls" />
 
@@ -63,7 +71,13 @@
 
             <div
               class="order-2 ml-auto flex min-h-7 max-w-full shrink-0 flex-wrap items-center justify-end gap-1"
-              :class="collapsibleFilterRow ? 'lg:order-3' : 'sm:order-3'"
+              :class="
+                narrowToolbar
+                  ? ''
+                  : collapsibleFilterRow
+                    ? 'lg:order-3'
+                    : 'sm:order-3'
+              "
             >
               <div
                 v-if="exporting"
@@ -269,6 +283,8 @@
           >
             <slot name="filter-row" />
           </div>
+
+          <slot name="active-filters" />
         </div>
       </n-card>
 
@@ -497,6 +513,8 @@
        * open (e.g. when it holds the search box).
        */
       secondaryFilterCount?: number
+      /** Use the two-row tablet toolbar while a docked drawer narrows the page. */
+      narrowToolbar?: boolean
     }>(),
     {
       heading: undefined,
@@ -628,6 +646,10 @@
     border-color: rgb(244 63 94 / 0.55);
   }
 
+  .compendium-filter-row :deep(.compendium-advanced-active .n-button__border) {
+    border-color: rgb(244 63 94 / 0.55);
+  }
+
   /* On phones the controls sit in a two-column grid. If More filters would
      end up alone in the last row, let it fill that row. A control with
      col-span-2 (the six-button rarity group) takes a whole row itself. */
@@ -662,6 +684,26 @@
       order: 1;
       flex: none;
     }
+  }
+
+  /* The same two rows on desktop, while a docked drawer narrows the page. */
+  .compendium-toolbar-narrow::after {
+    content: '';
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .compendium-toolbar-narrow > .compendium-filter-controls > :deep(*) {
+    order: 3;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .compendium-toolbar-narrow
+    > .compendium-filter-controls
+    > :deep(:first-child) {
+    order: 1;
+    flex: none;
   }
 
   /* The section switch shows only its icon; the menu keeps the full names. */

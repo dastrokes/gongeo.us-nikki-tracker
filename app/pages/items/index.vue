@@ -2,6 +2,13 @@
   <CompendiumListingPage
     v-model:page="currentPage"
     v-model:batch-scope="batchScope"
+    class="transition-[padding] duration-300 motion-reduce:transition-none"
+    :class="{
+      // Clear the 360px drawer, minus the free space beside the centered page.
+      'pr-[max(0px,calc(360px-max(0px,(100%-80rem)/2)))]':
+        isAdvancedDrawerDocked,
+    }"
+    :narrow-toolbar="isAdvancedDrawerDocked"
     :heading="t('navigation.item')"
     :entries="entries"
     :total-count="totalItems"
@@ -228,14 +235,23 @@
                 @blur="disabledFilterTooltipShow.advanced = false"
                 @keydown.esc="disabledFilterTooltipShow.advanced = false"
               >
-                <n-button-group class="w-full">
+                <n-button-group
+                  class="w-full"
+                  :class="{
+                    'compendium-advanced-active': hasActiveAdvancedFilters,
+                  }"
+                  data-advanced-filters-trigger
+                >
                   <n-button
                     size="small"
-                    class="min-w-0 flex-1 justify-between"
+                    class="min-w-0 flex-1 justify-start"
                     :disabled="!isAdvancedFiltersEnabled"
-                    data-advanced-filters-trigger
+                    :aria-expanded="isAdvancedFiltersDrawerOpen"
                     @click="toggleAdvancedFiltersDrawer"
                   >
+                    <template #icon>
+                      <n-icon :size="12"><Filter /></n-icon>
+                    </template>
                     <span>{{ t('compendium.advanced_filters') }}</span>
                     <span
                       v-if="activeAdvancedFilterCount > 0"
@@ -271,6 +287,34 @@
             {{ advancedFiltersDisabledReason }}
           </n-tooltip>
         </div>
+      </div>
+    </template>
+
+    <template #active-filters>
+      <div
+        v-if="activeAdvancedFilterTags.length > 0"
+        class="flex flex-wrap gap-1.5"
+        data-advanced-filters-trigger
+      >
+        <n-button
+          v-for="tag in activeAdvancedFilterTags"
+          :key="`${tag.field}-${tag.value}`"
+          size="tiny"
+          secondary
+          round
+          class="max-w-full"
+          icon-placement="right"
+          :aria-label="
+            t('creation_hub.remove', { name: `${tag.label} ${tag.valueLabel}` })
+          "
+          @click="removeAdvancedFilterValue(tag.field, tag.value)"
+        >
+          <span class="text-slate-500 dark:text-slate-400">{{ tag.label }}</span>
+          <span class="ml-1 truncate font-medium">{{ tag.valueLabel }}</span>
+          <template #icon>
+            <n-icon :size="10"><Times /></n-icon>
+          </template>
+        </n-button>
       </div>
     </template>
 
@@ -454,7 +498,10 @@
         :filters="advancedFilters"
         :loading="isFacetOptionsRefreshing"
         :options="advancedFacetOptions"
-        :available-options="displayFacetData?.advanced ?? {}"
+        :available-options="displayFacetData?.advanced"
+        :docked="isAdvancedDrawerDocked"
+        :result-count="error ? undefined : totalItems"
+        :results-loading="loading || isListingPending"
         ignore-close-selector="[data-advanced-filters-trigger]"
         @update:show="isAdvancedFiltersDrawerOpen = $event"
         @update:filters="updateAdvancedFilters"
@@ -471,6 +518,7 @@
     Paw,
     Box,
     Times,
+    Filter,
     CheckCircle,
     TimesCircle,
     DotCircle,
@@ -886,6 +934,10 @@
     )
   )
   const isAdvancedFiltersDrawerOpen = ref(false)
+  const hasRoomForAdvancedDrawer = useMediaQuery('(min-width: 80rem)')
+  const isAdvancedDrawerDocked = computed(
+    () => isAdvancedFiltersDrawerOpen.value && hasRoomForAdvancedDrawer.value
+  )
   const currentPage = ref(normalizeCatalogListingPage(route.query.page))
   const {
     viewMode,
@@ -955,6 +1007,16 @@
           activeAdvancedFilters.value[field] ?? null
         )
       ).length
+  )
+  const activeAdvancedFilterTags = computed(() =>
+    advancedFilterFields.value.flatMap((field) =>
+      [activeAdvancedFilters.value[field] ?? []].flat().map((value) => ({
+        field,
+        value,
+        label: t(getItemSearchFieldLabelKey(field)),
+        valueLabel: translateFilterToken(field, value),
+      }))
+    )
   )
   const supportsCategoryFilters = computed(
     () =>
@@ -2524,17 +2586,23 @@
   watch(
     [itemSearchFacets, isCurrentFacetDataReady],
     ([nextFacets, isReady]) => {
-      if (!isReady || !nextFacets) return
+      if (!isReady || !nextFacets || nextFacets.failed) return
       lastReadyFacetData.value = nextFacets
       lastReadyFacetType.value = typeFilter.value
     },
     { immediate: true }
   )
 
+  // After a failed request nothing is known about availability, so options
+  // must not be dimmed as if they had no matches.
+  const isFacetAvailabilityKnown = computed(
+    () => isCurrentFacetDataReady.value && !itemSearchFacets.value?.failed
+  )
   const displayFacetData = computed(() =>
-    isCurrentFacetDataReady.value
+    isFacetAvailabilityKnown.value
       ? (itemSearchFacets.value ?? null)
-      : lastReadyFacetType.value === typeFilter.value
+      : !itemSearchFacets.value?.failed &&
+          lastReadyFacetType.value === typeFilter.value
         ? lastReadyFacetData.value
         : null
   )
@@ -2663,6 +2731,19 @@
     )
   }
 
+  const removeAdvancedFilterValue = (
+    field: ItemSearchAdvancedField,
+    value: string
+  ) => {
+    const current = advancedFilters.value[field]
+    updateAdvancedFilters({
+      ...advancedFilters.value,
+      [field]: Array.isArray(current)
+        ? current.filter((entry) => entry !== value)
+        : null,
+    })
+  }
+
   const categoryOptions = computed<SelectOption[]>(() =>
     decorateListingFacetOptions(
       sortItemSearchFacetValues(allCategories.value).map((value) => ({
@@ -2673,7 +2754,7 @@
         value,
       })),
       (value) =>
-        !isCurrentFacetDataReady.value ||
+        !isFacetAvailabilityKnown.value ||
         availableCategories.value.includes(value)
     )
   )
@@ -2688,7 +2769,7 @@
         value,
       })),
       (value) =>
-        !isCurrentFacetDataReady.value ||
+        !isFacetAvailabilityKnown.value ||
         availableSubcategories.value.includes(value)
     )
   )

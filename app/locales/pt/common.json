@@ -1295,6 +1295,8 @@
     "variation_base_only": "Só base",
     "advanced_filters_empty": "Não há filtros avançados disponíveis para este slot.",
     "advanced_filter_placeholder": "Selecionar {field}",
+    "advanced_filter_any": "Qualquer",
+    "show_results": "Ver resultados ({count})",
     "uncategorized": "Sem categoria",
     "missing_value": "Sem valor",
     "search_field": {

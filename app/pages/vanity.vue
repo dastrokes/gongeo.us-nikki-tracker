@@ -136,22 +136,108 @@
     <div
       v-else
       role="status"
-      class="grid gap-3 lg:grid-cols-[36%_1fr]"
+      class="workspace min-h-0 items-start lg:gap-5"
       :aria-label="t('common.loading')"
     >
-      <div class="placeholder overflow-hidden rounded-2xl">
-        <n-skeleton height="100%" />
-      </div>
-      <div class="space-y-3">
-        <n-skeleton
-          height="40px"
-          width="60%"
-        /><n-skeleton height="42px" />
-        <div class="grid grid-cols-3 gap-2 lg:grid-cols-4">
+      <!-- Same boxes as the loaded page, so nothing moves when it appears. -->
+      <div
+        class="studio-stage min-w-0 bg-white px-1 pt-1 lg:rounded-2xl lg:p-3 lg:shadow-sm dark:bg-[#1e2035]"
+      >
+        <div class="placeholder flex flex-col overflow-hidden rounded-2xl">
+          <div class="placeholder-picture min-h-0 flex-auto">
+            <n-skeleton height="100%" />
+          </div>
+          <div class="flex h-12 shrink-0 gap-2 px-2.5 pt-2.5 lg:h-14 lg:pt-3">
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="flex-1 space-y-1.5"
+            >
+              <n-skeleton
+                height="10px"
+                round
+              />
+              <n-skeleton
+                height="8px"
+                width="60%"
+                round
+              />
+            </div>
+          </div>
+        </div>
+        <div class="flex h-12 items-center justify-between gap-2 lg:mt-2">
           <n-skeleton
-            v-for="i in 12"
+            v-for="width in ['32%', '20%', '38%']"
+            :key="width"
+            height="36px"
+            :width="width"
+            round
+          />
+        </div>
+      </div>
+      <div
+        class="studio-controls min-w-0 rounded-b-2xl bg-white px-2 pb-2 lg:rounded-2xl lg:p-3 lg:shadow-sm dark:bg-[#1e2035]"
+      >
+        <div class="grid grid-cols-6 gap-1 py-1 lg:gap-2">
+          <div
+            v-for="i in 6"
             :key="i"
-            height="144px"
+            class="h-12 overflow-hidden rounded-xl lg:h-20"
+          >
+            <n-skeleton height="100%" />
+          </div>
+        </div>
+        <div class="flex h-12 items-center justify-between">
+          <n-skeleton
+            height="34px"
+            width="34%"
+            round
+          />
+          <n-skeleton
+            height="34px"
+            width="26%"
+            round
+          />
+        </div>
+        <div class="hidden grid-cols-3 gap-2 pb-3 lg:grid">
+          <n-skeleton
+            v-for="i in 3"
+            :key="i"
+            height="28px"
+            round
+          />
+        </div>
+        <!-- As many makeups as the first page shows at each width. -->
+        <div
+          class="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:gap-2 xl:grid-cols-5"
+        >
+          <div
+            v-for="i in 10"
+            :key="i"
+            :class="{
+              'hidden sm:block': i > 6 && i <= 8,
+              'hidden xl:block': i > 8,
+            }"
+          >
+            <div
+              class="aspect-[5/4] overflow-hidden rounded-xl lg:aspect-square"
+            >
+              <n-skeleton height="100%" />
+            </div>
+            <div class="flex h-8 items-center justify-center">
+              <n-skeleton
+                height="10px"
+                width="70%"
+                round
+              />
+            </div>
+          </div>
+        </div>
+        <div class="flex h-13 items-end justify-center lg:h-15">
+          <n-skeleton
+            height="40px"
+            width="140px"
+            round
           />
         </div>
       </div>
@@ -203,7 +289,6 @@
 <style scoped>
   .studio {
     --preview-height: min(max(44svh, 330px), 110vw, 460px);
-    --stage-height: calc(var(--preview-height) + 52px);
   }
   .studio :deep(header .n-button) {
     min-width: 38px;
@@ -222,7 +307,10 @@
     }
   }
   .placeholder {
-    height: var(--stage-height);
+    height: var(--preview-height);
+  }
+  .placeholder-picture {
+    aspect-ratio: 1200/1562;
   }
   .studio :deep(button:not(:disabled)) {
     cursor: pointer;
@@ -268,6 +356,10 @@
     .workspace {
       display: grid;
       grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    }
+    .placeholder {
+      height: auto;
+      max-height: max(440px, 100dvh - 263px);
     }
     .studio-stage {
       position: sticky;

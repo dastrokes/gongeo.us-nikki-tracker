@@ -4,36 +4,43 @@
     :aria-busy="loading"
   >
     <div class="picture relative isolate min-h-0 flex-auto overflow-hidden">
-      <n-skeleton
-        v-if="!ready"
-        height="100%"
-      />
-      <div
-        v-if="ready"
-        class="sky"
-        :style="focus"
-      />
-      <div
-        class="plate"
-        :style="focus"
-      >
-        <Transition name="apply"
-          ><MakeupStudioImage
-            v-if="ready"
-            :key="ready.key"
-            :scene="ready"
-            :images="ready.images"
-            :label="label"
-        /></Transition>
-        <Transition name="bare"
-          ><MakeupStudioImage
-            v-if="bare"
-            :key="bare.key"
-            class="z-2"
-            :scene="bare"
-            :images="bare.images"
-        /></Transition>
-      </div>
+      <Transition name="reveal"
+        ><n-skeleton
+          v-if="!ready"
+          class="absolute! inset-0"
+          height="100%"
+      /></Transition>
+      <!-- The first portrait and its sky fade in as one, already in place. -->
+      <Transition name="reveal"
+        ><div
+          v-if="ready"
+          class="absolute inset-0"
+        >
+          <div
+            class="sky"
+            :style="focus"
+          />
+          <div
+            class="plate"
+            :style="focus"
+          >
+            <Transition name="apply"
+              ><MakeupStudioImage
+                :key="ready.key"
+                :scene="ready"
+                :images="ready.images"
+                :label="label"
+            /></Transition>
+            <Transition name="bare"
+              ><MakeupStudioImage
+                v-if="bare"
+                :key="bare.key"
+                class="z-2"
+                :scene="bare"
+                :images="bare.images"
+            /></Transition>
+          </div></div
+      ></Transition>
       <NuxtLinkLocale
         v-if="set && ready && !error"
         :to="getMakeupDetailPath(set)"
@@ -68,8 +75,9 @@
     <!-- The share card's strips, one fixed column per slot. -->
     <ul class="pieces @container flex shrink-0 gap-2 px-2.5">
       <li
-        v-for="{ slot, name, outfit, to } in columns"
+        v-for="({ slot, name, outfit, to }, i) in columns"
         :key="slot"
+        :style="{ '--order': i }"
         class="min-w-0 flex-1"
         @pointerenter="$event.pointerType === 'mouse' && preview(slot)"
         @pointerleave="$event.pointerType === 'mouse' && closePreview()"
@@ -92,16 +100,19 @@
             ><template #trigger
               ><span class="block py-2.5 lg:py-3">
                 <span
-                  class="block h-2.5 rounded-full lg:h-3"
-                  :class="
-                    to
-                      ? 'bg-slate-300 dark:bg-slate-600'
-                      : 'border border-slate-400/70 dark:border-slate-500'
-                  "
-                  :style="{ backgroundImage: to && strips[slot] }"
-                />
+                  class="relative isolate block h-2.5 rounded-full border border-slate-400/70 lg:h-3 dark:border-slate-500"
+                  :class="{ natural: !(slot in strips) }"
+                >
+                  <Transition name="strip"
+                    ><span
+                      v-if="slot in strips"
+                      :key="strips[slot]"
+                      class="strip absolute -inset-px rounded-full bg-slate-300 dark:bg-slate-600"
+                      :style="{ backgroundImage: strips[slot] }"
+                  /></Transition>
+                </span>
                 <span
-                  class="mt-1 flex items-center gap-0.5 text-[11px] leading-tight font-medium text-[#695869] lg:mt-1.5 @min-[22rem]:text-xs dark:text-slate-300"
+                  class="mt-1 flex items-center gap-0.5 text-[11px] leading-tight font-medium text-[#695869] transition-opacity duration-300 lg:mt-1.5 @min-[22rem]:text-xs dark:text-slate-300"
                   :class="to ? 'group-hover:underline' : 'opacity-70'"
                   aria-hidden="true"
                 >
@@ -331,6 +342,7 @@
       '--focus-end': end,
     }
   })
+  // Slots without makeup have no entry; an entry without colors is a plain strip.
   const strips = shallowRef<Partial<Record<StudioSlot, string>>>({})
   watch(
     ready,
@@ -376,7 +388,47 @@
   .bare-leave-to {
     opacity: 0;
   }
+  .strip {
+    z-index: 1;
+  }
+  /* New colors sweep over the old ones from the left with a soft edge, one strip
+     after another. Removed makeup draws back the same way. */
   @media (prefers-reduced-motion: no-preference) {
+    .strip {
+      --sweep: 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--order) * 40ms);
+      mask: linear-gradient(to right, #000 40%, transparent 60%) 0 0 / 250% 100%
+        no-repeat;
+    }
+    .strip-enter-active {
+      transition: mask-position var(--sweep);
+    }
+    .strip-leave-active {
+      z-index: 0;
+      /* Stays underneath until the new colors cover it. */
+      transition:
+        mask-position var(--sweep),
+        opacity 550ms step-end calc(var(--order) * 40ms);
+    }
+    .strip-enter-from,
+    .natural > .strip-leave-to {
+      mask-position: 100% 0;
+    }
+    .strip-leave-to {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-enter-active {
+      transition: opacity 300ms ease;
+    }
+    /* The skeleton stays underneath until the portrait covers it. */
+    .reveal-leave-active {
+      transition: opacity 300ms step-end;
+    }
+    .reveal-enter-from,
+    .reveal-leave-to {
+      opacity: 0;
+    }
     .apply-enter-active {
       transition: opacity 180ms ease;
       z-index: 1;

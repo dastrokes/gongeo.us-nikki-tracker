@@ -4,6 +4,7 @@
     style="--preview-height: auto; max-width: clamp(240px, 40svh, 384px)"
   >
     <MakeupStudioStage
+      class="relative"
       :look="look"
       :set="studio.match(look.pieces)"
       :url="url"

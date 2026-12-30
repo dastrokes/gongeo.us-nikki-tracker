@@ -63,7 +63,7 @@
   function draw(
     ctx: CanvasRenderingContext2D,
     { width, height, layers, images, lens }: StudioPortrait,
-    lensImage = images[lens.layer]!
+    lensImage: CanvasImageSource = images[lens.layer]!
   ) {
     ctx.clearRect(0, 0, width, height)
     layers.forEach((layer, i) =>
@@ -84,17 +84,24 @@
       onCleanup(changeLens(ctx, portrait))
   })
   // As in the game: a lens holds each color for a second and takes another to
-  // fade to the next. Only the eyes are redrawn.
+  // fade to the next. Only the eyes are redrawn: composed on their own, then
+  // painted over the portrait. Clearing or clipping it there left a see-through
+  // line at the edge on Firefox for Android.
   function changeLens(ctx: CanvasRenderingContext2D, portrait: StudioPortrait) {
     const { images, lens, lensImages, lensSince, layers } = portrait
     const colors = [images[lens.layer]!, ...lensImages]
     const { rect } = layers[lens.layer]!
-    const [, , width, height] = rect
-    const mix = document.createElement('canvas')
-    mix.width = width
-    mix.height = height
-    const mixer = mix.getContext('2d')
-    if (!mixer) return () => {}
+    const [left, top, width, height] = rect
+    const createContext = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      return canvas.getContext('2d')
+    }
+    const mixer = createContext()
+    const eyes = createContext()
+    if (!mixer || !eyes) return () => {}
+    eyes.translate(-left, -top)
     let shown = 0
     let frame = 0
     const step = () => {
@@ -119,12 +126,8 @@
         )
         mixer.globalCompositeOperation = 'source-over'
         mixer.globalAlpha = 1
-        ctx.save()
-        ctx.beginPath()
-        ctx.rect(...rect)
-        ctx.clip()
-        draw(ctx, portrait, mix)
-        ctx.restore()
+        draw(eyes, portrait, mixer.canvas)
+        ctx.drawImage(eyes.canvas, left, top)
       }
       frame = requestAnimationFrame(step)
     }

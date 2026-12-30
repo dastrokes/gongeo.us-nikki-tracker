@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path'
 import { decodeCatalogPartPayload } from '../app/utils/catalogCompactFormat.ts'
 import {
   studioBasePath,
+  studioColorPath,
   studioHairFolder,
   studioLayerPath,
   studioSlots,
@@ -71,13 +72,16 @@ const slots = {
 const layers = {}
 const images = new Map()
 const pieces = new Map()
+const colors = []
 const entries = hairNames.flatMap((name) =>
   Object.entries(inputs.get(name).layers)
     .filter(([key]) => (config.shared[key[0]] ?? name) === name)
     .map(([key, rect]) => [name, key, rect])
 )
 for (const [hair, key, rect] of entries) {
-  const match = /^(?:B|([FMJEL])_(plain|\d+))(?:@(\d{2}))?$/.exec(key)
+  const match = /^(?:B|([FMJEL])_(plain|\d+)(?:_([2-9]))?)(?:@(\d{2}))?$/.exec(
+    key
+  )
   if (
     !match ||
     !Array.isArray(rect) ||
@@ -87,8 +91,10 @@ for (const [hair, key, rect] of entries) {
     rect[3] <= 0
   )
     throw new Error('Invalid layer: ' + key)
-  const [, code, raw, tone] = match
+  const [, code, raw, color, tone] = match
   const slot = slots[code]
+  if (color && slot !== 'contactLenses')
+    throw new Error('Unexpected color: ' + key)
   const tinted = slot !== 'eyebrows' && slot !== 'eyelashes'
   if (tinted ? !tones.includes(tone) : !!tone)
     throw new Error('Unexpected tone: ' + key)
@@ -104,9 +110,11 @@ for (const [hair, key, rect] of entries) {
     pieces.set(id, slot)
   } else if (slot === 'baseMakeup' || slot === 'lips')
     throw new Error('Unexpected natural layer: ' + key)
-  const path = slot
+  const first = slot
     ? studioLayerPath(slot, id, tone, folderOf(hair))
     : studioBasePath(folderOf(hair), tone)
+  const path = color ? studioColorPath(first, color) : first
+  if (color) colors.push([first, Number(color), String(rect)])
   const file = join(site, hair, 'masters', key + '.png')
   if (
     images.has(path) &&
@@ -117,6 +125,14 @@ for (const [hair, key, rect] of entries) {
   images.set(path, file)
   layers[path] = rect
 }
+
+// The colors of one lens fade into each other, so they need the same place and no gaps.
+for (const [first, color, rect] of colors)
+  if (
+    String(layers[first]) !== rect ||
+    !images.has(color > 2 ? studioColorPath(first, color - 1) : first)
+  )
+    throw new Error('Incomplete lens colors: ' + first)
 
 for (const hair of hairNames)
   for (const tone of tones) {

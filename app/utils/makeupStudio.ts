@@ -1,6 +1,7 @@
 import manifest from '~~/shared/data/makeupStudio.json'
 import {
   studioBasePath,
+  studioColorPath,
   studioHairFolder,
   studioLayerPath,
   studioSlots,
@@ -201,6 +202,10 @@ export function studioComposition(
       },
     }
   })
+  const lens = source('contactLenses')
+  const colors: string[] = []
+  for (let i = 2; studioColorPath(lens, i) in bounds; i++)
+    colors.push(url(studioColorPath(lens, i)))
   // Frame coordinates belong to the plate, never to a selected skin or piece.
   const view = frame === 'eyes' ? [242, 405, 700, 875] : manifest.views[frame]
   const [left, top, viewWidth, viewHeight] = view as [
@@ -211,6 +216,12 @@ export function studioComposition(
   ]
   return {
     layers,
+    // A lens that changes color by itself: its layer and its further colors.
+    lens: {
+      id: pieces.contactLenses,
+      layer: keys.indexOf(lens),
+      colors,
+    },
     frame,
     key: keys.join('|'),
     width,
@@ -264,6 +275,10 @@ function decodeLook(
 
 export type StudioPortrait = ReturnType<typeof studioComposition> & {
   images: HTMLImageElement[]
+  /** Empty when the lens keeps one color or its other colors failed to load. */
+  lensImages: HTMLImageElement[]
+  /** When the lens was put on (performance.now()): it starts with its first color. */
+  lensSince: number
 }
 
 export async function loadStudioPortrait(
@@ -271,17 +286,29 @@ export async function loadStudioPortrait(
   previous?: StudioPortrait
 ): Promise<StudioPortrait> {
   const decoded = new Map(
-    previous?.layers.map(({ src }, i) => [src, previous.images[i]])
+    previous && [
+      ...previous.layers.map(
+        ({ src }, i) => [src, previous.images[i]!] as const
+      ),
+      ...previous.lensImages.map(
+        (image, i) => [previous.lens.colors[i]!, image] as const
+      ),
+    ]
   )
-  const images = await Promise.all(
-    scene.layers.map(async ({ src }) => {
-      const cached = decoded.get(src)
-      if (cached) return cached
-      const image = new Image()
-      image.src = src
-      await image.decode()
-      return image
-    })
-  )
-  return { ...scene, images }
+  const load = async (src: string) => {
+    const cached = decoded.get(src)
+    if (cached) return cached
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    return image
+  }
+  const [images, lensImages] = await Promise.all([
+    Promise.all(scene.layers.map(({ src }) => load(src))),
+    // The lens simply keeps its first color when another is missing.
+    Promise.all(scene.lens.colors.map(load)).catch(() => []),
+  ])
+  const lensSince =
+    previous?.lens.id === scene.lens.id ? previous.lensSince : performance.now()
+  return { ...scene, images, lensImages, lensSince }
 }

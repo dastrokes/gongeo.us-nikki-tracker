@@ -28,7 +28,7 @@
               ><MakeupStudioImage
                 :key="ready.key"
                 :scene="ready"
-                :images="ready.images"
+                :portrait="ready"
                 :label="label"
             /></Transition>
             <Transition name="bare"
@@ -37,7 +37,7 @@
                 :key="bare.key"
                 class="z-2"
                 :scene="bare"
-                :images="bare.images"
+                :portrait="bare"
             /></Transition>
           </div></div
       ></Transition>
@@ -203,10 +203,7 @@
         const previous = ready.value
         const next = studioComposition(props.look, props.url)
         if (previous?.key === next.key) {
-          ready.value = {
-            ...next,
-            images: previous.images,
-          }
+          ready.value = { ...previous, ...next }
           return
         }
         loading.value = true

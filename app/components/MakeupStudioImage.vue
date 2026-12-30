@@ -23,8 +23,8 @@
       :style="style"
     >
       <canvas
-        v-if="images && !useLayers"
-        ref="portrait"
+        v-if="portrait && !useLayers"
+        ref="plate"
         :width="scene.width"
         :height="scene.height"
         class="pointer-events-none block size-full"
@@ -51,28 +51,86 @@
   import type { StudioSlot } from '~~/shared/utils/makeupStudioAssets'
   const props = defineProps<{
     scene: ReturnType<typeof studioComposition>
-    images?: HTMLImageElement[]
+    portrait?: StudioPortrait
     label?: string
     crop?: StudioSlot | 'fullMakeup'
   }>()
   const canvas = useTemplateRef('canvas')
-  const portrait = useTemplateRef('portrait')
+  const plate = useTemplateRef('plate')
   const useLayers = ref(false)
   // Composite the main preview before scaling so eye layers can't round
   // to different device pixels. Thumbnails and the backdrop stay lazy.
-  watchPostEffect(() => {
-    const images = props.images
-    if (!images || !portrait.value) return
-    const ctx = portrait.value.getContext('2d')
+  function draw(
+    ctx: CanvasRenderingContext2D,
+    { width, height, layers, images, lens }: StudioPortrait,
+    lensImage = images[lens.layer]!
+  ) {
+    ctx.clearRect(0, 0, width, height)
+    layers.forEach((layer, i) =>
+      ctx.drawImage(i === lens.layer ? lensImage : images[i]!, ...layer.rect)
+    )
+  }
+  const reducedMotion = usePreferredReducedMotion()
+  watchPostEffect((onCleanup) => {
+    const { portrait } = props
+    if (!portrait || !plate.value) return
+    const ctx = plate.value.getContext('2d')
     if (!ctx) {
       useLayers.value = true
       return
     }
-    ctx.clearRect(0, 0, props.scene.width, props.scene.height)
-    props.scene.layers.forEach((layer, i) =>
-      ctx.drawImage(images[i]!, ...layer.rect)
-    )
+    draw(ctx, portrait)
+    if (portrait.lensImages.length && reducedMotion.value !== 'reduce')
+      onCleanup(changeLens(ctx, portrait))
   })
+  // As in the game: a lens holds each color for a second and takes another to
+  // fade to the next. Only the eyes are redrawn.
+  function changeLens(ctx: CanvasRenderingContext2D, portrait: StudioPortrait) {
+    const { images, lens, lensImages, lensSince, layers } = portrait
+    const colors = [images[lens.layer]!, ...lensImages]
+    const { rect } = layers[lens.layer]!
+    const [, , width, height] = rect
+    const mix = document.createElement('canvas')
+    mix.width = width
+    mix.height = height
+    const mixer = mix.getContext('2d')
+    if (!mixer) return () => {}
+    let shown = 0
+    let frame = 0
+    const step = () => {
+      const time = Math.max(0, performance.now() - lensSince) / 2000
+      const share = Math.max(0, (time % 1) * 2 - 1)
+      const position = (Math.floor(time) % colors.length) + share
+      if (position !== shown) {
+        shown = position
+        const from = Math.floor(position)
+        // Added up instead of layered, so the soft edge of the eye stays the same.
+        mixer.clearRect(0, 0, width, height)
+        mixer.globalAlpha = 1 - share
+        mixer.drawImage(colors[from]!, 0, 0, width, height)
+        mixer.globalCompositeOperation = 'lighter'
+        mixer.globalAlpha = share
+        mixer.drawImage(
+          colors[(from + 1) % colors.length]!,
+          0,
+          0,
+          width,
+          height
+        )
+        mixer.globalCompositeOperation = 'source-over'
+        mixer.globalAlpha = 1
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(...rect)
+        ctx.clip()
+        draw(ctx, portrait, mix)
+        ctx.restore()
+      }
+      frame = requestAnimationFrame(step)
+    }
+    step()
+    return () => cancelAnimationFrame(frame)
+  }
   const { t } = useI18n()
   const failed = ref(false)
   const loaded = ref(false)

@@ -1295,6 +1295,8 @@
     "variation_base_only": "Solo base",
     "advanced_filters_empty": "No hay filtros avanzados disponibles para esta ranura.",
     "advanced_filter_placeholder": "Seleccionar {field}",
+    "advanced_filter_any": "Cualquiera",
+    "show_results": "Ver resultados ({count})",
     "uncategorized": "Sin categoría",
     "missing_value": "Sin valor",
     "search_field": {
@@ -1330,8 +1332,10 @@
     },
     "source": {
       "event": "Evento",
+      "miracle": "Atuendos Milagrosos",
       "limited": "Banners limitados",
-      "pear": "Objeto premium de la tienda de Amipera"
+      "pear": "Objeto premium de la tienda de Amipera",
+      "management": "Gestión"
     },
     "view_larger_image": "Ver imagen más grande",
     "source_detail": {

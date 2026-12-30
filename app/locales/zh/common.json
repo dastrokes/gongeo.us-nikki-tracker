@@ -1295,6 +1295,8 @@
     "variation_base_only": "仅初始",
     "advanced_filters_empty": "当前部位没有可用的高级筛选。",
     "advanced_filter_placeholder": "选择{field}",
+    "advanced_filter_any": "不限",
+    "show_results": "查看结果 ({count})",
     "uncategorized": "未分类",
     "missing_value": "缺少值",
     "search_field": {
@@ -1330,8 +1332,10 @@
     },
     "source": {
       "event": "活动",
+      "miracle": "奇迹套装",
       "limited": "限定卡池",
-      "pear": "美鸭梨商城精品"
+      "pear": "美鸭梨商城精品",
+      "management": "经营"
     },
     "view_larger_image": "查看大图",
     "source_detail": {

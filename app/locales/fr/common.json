@@ -1295,6 +1295,8 @@
     "variation_base_only": "Base seule",
     "advanced_filters_empty": "Il n'y a pas de filtres avancés disponibles pour cet emplacement.",
     "advanced_filter_placeholder": "Sélectionner {field}",
+    "advanced_filter_any": "Indifférent",
+    "show_results": "Voir les résultats ({count})",
     "uncategorized": "Non catégorisé",
     "missing_value": "Valeur manquante",
     "search_field": {
@@ -1330,8 +1332,10 @@
     },
     "source": {
       "event": "Événement",
+      "miracle": "Tenues miraculeuses",
       "limited": "Bannières limitées",
-      "pear": "Premium de Poir'pote"
+      "pear": "Premium de Poir'pote",
+      "management": "Gestion"
     },
     "view_larger_image": "Agrandir l’image",
     "source_detail": {

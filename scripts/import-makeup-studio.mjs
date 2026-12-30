@@ -2,14 +2,18 @@
 // Read the Wardrobe PNG masters and placement data without modifying the renderer.
 // hairs.json there lists the hairstyles and which of them supplies the shared layers;
 // each hairstyle has its own folder with masters and layers.json.
+// Also stacks the layers of every complete set into one small picture for the grid.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import sharp from 'sharp'
 import { decodeCatalogPartPayload } from '../app/utils/catalogCompactFormat.ts'
 import {
   studioBasePath,
   studioColorPath,
   studioHairFolder,
   studioLayerPath,
+  studioSetPath,
+  studioSetRect,
   studioSlots,
 } from '../shared/utils/makeupStudioAssets.ts'
 
@@ -164,6 +168,43 @@ for (const [path, original] of images) {
   await mkdir(dirname(file), { recursive: true })
   await copyFile(original, file)
 }
+
+// 320 pixels cover the largest tile, a third of a phone's width.
+const thumbnailSize = 320
+async function makeThumbnail([id, tone, folder]) {
+  // The same order as studioComposition.
+  const stack = ['baseMakeup', 'lips', 'contactLenses', 'eyelashes', 'eyebrows']
+  const base = studioBasePath(folder, tone)
+  const portrait = await sharp(images.get(base))
+    .composite(
+      stack.map((slot) => {
+        const piece = members[id].find((item) => pieces.get(item) === slot)
+        const path = studioLayerPath(slot, piece, tone, folder)
+        const [left, top] = layers[path]
+        return { input: images.get(path), left, top }
+      })
+    )
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const [left, top, width, height] = studioSetRect
+  const file = join(dest, studioSetPath(id, tone, folder) + '.png')
+  await mkdir(dirname(file), { recursive: true })
+  await sharp(portrait.data, { raw: portrait.info })
+    .extract({ left, top, width, height })
+    .resize(thumbnailSize)
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toFile(file)
+}
+const thumbnails = sets.flatMap((id) =>
+  tones.flatMap((tone) => folders.map((folder) => [id, tone, folder]))
+)
+const { length: thumbnailCount } = thumbnails
+await Promise.all(
+  Array.from({ length: 8 }, async () => {
+    while (thumbnails.length) await makeThumbnail(thumbnails.pop())
+  })
+)
 await writeFile(
   'shared/data/makeupStudio.json',
   JSON.stringify({
@@ -175,5 +216,5 @@ await writeFile(
   }) + '\n'
 )
 console.log(
-  `Imported ${images.size} layers for ${pieces.size} pieces, ${sets.length} complete sets and ${hairNames.length} hairstyles.`
+  `Imported ${images.size} layers for ${pieces.size} pieces, ${sets.length} complete sets and ${hairNames.length} hairstyles, and made ${thumbnailCount} thumbnails.`
 )

@@ -2,6 +2,7 @@ import {
   studioSlots,
   type StudioSlot,
 } from '~~/shared/utils/makeupStudioAssets'
+import type { LocationQuery } from 'vue-router'
 
 /** Search, filters and page of the makeup grid. */
 export interface StudioBrowse {
@@ -61,12 +62,27 @@ export function useMakeupStudio() {
   // On browser back, history.state already belongs to the next page when the
   // leave guard runs, so note this entry's position while it is current.
   const position = import.meta.client ? window.history.state?.position : null
+  // The router only knows the URL the studio was opened with; see syncUrl.
+  let address = route.fullPath
 
   onBeforeRouteLeave((to) => {
     if (!look.value) return
+    // Switching language reopens the studio from the URL the router knows.
+    if (
+      address !== route.fullPath &&
+      to.path.endsWith('/vanity') &&
+      to.path !== route.path
+    ) {
+      address = route.fullPath
+      return {
+        path: to.path,
+        query: linkQuery(look.value),
+        state: { studioStart: { ...initial.value! } },
+      }
+    }
     const record: StudioReturn = {
       position,
-      from: route.fullPath,
+      from: address,
       leftTo: to.fullPath,
       look: look.value,
       active: active.value,
@@ -103,25 +119,57 @@ export function useMakeupStudio() {
     }
   }
 
+  // A look opened from a query, with the visitor's saved display preferences.
+  // Shared looks override those preferences for this visit only.
+  function open(query: LocationQuery) {
+    const opening = studio.value!.parse(query)
+    if ('look' in query) return opening
+    if (!('tone' in query) && studioTones.includes(savedTone.value))
+      opening.look.tone = savedTone.value
+    if (!('hair' in query) && isStudioHair(savedHair.value))
+      opening.look.hair = savedHair.value
+    if (!('frame' in query) && studioFrames.includes(savedFrame.value))
+      opening.look.frame = savedFrame.value
+    return opening
+  }
+
+  // The shortest query that opens this look again.
+  function linkQuery(current: StudioLook): LocationQuery {
+    if (!Object.values(current.pieces).some(Boolean)) return {}
+    const { match, query } = studio.value!
+    const full = query(current)
+    const id = match(current.pieces)
+    if (!id) return full
+    const short = { set: String(id) }
+    return query(open(short).look).look === full.look ? short : full
+  }
+
+  // Refreshing or copying the URL keeps the current look. This bypasses the
+  // router, which would reopen the page and scroll it to the top.
+  function syncUrl() {
+    const search = new URLSearchParams(
+      linkQuery(look.value!) as Record<string, string>
+    ).toString()
+    address = window.location.pathname + (search && '?' + search)
+    window.history.replaceState(
+      {
+        ...window.history.state,
+        current: address,
+        // Restore goes back to the first look, even after a refresh.
+        studioStart: { ...initial.value! },
+      },
+      '',
+      address
+    )
+  }
+
   const load = async () => {
     failed.value = false
     try {
       await catalog.loadEntity('makeup')
       studio.value = studioCatalog(catalog.index.value!)
-      const opening = studio.value.parse(route.query)
-      // Shared looks override display preferences for this visit only.
-      if (!('look' in route.query)) {
-        if (!('tone' in route.query) && studioTones.includes(savedTone.value))
-          opening.look.tone = savedTone.value
-        if (!('hair' in route.query) && isStudioHair(savedHair.value))
-          opening.look.hair = savedHair.value
-        if (
-          !('frame' in route.query) &&
-          studioFrames.includes(savedFrame.value)
-        )
-          opening.look.frame = savedFrame.value
-      }
-      initial.value = opening.look.pieces
+      const opening = open(route.query)
+      initial.value = window.history.state?.studioStart ?? opening.look.pieces
       const returned = takeReturn()
       if (returned) {
         history.value = returned.history
@@ -133,9 +181,9 @@ export function useMakeupStudio() {
       }
       look.value = opening.look
       invalid.value = opening.invalid
-      const slots = studioSlots.filter((slot) => initial.value![slot])
-      if (slots.length && !studio.value.match(initial.value))
-        active.value = slots[0]!
+      const { pieces } = opening.look
+      const slots = studioSlots.filter((slot) => pieces[slot])
+      if (slots.length && !studio.value.match(pieces)) active.value = slots[0]!
       else if (!studio.value.sets.size)
         active.value =
           studioSlots.find((slot) => studio.value!.idsFor(slot).length) ??
@@ -206,7 +254,10 @@ export function useMakeupStudio() {
     else undo()
   })
   watch(look, (current, previous) => {
-    if (previous && current) invalid.value = false
+    if (previous && current) {
+      invalid.value = false
+      syncUrl()
+    }
     copied.value = false
   })
   function reset() {

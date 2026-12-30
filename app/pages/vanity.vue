@@ -1,25 +1,6 @@
 <template>
   <div class="studio mx-auto max-w-7xl px-2 sm:px-0">
-    <header class="mb-3 flex min-h-11 items-center gap-1 sm:mb-6 sm:gap-3">
-      <NuxtLinkLocale
-        v-slot="{ href, navigate }"
-        to="/makeups"
-        custom
-      >
-        <n-button
-          tag="a"
-          :href="href"
-          circle
-          quaternary
-          size="large"
-          :aria-label="t('navigation.makeup')"
-          @click="navigate"
-        >
-          <template #icon
-            ><n-icon><ArrowLeft /></n-icon
-          ></template>
-        </n-button>
-      </NuxtLinkLocale>
+    <header class="mb-3 flex min-h-11 items-center gap-1.5 sm:mb-6 sm:gap-2">
       <div class="min-w-0 flex-1">
         <h1 class="page-title">{{ t('studio.title') }}</h1>
         <p
@@ -28,9 +9,42 @@
           {{ t('studio.description') }}
         </p>
       </div>
+      <NuxtLinkLocale
+        v-slot="{ href, navigate }"
+        to="/makeups"
+        custom
+      >
+        <n-button
+          tag="a"
+          :href="href"
+          round
+          quaternary
+          :aria-label="t('navigation.makeup')"
+          @click="navigate"
+        >
+          <template #icon
+            ><n-icon><PaintBrush /></n-icon
+          ></template>
+          {{ t('navigation.makeup') }}
+        </n-button>
+      </NuxtLinkLocale>
       <n-button
+        class="action"
         round
         secondary
+        :disabled="!look"
+        :aria-label="t('tierlist.share.copy_link')"
+        @click="share"
+      >
+        <template #icon
+          ><n-icon><Check v-if="copied" /><Link v-else /></n-icon
+        ></template>
+        {{ t('tierlist.share.copy_link') }}
+      </n-button>
+      <n-button
+        class="action"
+        round
+        type="primary"
         :disabled="!look"
         :aria-label="t('common.export_as_image')"
         aria-haspopup="dialog"
@@ -39,21 +53,7 @@
         <template #icon
           ><n-icon><Download /></n-icon
         ></template>
-        <span class="hidden sm:inline">{{ t('common.export_as_image') }}</span>
-      </n-button>
-      <n-button
-        round
-        type="primary"
-        :disabled="!look"
-        :aria-label="t('tierlist.share.copy_link')"
-        @click="share"
-      >
-        <template #icon
-          ><n-icon><Check v-if="copied" /><Link v-else /></n-icon
-        ></template>
-        <span class="hidden sm:inline">{{
-          t('tierlist.share.copy_link')
-        }}</span>
+        {{ t('common.export_as_image') }}
       </n-button>
     </header>
     <MakeupStudioExportDialog
@@ -245,7 +245,7 @@
   </div>
 </template>
 <script setup lang="ts">
-  import { ArrowLeft, Link, Check, Download } from '@vicons/fa'
+  import { PaintBrush, Link, Check, Download } from '@vicons/fa'
   definePageMeta({ key: (route) => route.fullPath })
   const library = useTemplateRef('library')
   const linkField = useTemplateRef('linkField')
@@ -294,6 +294,7 @@
     min-width: 38px;
     min-height: 38px;
   }
+  /* Icons only: all three on phones, the two familiar ones on tablets. */
   @media (max-width: 639px) {
     .studio :deep(header .n-button) {
       width: 38px;
@@ -303,6 +304,18 @@
       margin: 0;
     }
     .studio :deep(header .n-button__content) {
+      display: none;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .studio :deep(header .action) {
+      width: 38px;
+      padding: 0;
+    }
+    .studio :deep(header .action .n-button__icon) {
+      margin: 0;
+    }
+    .studio :deep(header .action .n-button__content) {
       display: none;
     }
   }

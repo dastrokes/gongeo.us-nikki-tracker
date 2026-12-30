@@ -155,11 +155,11 @@ function samplePalette(
   }
   const total = weights.reduce((a, b) => a + b, 0)
   return centers
-    .filter((_, i) => weights[i]! / total > 0.06)
-    .sort((a, b) =>
+    .map((color, i) => ({ color, weight: weights[i]! }))
+    .filter(({ weight }) => weight / total > 0.06)
+    .sort(({ color: a }, { color: b }) =>
       lenses ? Math.atan2(a[2], a[1]) - Math.atan2(b[2], b[1]) : b[0] - a[0]
     )
-    .map(toCss)
 }
 
 const palettes = new Map<string, Promise<string[]>>()
@@ -181,15 +181,31 @@ export function studioPalette(scene: Scene, slot: StudioSlot) {
       ),
     }
   const [, , width, height] = layer.rect
-  const palette = Promise.all([loadImage(layer.src), basePixels.data]).then(
-    ([image, data]) =>
-      samplePalette(
-        slot,
-        pixels(image, width, height),
-        layer.rect,
-        data,
-        scene.width
-      )
+  const { data } = basePixels
+  const sample = async (src: string) =>
+    samplePalette(
+      slot,
+      pixels(await loadImage(src), width, height),
+      layer.rect,
+      await data,
+      scene.width
+    )
+  // A lens that changes color shows one color per phase, in order: the strongest,
+  // with light ones ahead of the dark parts all phases share. Like the preview,
+  // it keeps to the first phase when another is missing.
+  const strength = ({ color, weight }: { color: Triple; weight: number }) =>
+    weight * color[0]
+  const others = slot === 'contactLenses' ? scene.lens.colors : []
+  const palette = Promise.all([
+    sample(layer.src),
+    Promise.all(others.map(sample)).catch(() => []),
+  ]).then(([first, phases]) =>
+    (phases.length
+      ? [first, ...phases].map((colors) =>
+          colors.reduce((a, b) => (strength(b) > strength(a) ? b : a))
+        )
+      : first
+    ).map(({ color }) => toCss(color))
   )
   palettes.set(key, palette)
   palette.catch(() => {

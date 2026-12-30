@@ -863,13 +863,13 @@
           category === 'fullMakeup'
             ? props.studio.sets.get(id)!
             : { ...props.look.pieces, [category]: id }
+        const look = { ...props.look, frame: 'full' as const, pieces }
         return {
           id,
-          scene: studioComposition(
-            { ...props.look, frame: 'full', pieces },
-            props.url,
-            category
-          ),
+          scene:
+            category === 'fullMakeup'
+              ? studioSetThumbnail(look, id, props.url)
+              : studioComposition(look, props.url, category),
         }
       })
   )

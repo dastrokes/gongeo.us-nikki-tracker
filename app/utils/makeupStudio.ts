@@ -4,6 +4,8 @@ import {
   studioColorPath,
   studioHairFolder,
   studioLayerPath,
+  studioSetPath,
+  studioSetRect,
   studioSlots,
   type StudioSlot,
 } from '~~/shared/utils/makeupStudioAssets'
@@ -157,10 +159,22 @@ export function studioCatalog(index: CatalogLocalIndex) {
   return { sets, idsFor, match, parse, query }
 }
 
+type Rect = readonly [number, number, number, number]
+const placeOnPortrait = (
+  [x, y, w, h]: Rect,
+  width: number,
+  height: number
+) => ({
+  left: (x * 100) / width + '%',
+  top: (y * 100) / height + '%',
+  width: (w * 100) / width + '%',
+  height: (h * 100) / height + '%',
+})
+
 export function studioComposition(
   look: StudioLook,
   url: StudioLayerUrl,
-  thumbnail?: StudioSlot | 'fullMakeup'
+  thumbnail?: StudioSlot
 ) {
   const { tone, pieces, frame } = look
   const folder = studioFolderOf(look.hair)
@@ -177,29 +191,21 @@ export function studioComposition(
   if (pieces.lips) keys.push(source('lips'))
   keys.push(source('contactLenses'), source('eyelashes'), source('eyebrows'))
   const [, , width, height] = rect(baseKey)
-  // Reuse the main portrait's base and unchanged layers. Whole faces are
-  // shown much smaller than close-ups, so request a quarter-size overlay.
-  const divisor =
-    thumbnail === 'fullMakeup' || thumbnail === 'baseMakeup' ? 4 : 2
+  // Thumbnails reuse the main portrait's base and unchanged layers. Whole faces
+  // are shown much smaller than close-ups, so request a quarter-size overlay.
+  const divisor = thumbnail === 'baseMakeup' ? 4 : 2
   const layers = keys.map((key) => {
     const [x, y, w, h] = rect(key)
     return {
       src: url(
         key,
-        thumbnail &&
-          key !== baseKey &&
-          (thumbnail === 'fullMakeup' || key === source(thumbnail))
+        thumbnail && key === source(thumbnail)
           ? Math.ceil(w / divisor)
           : undefined
       ),
       slot: studioSlots.find((slot) => pieces[slot] && source(slot) === key),
       rect: [x, y, w, h] as const,
-      style: {
-        left: (x * 100) / width + '%',
-        top: (y * 100) / height + '%',
-        width: (w * 100) / width + '%',
-        height: (h * 100) / height + '%',
-      },
+      style: placeOnPortrait([x, y, w, h], width, height),
     }
   })
   const lens = source('contactLenses')
@@ -231,6 +237,23 @@ export function studioComposition(
     viewWidth,
     viewHeight,
   }
+}
+
+// A set in the grid is one finished picture instead of its layers.
+export function studioSetThumbnail(
+  look: StudioLook,
+  set: number,
+  url: StudioLayerUrl
+): ReturnType<typeof studioComposition> {
+  const scene = studioComposition(look, url)
+  const key = studioSetPath(set, look.tone, studioFolderOf(look.hair))
+  const layer = {
+    src: url(key),
+    slot: undefined,
+    rect: studioSetRect,
+    style: placeOnPortrait(studioSetRect, scene.width, scene.height),
+  }
+  return { ...scene, key, layers: [layer] }
 }
 
 export type StudioLayerUrl = (key: string, width?: number) => string

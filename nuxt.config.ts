@@ -118,6 +118,8 @@ export default defineNuxtConfig({
           defer: true,
           'data-website-id': 'dd22ab5d-2045-4450-aaff-f513339b5ca6',
           'data-domains': 'gongeo.us',
+          // Filters, paging and edits change only the query; not new page views.
+          'data-exclude-search': 'true',
         },
       ],
     },
@@ -401,6 +403,8 @@ export default defineNuxtConfig({
             '/stats',
             '/wardrobe',
             '/eurekas',
+            // Looks open in the browser; see useMakeupStudio.ts.
+            '/vanity',
           ],
           {
             headers: pageTheme,
@@ -433,7 +437,6 @@ export default defineNuxtConfig({
             '/search',
             '/random',
             '/lookbook',
-            '/vanity',
             '/create',
             ...SEO_BANNER_LIST_PATHS,
             ...SEO_OUTFIT_LIST_PATHS,

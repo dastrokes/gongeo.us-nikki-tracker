@@ -62,6 +62,9 @@ export function useMakeupStudio() {
   // On browser back, history.state already belongs to the next page when the
   // leave guard runs, so note this entry's position while it is current.
   const position = import.meta.client ? window.history.state?.position : null
+  // Every look shares one cached page. Nuxt stores the rendered URL in it, so drop
+  // the query or the first visitor's look would open for everyone.
+  if (import.meta.server) useNuxtApp().payload.path = route.path
   // The router only knows the URL the studio was opened with; see syncUrl.
   let address = route.fullPath
 

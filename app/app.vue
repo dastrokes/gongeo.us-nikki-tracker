@@ -171,6 +171,9 @@
 
   const palette = usePalette()
 
+  // Keep arrows near a popover's end off its 16px rounded corner.
+  const popoverArrow = { arrowOffset: '18px', arrowOffsetVertical: '15px' }
+
   // Theme overrides for both light and dark modes. The --accent-text-* text
   // shades live in global.css and switch with the theme class.
   const themeOverrides = computed<GlobalThemeOverrides>(() => ({
@@ -281,9 +284,11 @@
       textColorWarning: 'var(--accent-text-warning)',
       textColorError: 'var(--accent-text-error)',
     },
+    Popover: popoverArrow,
     Tooltip: {
       peers: {
         Popover: {
+          ...popoverArrow,
           color: isDark.value ? palette.dark : palette.light,
           textColor: isDark.value ? palette.textDark : palette.textLight,
         },

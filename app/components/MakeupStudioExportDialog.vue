@@ -146,9 +146,21 @@
     { immediate: true }
   )
 
-  function download() {
-    if (!blob.value) return
-    const date = new Date().toISOString().split('T')[0]
-    downloadImageExportBlob(blob.value, `gongeous-beauty-lab-${date}.png`)
+  async function download() {
+    const file = blob.value
+    if (!file) return
+    // Named after the look, so different looks never overwrite each other.
+    const { pieces, tone, hair } = props.look
+    const hash = await hashUid(
+      [
+        ...studioSlots.map((slot) => pieces[slot]),
+        tone,
+        hair,
+        frame.value,
+        includeDetails.value,
+      ].join()
+    )
+    const code = parseInt(hash.slice(0, 12), 16).toString(36).slice(-6)
+    downloadImageExportBlob(file, `gongeous-makeup-${code}.png`)
   }
 </script>

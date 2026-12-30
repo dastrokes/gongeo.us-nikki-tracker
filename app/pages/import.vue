@@ -704,7 +704,7 @@
                     class="w-full"
                   >
                     <n-select
-                      v-model:value="selectedBanners"
+                      :value="selectedBanners"
                       class="banner-select"
                       :options="bannerOptions"
                       :placeholder="$t('import.select_banners_desc')"
@@ -1273,12 +1273,12 @@
       } else if (value === 'permanent') {
         return [1]
       } else if (typeof value === 'number') {
-        return [...new Set([...acc, value])]
+        acc.push(value)
       }
       return acc
     }, [])
 
-    selectedBanners.value = [...new Set(processedValues)].sort((a, b) => b - a)
+    selectedBanners.value = [...new Set(processedValues)]
   }
 
   const isSubmitDisabled = computed(() => {

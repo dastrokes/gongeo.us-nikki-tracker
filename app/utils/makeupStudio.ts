@@ -1,8 +1,11 @@
 import manifest from '~~/shared/data/makeupStudio.json'
 import {
   studioBasePath,
+  studioColorPath,
   studioHairFolder,
   studioLayerPath,
+  studioSetPath,
+  studioSetRect,
   studioSlots,
   type StudioSlot,
 } from '~~/shared/utils/makeupStudioAssets'
@@ -156,10 +159,22 @@ export function studioCatalog(index: CatalogLocalIndex) {
   return { sets, idsFor, match, parse, query }
 }
 
+type Rect = readonly [number, number, number, number]
+const placeOnPortrait = (
+  [x, y, w, h]: Rect,
+  width: number,
+  height: number
+) => ({
+  left: (x * 100) / width + '%',
+  top: (y * 100) / height + '%',
+  width: (w * 100) / width + '%',
+  height: (h * 100) / height + '%',
+})
+
 export function studioComposition(
   look: StudioLook,
   url: StudioLayerUrl,
-  thumbnail?: StudioSlot | 'fullMakeup'
+  thumbnail?: StudioSlot
 ) {
   const { tone, pieces, frame } = look
   const folder = studioFolderOf(look.hair)
@@ -176,31 +191,27 @@ export function studioComposition(
   if (pieces.lips) keys.push(source('lips'))
   keys.push(source('contactLenses'), source('eyelashes'), source('eyebrows'))
   const [, , width, height] = rect(baseKey)
-  // Reuse the main portrait's base and unchanged layers. Whole faces are
-  // shown much smaller than close-ups, so request a quarter-size overlay.
-  const divisor =
-    thumbnail === 'fullMakeup' || thumbnail === 'baseMakeup' ? 4 : 2
+  // Thumbnails reuse the main portrait's base and unchanged layers. Whole faces
+  // are shown much smaller than close-ups, so request a quarter-size overlay.
+  const divisor = thumbnail === 'baseMakeup' ? 4 : 2
   const layers = keys.map((key) => {
     const [x, y, w, h] = rect(key)
     return {
       src: url(
         key,
-        thumbnail &&
-          key !== baseKey &&
-          (thumbnail === 'fullMakeup' || key === source(thumbnail))
+        thumbnail && key === source(thumbnail)
           ? Math.ceil(w / divisor)
           : undefined
       ),
       slot: studioSlots.find((slot) => pieces[slot] && source(slot) === key),
       rect: [x, y, w, h] as const,
-      style: {
-        left: (x * 100) / width + '%',
-        top: (y * 100) / height + '%',
-        width: (w * 100) / width + '%',
-        height: (h * 100) / height + '%',
-      },
+      style: placeOnPortrait([x, y, w, h], width, height),
     }
   })
+  const lens = source('contactLenses')
+  const colors: string[] = []
+  for (let i = 2; studioColorPath(lens, i) in bounds; i++)
+    colors.push(url(studioColorPath(lens, i)))
   // Frame coordinates belong to the plate, never to a selected skin or piece.
   const view = frame === 'eyes' ? [242, 405, 700, 875] : manifest.views[frame]
   const [left, top, viewWidth, viewHeight] = view as [
@@ -211,6 +222,12 @@ export function studioComposition(
   ]
   return {
     layers,
+    // A lens that changes color by itself: its layer and its further colors.
+    lens: {
+      id: pieces.contactLenses,
+      layer: keys.indexOf(lens),
+      colors,
+    },
     frame,
     key: keys.join('|'),
     width,
@@ -219,15 +236,24 @@ export function studioComposition(
     top,
     viewWidth,
     viewHeight,
-    transform:
-      'scale(' +
-      width / viewWidth +
-      ') translate(' +
-      (-left * 100) / width +
-      '%,' +
-      (-top * 100) / height +
-      '%)',
   }
+}
+
+// A set in the grid is one finished picture instead of its layers.
+export function studioSetThumbnail(
+  look: StudioLook,
+  set: number,
+  url: StudioLayerUrl
+): ReturnType<typeof studioComposition> {
+  const scene = studioComposition(look, url)
+  const key = studioSetPath(set, look.tone, studioFolderOf(look.hair))
+  const layer = {
+    src: url(key),
+    slot: undefined,
+    rect: studioSetRect,
+    style: placeOnPortrait(studioSetRect, scene.width, scene.height),
+  }
+  return { ...scene, key, layers: [layer] }
 }
 
 export type StudioLayerUrl = (key: string, width?: number) => string
@@ -272,6 +298,10 @@ function decodeLook(
 
 export type StudioPortrait = ReturnType<typeof studioComposition> & {
   images: HTMLImageElement[]
+  /** Empty when the lens keeps one color or its other colors failed to load. */
+  lensImages: HTMLImageElement[]
+  /** When the lens was put on (performance.now()): it starts with its first color. */
+  lensSince: number
 }
 
 export async function loadStudioPortrait(
@@ -279,17 +309,29 @@ export async function loadStudioPortrait(
   previous?: StudioPortrait
 ): Promise<StudioPortrait> {
   const decoded = new Map(
-    previous?.layers.map(({ src }, i) => [src, previous.images[i]])
+    previous && [
+      ...previous.layers.map(
+        ({ src }, i) => [src, previous.images[i]!] as const
+      ),
+      ...previous.lensImages.map(
+        (image, i) => [previous.lens.colors[i]!, image] as const
+      ),
+    ]
   )
-  const images = await Promise.all(
-    scene.layers.map(async ({ src }) => {
-      const cached = decoded.get(src)
-      if (cached) return cached
-      const image = new Image()
-      image.src = src
-      await image.decode()
-      return image
-    })
-  )
-  return { ...scene, images }
+  const load = async (src: string) => {
+    const cached = decoded.get(src)
+    if (cached) return cached
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    return image
+  }
+  const [images, lensImages] = await Promise.all([
+    Promise.all(scene.layers.map(({ src }) => load(src))),
+    // The lens simply keeps its first color when another is missing.
+    Promise.all(scene.lens.colors.map(load)).catch(() => []),
+  ])
+  const lensSince =
+    previous?.lens.id === scene.lens.id ? previous.lensSince : performance.now()
+  return { ...scene, images, lensImages, lensSince }
 }

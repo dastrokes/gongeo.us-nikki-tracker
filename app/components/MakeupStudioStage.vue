@@ -1,6 +1,6 @@
 <template>
   <section
-    class="@container relative min-w-0"
+    class="@container min-w-0"
     :aria-label="previewLabel"
   >
     <MakeupStudioPreview

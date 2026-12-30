@@ -40,9 +40,9 @@
       </button>
 
       <!-- One card is always open: the hovered one, or Outfits at rest.
-           Five in a row are too narrow on phones, so they get two rows. -->
+           Six in a row are too narrow on phones, so they get two rows. -->
       <div
-        class="compendium-cards grid auto-rows-[10.5rem] grid-cols-6 gap-2 sm:flex sm:aspect-5/2 sm:gap-3 lg:aspect-auto lg:flex-1"
+        class="compendium-cards grid grid-cols-3 gap-2 sm:flex sm:aspect-5/2 lg:aspect-auto lg:flex-1"
         @pointerleave="openCompendiumKey = 'outfits'"
         @focusout="openCompendiumKey = 'outfits'"
       >
@@ -51,24 +51,24 @@
           :key="column.key"
           no-prefetch
           :to="column.path"
-          class="compendium-card group relative col-span-2 flex min-w-0 flex-col overflow-hidden rounded-xl bg-[#F5F0FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 sm:rounded-2xl dark:bg-[#1E2035]"
-          :class="{
-            'is-open': openCompendiumKey === column.key,
-            'max-sm:col-span-3':
-              column.key === 'outfits' || column.key === 'items',
-          }"
+          class="compendium-card group relative flex min-w-0 flex-col overflow-hidden rounded-xl bg-[#F5F0FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 sm:rounded-2xl dark:bg-[#1E2035]"
+          :class="{ 'is-open': openCompendiumKey === column.key }"
           @pointerenter="handleCompendiumEnter($event, column.key)"
           @focus="openCompendiumKey = column.key"
         >
           <span
-            class="relative min-h-0 flex-1 overflow-hidden bg-slate-100 bg-[url('/images/bg.webp')] bg-cover bg-center dark:bg-slate-800"
+            class="relative min-h-0 overflow-hidden bg-slate-100 bg-[url('/images/bg.webp')] bg-cover bg-center max-sm:aspect-3/4 sm:flex-1 dark:bg-slate-800"
           >
             <!-- The art keeps the open card's width, so opening only reveals more.
                  Outfit art is a full figure; zoom it to match the portraits.
-                 focusY keeps each face whole when the art area is short. -->
+                 focusY keeps each face whole when the art area is short.
+                 On phones the art area is nearly as tall as the art itself. -->
             <span
               class="compendium-art absolute inset-y-0"
-              :class="column.key === 'outfits' ? 'origin-top scale-[1.12]' : ''"
+              :class="{
+                'origin-top scale-[1.12]': column.key === 'outfits',
+                'max-sm:scale-120': column.contain,
+              }"
             >
               <NuxtImg
                 v-if="column.imageId"
@@ -79,13 +79,9 @@
                 :width="column.transparent ? undefined : 200"
                 loading="lazy"
                 class="h-full w-full"
-                :class="
-                  column.imageType === 'prop'
-                    ? 'object-contain'
-                    : 'object-cover'
-                "
+                :class="column.contain ? 'object-contain' : 'object-cover'"
                 :style="{ objectPosition: `50% ${column.focusY}%` }"
-                sizes="100px sm:300px"
+                sizes="200px sm:300px"
               />
               <n-skeleton
                 v-else
@@ -97,7 +93,7 @@
                srgb plus a base color: Firefox Android can show seams in the
                default oklab gradient while scrolling. -->
           <span
-            class="relative flex min-w-0 shrink-0 justify-center bg-linear-to-b/srgb px-1 pt-4.5 pb-2 text-xs font-semibold text-slate-700 sm:text-[13px] dark:text-slate-200"
+            class="relative flex min-w-0 shrink-0 justify-center bg-linear-to-b/srgb px-1 pt-4.5 pb-2 text-xs font-semibold text-slate-700 sm:px-0 sm:text-[13px] lg:max-xl:text-[11px] lg:max-xl:tracking-tight dark:text-slate-200"
             :class="column.stripClass"
           >
             <span
@@ -313,6 +309,7 @@
 <script setup lang="ts">
   import type { OutfitKey } from '~~/data/outfits'
   import { Box, Tshirt, ListAlt, PaintBrush, Paw, Search } from '@vicons/fa'
+  import SvgIcon from '~/components/SvgIcon.vue'
 
   const props = defineProps<{ outfitKeys: OutfitKey[] }>()
 
@@ -337,6 +334,7 @@
     })
 
   // ── Compendium items ───────────────────────────
+  const EurekaIcon = () => h(SvgIcon, { name: 'sparkles' })
   const compendiumItems = [
     {
       key: 'outfits',
@@ -388,6 +386,16 @@
       badgeClass:
         'text-amber-500 ring-amber-200 dark:text-amber-300 dark:ring-amber-300/30',
     },
+    {
+      key: 'eurekas',
+      path: '/eurekas',
+      icon: EurekaIcon,
+      label: 'common.eurekas',
+      stripClass:
+        'bg-teal-100 from-teal-100 to-teal-50 dark:bg-teal-950 dark:from-teal-950 dark:to-[#1E2035]',
+      badgeClass:
+        'text-teal-500 ring-teal-200 dark:text-teal-300 dark:ring-teal-300/30',
+    },
   ] as const
 
   type CompendiumKey = (typeof compendiumItems)[number]['key']
@@ -402,11 +410,13 @@
   const COMPENDIUM_PROP_ID = 1280010119
 
   type CompendiumPreviewImageType =
-    'outfit' | 'item' | 'fullMakeup' | 'momo' | 'prop'
+    'outfit' | 'item' | 'fullMakeup' | 'momo' | 'prop' | 'eureka'
 
   // ── Previews and outfit silhouette ─────────────
   const catalogManifest = useCatalogManifest()
   const compendiumPreview = shallowRef<CatalogLandingPreviewSet | null>(null)
+  // It has no Eureka either; the newest one comes from its own small catalog.
+  const eurekaCatalog = useEurekaCatalog()
 
   const loadCompendiumPreview = async () => {
     let manifest: CatalogIndexManifestResponse
@@ -425,6 +435,7 @@
     (shouldLoad) => {
       if (import.meta.client && shouldLoad) {
         void loadCompendiumPreview()
+        eurekaCatalog.load().catch(() => undefined)
       }
     },
     { immediate: true }
@@ -438,6 +449,7 @@
         imageType: CompendiumPreviewImageType
         imageId: string | number | null
         transparent: boolean
+        contain?: boolean
         focusY: number
       }
     > = {
@@ -469,6 +481,15 @@
         imageType: 'prop',
         imageId: COMPENDIUM_PROP_ID,
         transparent: false,
+        contain: true,
+        focusY: 50,
+      },
+      eurekas: {
+        imageType: 'eureka',
+        // On 5-star sets the last color is the iridescent one.
+        imageId: eurekaCatalog.entries.value[0]?.colors.at(-1)?.id ?? null,
+        transparent: false,
+        contain: true,
         focusY: 50,
       },
     }
@@ -601,12 +622,12 @@
     width: 100%;
   }
 
-  /* 1.7 of 5.7 shares: the open card's width, gaps aside. */
+  /* 1.7 of 6.7 shares: the open card's width, gaps aside. */
   @media (min-width: 40rem) {
     .compendium-art {
       left: 50%;
-      width: 29.8cqw;
-      margin-left: -14.9cqw;
+      width: 25.4cqw;
+      margin-left: -12.7cqw;
     }
   }
 

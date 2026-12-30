@@ -222,23 +222,11 @@
                           loading="lazy"
                         />
                       </template>
-                      <template v-else-if="item.type === 'outfit'">
+                      <template v-else>
                         <NuxtImg
-                          :src="getImageSrc('outfit', item.id)"
-                          preset="tallSm"
-                          sizes="50px"
-                          class="h-10 w-7 rounded-md object-cover shadow-xs ring-1 ring-black/5 dark:ring-white/10"
-                          :alt="item.name"
-                          loading="lazy"
-                        />
-                      </template>
-                      <template
-                        v-else-if="
-                          item.type === 'item' || item.type === 'makeup'
-                        "
-                      >
-                        <NuxtImg
-                          :src="getImageSrc('item', item.id)"
+                          :src="
+                            getImageSrc(getSearchPortraitType(item), item.id)
+                          "
                           preset="tallSm"
                           sizes="50px"
                           class="h-10 w-7 rounded-md object-cover shadow-xs ring-1 ring-black/5 dark:ring-white/10"

@@ -3,6 +3,14 @@ import type { FuseResult } from 'fuse.js'
 
 type FuseConstructor = (typeof import('fuse.js'))['default']
 
+const isFullMakeup = (id: string) => getItemEntitySlugType(id) !== 'makeup'
+
+export const getSearchPortraitType = (result: SearchResult) => {
+  if (result.type === 'outfit') return 'outfit'
+  if (result.type === 'makeup' && isFullMakeup(result.id)) return 'fullMakeup'
+  return 'item'
+}
+
 export const useSearch = () => {
   const { t, locale } = useI18n()
   const localePath = useLocalePath()
@@ -79,26 +87,13 @@ export const useSearch = () => {
     }
   }
 
-  const getLocalizedItemName = (
-    itemId: string
-  ): { en: string; [key: string]: string } => {
-    const key = `item.${itemId}.name`
-
-    // Try outfit.json first (for outfit items), then item.json (for reward items)
+  const getLocalizedItemName = (id: string, domain: 'item' | 'makeup') => {
+    const key = `${domain}.${id}.name`
     const enName = t(key, {}, { locale: 'en' })
+    if (!enName || enName === key) return ''
+
     const name = t(key)
-
-    // If not found in current domain, the translation will return the key itself
-    // This means we need to check if it's a valid translation
-    if (enName === key) {
-      // Item not found in current localization, return empty
-      return { en: '', [locale.value]: '' }
-    }
-
-    return {
-      en: enName,
-      [locale.value]: name !== key ? name : enName,
-    }
+    return name && name !== key ? name : enName
   }
 
   const createSearchResult = (
@@ -204,34 +199,33 @@ export const useSearch = () => {
         // Index all items from the catalog slug map, including variations
         const allItemIds = getItemSlugIds()
         for (const itemId of allItemIds) {
-          const name = getLocalizedItemName(itemId)
+          const name = getLocalizedItemName(itemId, 'item')
 
-          // Only add if the item has a valid localized name
-          if (name.en && name.en !== `item.${itemId}.name`) {
+          if (name) {
             items.set(
               itemId,
               createSearchResult({
                 id: itemId,
                 type: 'item',
-                name: name[locale.value] || name.en,
+                name,
                 route: localePath(getItemEntityDetailPath(itemId)),
               })
             )
           }
         }
 
-        // Individual makeup names use item localization; full sets duplicate outfit names.
+        // Full sets have makeup names, while individual pieces use item names.
         for (const makeupId of getMakeupSlugIds()) {
-          if (getItemEntitySlugType(makeupId) !== 'makeup') continue
-          const name = getLocalizedItemName(makeupId)
+          const domain = isFullMakeup(makeupId) ? 'makeup' : 'item'
+          const name = getLocalizedItemName(makeupId, domain)
 
-          if (name.en) {
+          if (name) {
             makeups.set(
               makeupId,
               createSearchResult({
                 id: makeupId,
                 type: 'makeup',
-                name: name[locale.value] || name.en,
+                name,
                 route: localePath(getMakeupDetailPath(makeupId)),
               })
             )
@@ -286,15 +280,24 @@ export const useSearch = () => {
   const withoutDiacritics = (value: string) =>
     value.normalize('NFKD').replace(/\p{M}/gu, '')
 
-  const isNamedAbility = (result: SearchResult, query: string) =>
-    result.type === 'ability' &&
-    [result.name, ...(result.searchAliases ?? [])].some(
-      (name) =>
-        getSearchMatchPriority(
-          withoutDiacritics(name),
-          withoutDiacritics(query)
-        ) < 2
-    )
+  const getEntityPriority = (result: SearchResult, query: string) => {
+    const matchPriority = (name: string) =>
+      getSearchMatchPriority(withoutDiacritics(name), query)
+
+    // Keep named abilities ahead of the outfits that share their name.
+    if (result.type === 'ability') {
+      const names = [result.name, ...(result.searchAliases ?? [])]
+      if (names.some((name) => matchPriority(name) < 2)) return 0
+    }
+    if (matchPriority(result.name) === 0) return 1
+
+    // Show the matching set before outfit variations fill the suggestion list.
+    if (result.type === 'makeup' && isFullMakeup(result.id)) {
+      const setName = result.name.split(/[:：·・]/, 1)[0]
+      if (setName && matchPriority(setName) === 0) return 2
+    }
+    return 3
+  }
 
   const searchEntities = (query: string, limit?: number): SearchResult[] => {
     // Only run on client side
@@ -310,6 +313,7 @@ export const useSearch = () => {
       return []
     }
 
+    const priorityQuery = withoutDiacritics(normalizedQuery)
     const searchResults = fuseInstance.value
       .search(normalizedQuery)
       .map(toSearchResult)
@@ -322,11 +326,10 @@ export const useSearch = () => {
             activeRegionScope.value
           )
       )
-      // An ability leads its own outfits, which could push it past the limit
       .sort(
         (left, right) =>
-          Number(isNamedAbility(right, normalizedQuery)) -
-          Number(isNamedAbility(left, normalizedQuery))
+          getEntityPriority(left, priorityQuery) -
+          getEntityPriority(right, priorityQuery)
       )
 
     return limit === undefined ? searchResults : searchResults.slice(0, limit)

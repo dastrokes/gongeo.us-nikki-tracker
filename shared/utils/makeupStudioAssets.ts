@@ -22,6 +22,16 @@ export const studioHairFolder = (hair: { id: string; folder?: string }) =>
 export const studioBasePath = (folder: string, tone: string) =>
   folder + '/base/' + tone
 
+// A lens that changes color by itself has one more layer per further color (2, 3, …).
+export const studioColorPath = (path: string, color: number) =>
+  path + '-' + color
+
+// A complete set as one small picture, for the grid of sets.
+export const studioSetPath = (set: number, tone: string, hairFolder: string) =>
+  hairFolder + '/sets/' + set + '/' + tone
+// Its place on the portrait: the grid's crop of whole faces plus a small margin.
+export const studioSetRect = [66, 392, 1060, 1060] as const
+
 export function studioLayerPath(
   slot: StudioSlot,
   id: number,

@@ -244,10 +244,7 @@
                         <NuxtImg
                           v-else
                           :src="
-                            getImageSrc(
-                              item.type === 'makeup' ? 'item' : item.type,
-                              item.id
-                            )
+                            getImageSrc(getSearchPortraitType(item), item.id)
                           "
                           :alt="item.name"
                           preset="tallSm"

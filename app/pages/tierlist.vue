@@ -1006,6 +1006,8 @@
       :filters="advancedFilters"
       :options="advancedFacetOptions"
       :available-options="currentAdvancedFacetOptions"
+      :result-count="error ? undefined : (entriesData?.total ?? 0)"
+      :results-loading="requestStatus !== 'success'"
       @update:show="isAdvancedFiltersDrawerOpen = $event"
       @update:filters="updateAdvancedFilters"
     />
@@ -1077,6 +1079,8 @@
   type TierDataPayload = {
     entries: TierEntry[]
     overLimit: boolean
+    /** Matches before the entry limit; only item lists report it. */
+    total?: number
   }
 
   type SavedTierlist = {
@@ -2104,7 +2108,9 @@
   )
 
   const isCurrentItemFacetDataReady = computed(
-    () => itemSearchFacets.value?.cacheKey === itemFacetCacheKey.value
+    () =>
+      itemSearchFacets.value?.cacheKey === itemFacetCacheKey.value &&
+      !itemSearchFacets.value.failed
   )
 
   const availableItemCategories = computed(() =>
@@ -2123,11 +2129,11 @@
       ? getItemSearchAttributeFacets(itemTypeFilter.value).advanced
       : {}
   )
-  const currentAdvancedFacetOptions = computed<ItemSearchAdvancedFacetMap>(
-    () =>
-      isCurrentItemFacetDataReady.value
-        ? (itemSearchFacets.value?.advanced ?? {})
-        : {}
+  // Undefined while availability is unknown, so nothing is dimmed by mistake.
+  const currentAdvancedFacetOptions = computed(() =>
+    isCurrentItemFacetDataReady.value
+      ? itemSearchFacets.value?.advanced
+      : undefined
   )
   const allItemCategories = computed(() =>
     itemTypeFilter.value
@@ -2737,6 +2743,7 @@
     return {
       entries,
       overLimit,
+      total,
     }
   }
 

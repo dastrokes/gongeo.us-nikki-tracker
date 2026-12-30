@@ -100,4 +100,6 @@ export interface ItemSearchFacetResponse {
   categories: string[]
   subcategories: string[]
   advanced: ItemSearchAdvancedFacetMap
+  /** The request failed, so the empty lists do not mean "no matches". */
+  failed?: boolean
 }

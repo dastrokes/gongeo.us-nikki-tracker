@@ -451,7 +451,9 @@
                     {{ $t('default.copyright') }}
                   </p>
                 </template>
-                <div class="max-w-xs text-left text-xs">
+                <div
+                  class="max-w-[min(20rem,calc(100vw-5rem))] text-left text-xs"
+                >
                   <p>{{ $t('default.disclaimer.content') }}</p>
                   <p class="mt-1">{{ $t('default.disclaimer.rights') }}</p>
                 </div>

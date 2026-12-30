@@ -466,6 +466,7 @@ export default defineNuxtConfig({
         ),
         ...buildLocalizedRules(
           [
+            '/confirm',
             '/ranking',
             '/ranking/1x',
             '/ranking/2x',

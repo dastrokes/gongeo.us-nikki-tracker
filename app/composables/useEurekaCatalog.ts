@@ -42,7 +42,13 @@ export const useEurekaCatalog = () => {
   const catalogIndex = useCatalogIndex()
   const validated = useState<boolean>('eureka:catalog-validated', () => false)
 
-  const entries = computed(() => catalogIndex.eurekas.value)
+  // Newest first: sets are numbered in release order. IDs put each set's pieces
+  // in head, hands, feet order.
+  const entries = computed(() =>
+    [...catalogIndex.eurekas.value].sort(
+      (left, right) => right.suitId - left.suitId || left.id - right.id
+    )
+  )
   const entryById = computed(
     () => new Map(entries.value.map((entry) => [entry.id, entry]))
   )

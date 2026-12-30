@@ -1295,6 +1295,8 @@
     "variation_base_only": "ベースのみ",
     "advanced_filters_empty": "この部位で利用可能な詳細フィルターはありません。",
     "advanced_filter_placeholder": "{field}を選択",
+    "advanced_filter_any": "指定なし",
+    "show_results": "結果を表示 ({count})",
     "uncategorized": "未分類",
     "missing_value": "値なし",
     "search_field": {
@@ -1330,8 +1332,10 @@
     },
     "source": {
       "event": "イベント",
+      "miracle": "ミラクル",
       "limited": "限定バナー",
-      "pear": "ビアリーモール特選品"
+      "pear": "ビアリーモール特選品",
+      "management": "経営"
     },
     "view_larger_image": "大きな画像を表示",
     "source_detail": {

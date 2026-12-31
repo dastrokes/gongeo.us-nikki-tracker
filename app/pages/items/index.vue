@@ -2,13 +2,7 @@
   <CompendiumListingPage
     v-model:page="currentPage"
     v-model:batch-scope="batchScope"
-    class="transition-[padding] duration-300 motion-reduce:transition-none"
-    :class="{
-      // Clear the 360px drawer, minus the free space beside the centered page.
-      'pr-[max(0px,calc(360px-max(0px,(100%-80rem)/2)))]':
-        isAdvancedDrawerDocked,
-    }"
-    :narrow-toolbar="isAdvancedDrawerDocked"
+    :drawer-docked="isAdvancedDrawerDocked"
     :heading="t('navigation.item')"
     :entries="entries"
     :total-count="totalItems"

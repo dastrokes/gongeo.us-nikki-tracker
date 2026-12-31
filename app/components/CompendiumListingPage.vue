@@ -19,11 +19,9 @@
           <div
             class="flex flex-wrap items-start gap-2"
             :class="
-              narrowToolbar
-                ? 'compendium-toolbar-narrow gap-y-1'
-                : collapsibleFilterRow
-                  ? 'compendium-toolbar-folded sm:max-lg:gap-y-1 lg:flex-nowrap'
-                  : 'sm:flex-nowrap'
+              collapsibleFilterRow
+                ? 'compendium-toolbar-folded sm:max-lg:gap-y-1 lg:flex-nowrap'
+                : 'sm:flex-nowrap'
             "
           >
             <div
@@ -35,13 +33,7 @@
 
             <div
               class="compendium-filter-controls order-3 grid w-full min-w-0 grid-cols-2 gap-2 sm:order-2 sm:w-auto sm:flex-1 sm:flex-wrap sm:items-center lg:flex-nowrap lg:*:min-w-0"
-              :class="
-                narrowToolbar
-                  ? 'sm:contents'
-                  : collapsibleFilterRow
-                    ? 'sm:contents lg:flex'
-                    : 'sm:flex'
-              "
+              :class="collapsibleFilterRow ? 'sm:contents lg:flex' : 'sm:flex'"
             >
               <slot name="filter-controls" />
 
@@ -71,13 +63,7 @@
 
             <div
               class="order-2 ml-auto flex min-h-7 max-w-full shrink-0 flex-wrap items-center justify-end gap-1 max-lg:min-h-8"
-              :class="
-                narrowToolbar
-                  ? ''
-                  : collapsibleFilterRow
-                    ? 'lg:order-3'
-                    : 'sm:order-3'
-              "
+              :class="collapsibleFilterRow ? 'lg:order-3' : 'sm:order-3'"
             >
               <div
                 v-if="exporting"
@@ -267,13 +253,20 @@
             <slot name="filter-row" />
           </div>
 
-          <slot name="active-filters" />
+          <div
+            v-if="$slots['active-filters']"
+            class="empty:hidden"
+            :class="{ 'compendium-beside-drawer': drawerDocked }"
+          >
+            <slot name="active-filters" />
+          </div>
         </div>
       </n-card>
 
       <WardrobeBatchToolbar
         v-if="editMode"
         v-model:scope="batchScope"
+        :class="{ 'compendium-beside-drawer': drawerDocked }"
         :edit-mode="editMode"
         :selected-count="selectedCount"
         :page-count="entries.length"
@@ -289,6 +282,7 @@
       <n-card
         size="small"
         class="overflow-hidden rounded-xl p-0 sm:flex sm:flex-1 sm:flex-col sm:p-2"
+        :class="{ 'compendium-beside-drawer': drawerDocked }"
         content-class="p-2 sm:p-4 sm:flex-1 sm:flex sm:flex-col"
       >
         <div class="min-h-0 sm:flex sm:flex-1 sm:flex-col">
@@ -495,8 +489,8 @@
        * open (e.g. when it holds the search box).
        */
       secondaryFilterCount?: number
-      /** Use the two-row tablet toolbar while a docked drawer narrows the page. */
-      narrowToolbar?: boolean
+      /** Keep the results clear of an open drawer. The filter bar stays put. */
+      drawerDocked?: boolean
     }>(),
     {
       heading: undefined,
@@ -668,24 +662,10 @@
     }
   }
 
-  /* The same two rows on desktop, while a docked drawer narrows the page. */
-  .compendium-toolbar-narrow::after {
-    content: '';
-    order: 2;
-    flex-basis: 100%;
-  }
-
-  .compendium-toolbar-narrow > .compendium-filter-controls > :deep(*) {
-    order: 3;
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .compendium-toolbar-narrow
-    > .compendium-filter-controls
-    > :deep(:first-child) {
-    order: 1;
-    flex: none;
+  /* Clear the 360px drawer, minus the free space beside the centered page. */
+  .compendium-beside-drawer {
+    width: auto;
+    margin-right: max(0px, calc(360px - (100vw - 100%) / 2));
   }
 
   /* The section switch shows only its icon; the menu keeps the full names. */

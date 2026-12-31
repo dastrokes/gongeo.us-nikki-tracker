@@ -1,10 +1,13 @@
 <template>
   <div
     class="preview flex flex-col overflow-hidden rounded-2xl"
-    :class="{ surprised: stages.length }"
+    :class="{ surprised: stages.length, restyled }"
     :aria-busy="loading"
   >
-    <div class="picture relative isolate min-h-0 flex-auto overflow-hidden">
+    <div
+      class="picture relative isolate min-h-0 flex-auto overflow-hidden"
+      :class="ready?.frame"
+    >
       <Transition name="reveal"
         ><n-skeleton
           v-if="!ready"
@@ -60,6 +63,11 @@
           studioSetLabel(t('makeup.' + set + '.name'), locale)
         }}</span><n-icon><ChevronRight /></n-icon>
       </NuxtLinkLocale>
+      <MakeupStudioViewer
+        v-if="ready && !error"
+        :portrait="ready"
+        :label="label"
+      />
       <slot v-if="ready && !error" />
       <div
         v-if="error"
@@ -252,11 +260,17 @@
       if (scene.layers.some(({ src }) => !images.has(src))) return []
       const { lensImages, lensSince } =
         scene.lens.id === next.lens.id ? next : previous
+      const stageImages = scene.layers.map(({ src }) => images.get(src)!)
       result.push({
         slot,
         portrait: {
           ...scene,
-          images: scene.layers.map(({ src }) => images.get(src)!),
+          images: stageImages,
+          hairColorImages: prepareStudioHairColor(
+            scene,
+            stageImages,
+            next.hairColorImages?.hair
+          ),
           lensImages,
           lensSince,
         },
@@ -264,6 +278,9 @@
     }
     return result
   }
+  // Another hairstyle, hair color or skin changes most of the picture at once.
+  const restyled = ref(false)
+  let person = ''
   let seen = props.surprise
   watch(
     [() => props.look, attempt],
@@ -290,6 +307,10 @@
             ? stagesBetween(previous, portrait, props.look)
             : []
         if (stages.value.length) endStages()
+        const { hair, hairColor, tone } = props.look
+        const nextPerson = [hair, hairColor, tone].join()
+        restyled.value = !!person && nextPerson !== person
+        person = nextPerson
         ready.value = portrait
       } catch {
         if (!stale) error.value = true
@@ -299,53 +320,25 @@
     },
     { immediate: !props.initialPortrait }
   )
+  if (props.initialPortrait)
+    person = [props.look.hair, props.look.hairColor, props.look.tone].join()
 
   const { getImageSrc } = imageProvider()
-  const { index } = useCatalogIndex()
-  // A set's outfits are one outfit and its evolutions; the lowest ID is the
-  // base, or the evolution the makeup belongs to.
-  function outfitOf(id: number) {
-    const outfits = (
-      index.value?.fullMakeupIdsByMakeupId.get(id) ?? []
-    ).flatMap((set) => index.value!.outfitIdsByFullMakeupId.get(set) ?? [])
-    if (!outfits.length) return
-    const outfit = Math.min(...outfits)
-    return { id: outfit, name: t('outfit.' + outfit + '.name') }
-  }
-  const { ready: sourceGroupsReady } = useSourceGroupCatalog()
-  // The version, after the source when no outfit is named. Worded as on the
-  // makeup's compendium page.
-  function sourceOf(id: number, hasOutfit: boolean) {
-    const obtain = index.value?.makeupById.get(id)?.obtain_type
-    if (obtain == null) return []
-    const quest =
-      sourceGroupsReady.value &&
-      resolveTaggedSourceDetail(
-        resolveItemObtainGroupKey(id, obtain),
-        id,
-        'makeup'
-      )
-    const source =
-      (quest && quest.labelKey) ||
-      resolveMovedObtainGroupLabelKey(id, obtain) ||
-      'obtain.' + obtain + '.name'
-    const version = getVersionFromId(obtain)
-    const versionKey = 'version.' + version
-    return [
-      !hasOutfit && te(source) && t(source),
-      version && (te(versionKey) ? version + ' - ' + t(versionKey) : version),
-    ].filter((line) => !!line)
-  }
+  const { sourceOf } = useStudioSources()
   const NuxtLinkLocale = resolveComponent('NuxtLinkLocale')
   const columns = computed(() =>
     studioSlots.map((slot) => {
       const id = props.look.pieces[slot]
-      const outfit = id ? outfitOf(id) : undefined
+      const source = id ? sourceOf(id) : undefined
+      const outfit = source?.outfit
       return {
         slot,
         name: id ? t('item.' + id + '.name') : t('studio.natural'),
         outfit,
-        source: id ? sourceOf(id, !!outfit) : [],
+        // The outfit stands in for the source.
+        source: [!outfit && source?.name, source?.version].filter(
+          (line) => !!line
+        ),
         to: id ? getMakeupDetailPath(id) : undefined,
       }
     })
@@ -540,6 +533,10 @@
     .apply-leave-active {
       transition: opacity 180ms step-end;
     }
+    .restyled .apply-enter-active,
+    .restyled .apply-leave-active {
+      transition-duration: 350ms;
+    }
     .apply-enter-from,
     .apply-leave-to {
       opacity: 0;
@@ -607,14 +604,16 @@
      --unit is the displayed size of one portrait pixel. */
   .plate,
   .sky {
-    --unit: min(100cqw / var(--focus-w), 100cqh / var(--focus-h));
+    --unit: calc(
+      var(--zoom, 1) * min(100cqw / var(--focus-w), 100cqh / var(--focus-h))
+    );
     position: absolute;
     height: calc(1562 * var(--unit));
     top: min(
       0px,
       max(
-        100cqh / 2 - var(--focus-y) * var(--unit),
-        100cqh - var(--focus-end) * var(--unit)
+        100cqh / 2 - (var(--focus-y) + var(--lower, 0)) * var(--unit),
+        100cqh - var(--end, var(--focus-end)) * var(--unit)
       )
     );
   }
@@ -644,8 +643,40 @@
   @media (prefers-reduced-motion: no-preference) {
     .plate,
     .sky {
-      transition: 200ms ease;
+      transition: 350ms cubic-bezier(0.25, 0.8, 0.3, 1);
       transition-property: left, top, width, height;
+    }
+  }
+  /* Elsewhere the picture is often tall, and the room beyond a close-up would go
+     to the hair. Face runs from the hairline to the neck, Eyes from the forehead
+     to below the lips, with the eyes in the middle. */
+  @media (min-width: 640px) {
+    @container (max-aspect-ratio: 16/15) {
+      .face > div > .plate,
+      .face > div > .sky {
+        --zoom: 1.15;
+      }
+      .eyes > div > .plate,
+      .eyes > div > .sky {
+        --zoom: 0.97;
+        --lower: 115;
+        --end: 1265;
+      }
+    }
+  }
+  /* Phones spend the picture on the face instead of the hair above it. */
+  @media (max-width: 639px) {
+    .picture.face {
+      --zoom: 1.12;
+      --lower: 30;
+    }
+    /* Tall enough to go from the brows to below the lips. */
+    @container (max-aspect-ratio: 16/15) {
+      .eyes > div > .plate,
+      .eyes > div > .sky {
+        --lower: 115;
+        --end: 1260;
+      }
     }
   }
   @media (max-width: 1023px) {

@@ -1,7 +1,9 @@
 import manifest from '~~/shared/data/makeupStudio.json'
+import hairColors from '~~/shared/data/makeupStudioHairColors.json'
 import {
   studioBasePath,
   studioColorPath,
+  studioHairColorPath,
   studioHairFolder,
   studioLayerPath,
   studioSetPath,
@@ -26,6 +28,29 @@ const { hairs } = manifest as typeof manifest & {
 export const studioHairs: StudioHair[] = hairs ?? [
   { id: 'h2', item: 1020109042, bangs: true },
 ]
+// The first color is the hair as it is drawn in the layers. Share links hold the
+// position in this list, so new colors go at the end.
+export const studioHairColors = [
+  { id: 'pink', swatch: '#e498a8' },
+  ...hairColors.colors,
+]
+const defaultHairColor = studioHairColors[0]!.id
+export const isStudioHairColor = (id: unknown): id is string =>
+  studioHairColors.some((color) => color.id === id)
+// Shares the names other colors already have.
+const newColorNames = [
+  'black',
+  'dark_brown',
+  'light_brown',
+  'blonde',
+  'silver',
+  'orange',
+  'navy',
+]
+export const studioHairColorName =
+  (t: (key: string) => string) => (id: string) =>
+    t((newColorNames.includes(id) ? 'studio.hair_colors.' : 'color.') + id)
+const hairColorRects: Record<string, number[]> = hairColors.rects
 const assetKey = (key: string) => (hairs ? key : key.replace(/^h2\//, ''))
 const defaultHair = studioHairs[0]!.id
 export const studioFolderOf = (id: string) =>
@@ -46,6 +71,7 @@ export type StudioPieces = Record<StudioSlot, number>
 export type StudioLook = {
   pieces: StudioPieces
   hair: string
+  hairColor: string
   tone: string
   frame: (typeof studioFrames)[number]
 }
@@ -85,6 +111,7 @@ export function lookbookStudioLook(
       '01',
     hair:
       studioHairs.find((hair) => ids.includes(hair.item))?.id ?? defaultHair,
+    hairColor: defaultHairColor,
   }
 }
 
@@ -144,13 +171,16 @@ export function studioCatalog(index: CatalogLocalIndex) {
     const look: StudioLook = {
       pieces,
       hair: isStudioHair(q.hair) ? q.hair : defaultHair,
+      hairColor: isStudioHairColor(q.hairColor)
+        ? q.hairColor
+        : defaultHairColor,
       tone:
         typeof q.tone === 'string' && studioTones.includes(q.tone)
           ? q.tone
           : '01',
       frame: q.frame === 'eyes' || q.frame === 'full' ? q.frame : 'face',
     }
-    for (const field of ['hair', 'tone', 'frame'] as const) {
+    for (const field of ['hair', 'hairColor', 'tone', 'frame'] as const) {
       if (field in q && q[field] !== look[field]) invalid = true
     }
     return { look, invalid }
@@ -208,6 +238,14 @@ export function studioComposition(
       style: placeOnPortrait([x, y, w, h], width, height),
     }
   })
+  // Thumbnails stay pink: they are cropped to the makeup.
+  const hairColor =
+    thumbnail || look.hairColor === defaultHairColor
+      ? undefined
+      : {
+          src: url(studioHairColorPath(folder, look.hairColor, tone)),
+          rect: hairColorRects[folder] as [number, number, number, number],
+        }
   const lens = source('contactLenses')
   const colors: string[] = []
   for (let i = 2; studioColorPath(lens, i) in bounds; i++)
@@ -229,8 +267,9 @@ export function studioComposition(
       layer: keys.indexOf(lens),
       colors,
     },
+    hairColor,
     frame,
-    key: keys.join('|'),
+    key: [...keys, look.hairColor].join('|'),
     width,
     height,
     left,
@@ -260,7 +299,8 @@ export function studioSetThumbnail(
 export type StudioLayerUrl = (key: string, width?: number) => string
 
 // Version 2 stores tone, frame, five unsigned item IDs in a stable slot order
-// and the hairstyle number. Version 1 links have no hairstyle.
+// and the hairstyle number. Version 1 links have no hairstyle. Version 3 adds the
+// hair color and is only used for dyed hair.
 const linkSlots = [
   'baseMakeup',
   'eyebrows',
@@ -270,9 +310,12 @@ const linkSlots = [
 ] as const
 export const studioFrames = ['full', 'face', 'eyes'] as const
 function encodeLook(look: StudioLook) {
-  const bytes = new Uint8Array(24)
-  bytes.set([2, Number(look.tone), studioFrames.indexOf(look.frame)])
+  const color = studioHairColors.findIndex(({ id }) => id === look.hairColor)
+  const version = color > 0 ? 3 : 2
+  const bytes = new Uint8Array(22 + version)
+  bytes.set([version, Number(look.tone), studioFrames.indexOf(look.frame)])
   bytes[23] = Number(look.hair.slice(1))
+  if (color > 0) bytes[24] = color
   const view = new DataView(bytes.buffer)
   linkSlots.forEach((slot, i) => view.setUint32(3 + i * 4, look.pieces[slot]))
   return toBase64Url(bytes)
@@ -280,17 +323,26 @@ function encodeLook(look: StudioLook) {
 function decodeLook(
   value: LocationQuery[string] | undefined
 ): LocationQuery | undefined {
-  if (typeof value !== 'string' || !/^[-_a-zA-Z0-9]{31,32}$/.test(value)) return
+  if (typeof value !== 'string' || !/^[-_a-zA-Z0-9]{31,34}$/.test(value)) return
   const bytes = fromBase64Url(value)
   const frame = studioFrames[bytes[2]!]
   const version = bytes.length - 22
-  if (bytes[0] !== version || !frame || toBase64Url(bytes) !== value) return
+  if (
+    version > 3 ||
+    bytes[0] !== version ||
+    !frame ||
+    toBase64Url(bytes) !== value
+  )
+    return
   const view = new DataView(bytes.buffer)
   const result: LocationQuery = {
     tone: String(bytes[1]).padStart(2, '0'),
     frame,
   }
-  if (version === 2) result.hair = 'h' + bytes[23]
+  if (version >= 2) result.hair = 'h' + bytes[23]
+  // An unknown color opens in pink with a note that something is unavailable.
+  if (version === 3)
+    result.hairColor = studioHairColors[bytes[24]!]?.id ?? 'unknown'
   linkSlots.forEach((slot, i) => {
     result[slot] = String(view.getUint32(3 + i * 4))
   })
@@ -303,6 +355,95 @@ export type StudioPortrait = ReturnType<typeof studioComposition> & {
   lensImages: HTMLImageElement[]
   /** When the lens was put on (performance.now()): it starts with its first color. */
   lensSince: number
+  hairColorImages?: StudioHairColorImages
+}
+
+type StudioLayers = Pick<
+  ReturnType<typeof studioComposition>,
+  'layers' | 'pieces' | 'hairColor'
+>
+/** The bare portrait in small, as the picture of a hairstyle in a color. */
+export function studioHairPicture(
+  hair: string,
+  { tone, hairColor }: Pick<StudioLook, 'tone' | 'hairColor'>,
+  url: StudioLayerUrl
+) {
+  const folder = studioFolderOf(hair)
+  const base = studioBasePath(folder, tone)
+  return {
+    src: url(base, 160),
+    width: bounds[assetKey(base)]![2]!,
+    color:
+      hairColor === defaultHairColor
+        ? undefined
+        : {
+            src: url(studioHairColorPath(folder, hairColor, tone), 160),
+            rect: hairColorRects[folder] as [number, number, number, number],
+          },
+  }
+}
+export type StudioHairPicture = ReturnType<typeof studioHairPicture>
+
+type StudioHairColorImages = {
+  hair: HTMLImageElement
+  /** The same change, only as far as the brow layer covers it. */
+  brows: [CanvasImageSource, CanvasImageSource]
+}
+
+// Strands lie over the brows and are part of that layer.
+export function prepareStudioHairColor(
+  { layers, hairColor }: StudioLayers,
+  images: HTMLImageElement[],
+  hair: HTMLImageElement | undefined
+): StudioHairColorImages | undefined {
+  if (!hairColor || !hair) return
+  const [left, top, width, height] = layers.at(-1)!.rect
+  const [x, y, w, h] = hairColor.rect
+  const half = (index: number) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Canvas is unavailable')
+    ctx.drawImage(hair, 0, index * h, w, h, x - left, y - top, w, h)
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.drawImage(images.at(-1)!, 0, 0, width, height)
+    // Black changes nothing where the brows are see-through.
+    ctx.globalCompositeOperation = 'destination-over'
+    ctx.fillRect(0, 0, width, height)
+    return canvas
+  }
+  return { hair, brows: [half(0), half(1)] }
+}
+
+/** Stacks the layers of a portrait, with the hair in its color. */
+export function drawStudioLayers(
+  ctx: CanvasRenderingContext2D,
+  { layers, pieces, hairColor }: StudioLayers,
+  images: CanvasImageSource[],
+  colored: StudioHairColorImages | undefined
+) {
+  // Blending keeps this off the pixels, which a CDN image would not let us read.
+  const blend = (paint: (half: number) => void) => {
+    ctx.globalCompositeOperation = 'difference'
+    paint(1)
+    ctx.globalCompositeOperation = 'lighter'
+    paint(0)
+    ctx.globalCompositeOperation = 'source-over'
+  }
+  // The base and the face hold the hair. Lips, lenses and lashes lie over it.
+  const lastHair = pieces.baseMakeup ? 1 : 0
+  layers.forEach(({ rect }, i) => {
+    ctx.drawImage(images[i]!, ...rect)
+    if (!hairColor || !colored) return
+    if (i === lastHair) {
+      const [, , w, h] = hairColor.rect
+      blend((half) =>
+        ctx.drawImage(colored.hair, 0, half * h, w, h, ...hairColor.rect)
+      )
+    } else if (i === layers.length - 1)
+      blend((half) => ctx.drawImage(colored.brows[half]!, ...rect))
+  })
 }
 
 export async function loadStudioPortrait(
@@ -317,6 +458,9 @@ export async function loadStudioPortrait(
       ...previous.lensImages.map(
         (image, i) => [previous.lens.colors[i]!, image] as const
       ),
+      ...(previous.hairColor && previous.hairColorImages
+        ? [[previous.hairColor.src, previous.hairColorImages.hair] as const]
+        : []),
     ]
   )
   const load = async (src: string) => {
@@ -327,12 +471,19 @@ export async function loadStudioPortrait(
     await image.decode()
     return image
   }
-  const [images, lensImages] = await Promise.all([
+  const [images, lensImages, hair] = await Promise.all([
     Promise.all(scene.layers.map(({ src }) => load(src))),
     // The lens simply keeps its first color when another is missing.
     Promise.all(scene.lens.colors.map(load)).catch(() => []),
+    scene.hairColor && load(scene.hairColor.src),
   ])
   const lensSince =
     previous?.lens.id === scene.lens.id ? previous.lensSince : performance.now()
-  return { ...scene, images, lensImages, lensSince }
+  return {
+    ...scene,
+    images,
+    lensImages,
+    lensSince,
+    hairColorImages: prepareStudioHairColor(scene, images, hair),
+  }
 }

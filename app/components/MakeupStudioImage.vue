@@ -62,12 +62,18 @@
   // to different device pixels. Thumbnails and the backdrop stay lazy.
   function draw(
     ctx: CanvasRenderingContext2D,
-    { width, height, layers, images, lens }: StudioPortrait,
-    lensImage: CanvasImageSource = images[lens.layer]!
+    portrait: StudioPortrait,
+    lensImage?: CanvasImageSource
   ) {
+    const { width, height, images, lens, hairColorImages } = portrait
     ctx.clearRect(0, 0, width, height)
-    layers.forEach((layer, i) =>
-      ctx.drawImage(i === lens.layer ? lensImage : images[i]!, ...layer.rect)
+    drawStudioLayers(
+      ctx,
+      portrait,
+      images.map((image, i) =>
+        lensImage && i === lens.layer ? lensImage : image
+      ),
+      hairColorImages
     )
   }
   const reducedMotion = usePreferredReducedMotion()

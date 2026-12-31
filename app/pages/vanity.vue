@@ -307,6 +307,9 @@
   }
   /* Icons only: all three on phones, the two familiar ones on tablets. */
   @media (max-width: 639px) {
+    .studio {
+      --preview-height: min(max(53svh, 350px), 120vw, 470px);
+    }
     .studio :deep(header .n-button) {
       width: var(--control-height-small);
       padding: 0;

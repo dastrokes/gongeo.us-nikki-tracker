@@ -10,6 +10,8 @@
       "lips": "唇妆"
     },
     "include_details": "包含妆容明细",
+    "look": "妆容",
+    "sources": "来源",
     "filters": "筛选",
     "description": "试用整套妆容，或自由搭配单品，在四种肤色上查看效果。",
     "try_set": "试用「{name}」",
@@ -21,6 +23,16 @@
     "undo": "撤销",
     "clear_all": "清空妆容",
     "redo": "重做",
+    "hair_color": "发色",
+    "hair_colors": {
+      "black": "黑色",
+      "dark_brown": "深棕色",
+      "light_brown": "浅棕色",
+      "blonde": "金色",
+      "silver": "银色",
+      "orange": "橙色",
+      "navy": "深蓝色"
+    },
     "surprise": "随机搭配",
     "surprise_options": "随机搭配设置",
     "surprise_keep": "保持不变的部位",

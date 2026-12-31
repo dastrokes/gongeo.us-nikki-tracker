@@ -10,6 +10,8 @@
       "lips": "Labbra"
     },
     "include_details": "Includi i dettagli del trucco",
+    "look": "Trucco",
+    "sources": "Fonti",
     "filters": "Filtri",
     "description": "Prova set di trucco completi o combina i singoli elementi su quattro tonalità di pelle.",
     "try_set": "Prova {name}",
@@ -21,6 +23,16 @@
     "undo": "Annulla",
     "clear_all": "Rimuovi tutto",
     "redo": "Ripeti",
+    "hair_color": "Colore dei capelli",
+    "hair_colors": {
+      "black": "Nero",
+      "dark_brown": "Castano scuro",
+      "light_brown": "Castano chiaro",
+      "blonde": "Biondo",
+      "silver": "Argento",
+      "orange": "Arancione",
+      "navy": "Blu navy"
+    },
     "surprise": "Sorprendimi",
     "surprise_options": "Opzioni sorpresa",
     "surprise_keep": "Mantieni invariati",

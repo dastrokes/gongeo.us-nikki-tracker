@@ -2,7 +2,7 @@
   <div class="absolute right-2 bottom-2 z-20 flex items-center gap-1">
     <button
       type="button"
-      class="shuffle-button gap-2 px-3"
+      class="shuffle-button gap-2 px-3 max-sm:w-9.5 @max-[24rem]:w-9.5"
       :disabled="!canShuffle"
       @click="shuffle"
     >
@@ -12,7 +12,9 @@
         :style="{ transform: `rotate(${45 + rolls * 360}deg)` }"
         aria-hidden="true"
         ><component :is="faces[face]" /></n-icon
-      >{{ t('studio.surprise') }}
+      ><span class="max-sm:sr-only @max-[24rem]:sr-only">{{
+        t('studio.surprise')
+      }}</span>
     </button>
     <n-popover
       v-model:show="open"
@@ -23,6 +25,7 @@
       class="rounded-2xl! border border-slate-200 bg-white! shadow-xl! dark:border-white/10 dark:bg-[#24263d]!"
       role="dialog"
       :aria-label="t('studio.surprise_options')"
+      @clickoutside="dismiss"
     >
       <template #trigger>
         <button
@@ -139,6 +142,11 @@
   // A phone on its side has no room above the button.
   const short = useMediaQuery('(max-height: 540px)')
   const open = ref(false)
+  // A tap outside closes the options as the finger lifts. Its click would then
+  // land on what is underneath: the button would open them again.
+  function dismiss(event: Event) {
+    if (event.type === 'touchend' && event.cancelable) event.preventDefault()
+  }
   const keepId = useId()
   const ownedId = useId()
   const locked = ref<StudioSlot[]>([])

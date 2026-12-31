@@ -10,6 +10,8 @@
       "lips": "립"
     },
     "include_details": "메이크업 정보 포함",
+    "look": "메이크업",
+    "sources": "획득처",
     "filters": "필터",
     "description": "메이크업 세트를 그대로 적용하거나 원하는 부위를 조합해 네 가지 피부색으로 확인해 보세요.",
     "try_set": "{name} 체험하기",
@@ -21,6 +23,16 @@
     "undo": "실행 취소",
     "clear_all": "모두 지우기",
     "redo": "다시 실행",
+    "hair_color": "머리 색",
+    "hair_colors": {
+      "black": "검은색",
+      "dark_brown": "짙은 갈색",
+      "light_brown": "밝은 갈색",
+      "blonde": "금발",
+      "silver": "은색",
+      "orange": "주황색",
+      "navy": "남색"
+    },
     "surprise": "랜덤 메이크업",
     "surprise_options": "랜덤 메이크업 설정",
     "surprise_keep": "그대로 유지할 부위",

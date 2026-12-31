@@ -1,0 +1,110 @@
+<template>
+  <!-- Moved over by the skin button beside it: the panel is wide and would
+       otherwise leave a small screen on the left. -->
+  <MakeupStudioPicker
+    class="relative! left-[69px]!"
+    :label="t('type.hair')"
+    :value="hairLabel(hair) + ', ' + nameOf(color)"
+  >
+    <template #current>
+      <MakeupStudioHairPicture
+        :picture="picture(hair)"
+        class="size-7 rounded-full ring-1 ring-black/10"
+      />
+    </template>
+    <div class="pt-1.5">
+      <div class="flex items-center gap-3 pl-1">
+        <div
+          v-if="studioHairs.length > 1"
+          class="flex gap-3"
+          role="group"
+          :aria-label="t('type.hair')"
+        >
+          <button
+            v-for="{ id } in studioHairs"
+            :key="id"
+            type="button"
+            :title="hairLabel(id)"
+            :aria-label="hairLabel(id)"
+            :aria-pressed="hair === id"
+            class="cursor-pointer rounded-xl outline-offset-4 outline-(--accent-text-primary) focus-visible:outline-2"
+            @click="emit('update:hair', id)"
+          >
+            <MakeupStudioHairPicture
+              :picture="picture(id)"
+              class="size-12 rounded-xl ring-1 ring-black/10"
+              :class="{ [selectedRing]: hair === id }"
+            />
+          </button>
+        </div>
+        <div
+          class="min-w-0 grow pr-1 text-right text-sm leading-5"
+          aria-hidden="true"
+        >
+          <div class="truncate font-medium">{{ hairLabel(hair) }}</div>
+          <div class="truncate text-slate-600 dark:text-slate-300">
+            {{ nameOf(color) }}
+          </div>
+        </div>
+      </div>
+      <div
+        class="mt-2 grid w-66 grid-cols-6"
+        role="group"
+        :aria-label="t('studio.hair_color')"
+      >
+        <button
+          v-for="{ id, swatch } in studioHairColors"
+          :key="id"
+          type="button"
+          :title="nameOf(id)"
+          :aria-label="nameOf(id)"
+          :aria-pressed="color === id"
+          class="grid h-10 w-11 cursor-pointer place-items-center rounded-full outline-(--accent-text-primary) focus-visible:outline-2"
+          @click="emit('update:color', id)"
+        >
+          <span
+            class="grid size-8 place-items-center rounded-full shadow-inner ring-1 ring-black/10"
+            :class="{ [selectedRing]: color === id }"
+            :style="{ backgroundColor: swatch }"
+          >
+            <n-icon
+              v-if="color === id"
+              :class="iconColor(id)"
+              size="12"
+              aria-hidden="true"
+              ><Check
+            /></n-icon>
+          </span>
+        </button>
+      </div>
+    </div>
+  </MakeupStudioPicker>
+</template>
+<script setup lang="ts">
+  import { Check } from '@vicons/fa'
+  defineProps<{
+    hair: string
+    color: string
+    picture: (hair: string) => StudioHairPicture
+    hairLabel: (hair: string) => string
+  }>()
+  const emit = defineEmits<{
+    'update:hair': [hair: string]
+    'update:color': [color: string]
+  }>()
+  const { t } = useI18n()
+  const nameOf = studioHairColorName(t)
+  const selectedRing =
+    'ring-2! ring-rose-500! ring-offset-2 ring-offset-white dark:ring-offset-[#24263d]'
+  const light = [
+    'pink',
+    'blonde',
+    'silver',
+    'orange',
+    'purple',
+    'blue',
+    'green',
+  ]
+  const iconColor = (id: string) =>
+    light.includes(id) ? 'text-slate-900' : 'text-white'
+</script>

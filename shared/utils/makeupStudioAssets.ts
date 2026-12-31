@@ -22,6 +22,14 @@ export const studioHairFolder = (hair: { id: string; folder?: string }) =>
 export const studioBasePath = (folder: string, tone: string) =>
   folder + '/base/' + tone
 
+// What a hair color changes on the portrait: light to add in the upper half of the
+// picture, light to take away in the lower half. It fits any makeup.
+export const studioHairColorPath = (
+  folder: string,
+  color: string,
+  tone: string
+) => folder + '/hair/' + color + '/' + tone
+
 // A lens that changes color by itself has one more layer per further color (2, 3, …).
 export const studioColorPath = (path: string, color: number) =>
   path + '-' + color

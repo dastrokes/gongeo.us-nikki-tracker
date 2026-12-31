@@ -10,6 +10,8 @@
       "lips": "Lips"
     },
     "include_details": "Include makeup details",
+    "look": "Look",
+    "sources": "Sources",
     "filters": "Filters",
     "description": "Try full makeup sets or mix and match individual pieces across four skin tones.",
     "try_set": "Try {name}",
@@ -21,6 +23,16 @@
     "undo": "Undo",
     "clear_all": "Clear all",
     "redo": "Redo",
+    "hair_color": "Hair color",
+    "hair_colors": {
+      "black": "Black",
+      "dark_brown": "Dark brown",
+      "light_brown": "Light brown",
+      "blonde": "Blonde",
+      "silver": "Silver",
+      "orange": "Orange",
+      "navy": "Navy"
+    },
     "surprise": "Surprise me",
     "surprise_options": "Surprise options",
     "surprise_keep": "Keep these the same",

@@ -1,3 +1,4 @@
+import { h, render, type Component } from 'vue'
 import type { StudioSlot } from '~~/shared/utils/makeupStudioAssets'
 
 type Scene = ReturnType<typeof studioComposition>
@@ -8,6 +9,13 @@ export type StudioExportDetail = {
   name: string
   /** Nothing equipped: drawn as an empty strip. */
   natural: boolean
+}
+export type StudioExportSource = Omit<StudioExportDetail, 'natural'> & {
+  source: string
+  version: string
+  /** The outfit's picture; without one, the icon takes its place. */
+  image?: string
+  icon: Component
 }
 
 // Left iris in the original 1200 × 1562 portrait: center X, center Y, radius.
@@ -215,9 +223,13 @@ export function studioPalette(scene: Scene, slot: StudioSlot) {
   return palette
 }
 
-const labelStyle = '500 18px '
-const nameStyle = (size: number) => '600 ' + size + 'px '
-const maxNameLines = 2
+// Both slides share these, so they read as one set.
+const exportWidth = 1080
+const exportHeight = 1440
+const exportPadding = 44
+const paper = '#fffafb'
+const ink = '#261e31'
+const mutedInk = '#695869'
 const site = 'gongeo.us'
 
 function wrapText(
@@ -248,19 +260,126 @@ async function loadImage(src: string) {
   return image
 }
 
+// Composite before scaling so eye layers can't round to different pixels.
+async function composePlate(scene: Scene) {
+  const [images, hair] = await Promise.all([
+    Promise.all(scene.layers.map(({ src }) => loadImage(src))),
+    scene.hairColor && loadImage(scene.hairColor.src),
+  ])
+  const plate = createCanvas(scene.width, scene.height)
+  drawStudioLayers(
+    plate.ctx,
+    scene,
+    images,
+    prepareStudioHairColor(scene, images, hair)
+  )
+  return plate
+}
+
+async function loadLogoAndFonts(text: string) {
+  const [logo] = await Promise.all([
+    loadImage('/images/logo.webp'),
+    // Only Outfit: loading a fallback that isn't installed rejects.
+    Promise.all(
+      [400, 500, 600].map((weight) =>
+        document.fonts.load(weight + ' 25px Outfit', text + site)
+      )
+    ).catch(() => undefined),
+  ])
+  return logo
+}
+
+/** Wraps all texts at the largest size that keeps each to `maxLines`. */
+function fitTexts(
+  texts: string[],
+  {
+    font,
+    weight,
+    width,
+    locale,
+    size,
+    minSize,
+    maxLines,
+  }: {
+    font: string
+    weight: number
+    width: number
+    locale: string
+    size: number
+    minSize: number
+    maxLines: number
+  }
+) {
+  const { ctx } = createCanvas(1, 1)
+  for (; ; size--) {
+    ctx.font = weight + ' ' + size + 'px ' + font
+    const lines = texts.map((text) =>
+      text ? wrapText(ctx, text, width, locale) : []
+    )
+    const fits = lines.every(
+      (text) =>
+        text.length <= maxLines &&
+        text.every((line) => ctx.measureText(line).width <= width)
+    )
+    if (fits || size <= minSize) return { size, lines, font: ctx.font }
+  }
+}
+
+const barHeight = 22
+function drawStrip(
+  ctx: CanvasRenderingContext2D,
+  colors: string[],
+  x: number,
+  y: number,
+  width: number
+) {
+  ctx.fillStyle = paletteGradient(ctx, colors, [x, 0, x + width, 0])
+  ctx.beginPath()
+  ctx.roundRect(x, y, width, barHeight, barHeight / 2)
+  ctx.fill()
+}
+
+function paletteGradient(
+  ctx: CanvasRenderingContext2D,
+  colors: string[],
+  line: [number, number, number, number]
+) {
+  const gradient = ctx.createLinearGradient(...line)
+  colors.forEach((color, i) =>
+    gradient.addColorStop(i / Math.max(1, colors.length - 1), color)
+  )
+  return gradient
+}
+
+const logoHeight = 26
+function drawSite(
+  ctx: CanvasRenderingContext2D,
+  logo: HTMLImageElement,
+  font: string,
+  right: number,
+  top: number
+) {
+  ctx.fillStyle = mutedInk
+  ctx.font = '600 18px ' + font
+  ctx.textAlign = 'right'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(site, right, top + logoHeight / 2 + 1)
+  const width = (logoHeight * logo.naturalWidth) / logo.naturalHeight
+  ctx.drawImage(
+    logo,
+    right - ctx.measureText(site).width - 8 - width,
+    top,
+    width,
+    logoHeight
+  )
+}
+
 export async function renderStudioExport(
   scene: Scene,
   details: StudioExportDetail[] | null,
   locale: string
 ) {
-  const images = await Promise.all(
-    scene.layers.map(({ src }) => loadImage(src))
-  )
-  // Composite before scaling so eye layers can't round to different pixels.
-  const plate = createCanvas(scene.width, scene.height)
-  scene.layers.forEach((layer, i) =>
-    plate.ctx.drawImage(images[i]!, ...layer.rect)
-  )
+  const plate = await composePlate(scene)
   const { left, top, viewWidth, viewHeight } = scene
   if (!details) {
     const { canvas, ctx } = createCanvas(viewWidth, viewHeight)
@@ -268,53 +387,40 @@ export async function renderStudioExport(
     return toPng(canvas)
   }
 
-  const width = 1080
-  const padding = 44
+  const width = exportWidth
+  const padding = exportPadding
   const gap = 24
-  const barHeight = 22
   const font = getComputedStyle(document.body).fontFamily
-  const text = details.map(({ label, name }) => label + name).join('')
-  const [logo] = await Promise.all([
-    loadImage('/images/logo.webp'),
-    // Only Outfit: loading a fallback that isn't installed rejects.
-    Promise.all([
-      document.fonts.load(labelStyle + 'Outfit', text),
-      document.fonts.load(nameStyle(25) + 'Outfit', text + site),
-    ]).catch(() => undefined),
-  ])
-
+  const logo = await loadLogoAndFonts(
+    details.map(({ label, name }) => label + name).join('')
+  )
   const colorStrips = await Promise.all(
     details.map(({ slot }) => studioPalette(scene, slot))
   )
 
-  // One name size per card: the largest that keeps every name to two lines.
   const column =
     (width - 2 * padding - gap * (details.length - 1)) / details.length
-  const measure = createCanvas(1, 1).ctx
-  let nameSize = 26
-  let names: string[][]
-  do {
-    nameSize--
-    measure.font = nameStyle(nameSize) + font
-    names = details.map(({ name }) => wrapText(measure, name, column, locale))
-  } while (
-    nameSize > 16 &&
-    names.some(
-      (lines) =>
-        lines.length > maxNameLines ||
-        lines.some((line) => measure.measureText(line).width > column)
-    )
+  const names = fitTexts(
+    details.map(({ name }) => name),
+    {
+      font,
+      weight: 600,
+      width: column,
+      locale,
+      size: 25,
+      minSize: 16,
+      maxLines: 2,
+    }
   )
-  const lineHeight = Math.round(nameSize * 1.14)
-  const nameLines = Math.max(0, ...names.map((lines) => lines.length))
+  const lineHeight = Math.round(names.size * 1.14)
+  const nameLines = Math.max(0, ...names.lines.map((lines) => lines.length))
 
-  const logoHeight = 26
   const nameTop = 28 + barHeight + 14 + 26
   const logoTop = details.length ? nameTop + nameLines * lineHeight + 14 : 22
   const panelHeight = logoTop + logoHeight + 22
   const scale = width / viewWidth
   const portraitHeight = Math.min(
-    1440 - panelHeight,
+    exportHeight - panelHeight,
     Math.floor(viewHeight * scale)
   )
   const { canvas, ctx } = createCanvas(width, portraitHeight + panelHeight)
@@ -337,58 +443,264 @@ export async function renderStudioExport(
   )
 
   ctx.translate(0, portraitHeight)
-  ctx.fillStyle = '#fffafb'
+  ctx.fillStyle = paper
   ctx.fillRect(0, 0, width, panelHeight)
   ctx.textBaseline = 'top'
-  ctx.lineCap = 'round'
-  ctx.lineWidth = barHeight
   details.forEach(({ label, natural }, i) => {
     ctx.globalAlpha = 1
     const x = padding + i * (column + gap)
     const colors = colorStrips[i]!
-    if (colors.length) {
-      const gradient = ctx.createLinearGradient(x, 0, x + column, 0)
-      colors.forEach((color, j) =>
-        gradient.addColorStop(j / Math.max(1, colors.length - 1), color)
-      )
-      ctx.strokeStyle = gradient
-      ctx.beginPath()
-      ctx.moveTo(x + barHeight / 2, 28 + barHeight / 2)
-      ctx.lineTo(x + column - barHeight / 2, 28 + barHeight / 2)
-      ctx.stroke()
-    } else if (natural) {
-      ctx.save()
+    if (colors.length) drawStrip(ctx, colors, x, 28, column)
+    else if (natural) {
       ctx.strokeStyle = 'rgb(148 163 184 / 0.7)'
       ctx.lineWidth = 2
       ctx.beginPath()
       ctx.roundRect(x + 1, 29, column - 2, barHeight - 2, barHeight / 2)
       ctx.stroke()
-      ctx.restore()
     }
     ctx.globalAlpha = natural ? 0.7 : 1
-    ctx.fillStyle = '#695869'
-    ctx.font = labelStyle + font
+    ctx.fillStyle = mutedInk
+    ctx.font = '500 18px ' + font
     ctx.fillText(label, x, 28 + barHeight + 14, column)
-    if (!natural) ctx.fillStyle = '#261e31'
-    ctx.font = nameStyle(nameSize) + font
-    names[i]!.forEach((line, j) =>
+    if (!natural) ctx.fillStyle = ink
+    ctx.font = names.font
+    names.lines[i]!.forEach((line, j) =>
       ctx.fillText(line, x, nameTop + j * lineHeight, column)
     )
   })
   ctx.globalAlpha = 1
+  drawSite(ctx, logo, font, width - padding, logoTop)
+  return toPng(canvas)
+}
 
-  ctx.fillStyle = '#695869'
-  ctx.font = '600 18px ' + font
-  ctx.textAlign = 'right'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(site, width - padding, logoTop + logoHeight / 2 + 1)
-  const logoWidth = (logoHeight * logo.naturalWidth) / logo.naturalHeight
-  ctx.drawImage(
+// Square close-ups on the 1200 × 1562 portrait: left, top, size.
+const closeUps: Record<StudioSlot, [number, number, number]> = {
+  baseMakeup: [305, 480, 600],
+  eyebrows: [303, 590, 215],
+  eyelashes: [274, 735, 148],
+  contactLenses: [315, 758, 141],
+  lips: [475, 1070, 200],
+}
+
+async function loadIcon(icon: Component, color: string) {
+  const host = document.createElement('div')
+  render(h(icon), host)
+  const svg = host.querySelector('svg')!
+  svg.style.color = color
+  // Firefox does not draw an SVG without its own size.
+  const { width, height } = svg.viewBox.baseVal
+  svg.setAttribute('width', String(width))
+  svg.setAttribute('height', String(height))
+  const source = new XMLSerializer().serializeToString(svg)
+  render(null, host)
+  return loadImage('data:image/svg+xml,' + encodeURIComponent(source))
+}
+
+/** The slide after the portrait: each equipped piece and where it is from. */
+export async function renderStudioSources(
+  scene: Scene,
+  pieces: StudioExportSource[],
+  locale: string
+) {
+  const font = getComputedStyle(document.body).fontFamily
+  const [plate, logo, palettes, pictures] = await Promise.all([
+    composePlate(scene),
+    loadLogoAndFonts(
+      pieces
+        .map(({ label, name, source, version }) =>
+          [label, name, source, version].join('')
+        )
+        .join('')
+    ),
+    Promise.all(pieces.map(({ slot }) => studioPalette(scene, slot))),
+    Promise.all(
+      pieces.map(async ({ image, icon }) => {
+        const outfit = image && (await loadImage(image).catch(() => undefined))
+        return outfit ? { outfit } : { icon: await loadIcon(icon, '#b77b93') }
+      })
+    ),
+  ])
+  const { canvas, ctx } = createCanvas(exportWidth, exportHeight)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.fillStyle = paper
+  ctx.fillRect(0, 0, exportWidth, exportHeight)
+
+  const row = 236
+  const gap = 26
+  const nameLeft = exportPadding + row + gap
+  const panelWidth = 424
+  const panelLeft = exportWidth - exportPadding - panelWidth
+  const nameWidth = panelLeft - gap - nameLeft
+  const pictureWidth = 161
+  const sourceLeft = panelLeft + pictureWidth + 18
+  const sourceWidth = panelWidth - pictureWidth - 18 - 14
+  const fit = (
+    texts: string[],
+    weight: number,
+    width: number,
+    size: number,
+    minSize: number
+  ) =>
+    fitTexts(texts, {
+      font,
+      weight,
+      width,
+      locale,
+      size,
+      minSize,
+      maxLines: 3,
+    })
+  const names = fit(
+    pieces.map(({ name }) => name),
+    600,
+    nameWidth,
+    37,
+    22
+  )
+  const sources = fit(
+    pieces.map(({ source }) => source),
+    600,
+    sourceWidth,
+    28,
+    20
+  )
+  const versions = fit(
+    pieces.map(({ version }) => version),
+    400,
+    sourceWidth,
+    23,
+    18
+  )
+  const drawText = (
+    { size, lines, font }: typeof names,
+    i: number,
+    x: number,
+    y: number
+  ) => {
+    const lineHeight = Math.round(size * 1.16)
+    ctx.font = font
+    lines[i]!.forEach((line, j) =>
+      ctx.fillText(line, x, y + (j + 0.5) * lineHeight)
+    )
+    return y + lines[i]!.length * lineHeight
+  }
+  const heightOf = ({ size, lines }: typeof names, i: number) =>
+    lines[i]!.length * Math.round(size * 1.16)
+
+  // A look with fewer pieces keeps its rows in the middle of the slide.
+  const used = 5 * row + 4 * gap
+  const top =
+    exportPadding + (used - pieces.length * row - (pieces.length - 1) * gap) / 2
+  pieces.forEach(({ slot, label }, i) => {
+    const y = top + i * (row + gap)
+    const colors = palettes[i]!
+    ctx.textBaseline = 'middle'
+
+    const [cropLeft, cropTop, cropSize] = closeUps[slot]
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(exportPadding, y, row, row, 24)
+    ctx.clip()
+    ctx.drawImage(
+      plate.canvas,
+      cropLeft,
+      cropTop,
+      cropSize,
+      cropSize,
+      exportPadding,
+      y,
+      row,
+      row
+    )
+    ctx.restore()
+
+    const labelHeight = 33
+    let textTop =
+      y + (row - barHeight - 12 - labelHeight - heightOf(names, i)) / 2
+    if (colors.length) drawStrip(ctx, colors, nameLeft, textTop, 179)
+    textTop += barHeight + 12
+    ctx.fillStyle = mutedInk
+    ctx.font = '500 26px ' + font
+    ctx.fillText(label, nameLeft, textTop + labelHeight / 2, nameWidth)
+    ctx.fillStyle = ink
+    drawText(names, i, nameLeft, textTop + labelHeight)
+
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(panelLeft, y, panelWidth, row, 24)
+    ctx.fillStyle = '#fff'
+    ctx.shadowColor = 'rgb(120 40 90 / 0.08)'
+    ctx.shadowBlur = 18
+    ctx.shadowOffsetY = 6
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = '#f3e3e9'
+    ctx.lineWidth = 4
+    ctx.stroke()
+    ctx.clip()
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(panelLeft, y, panelWidth, row)
+    ctx.fillStyle = '#ffe9f0'
+    ctx.fillRect(panelLeft, y, pictureWidth, row)
+    if (colors.length) {
+      // A hint of the makeup's own colors ties the row together.
+      ctx.globalAlpha = 0.17
+      ctx.fillStyle = paletteGradient(ctx, colors, [
+        panelLeft + 40,
+        y,
+        panelLeft + pictureWidth - 40,
+        y + row,
+      ])
+      ctx.fillRect(panelLeft, y, pictureWidth, row)
+      ctx.globalAlpha = 1
+    }
+    const { outfit, icon } = pictures[i]!
+    const place = (image: HTMLImageElement, width: number, height: number) => {
+      const scale = Math.min(
+        width / image.naturalWidth,
+        height / image.naturalHeight
+      )
+      return [image.naturalWidth * scale, image.naturalHeight * scale] as const
+    }
+    const centerX = panelLeft + pictureWidth / 2
+    if (outfit) {
+      const [width, height] = place(outfit, pictureWidth, row)
+      ctx.drawImage(
+        outfit,
+        centerX - width / 2,
+        y + row - height,
+        width,
+        height
+      )
+    } else if (icon) {
+      ctx.beginPath()
+      ctx.arc(centerX, y + row / 2, 52, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgb(255 255 255 / 0.92)'
+      ctx.fill()
+      const [width, height] = place(icon, 46, 46)
+      ctx.drawImage(
+        icon,
+        centerX - width / 2,
+        y + (row - height) / 2,
+        width,
+        height
+      )
+    }
+    ctx.restore()
+
+    const sourceTop =
+      y + (row - heightOf(sources, i) - 4 - heightOf(versions, i)) / 2
+    ctx.fillStyle = ink
+    const versionTop = drawText(sources, i, sourceLeft, sourceTop) + 4
+    ctx.fillStyle = mutedInk
+    drawText(versions, i, sourceLeft, versionTop)
+  })
+  drawSite(
+    ctx,
     logo,
-    width - padding - ctx.measureText(site).width - 8 - logoWidth,
-    logoTop,
-    logoWidth,
-    logoHeight
+    font,
+    exportWidth - exportPadding,
+    exportHeight - 22 - logoHeight
   )
   return toPng(canvas)
 }

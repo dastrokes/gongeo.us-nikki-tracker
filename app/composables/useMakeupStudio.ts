@@ -38,6 +38,9 @@ export function useMakeupStudio() {
   const savedHair = useLocalStorage('gongeous-vanity-hair', '', {
     writeDefaults: false,
   })
+  const savedHairColor = useLocalStorage('gongeous-vanity-hair-color', '', {
+    writeDefaults: false,
+  })
   const look = shallowRef<StudioLook>()
   const invalid = ref(false)
   const manualLink = ref('')
@@ -116,7 +119,8 @@ export function useMakeupStudio() {
         return
       sessionStorage.removeItem(returnKey)
       const { query, parse } = studio.value!
-      if (!parse(query(record.look)).invalid) return record
+      const { look, invalid } = parse(query(record.look))
+      if (!invalid) return { ...record, look }
     } catch {
       // Fall back to the look in the URL.
     }
@@ -131,6 +135,8 @@ export function useMakeupStudio() {
       opening.look.tone = savedTone.value
     if (!('hair' in query) && isStudioHair(savedHair.value))
       opening.look.hair = savedHair.value
+    if (!('hairColor' in query) && isStudioHairColor(savedHairColor.value))
+      opening.look.hairColor = savedHairColor.value
     if (!('frame' in query) && studioFrames.includes(savedFrame.value))
       opening.look.frame = savedFrame.value
     return opening
@@ -205,6 +211,7 @@ export function useMakeupStudio() {
     if (change.tone && studioTones.includes(change.tone))
       savedTone.value = change.tone
     if (change.hair) savedHair.value = change.hair
+    if (change.hairColor) savedHairColor.value = change.hairColor
     if (change.frame) savedFrame.value = change.frame
     if (JSON.stringify(current) === JSON.stringify(next)) return
     if (change.pieces) {

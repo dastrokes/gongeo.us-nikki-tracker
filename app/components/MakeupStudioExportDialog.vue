@@ -12,8 +12,22 @@
       closable
       @close="show = false"
     >
+      <n-radio-group
+        v-model:value="view"
+        name="makeup-export-view"
+        role="radiogroup"
+        class="mb-3 flex! justify-center"
+        :aria-label="t('lookbook.preview_image')"
+      >
+        <n-radio-button value="look">{{ t('studio.look') }}</n-radio-button>
+        <n-radio-button
+          value="sources"
+          :disabled="!worn.length"
+          >{{ t('studio.sources') }}</n-radio-button
+        >
+      </n-radio-group>
       <div
-        class="relative mx-auto flex aspect-3/4 w-full max-w-[max(14rem,calc((100dvh-15rem)*3/4))] items-center justify-center"
+        class="relative mx-auto flex aspect-3/4 w-full max-w-[max(14rem,calc((100dvh-18rem)*3/4))] items-center justify-center"
         :aria-busy="rendering"
       >
         <img
@@ -50,8 +64,10 @@
       </div>
       <template #footer>
         <div class="grid gap-3">
+          <!-- Kept in place for the sources, so the preview does not jump. -->
           <div
             class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+            :class="{ invisible: view === 'sources' }"
           >
             <n-radio-group
               v-model:value="frame"
@@ -88,11 +104,50 @@
   </n-modal>
 </template>
 <script setup lang="ts">
-  import { Download } from '@vicons/fa'
+  import type { Component } from 'vue'
+  import {
+    CalendarAlt,
+    Download,
+    Gift,
+    PencilAlt,
+    Scroll,
+    ShoppingBag,
+  } from '@vicons/fa'
   import { studioSlots } from '~~/shared/utils/makeupStudioAssets'
   const props = defineProps<{ look: StudioLook; url: StudioLayerUrl }>()
   const show = defineModel<boolean>('show', { required: true })
   const { t, locale } = useI18n()
+  const { sourceOf } = useStudioSources()
+  const { getImageSrc } = imageProvider()
+  const image = useImage()
+  const view = ref<'look' | 'sources'>('look')
+  const worn = computed(() =>
+    studioSlots.filter((slot) => props.look.pieces[slot])
+  )
+  // Shown for makeup that belongs to no outfit.
+  const sourceIcons: Record<string, Component> = {
+    pear: ShoppingBag,
+    merchant: PencilAlt,
+    quest: Scroll,
+    event: CalendarAlt,
+  }
+  const sources = computed(() =>
+    worn.value.map((slot) => {
+      const id = props.look.pieces[slot]
+      const { outfit, group, name, version } = sourceOf(id)
+      return {
+        slot,
+        label: t('type.' + slot),
+        name: t('item.' + id + '.name'),
+        source: outfit?.name ?? name,
+        version,
+        image:
+          outfit &&
+          image(getImageSrc('outfit', outfit.id), {}, { preset: 'tallLg' }),
+        icon: sourceIcons[group ?? ''] ?? Gift,
+      }
+    })
+  )
   const includeDetails = ref(true)
   // Framing here only affects the image, not the saved studio preference.
   const frame = ref(props.look.frame)
@@ -105,12 +160,19 @@
   watch(show, (open) => {
     if (!open) return
     frame.value = props.look.frame
+    view.value = 'look'
     blob.value = undefined
   })
   // The preview is the exact file that gets downloaded.
   watch(
-    [show, frame, includeDetails, attempt],
-    async (_, __, onCleanup) => {
+    [
+      show,
+      frame,
+      includeDetails,
+      attempt,
+      () => (view.value === 'sources' ? sources.value : null),
+    ],
+    async ([, , , , rows], __, onCleanup) => {
       if (!show.value) return
       let stale = false
       onCleanup(() => {
@@ -120,6 +182,10 @@
       failed.value = false
       try {
         const { pieces } = props.look
+        const scene = studioComposition(
+          { ...props.look, frame: frame.value },
+          props.url
+        )
         const details = includeDetails.value
           ? studioSlots.map((slot) => ({
               slot,
@@ -130,11 +196,9 @@
               natural: !pieces[slot],
             }))
           : null
-        const result = await renderStudioExport(
-          studioComposition({ ...props.look, frame: frame.value }, props.url),
-          details,
-          locale.value
-        )
+        const result = rows
+          ? await renderStudioSources(scene, rows, locale.value)
+          : await renderStudioExport(scene, details, locale.value)
         if (!stale) blob.value = result
       } catch (error) {
         if (stale) return
@@ -151,17 +215,19 @@
     const file = blob.value
     if (!file) return
     // Named after the look, so different looks never overwrite each other.
-    const { pieces, tone, hair } = props.look
+    const { pieces, tone, hair, hairColor } = props.look
     const hash = await hashUid(
       [
         ...studioSlots.map((slot) => pieces[slot]),
         tone,
         hair,
+        hairColor,
         frame.value,
         includeDetails.value,
       ].join()
     )
     const code = parseInt(hash.slice(0, 12), 16).toString(36).slice(-6)
-    downloadImageExportBlob(file, `gongeous-makeup-${code}.png`)
+    const suffix = view.value === 'sources' ? '-sources' : ''
+    downloadImageExportBlob(file, `gongeous-makeup-${code}${suffix}.png`)
   }
 </script>

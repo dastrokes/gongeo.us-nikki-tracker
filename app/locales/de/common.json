@@ -10,6 +10,8 @@
       "lips": "Lippen"
     },
     "include_details": "Make-up-Details einfügen",
+    "look": "Look",
+    "sources": "Herkunft",
     "filters": "Filter",
     "description": "Probiere komplette Make-up-Sets aus oder kombiniere einzelne Teile auf vier verschiedenen Hauttönen.",
     "try_set": "{name} ausprobieren",
@@ -21,6 +23,16 @@
     "undo": "Rückgängig",
     "clear_all": "Alles entfernen",
     "redo": "Wiederholen",
+    "hair_color": "Haarfarbe",
+    "hair_colors": {
+      "black": "Schwarz",
+      "dark_brown": "Dunkelbraun",
+      "light_brown": "Hellbraun",
+      "blonde": "Blond",
+      "silver": "Silber",
+      "orange": "Orange",
+      "navy": "Marineblau"
+    },
     "surprise": "Überrasch mich",
     "surprise_options": "Optionen für Überraschungen",
     "surprise_keep": "Diese beibehalten",

@@ -10,6 +10,8 @@
       "lips": "Labios"
     },
     "include_details": "Incluir detalles del maquillaje",
+    "look": "Maquillaje",
+    "sources": "Fuentes",
     "filters": "Filtros",
     "description": "Prueba conjuntos de maquillaje completos o combina piezas individuales en cuatro tonos de piel.",
     "try_set": "Probar {name}",
@@ -21,6 +23,16 @@
     "undo": "Deshacer",
     "clear_all": "Quitar todo",
     "redo": "Rehacer",
+    "hair_color": "Color de pelo",
+    "hair_colors": {
+      "black": "Negro",
+      "dark_brown": "Castaño oscuro",
+      "light_brown": "Castaño claro",
+      "blonde": "Rubio",
+      "silver": "Plateado",
+      "orange": "Naranja",
+      "navy": "Azul marino"
+    },
     "surprise": "Sorpréndeme",
     "surprise_options": "Opciones de sorpresa",
     "surprise_keep": "Mantener sin cambios",

@@ -380,6 +380,7 @@
             <template v-else>
               <div
                 v-if="!error && entries.length > 0"
+                ref="results"
                 class="transition-opacity duration-150 motion-reduce:transition-none"
                 :class="{
                   'pointer-events-none opacity-60 delay-150': refreshing,
@@ -419,7 +420,7 @@
 
             <AppPagination
               v-model:page="page"
-              :page-count="Math.ceil(paginationTotal / pageSize)"
+              :page-count="pageCount"
               :loading="!preferencesReady || loading"
               :disabled="!!error"
             >
@@ -540,6 +541,15 @@
     !preferencesReady.value || props.loading
       ? (previous ?? props.totalCount)
       : props.totalCount
+  )
+  const pageCount = computed(() =>
+    Math.ceil(paginationTotal.value / pageSize.value)
+  )
+  usePaginationSwipe(
+    useTemplateRef<HTMLElement>('results'),
+    page,
+    pageCount,
+    computed(() => !preferencesReady.value || props.loading || props.refreshing)
   )
   const listingExportRef = ref<HTMLElement | null>(null)
   const exporting = ref(false)

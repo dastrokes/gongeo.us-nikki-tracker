@@ -10,6 +10,8 @@
       "lips": "Boca"
     },
     "include_details": "Incluir detalhes da maquiagem",
+    "look": "Maquiagem",
+    "sources": "Fontes",
     "filters": "Filtros",
     "description": "Experimente conjuntos completos de maquiagem ou combine peças individuais em quatro tons de pele.",
     "try_set": "Experimentar {name}",
@@ -21,6 +23,16 @@
     "undo": "Desfazer",
     "clear_all": "Remover tudo",
     "redo": "Refazer",
+    "hair_color": "Cor do cabelo",
+    "hair_colors": {
+      "black": "Preto",
+      "dark_brown": "Castanho-escuro",
+      "light_brown": "Castanho-claro",
+      "blonde": "Loiro",
+      "silver": "Prateado",
+      "orange": "Laranja",
+      "navy": "Azul-marinho"
+    },
     "surprise": "Surpreenda-me",
     "surprise_options": "Opções de surpresa",
     "surprise_keep": "Manter sem alterações",

@@ -10,6 +10,8 @@
       "lips": "リップ"
     },
     "include_details": "メイクの詳細を含める",
+    "look": "メイク",
+    "sources": "入手方法",
     "filters": "フィルター",
     "description": "メイクをセットで試したり、パーツを自由に組み合わせたりして、4種類の肌色で仕上がりを確認できます。",
     "try_set": "「{name}」を試す",
@@ -21,6 +23,16 @@
     "undo": "元に戻す",
     "clear_all": "すべて外す",
     "redo": "やり直す",
+    "hair_color": "髪色",
+    "hair_colors": {
+      "black": "黒",
+      "dark_brown": "ダークブラウン",
+      "light_brown": "ライトブラウン",
+      "blonde": "ブロンド",
+      "silver": "シルバー",
+      "orange": "オレンジ",
+      "navy": "ネイビー"
+    },
     "surprise": "おまかせ",
     "surprise_options": "おまかせの設定",
     "surprise_keep": "変更しないパーツ",

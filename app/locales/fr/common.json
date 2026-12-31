@@ -10,6 +10,8 @@
       "lips": "Lèvres"
     },
     "include_details": "Inclure les détails du maquillage",
+    "look": "Maquillage",
+    "sources": "Sources",
     "filters": "Filtres",
     "description": "Essayez des maquillages complets ou combinez des éléments au choix sur quatre teintes de peau.",
     "try_set": "Essayer {name}",
@@ -21,6 +23,16 @@
     "undo": "Annuler",
     "clear_all": "Tout retirer",
     "redo": "Refaire",
+    "hair_color": "Couleur des cheveux",
+    "hair_colors": {
+      "black": "Noir",
+      "dark_brown": "Brun foncé",
+      "light_brown": "Brun clair",
+      "blonde": "Blond",
+      "silver": "Argenté",
+      "orange": "Orange",
+      "navy": "Bleu marine"
+    },
     "surprise": "Surprenez-moi",
     "surprise_options": "Options de surprise",
     "surprise_keep": "Garder tels quels",

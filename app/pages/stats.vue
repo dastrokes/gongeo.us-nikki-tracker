@@ -1348,17 +1348,23 @@
   const pullActivityChartOption = ref({})
   const luckPerBannerChartOption = ref({})
   const luckPerBannerType3ChartOption = ref({})
-  const pullActivityChartHeight = computed(() =>
+  const getPullActivityHeight = (headerHeight: number) =>
     pullActivityView.value === 'banner'
-      ? getMobileBannerChartHeight(bannerActivity.value.length, 130, 52)
-      : '22rem'
-  )
-  // Fullscreen caps the panel height, so long mobile banner lists scroll
+      ? getMobileBannerChartHeight(
+          bannerActivity.value.length,
+          headerHeight,
+          52
+        )
+      : getMobileBannerChartHeight(
+          versionActivity.value.length,
+          headerHeight,
+          28
+        )
+  const pullActivityChartHeight = computed(() => getPullActivityHeight(130))
+  // Fullscreen caps the panel height, so long mobile lists scroll
   const pullActivityChartMinHeight = computed(() =>
-    maximizedChart.value === 'timeline' &&
-    isMobile.value &&
-    pullActivityView.value === 'banner'
-      ? getMobileBannerChartHeight(bannerActivity.value.length, 40, 52)
+    maximizedChart.value === 'timeline' && isMobile.value
+      ? getPullActivityHeight(40)
       : undefined
   )
   const luckPerBannerChartHeight = computed(() =>
@@ -1412,6 +1418,8 @@
     mockPullActivityChartOption.value = createVersionActivityOption(
       sortVersionsDesc([...new Set(versions)])
         .reverse()
+        // Mobile rows need more height, so the example shows recent versions
+        .slice(isMobile.value ? -10 : 0)
         .map((version) => ({
           version,
           fiveStarPulls:
@@ -1880,10 +1888,16 @@
   // ── Pull Activity Chart (per version or per banner) ──
   const getBannerName = (bannerId: number) => t(`banner.${bannerId}.name`)
 
-  const isFiveStarOutfitCompleted = (bannerId: number) =>
-    processedPulls.value[bannerId]?.outfits.some(
-      (outfit) => outfit.quality === 5 && outfit.completion >= 1
-    ) ?? false
+  // "✓ 5★ Complete" or "✓ 4★ Complete" once the banner's featured outfit is done
+  const getCompletedLabel = (bannerId: number) => {
+    const quality = BANNER_DATA[bannerId]?.bannerType === 3 ? 4 : 5
+    const completed = processedPulls.value[bannerId]?.outfits.some(
+      (outfit) => outfit.quality === quality && outfit.completion >= 1
+    )
+    return completed
+      ? `✓ ${quality}★ ${t('global.banner_stats.option_completed_set')}`
+      : ''
+  }
 
   const getPullActivityColor = (quality: number) =>
     `${getQualityColor(quality)}${isDark.value ? '99' : '80'}`
@@ -1941,21 +1955,25 @@
     const endRadius = horizontal
       ? [0, radius, radius, 0]
       : [radius, radius, 0, 0]
-    // Mobile rows run past the screen, so each bar carries its own count
-    const label = {
+    // Mobile rows run past the screen, so each bar carries its own total,
+    // placed on whichever segment ends the stack
+    const createLabel = (getTotal: (index: number) => number) => ({
       ...getChartTextStyle(),
       show: horizontal,
       position: 'right',
       fontSize: 12,
-      formatter: ({ value }: { value: number }) => (value ? `${value}` : ''),
-    }
+      formatter: ({ dataIndex }: { dataIndex: number }) =>
+        `${getTotal(dataIndex) || ''}`,
+    })
     return [
       {
         name: t('global.charts.five_star_banners'),
         type: 'bar',
         stack: 'pulls',
         barMaxWidth: horizontal ? 24 : 40,
-        label,
+        label: createLabel((index) =>
+          fourStarPulls[index] ? 0 : (fiveStarPulls[index] ?? 0)
+        ),
         itemStyle: { color: getPullActivityColor(5) },
         data: fiveStarPulls.map((value, index) => ({
           value,
@@ -1968,7 +1986,11 @@
         type: 'bar',
         stack: 'pulls',
         barMaxWidth: horizontal ? 24 : 40,
-        label,
+        label: createLabel((index) =>
+          fourStarPulls[index]
+            ? (fiveStarPulls[index] ?? 0) + fourStarPulls[index]
+            : 0
+        ),
         itemStyle: { color: getPullActivityColor(4), borderRadius: endRadius },
         data: fourStarPulls,
       },
@@ -1977,6 +1999,35 @@
 
   const createVersionActivityOption = (entries: VersionActivityEntry[]) => {
     const base = createPullActivityBaseOption()
+    const horizontal = isMobile.value
+    const categoryAxis = {
+      type: 'category',
+      data: entries.map((entry) => entry.version),
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        ...base.textStyle,
+        fontSize: 12,
+        hideOverlap: !horizontal,
+        interval: horizontal ? 0 : 'auto',
+      },
+      // Divider where a new major version starts. Lines sit before their
+      // category, but after it on the inverted mobile axis.
+      splitLine: {
+        show: true,
+        showMinLine: false,
+        showMaxLine: false,
+        interval: (index: number) => {
+          const next = horizontal ? index + 1 : index
+          return next > 0 && !!entries[next]?.version.endsWith('.0')
+        },
+        lineStyle: {
+          type: 'dashed',
+          color: isDark.value ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.2)',
+        },
+      },
+    }
+    const valueAxis = createPullValueAxis()
 
     return {
       ...base,
@@ -1989,8 +2040,9 @@
           const rows = [...entry.banners]
             .sort((a, b) => b.count - a.count)
             .map(({ bannerId, count }) => {
-              const completed = isFiveStarOutfitCompleted(bannerId)
-                ? `<div style="font-size: 12px; opacity: 0.75;">✓ 5★ ${t('global.banner_stats.option_completed_set')}</div>`
+              const completedLabel = getCompletedLabel(bannerId)
+              const completed = completedLabel
+                ? `<div style="font-size: 12px; opacity: 0.75;">${completedLabel}</div>`
                 : ''
               return `
                 <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
@@ -2010,29 +2062,13 @@
           `
         },
       },
-      xAxis: {
-        type: 'category',
-        data: entries.map((entry) => entry.version),
-        axisLine: { show: false },
-        axisTick: { show: false },
-        axisLabel: { ...base.textStyle, fontSize: 12, hideOverlap: true },
-        // Divider where a new major version starts
-        splitLine: {
-          show: true,
-          showMinLine: false,
-          showMaxLine: false,
-          interval: (index: number, version: string) =>
-            index > 0 && version.endsWith('.0'),
-          lineStyle: {
-            type: 'dashed',
-            color: isDark.value ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.2)',
-          },
-        },
-      },
-      yAxis: createPullValueAxis(),
+      grid: { ...base.grid, right: horizontal ? 36 : base.grid.right },
+      xAxis: horizontal ? { ...valueAxis, show: false } : categoryAxis,
+      yAxis: horizontal ? { ...categoryAxis, inverse: true } : valueAxis,
       series: createPullActivitySeries(
         entries.map((entry) => entry.fiveStarPulls),
-        entries.map((entry) => entry.fourStarPulls)
+        entries.map((entry) => entry.fourStarPulls),
+        horizontal
       ),
     }
   }
@@ -2061,11 +2097,12 @@
           const entry = entries[params[0]?.dataIndex ?? -1]
           if (!entry) return ''
           const { bannerId, count } = entry
+          const completedLabel = getCompletedLabel(bannerId)
           return `
             <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
               <div style="font-weight: bold;">${getBannerName(bannerId)}</div>
               <div>${t('common.stats.total_pulls')}: <strong>${count}</strong></div>
-              ${isFiveStarOutfitCompleted(bannerId) ? `<div>✓ 5★ ${t('global.banner_stats.option_completed_set')}</div>` : ''}
+              ${completedLabel ? `<div>${completedLabel}</div>` : ''}
               <img src="${getBannerThumbChartImage(bannerId)}" alt="" style="width: ${horizontal ? 120 : 200}px; height: ${horizontal ? 60 : 100}px; object-fit: cover; border-radius: 4px; margin-top: 8px;" />
             </div>
           `

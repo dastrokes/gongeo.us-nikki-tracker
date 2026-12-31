@@ -212,7 +212,7 @@
               <template #trigger>
                 <NuxtLinkLocale
                   to="/global"
-                  class="flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 lg:size-8 dark:text-slate-300 dark:hover:bg-white/10"
+                  class="relative flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 max-lg:before:absolute max-lg:before:-inset-1 dark:text-slate-300 dark:hover:bg-white/10"
                   :aria-label="t('navigation.global')"
                 >
                   <n-icon :size="16"><Globe /></n-icon>

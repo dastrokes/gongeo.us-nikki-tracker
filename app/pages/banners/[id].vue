@@ -19,7 +19,7 @@
                   <n-button
                     size="small"
                     text
-                    class="col-start-1 row-start-2 size-11! shrink-0 rounded-lg hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 lg:size-8! dark:hover:bg-white/10"
+                    class="col-start-1 row-start-2 size-8! shrink-0 rounded-lg hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 max-sm:justify-self-center dark:hover:bg-white/10"
                     :aria-label="t('navigation.banner')"
                     @click="goToBannerHistory"
                   >
@@ -58,7 +58,7 @@
 
             <!-- Controls -->
             <div
-              class="col-span-2 col-start-2 row-start-2 flex min-h-8 shrink-0 flex-wrap items-center justify-end gap-1 max-lg:[&>button]:size-11!"
+              class="col-span-2 col-start-2 row-start-2 flex min-h-8 shrink-0 flex-wrap items-center justify-end gap-1 max-sm:pr-1.5"
             >
               <!-- Edit Button -->
               <n-tooltip trigger="hover">

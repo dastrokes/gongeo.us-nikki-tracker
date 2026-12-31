@@ -86,7 +86,7 @@
     <!-- The share card's strips, one fixed column per slot. -->
     <ul class="pieces @container flex shrink-0 gap-2 px-2.5">
       <li
-        v-for="({ slot, name, outfit, to }, i) in columns"
+        v-for="({ slot, name, outfit, source, to }, i) in columns"
         :key="slot"
         :style="{ '--order': i, '--turn': turnOf(slot) }"
         class="min-w-0 flex-1"
@@ -160,6 +160,13 @@
                 >
                   {{ outfit.name }}
                 </div>
+                <div
+                  v-for="line in source"
+                  :key="line"
+                  class="mt-0.5 text-xs opacity-75"
+                >
+                  {{ line }}
+                </div>
               </div>
               <n-icon
                 v-if="opened?.tapped"
@@ -170,7 +177,9 @@
             </component>
           </n-tooltip>
           <span class="sr-only">{{
-            [t('type.' + slot), name, outfit?.name].filter(Boolean).join(', ')
+            [t('type.' + slot), name, outfit?.name, ...source]
+              .filter(Boolean)
+              .join(', ')
           }}</span>
         </component>
       </li>
@@ -303,14 +312,40 @@
     const outfit = Math.min(...outfits)
     return { id: outfit, name: t('outfit.' + outfit + '.name') }
   }
+  const { ready: sourceGroupsReady } = useSourceGroupCatalog()
+  // The version, after the source when no outfit is named. Worded as on the
+  // makeup's compendium page.
+  function sourceOf(id: number, hasOutfit: boolean) {
+    const obtain = index.value?.makeupById.get(id)?.obtain_type
+    if (obtain == null) return []
+    const quest =
+      sourceGroupsReady.value &&
+      resolveTaggedSourceDetail(
+        resolveItemObtainGroupKey(id, obtain),
+        id,
+        'makeup'
+      )
+    const source =
+      (quest && quest.labelKey) ||
+      resolveMovedObtainGroupLabelKey(id, obtain) ||
+      'obtain.' + obtain + '.name'
+    const version = getVersionFromId(obtain)
+    const versionKey = 'version.' + version
+    return [
+      !hasOutfit && te(source) && t(source),
+      version && (te(versionKey) ? version + ' - ' + t(versionKey) : version),
+    ].filter((line) => !!line)
+  }
   const NuxtLinkLocale = resolveComponent('NuxtLinkLocale')
   const columns = computed(() =>
     studioSlots.map((slot) => {
       const id = props.look.pieces[slot]
+      const outfit = id ? outfitOf(id) : undefined
       return {
         slot,
         name: id ? t('item.' + id + '.name') : t('studio.natural'),
-        outfit: id ? outfitOf(id) : undefined,
+        outfit,
+        source: id ? sourceOf(id, !!outfit) : [],
         to: id ? getMakeupDetailPath(id) : undefined,
       }
     })

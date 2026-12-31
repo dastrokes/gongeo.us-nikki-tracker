@@ -72,7 +72,7 @@
               circle
               height="28px"
               width="28px"
-              class="shrink-0"
+              class="shrink-0 max-lg:size-8!"
             />
             <n-button
               v-else-if="maximizable"

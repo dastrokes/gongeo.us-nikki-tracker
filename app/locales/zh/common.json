@@ -21,6 +21,11 @@
     "undo": "撤销",
     "clear_all": "清空妆容",
     "redo": "重做",
+    "surprise": "随机搭配",
+    "surprise_options": "随机搭配设置",
+    "surprise_keep": "保持不变的部位",
+    "surprise_owned": "仅限已拥有的妆容",
+    "surprise_no_owned": "还没有标记为已拥有的妆容。",
     "preview_error": "无法加载此妆容。",
     "invalid": "链接中的部分选项不可用。"
   },
@@ -48,7 +53,6 @@
     "style": "风格",
     "pulls": "抽",
     "total": "总数",
-    "export": "导出",
     "loading": "加载中…",
     "search": "搜索",
     "clear": "清除",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "导出图片",
       "generated_from": "生成自",
       "in_progress": "导出中，请稍后…",
       "success": "记录导出成功！",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "所有卡池",
     "browse": "浏览卡池",
     "version": "版本",
     "reruns": "复刻",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "心愿单",
-    "filter": "心愿单 ({count})",
     "add": "加入心愿单",
     "remove": "移出心愿单",
     "empty": "心愿单是空的。点击爱心添加卡池。",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "更多操作",
       "reset_board": "重置面板"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "按标签筛选",
     "filter_obtain": "按来源筛选",
     "filter_ability": "按能力筛选",
+    "all_ability_outfits": "全部能力套装",
     "ability_category": {
       "travel": "移动",
       "gathering": "采集",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "4★ 各卡池运气",
       "five_star_distribution": "5★ 抽数分布",
       "pull_timeline": "抽卡活动",
+      "rerun_note": "复刻期间的抽数计入卡池首次开放的版本。",
       "cumulative_pulls": "累计",
       "frequency": "次数"
     },

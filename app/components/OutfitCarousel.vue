@@ -98,7 +98,7 @@
                   <span
                     class="flex h-[20px] w-[20px] items-center justify-center rounded-full bg-black/40 text-white opacity-50 shadow-sm"
                   >
-                    <n-icon size="16"><ExternalLinkAlt /></n-icon>
+                    <n-icon size="16"><Eye /></n-icon>
                   </span>
                 </template>
                 <template v-else>
@@ -159,12 +159,7 @@
 </template>
 
 <script setup lang="ts">
-  import {
-    CheckCircle,
-    ChevronLeft,
-    ChevronRight,
-    ExternalLinkAlt,
-  } from '@vicons/fa'
+  import { CheckCircle, ChevronLeft, ChevronRight, Eye } from '@vicons/fa'
   import OUTFIT_DATA, { type OutfitKey } from '~~/data/outfits'
 
   interface Props {

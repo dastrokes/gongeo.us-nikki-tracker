@@ -134,7 +134,7 @@
               v-if="!failedImageIds.has(entry.id)"
               :src="entry.image"
               :alt="entry.name"
-              class="absolute inset-0 z-10 h-full w-full object-contain p-2 transition-transform duration-300 ease-out hover:scale-105"
+              class="absolute inset-0 z-10 h-full w-full object-contain p-2 transition-transform duration-300 ease-out will-change-transform hover:scale-105"
               :preset="propImagePreset"
               fit="contain"
               :loading="getListingImageLoading(index)"
@@ -209,6 +209,7 @@
             @click.stop
           >
             <WardrobeStatusBadge
+              :marking="togglingPropIds.has(entry.id)"
               status="owned"
               :quality="entry.quality"
             />

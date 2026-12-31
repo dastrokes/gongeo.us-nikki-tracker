@@ -26,7 +26,7 @@
           @click="showTemplateEditor = true"
         >
           <template #icon
-            ><n-icon><Edit /></n-icon
+            ><n-icon><SlidersH /></n-icon
           ></template>
           {{ t('common.customize') }}
         </n-button>
@@ -141,17 +141,18 @@
             </template>
             {{ t('creation_hub.outfit_card.clear_confirm') }}
           </n-popconfirm>
-          <n-button
-            type="primary"
-            :disabled="selectedCount !== prompts.length"
-            :loading="exporting"
-            @click="downloadPoster"
-          >
-            <template #icon
-              ><n-icon><Download /></n-icon
-            ></template>
-            {{ t('common.export_as_image') }}
-          </n-button>
+          <DownloadConfirm @confirm="downloadPoster">
+            <n-button
+              type="primary"
+              :disabled="selectedCount !== prompts.length"
+              :loading="exporting"
+            >
+              <template #icon
+                ><n-icon><Download /></n-icon
+              ></template>
+              {{ t('common.export_as_image') }}
+            </n-button>
+          </DownloadConfirm>
         </div>
       </aside>
     </div>
@@ -320,18 +321,19 @@
             :title="posterTitle"
             :major-version="posterVersion"
           />
-          <n-button
-            type="primary"
-            block
-            class="mt-4"
-            :loading="exporting"
-            @click="downloadPoster"
-          >
-            <template #icon
-              ><n-icon><Download /></n-icon
-            ></template>
-            {{ t('common.export_as_image') }}
-          </n-button>
+          <DownloadConfirm @confirm="downloadPoster">
+            <n-button
+              type="primary"
+              block
+              class="mt-4"
+              :loading="exporting"
+            >
+              <template #icon
+                ><n-icon><Download /></n-icon
+              ></template>
+              {{ t('common.export_as_image') }}
+            </n-button>
+          </DownloadConfirm>
         </div>
       </n-card>
     </n-modal>
@@ -376,18 +378,16 @@
           >
             <n-button
               secondary
-              size="large"
               @click="copyTemplateLink"
             >
               <template #icon
-                ><n-icon><Copy /></n-icon
+                ><n-icon><LinkIcon /></n-icon
               ></template>
               {{ t('tierlist.share.copy_link') }}
             </n-button>
             <n-button
               v-if="canNativeShare"
               type="primary"
-              size="large"
               @click="shareTemplateLink"
             >
               <template #icon
@@ -441,15 +441,11 @@
             </div>
           </div>
           <div class="mt-5 grid grid-cols-2 gap-2">
-            <n-button
-              size="large"
-              @click="dismissSharedTemplate"
-            >
+            <n-button @click="dismissSharedTemplate">
               {{ t('common.cancel') }}
             </n-button>
             <n-button
               type="primary"
-              size="large"
               @click="useSharedTemplate"
             >
               {{ t('creation_hub.template.use_shared') }}
@@ -479,13 +475,13 @@
 
 <script setup lang="ts">
   import {
-    Copy,
     Download,
-    Edit,
     Image,
+    Link as LinkIcon,
     Plus,
     Search,
     ShareAlt,
+    SlidersH,
     Times,
   } from '@vicons/fa'
   import type { InputInst } from 'naive-ui'

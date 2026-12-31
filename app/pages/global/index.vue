@@ -135,7 +135,7 @@
                 show-separator
                 :from="0"
                 :to="totalPulls"
-                :duration="5000"
+                :duration="countUpDuration(2200)"
               />
             </div>
           </n-card>
@@ -151,7 +151,7 @@
                 show-separator
                 :from="0"
                 :to="uniqueUserCount"
-                :duration="3000"
+                :duration="countUpDuration(1700)"
               />
             </div>
           </n-card>
@@ -166,7 +166,7 @@
               <n-number-animation
                 :from="0"
                 :to="averagePullsTo5Star"
-                :duration="2000"
+                :duration="countUpDuration(1200)"
                 :precision="2"
               />
             </div>
@@ -182,7 +182,7 @@
               <n-number-animation
                 :from="0"
                 :to="averagePullsTo4StarType2"
-                :duration="2000"
+                :duration="countUpDuration(1200)"
                 :precision="2"
               />
             </div>
@@ -198,7 +198,7 @@
               <n-number-animation
                 :from="0"
                 :to="averagePullsTo4StarType3"
-                :duration="2000"
+                :duration="countUpDuration(1200)"
                 :precision="2"
               />
             </div>
@@ -429,7 +429,7 @@
             <button
               v-if="bannerStatsPath"
               type="button"
-              class="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 sm:min-h-8 dark:text-rose-300 dark:hover:bg-white/5"
+              class="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 lg:min-h-8 dark:text-rose-300 dark:hover:bg-white/5"
               @click="goToSelectedBannerStats"
             >
               <n-icon
@@ -524,6 +524,7 @@
 
   // Initialize i18n
   const { t, locale } = useI18n()
+  const countUpDuration = useCountUpDuration()
   const localePath = useLocalePath()
   const { getImageSrc } = imageProvider()
   const nuxtImg = useImage()

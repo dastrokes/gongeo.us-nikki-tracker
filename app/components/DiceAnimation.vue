@@ -12,16 +12,11 @@
           :aria-label="t('default.accessibility.luck_stats')"
         >
           <n-icon
-            class="origin-center"
             size="16px"
             :depth="3"
-            :component="isAnimating ? diceComponents[currentFace] : finalDice"
-            :style="{
-              transform: isAnimating
-                ? `rotate(${rotation}deg)`
-                : 'rotate(45deg)',
-              transition: 'transform 0.5s ease-in-out',
-            }"
+            :component="rollingFace ?? finalDice"
+            class="will-change-transform"
+            :style="dieStyle"
           />
         </n-button>
       </template>
@@ -101,6 +96,8 @@
     description?: string
     note?: string
     itemIds?: string[]
+    /** Rest on the result without rolling, for dice repeated down a list */
+    still?: boolean
   }>()
 
   const { t } = useI18n()
@@ -113,9 +110,6 @@
       percent: props.percentile.toFixed(1),
     })
   })
-  const isAnimating = ref(false)
-  const currentFace = ref(0)
-  const rotation = ref(45)
   const diceComponents = [
     DiceOne,
     DiceTwo,
@@ -138,43 +132,44 @@
     () => diceComponents[getLuckDice(props.percentile) - 1]
   )
 
-  let faceInterval: NodeJS.Timeout | null = null
-
-  // Function to get random dice face
-  const getRandomFace = () => {
-    return Math.floor(Math.random() * diceComponents.length)
+  // The die tumbles a quarter turn at a time, showing a new face each time, then
+  // whirls all the way back and lands on the result.
+  const TUMBLES = 4
+  const TUMBLE_MS = 220
+  const FINAL_ROLL_MS = 500
+  const tumbles = ref(0)
+  const rollingFace = shallowRef<(typeof diceComponents)[number]>()
+  const dieStyle = computed(() => ({
+    transform: `rotate(${45 + tumbles.value * 90}deg)`,
+    transition: `transform ${
+      rollingFace.value ? TUMBLE_MS : FINAL_ROLL_MS
+    }ms ease-in-out`,
+  }))
+  const reducedMotion = usePreferredReducedMotion()
+  const showOtherFace = () => {
+    const others = diceComponents.filter(
+      (face) => face !== rollingFace.value && face !== finalDice.value
+    )
+    rollingFace.value = others[Math.floor(Math.random() * others.length)]
   }
-
-  // Function to cycle through dice faces
-  const cycleDiceFaces = () => {
-    currentFace.value = getRandomFace()
-    rotation.value += 90
-  }
+  const { pause: stopTumbling, resume: startTumbling } = useIntervalFn(
+    () => {
+      if (tumbles.value === TUMBLES) {
+        stopTumbling()
+        tumbles.value = 0
+        rollingFace.value = undefined
+        return
+      }
+      showOtherFace()
+      tumbles.value++
+    },
+    TUMBLE_MS,
+    { immediate: false }
+  )
 
   onMounted(() => {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-    if (prefersReducedMotion) return
-
-    isAnimating.value = true
-    faceInterval = setInterval(cycleDiceFaces, 500)
-
-    // Stop after animation duration
-    setTimeout(() => {
-      if (faceInterval) {
-        clearInterval(faceInterval)
-        faceInterval = null
-      }
-      isAnimating.value = false
-      rotation.value = 0 // Reset rotation
-    }, 3000)
-  })
-
-  onUnmounted(() => {
-    if (faceInterval) {
-      clearInterval(faceInterval)
-      faceInterval = null
-    }
+    if (props.still || reducedMotion.value === 'reduce') return
+    showOtherFace()
+    startTumbling()
   })
 </script>

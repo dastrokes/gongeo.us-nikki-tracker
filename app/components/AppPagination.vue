@@ -3,7 +3,7 @@
     class="@container w-full text-sm font-medium text-slate-700 tabular-nums dark:text-slate-200"
   >
     <div
-      class="flex min-h-11 flex-wrap items-center justify-center gap-x-3 gap-y-1 @min-[40rem]:min-h-8"
+      class="flex min-h-11 flex-wrap items-center justify-center gap-x-3 gap-y-1 @min-[40rem]:min-h-10 lg:@min-[40rem]:min-h-8"
     >
       <template v-if="$slots.count">
         <span
@@ -139,7 +139,7 @@
   const skeleton =
     'shrink-0 rounded-full bg-slate-500/20 motion-safe:animate-pulse dark:bg-slate-400/20'
   const target =
-    'h-11 min-w-11 @min-[40rem]:h-8 @min-[40rem]:min-w-8 @min-[40rem]:px-1 cursor-pointer items-center justify-center rounded-full px-1.5 transition-colors outline-offset-2 outline-(--accent-text-primary) focus-visible:outline-2 aria-disabled:cursor-default [&:not([aria-disabled=true],[aria-current])]:hover:bg-rose-500/12'
+    'h-11 min-w-11 @min-[40rem]:h-10 @min-[40rem]:min-w-10 lg:@min-[40rem]:h-8 lg:@min-[40rem]:min-w-8 @min-[40rem]:px-1 cursor-pointer items-center justify-center rounded-full px-1.5 transition-colors outline-offset-2 outline-(--accent-text-primary) focus-visible:outline-2 aria-disabled:cursor-default [&:not([aria-disabled=true],[aria-current])]:hover:bg-rose-500/12'
   const page = defineModel<number>('page', { required: true })
   const props = defineProps<{
     pageCount: number

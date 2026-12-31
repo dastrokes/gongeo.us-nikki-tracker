@@ -12,16 +12,28 @@
       @update="look = { ...look, ...$event }"
     />
     <NuxtLinkLocale
+      v-slot="{ href, navigate }"
       :to="{ path: '/vanity', query: studio.query(look) }"
-      class="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-rose-500 px-3 text-center font-semibold text-white hover:bg-rose-400"
+      custom
     >
-      {{ t('lookbook.open_beauty_lab') }}
-      <n-icon><ExternalLinkAlt /></n-icon>
+      <n-button
+        tag="a"
+        type="primary"
+        block
+        icon-placement="right"
+        :href="href"
+        @click="navigate"
+      >
+        <template #icon>
+          <n-icon><ChevronRight /></n-icon>
+        </template>
+        {{ t('lookbook.open_beauty_lab') }}
+      </n-button>
     </NuxtLinkLocale>
   </div>
 </template>
 <script setup lang="ts">
-  import { ExternalLinkAlt } from '@vicons/fa'
+  import { ChevronRight } from '@vicons/fa'
   const props = defineProps<{
     initial: StudioLook
     portrait: StudioPortrait

@@ -21,10 +21,16 @@ export interface BannerLuckType3Entry {
   percentile: number
 }
 
-export interface PullActivityPoint {
+export interface BannerActivityEntry {
   bannerId: number
   count: number
-  cumulative: number
+}
+
+export interface VersionActivityEntry {
+  version: string
+  fiveStarPulls: number
+  fourStarPulls: number
+  banners: BannerActivityEntry[]
 }
 
 export const usePersonalStats = () => {
@@ -231,30 +237,56 @@ export const usePersonalStats = () => {
 
   // ── Pull Activity (all non-permanent banners) ──
 
-  const pullActivity = computed<PullActivityPoint[]>(() => {
-    const entries: PullActivityPoint[] = []
+  const bannerActivity = computed<BannerActivityEntry[]>(() =>
+    Object.values(BANNER_DATA)
+      .filter((banner) => banner.bannerType !== 1)
+      .sort((a, b) => a.bannerId - b.bannerId)
+      .map(({ bannerId }) => ({
+        bannerId,
+        count: processedPulls.value[bannerId]?.stats?.totalPulls ?? 0,
+      }))
+      .filter((entry) => entry.count > 0)
+  )
 
-    // Include ALL non-permanent banners from BANNER_DATA to reflect the full timeline
-    Object.entries(BANNER_DATA)
-      .filter(([, b]) => b.bannerType !== 1)
-      .sort(([a], [b]) => Number.parseInt(a, 10) - Number.parseInt(b, 10))
-      .forEach(([idStr]) => {
-        const bannerId = Number.parseInt(idStr, 10)
-        const banner = processedPulls.value[bannerId]
-        entries.push({
-          bannerId,
-          count: banner?.stats?.totalPulls ?? 0,
-          cumulative: 0,
-        })
+  // Every version from the first one with pulls to the current one, so skipped
+  // versions stay visible as gaps.
+  const versionActivity = computed<VersionActivityEntry[]>(() => {
+    const today = new Date().toISOString().slice(0, 10)
+    const byVersion = new Map<string, VersionActivityEntry>()
+
+    Object.values(BANNER_DATA).forEach(({ bannerId, bannerType, runs }) => {
+      if (bannerType === 1) return
+
+      runs.forEach((run: BannerRun, index: number) => {
+        // Rerun pulls count toward the original version, since not every
+        // import source has pull times
+        const count =
+          index === 0
+            ? (processedPulls.value[bannerId]?.stats?.totalPulls ?? 0)
+            : 0
+        if (count === 0 && run.start > today) return
+
+        const version = toMajorMinorVersion(run.version)
+        const entry = byVersion.get(version) ?? {
+          version,
+          fiveStarPulls: 0,
+          fourStarPulls: 0,
+          banners: [],
+        }
+        byVersion.set(version, entry)
+        if (count === 0) return
+
+        if (bannerType === 2) entry.fiveStarPulls += count
+        else entry.fourStarPulls += count
+        entry.banners.push({ bannerId, count })
       })
-
-    let cumulative = 0
-    entries.forEach((entry) => {
-      cumulative += entry.count
-      entry.cumulative = cumulative
     })
 
-    return entries
+    const entries = sortVersionsDesc([...byVersion.keys()])
+      .reverse()
+      .map((version) => byVersion.get(version)!)
+    const firstPulled = entries.findIndex((entry) => entry.banners.length > 0)
+    return firstPulled === -1 ? [] : entries.slice(firstPulled)
   })
 
   return {
@@ -278,6 +310,7 @@ export const usePersonalStats = () => {
     fourStarDistribution,
     fourStarType3Distribution,
     // Pull Activity
-    pullActivity,
+    bannerActivity,
+    versionActivity,
   }
 }

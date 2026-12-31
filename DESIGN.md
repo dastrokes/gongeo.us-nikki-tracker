@@ -168,20 +168,23 @@ Use radius as a hierarchy, not a single universal value:
 - **Primary:** Action Rose fill, high-contrast text, pill shape, and a visible focus ring.
 - **Secondary:** light or tinted surface, rose border or text, and lower elevation.
 - **Quiet/icon:** transparent at rest with a clear hover surface and an accessible label.
+- **Size by role:** `small` (28px, 32px below 1024px) for toolbars, filters, icons and card actions; `medium` (34px, 36px below 1024px) for dialog footers, side panels, empty pages and page errors; `large` (40px everywhere) for the main action of a form or step, such as sign in, submit, vote or start. Landing calls to action are 44px. Buttons that share a row share a size.
+- **Emphasis:** one solid rose button per group, tinted (`secondary`) for the next choice, quiet for the rest. Links to sibling pages are tinted.
+- **Height:** filters and segmented controls use the same heights as buttons. The `--control-height-*` variables in `global.css` set them, and `--control-radius` keeps the pill ends, so do not add per-page heights. Below 1024px, `global.css` extends shorter buttons to a 40px tap area, so leave at least 4px between them. An icon-only button is never narrower than it is tall. Controls laid over small cards may show at 32px with a 40px tap area. Narrow pagination arrows stay 44px.
 - Use shimmer only for rare, high-value primary actions. Respect reduced-motion preferences.
 - Do not make every control pill-shaped; dense filters and icon controls may use compact or medium radii.
 
 ### Pagination
 
-Use `AppPagination` for paged lists. Wide containers show 32px round buttons with an Action Rose selection, showing every page up to seven. Longer lists use five slots: the first, current, and last pages with ellipses between. Omitted page numbers collapse into an ellipsis that opens a grid of the hidden pages (`AppPageMenu`); do not add a separate page field. Narrow containers show a page pill between 44px arrows that opens the same grid with every page. Keep it mounted and locked while loading: pulse the current page without dimming the rest, and use skeletons only before the first page count is known. Keep the count visible on a single page. Limit swipe to grids without drag interactions.
+Use `AppPagination` for paged lists. Wide containers show 32px round buttons (40px below 1024px) with an Action Rose selection, showing every page up to seven. Longer lists use five slots: the first, current, and last pages with ellipses between. Omitted page numbers collapse into an ellipsis that opens a grid of the hidden pages (`AppPageMenu`); do not add a separate page field. Narrow containers show a page pill between 44px arrows that opens the same grid with every page. Keep it mounted and locked while loading: pulse the current page without dimming the rest, and use skeletons only before the first page count is known. Keep the count visible on a single page. Limit swipe to grids without drag interactions.
 
 ### Titles, Segments and Tabs
 
 - Every page has exactly one `<h1>`. Editorial pages show it left-aligned with `page-title`; short account forms may center it. Dense tool and catalog pages render it with `sr-only` (`heading` on `CompendiumListingPage`). Search keeps its display title.
 - **Segmented control:** choosing one of a few values. The selected segment is solid Action Rose with light text, in both themes. Use `n-radio-group` with `role="radiogroup"`, or `n-button-group` with `role="group"` and `aria-pressed`. Give the group a label. Rarity segments keep their own fill.
 - **Tabs:** moving between sibling pages or sections. Links in a `<nav>`, as in `BannerVoteSeasonHeader`: rose text and underline on the entry with `aria-current="page"`. Avoid `n-tabs`, which cannot be reached by keyboard.
-- **Icon-only buttons:** a localized `aria-label` (include the subject when the button repeats, such as a banner name), a tooltip when the icon is not obvious, and `quaternary circle size="small"` for a real 28px button. Avoid `text` on icon buttons: it drops the height and shrinks the target to the icon.
-- **Tooltips:** use `n-tooltip`, never a native `title` attribute on an element. Skip the tooltip when its text is already visible, the icon is familiar (back, undo, search, export), or clicking opens a labeled popover. Use `n-ellipsis` for text that may be cut off.
+- **Icon-only buttons:** a localized `aria-label` (include the subject when the button repeats, such as a banner name), a tooltip when the icon is not obvious, and `quaternary circle size="small"` for a real button (28px on desktop, 32px below 1024px). Avoid `text` on icon buttons: it drops the height and shrinks the target to the icon.
+- **Tooltips:** use `n-tooltip`, never a native `title` attribute on an element. Skip the tooltip when its text is already visible, the icon is familiar (back, undo, search), or clicking opens a labeled popover. Use `n-ellipsis` for text that may be cut off.
 
 ### Cards and Panels
 
@@ -190,6 +193,7 @@ Use `AppPagination` for paged lists. Wide containers show 32px round buttons wit
 - Interactive cards may lift or scale slightly, but should not shift surrounding layout.
 - Text placed over art requires a reliable fade or scrim. Essential labels must retain readable contrast across all images.
 - Do not mix multiple radius styles within one repeated card set.
+- **Expandable sections:** detail pages use `CollapsePills`: pills sized to their label, 36px high, stacked 8px apart with each panel opening under its pill. Lists of long labels, such as the FAQ, use `CollapseSection`: 44px rows without a fill, grouped in one 8px-radius outline with thin dividers. Both start closed with the chevron on the left.
 
 ### Landing Page
 
@@ -230,6 +234,8 @@ Use `AppPagination` for paged lists. Wide containers show 32px round buttons wit
 - Use official or repository-provided artwork where available.
 - Preserve artwork aspect ratios and use intentional crops.
 - Use the existing icon library for UI actions; do not substitute emoji or text glyphs.
+- **One icon per action:** `Link` copies a link and `CopyRegular` copies text; `ChevronRight` opens a page on this site and `ExternalLinkAlt` another site or a new tab; `Pen` edits, `UserEdit` marks ownership, `SlidersH` customizes; `CommentDots` suggests a correction; `Sync` updates from Whim-Log, `UndoAlt` resets, `RedoAlt` rotates a card; `TrashAlt` deletes; `FileImport` restores from a file.
+- **Image export:** always the `Download` icon with `common.export_as_image`. Toolbars use `ImageExportButton`; studios and dialogs use a primary button with the icon and label. The button exports or opens the export dialog, never a menu of unrelated actions. Anything that saves a file asks first: wrap the button in `DownloadConfirm`. A button that only opens an export dialog does not. Picture icons mean a preview or a creator, not an export.
 - Decorative images use empty alternative text. Informative images use concise, localized alternative text.
 - Reuse image request widths across similar slots: 30px for tiny logos, 60/120px for icons, 50px for tiny search portraits, and 100/200px for cards and thumbnails. Large banners use 300/600px. Keep the existing preset aspect ratios and intentional crops.
 - Preserve meaningful mobile/desktop steps (for example `60px sm:120px`, `100px sm:200px`, and `300px sm:600px`); consolidate nearby sizes such as 64/72px or 120/128px rather than removing responsive sizing.

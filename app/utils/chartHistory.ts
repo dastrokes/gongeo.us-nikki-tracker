@@ -21,6 +21,14 @@ export const createBannerChartLabelFormatter = (
   }
 }
 
+// Rich text label styles ignore `overflow`, so names are cut before rendering
+export const truncateChartLabel = (
+  value: string,
+  width: number,
+  fontSize: number,
+  fontFamily: string
+) => format.truncateText(value, width, `${fontSize}px ${fontFamily}`, '…')
+
 export const getMobileBannerChartHeight = (
   count: number,
   headerHeight = 52,

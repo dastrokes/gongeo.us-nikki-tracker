@@ -61,7 +61,11 @@
                     >{{ $t('quiz.streak') }}</span
                   >
                   <span
-                    class="font-semibold text-gray-900 tabular-nums dark:text-gray-100"
+                    :key="streak"
+                    class="inline-block font-semibold text-gray-900 tabular-nums will-change-transform dark:text-gray-100"
+                    :class="{
+                      'animate-bump motion-reduce:animate-none': streak > 0,
+                    }"
                     >{{ streak }}</span
                   >
                 </div>
@@ -142,7 +146,8 @@
                   <div
                     v-for="(entry, index) in guessedOutfits"
                     :key="`summary-${entry.id}-${index}`"
-                    class="flex w-full flex-col gap-1"
+                    class="animate-fade-in-up flex w-full flex-col gap-1 motion-reduce:animate-none"
+                    :style="getFadeInStyle(index * 70, 380, 10)"
                   >
                     <div
                       class="relative aspect-2/3 w-full shrink-0 overflow-hidden rounded-md"
@@ -176,36 +181,43 @@
                 </div>
                 <div
                   v-else-if="!currentOutfitId"
-                  class="absolute inset-0 flex items-center justify-center rounded-xl border-2 border-dashed border-gray-300 px-4 py-3 text-center text-sm text-slate-500 dark:border-gray-600 dark:text-slate-400"
+                  class="absolute inset-0 flex flex-col items-center justify-center gap-5 rounded-xl border border-gray-200/80 bg-gray-50/80 dark:border-gray-700/70 dark:bg-gray-900/40"
                 >
-                  <div
-                    v-if="gameState === 'idle'"
-                    class="flex flex-col items-center gap-3"
+                  <n-icon
+                    size="40"
+                    class="text-slate-400 dark:text-slate-500"
+                    aria-hidden="true"
+                    ><Question
+                  /></n-icon>
+                  <n-button
+                    type="primary"
+                    size="large"
+                    round
+                    class="min-w-28"
+                    @click="startGame"
                   >
-                    <n-icon
-                      size="36"
-                      class="text-slate-400 dark:text-slate-500"
-                      aria-hidden="true"
-                      ><Question
-                    /></n-icon>
-                    <n-button
-                      type="primary"
-                      size="small"
-                      @click="startGame"
-                    >
-                      {{ t('quiz.start') }}
-                    </n-button>
-                  </div>
+                    {{ t('quiz.start') }}
+                  </n-button>
                 </div>
                 <template v-else>
+                  <!-- Each outfit loads behind this card -->
                   <div
-                    v-if="isImageLoading"
-                    class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-xl text-slate-500 dark:text-slate-300"
+                    v-if="!isImageReady"
+                    class="absolute inset-0 z-10 flex items-center justify-center rounded-xl border border-gray-200/80 bg-gray-50/80 dark:border-gray-700/70 dark:bg-gray-900/40"
                   >
-                    <n-spin size="large" />
-                    <span class="text-xs tracking-widest uppercase">{{
-                      t('common.loading')
-                    }}</span>
+                    <div
+                      :key="`round-${roundIndex}`"
+                      class="animate-pop flex flex-col items-center gap-1 will-change-transform motion-reduce:animate-none"
+                    >
+                      <span
+                        class="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400"
+                        >{{ $t('quiz.round') }}</span
+                      >
+                      <span
+                        class="text-5xl font-semibold text-gray-900 tabular-nums dark:text-gray-100"
+                        >{{ roundIndex + 1 }}</span
+                      >
+                    </div>
                   </div>
                   <NuxtImg
                     :key="`silhouette-${currentOutfitId}`"
@@ -216,23 +228,14 @@
                     sizes="200px"
                     loading="eager"
                     draggable="false"
-                    class="h-full w-auto max-w-full rounded-xl will-change-[clip-path] [transition:clip-path_200ms_linear]"
-                    :class="isImageReady ? 'opacity-100' : 'opacity-0'"
+                    class="h-full w-auto max-w-full rounded-xl will-change-[clip-path,transform] [transition:clip-path_200ms_linear] motion-reduce:animate-none"
+                    :class="[
+                      isImageReady ? 'opacity-100' : 'opacity-0',
+                      revealAnimationClass,
+                    ]"
                     :style="isRevealed ? undefined : silhouetteStyle"
-                    @load="handleOutfitImageLoaded(currentOutfitId)"
-                    @error="handleOutfitImageError(currentOutfitId)"
-                  />
-                  <NuxtImg
-                    v-if="isRevealed && isImageReady"
-                    :key="`reveal-${currentOutfitId}`"
-                    :src="getImageSrc('outfit', currentOutfitId)"
-                    :alt="currentOutfitName"
-                    fit="cover"
-                    preset="tallLg"
-                    sizes="200px"
-                    draggable="false"
-                    class="absolute top-1/2 left-1/2 h-full w-auto max-w-full -translate-x-1/2 -translate-y-1/2 rounded-xl motion-reduce:animate-none"
-                    :class="revealAnimationClass"
+                    @load="handleOutfitImageSettled(currentOutfitId)"
+                    @error="handleOutfitImageSettled(currentOutfitId)"
                   />
                 </template>
               </div>
@@ -252,9 +255,11 @@
                   {{ $t('quiz.game_complete') }}
                 </p>
                 <h2
-                  class="text-lg font-semibold text-emerald-900 sm:text-xl dark:text-emerald-100"
+                  class="text-lg font-semibold text-emerald-900 tabular-nums sm:text-xl dark:text-emerald-100"
                 >
-                  {{ $t('quiz.final_score', { score }) }}
+                  {{
+                    $t('quiz.final_score', { score: Math.round(shownScore) })
+                  }}
                 </h2>
               </div>
               <div class="grid grid-cols-2 gap-3 text-sm">
@@ -317,6 +322,7 @@
               </div>
               <n-button
                 type="primary"
+                size="large"
                 class="w-full"
                 @click="startGame"
               >
@@ -329,21 +335,16 @@
               <template v-if="answerMode === 'select'">
                 <template v-if="!isImageReady">
                   <div
-                    v-for="index in 4"
+                    v-for="(width, index) in placeholderWidths"
                     :key="`option-skeleton-${index}`"
                     class="flex min-h-12 items-center justify-center rounded-lg border border-gray-200/60 px-3 py-2 sm:min-h-14 dark:border-gray-700/60"
                   >
-                    <span
-                      v-if="gameState === 'idle'"
-                      class="font-semibold text-slate-400 dark:text-slate-500"
-                      aria-hidden="true"
-                      >?</span
-                    >
                     <n-skeleton
-                      v-else
                       text
+                      round
+                      :animated="gameState !== 'idle'"
                       height="16px"
-                      width="80px"
+                      :width="width"
                     />
                   </div>
                 </template>
@@ -373,21 +374,10 @@
               </template>
               <template v-else>
                 <div class="col-span-full space-y-2">
-                  <template v-if="gameState !== 'idle' && !isImageReady">
-                    <div class="flex h-8 items-center justify-center">
-                      <n-skeleton
-                        height="16px"
-                        width="80%"
-                      />
-                    </div>
-                  </template>
                   <n-auto-complete
-                    v-else
                     v-model:value="searchQuery"
                     :options="searchOptions"
-                    :disabled="
-                      gameState === 'idle' || roundResult !== 'unanswered'
-                    "
+                    :disabled="!isImageReady || roundResult !== 'unanswered'"
                     :placeholder="$t('common.search')"
                     @select="submitSearchGuess"
                     @keyup.enter="submitSearchGuess()"
@@ -406,11 +396,13 @@
                 <n-button
                   v-if="roundResult !== 'unanswered'"
                   type="primary"
+                  size="large"
                   @click="nextRound"
                 >
                   {{ $t('quiz.next_round') }}
                 </n-button>
                 <n-button
+                  size="large"
                   :disabled="roundResult !== 'unanswered' || !isImageReady"
                   @click="revealRound"
                 >
@@ -447,6 +439,11 @@
   const totalRounds = 10
   const roundDuration = 10
   const minimumCorrectPoints = 10
+  const placeholderWidths = ['104px', '80px', '120px', '92px']
+  // Shortest time the round card shows, long enough to read.
+  const roundPauseMs = 900
+  const isRoundPaused = ref(false)
+  let roundPauseTimer: ReturnType<typeof setTimeout> | undefined
   const timerId = ref<number | null>(null)
   const timerStart = ref<number | null>(null)
   const timeLeft = ref(roundDuration)
@@ -463,6 +460,14 @@
   const searchQuery = ref('')
   const selectedId = ref<string | null>(null)
   const score = ref(0)
+  // The final score counts up on the results screen.
+  const finalScore = ref(0)
+  const reducedMotion = usePreferredReducedMotion()
+  const shownScore = useTransition(finalScore, {
+    duration: 1100,
+    easing: [0.33, 1, 0.68, 1],
+    disabled: computed(() => reducedMotion.value === 'reduce'),
+  })
   const streak = ref(0)
   const bestStreak = ref(0)
   const correctCount = ref(0)
@@ -643,23 +648,30 @@
     timerId.value = window.requestAnimationFrame(tick)
   }
 
-  const handleOutfitImageLoaded = (id: string | null) => {
-    if (!id || id !== currentOutfitId.value) return
-    if (isImageReady.value) return
-    isImageLoading.value = false
+  // A round opens once its image has settled and the round card has had its moment.
+  const openRound = () => {
+    if (isImageLoading.value || isRoundPaused.value || isImageReady.value) {
+      return
+    }
     isImageReady.value = true
     if (roundResult.value === 'unanswered') {
       startTimer()
     }
   }
 
-  const handleOutfitImageError = (id: string | null) => {
+  const handleOutfitImageSettled = (id: string | null) => {
     if (!id || id !== currentOutfitId.value) return
     isImageLoading.value = false
-    isImageReady.value = true
-    if (roundResult.value === 'unanswered') {
-      startTimer()
-    }
+    openRound()
+  }
+
+  const pauseBeforeRound = () => {
+    clearTimeout(roundPauseTimer)
+    isRoundPaused.value = true
+    roundPauseTimer = setTimeout(() => {
+      isRoundPaused.value = false
+      openRound()
+    }, roundPauseMs)
   }
 
   const shuffle = (list: string[]) => {
@@ -719,6 +731,7 @@
       return
     }
     score.value = 0
+    finalScore.value = 0
     streak.value = 0
     bestStreak.value = 0
     correctCount.value = 0
@@ -728,6 +741,7 @@
     roundIds.value = shuffle(allOutfitIds.value).slice(0, totalRounds)
     gameState.value = 'playing'
     buildRound()
+    pauseBeforeRound()
   }
 
   const submitGuess = (option: string) => {
@@ -816,10 +830,12 @@
     clearTimer()
     if (roundIndex.value + 1 >= totalRounds) {
       gameState.value = 'done'
+      finalScore.value = score.value
       return
     }
     roundIndex.value += 1
     buildRound()
+    pauseBeforeRound()
   }
 
   const getOptionClass = (option: string) => {
@@ -855,6 +871,7 @@
       : 'text-rose-600 dark:text-rose-300'
 
   onBeforeUnmount(() => {
+    clearTimeout(roundPauseTimer)
     clearTimer()
   })
 

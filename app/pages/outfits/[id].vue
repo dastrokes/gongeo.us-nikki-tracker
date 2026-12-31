@@ -139,253 +139,229 @@
 
           <!-- Outfit Info -->
           <div class="space-y-4">
-            <div class="flex flex-col gap-4 xl:flex-row xl:items-start">
-              <div class="min-w-0 flex-1 space-y-3">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h1 class="text-xl leading-tight font-bold sm:text-2xl">
-                    {{ outfitName }}
-                  </h1>
-                  <NuxtLinkLocale
-                    :to="outfitQualityListLocation"
-                    class="transition-opacity hover:opacity-80"
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-xl leading-tight font-bold sm:text-2xl">
+                  {{ outfitName }}
+                </h1>
+                <NuxtLinkLocale
+                  :to="outfitQualityListLocation"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    :color="getQualityTextTheme(outfit.quality)"
+                    :bordered="false"
+                    round
+                    size="small"
+                    class="cursor-pointer"
                   >
-                    <n-tag
-                      :color="getQualityTextTheme(outfit.quality)"
-                      :bordered="false"
-                      round
-                      size="small"
-                      class="cursor-pointer"
-                    >
-                      <QualityLabel
-                        :quality="outfit.quality"
-                        icon-class="text-xs"
-                      />
-                    </n-tag>
-                  </NuxtLinkLocale>
-                  <WardrobeStatusBadge
-                    v-if="wardrobeInitialized && currentOutfitWardrobeStatus"
-                    :status="currentOutfitWardrobeStatus"
-                    :owned="outfitProgress.owned"
-                    :total="outfitProgress.total"
-                    :quality="outfit.quality"
-                    :evo-level="currentOutfitDisplayEvoLevel"
-                    :glow-up-owned="currentOutfitDisplayGlowUpOwned"
-                  />
-                  <WardrobeOwnedButton
-                    v-if="wardrobeInitialized"
-                    :owned="currentOutfitActionOwned"
-                    :disabled="!isWardrobeReady || outfitItems.length === 0"
-                    :loading="wardrobeSaving"
-                    :quality="outfit.quality"
-                    :evo-level="currentOutfitDisplayEvoLevel"
-                    :ownership-tier="getOwnershipTier('outfit', outfitId)"
-                    :menu-options="outfitVariationMarkOptions"
-                    variant="overlay"
-                    @toggle="toggleCurrentOutfitOwned"
-                    @menu-select="markCurrentOutfitVariantOwned"
-                  />
-                </div>
+                    <QualityLabel
+                      :quality="outfit.quality"
+                      icon-class="text-xs"
+                    />
+                  </n-tag>
+                </NuxtLinkLocale>
+                <WardrobeStatusBadge
+                  v-if="wardrobeInitialized && currentOutfitWardrobeStatus"
+                  :marking="wardrobeSaving"
+                  :status="currentOutfitWardrobeStatus"
+                  :owned="outfitProgress.owned"
+                  :total="outfitProgress.total"
+                  :quality="outfit.quality"
+                  :evo-level="currentOutfitDisplayEvoLevel"
+                  :glow-up-owned="currentOutfitDisplayGlowUpOwned"
+                />
+                <WardrobeOwnedButton
+                  v-if="wardrobeInitialized"
+                  :owned="currentOutfitActionOwned"
+                  :disabled="!isWardrobeReady || outfitItems.length === 0"
+                  :loading="wardrobeSaving"
+                  :quality="outfit.quality"
+                  :evo-level="currentOutfitDisplayEvoLevel"
+                  :ownership-tier="getOwnershipTier('outfit', outfitId)"
+                  :menu-options="outfitVariationMarkOptions"
+                  variant="overlay"
+                  @toggle="toggleCurrentOutfitOwned"
+                  @menu-select="markCurrentOutfitVariantOwned"
+                />
+              </div>
 
-                <div class="flex flex-wrap gap-2">
+              <div class="flex flex-wrap gap-2">
+                <NuxtLinkLocale
+                  v-for="label in outfitStyleLabels"
+                  :key="`style-${label}`"
+                  :to="outfitStyleListLocation"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    size="small"
+                    :bordered="false"
+                    type="default"
+                    :color="getStyleTagTheme(outfitStyleKey)"
+                    class="cursor-pointer text-xs font-semibold shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]"
+                  >
+                    {{ label }}
+                  </n-tag>
+                </NuxtLinkLocale>
+                <template
+                  v-for="label in outfitLabelTags"
+                  :key="`label-${label.text}`"
+                >
                   <NuxtLinkLocale
-                    v-for="label in outfitStyleLabels"
-                    :key="`style-${label}`"
-                    :to="outfitStyleListLocation"
+                    v-if="label.tagKey"
+                    :to="getOutfitTagListLocation(label.tagKey)"
                     class="transition-opacity hover:opacity-80"
                   >
                     <n-tag
-                      size="small"
-                      :bordered="false"
-                      type="default"
-                      :color="getStyleTagTheme(outfitStyleKey)"
-                      class="cursor-pointer text-xs font-semibold shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]"
-                    >
-                      {{ label }}
-                    </n-tag>
-                  </NuxtLinkLocale>
-                  <template
-                    v-for="label in outfitLabelTags"
-                    :key="`label-${label.text}`"
-                  >
-                    <NuxtLinkLocale
-                      v-if="label.tagKey"
-                      :to="getOutfitTagListLocation(label.tagKey)"
-                      class="transition-opacity hover:opacity-80"
-                    >
-                      <n-tag
-                        size="small"
-                        type="default"
-                        :color="label.theme"
-                        round
-                        class="cursor-pointer text-xs font-semibold"
-                      >
-                        {{ label.text }}
-                      </n-tag>
-                    </NuxtLinkLocale>
-                    <n-tag
-                      v-else
                       size="small"
                       type="default"
                       :color="label.theme"
                       round
-                      class="text-xs font-semibold"
+                      class="cursor-pointer text-xs font-semibold"
                     >
                       {{ label.text }}
                     </n-tag>
-                  </template>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                  <NuxtLinkLocale
-                    v-if="outfitVersionDisplay"
-                    :to="outfitVersionListLocation"
-                    class="transition-opacity hover:opacity-80"
-                  >
-                    <n-tag
-                      type="default"
-                      :bordered="false"
-                      round
-                      size="small"
-                      class="cursor-pointer"
-                    >
-                      {{ outfitVersionDisplay }}
-                    </n-tag>
                   </NuxtLinkLocale>
-                  <NuxtLinkLocale
-                    v-if="outfitObtainLabel && outfitObtainType != null"
-                    :to="outfitSourceListLocation"
-                    class="transition-opacity hover:opacity-80"
+                  <n-tag
+                    v-else
+                    size="small"
+                    type="default"
+                    :color="label.theme"
+                    round
+                    class="text-xs font-semibold"
                   >
-                    <n-tag
-                      type="default"
-                      :bordered="false"
-                      round
-                      size="small"
-                      class="cursor-pointer"
-                    >
-                      {{ outfitObtainLabel }}
-                    </n-tag>
-                  </NuxtLinkLocale>
-                  <SourceDetailTags :lines="outfitSourceLines" />
-                  <NuxtLinkLocale
-                    v-for="ability in outfitAbilities"
-                    :key="`ability-${ability.effectId}`"
-                    :to="{ path: '/outfits', query: { ability: ability.type } }"
-                    class="transition-opacity hover:opacity-80"
-                  >
-                    <n-tag
-                      type="default"
-                      :bordered="false"
-                      round
-                      size="small"
-                      class="cursor-pointer"
-                    >
-                      {{ ability.name }}
-                    </n-tag>
-                  </NuxtLinkLocale>
-                </div>
-
-                <div
-                  v-if="outfitDescription"
-                  class="text-sm leading-relaxed opacity-80"
-                >
-                  <p class="whitespace-pre-wrap">{{ outfitDescription }}</p>
-                </div>
+                    {{ label.text }}
+                  </n-tag>
+                </template>
               </div>
 
-              <div
-                v-if="styleScores.length"
-                class="w-full shrink-0 xl:w-40"
-              >
-                <div class="flex flex-col gap-1">
-                  <div
-                    v-for="score in styleScores"
-                    :key="score.key"
-                    class="flex items-stretch gap-2"
+              <div class="flex flex-wrap gap-2">
+                <NuxtLinkLocale
+                  v-if="outfitVersionDisplay"
+                  :to="outfitVersionListLocation"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    type="default"
+                    :bordered="false"
+                    round
+                    size="small"
+                    class="cursor-pointer"
                   >
-                    <n-tag
-                      size="small"
-                      :bordered="false"
-                      type="default"
-                      :color="score.theme"
-                      class="min-w-24 justify-center text-sm font-semibold shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]"
-                    >
-                      {{ score.label }}
-                    </n-tag>
-                    <div
-                      class="flex-1 rounded-md bg-black/5 px-2 py-0.5 text-right text-sm font-semibold tabular-nums opacity-80 dark:bg-white/10"
-                    >
-                      {{ score.value }}
-                    </div>
-                  </div>
-                </div>
+                    {{ outfitVersionDisplay }}
+                  </n-tag>
+                </NuxtLinkLocale>
+                <NuxtLinkLocale
+                  v-if="outfitObtainLabel && outfitObtainType != null"
+                  :to="outfitSourceListLocation"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    type="default"
+                    :bordered="false"
+                    round
+                    size="small"
+                    class="cursor-pointer"
+                  >
+                    {{ outfitObtainLabel }}
+                  </n-tag>
+                </NuxtLinkLocale>
+                <SourceDetailTags :lines="outfitSourceLines" />
+                <NuxtLinkLocale
+                  v-for="ability in outfitAbilities"
+                  :key="`ability-${ability.effectId}`"
+                  :to="{ path: '/outfits', query: { ability: ability.type } }"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    type="default"
+                    :bordered="false"
+                    round
+                    size="small"
+                    class="cursor-pointer"
+                  >
+                    {{ ability.name }}
+                  </n-tag>
+                </NuxtLinkLocale>
               </div>
             </div>
 
+            <!-- Scores sit beside everything from the description down, so they
+                 never push it lower. Phones place them after the description. -->
             <div
-              v-if="outfitItems.length > 0 || makeupItems.length > 0"
-              class="space-y-2"
+              class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6"
             >
-              <!-- A wrapper each keeps the two sections spaced, not divided -->
-              <div v-if="outfitItems.length > 0">
-                <CollapseSection
-                  :title="`${$t('common.items')} (${outfitItems.length})`"
-                  default-open
+              <div class="max-sm:contents sm:min-w-0 sm:flex-1 sm:space-y-4">
+                <p
+                  v-if="outfitDescription"
+                  class="text-sm leading-relaxed whitespace-pre-wrap opacity-80"
                 >
-                  <div
-                    ref="itemsGrid"
-                    class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
-                  >
-                    <template
-                      v-for="outfitItem in outfitItems"
-                      :key="outfitItem.id"
+                  {{ outfitDescription }}
+                </p>
+                <CollapsePills
+                  class="max-sm:order-2"
+                  :sections="[
+                    {
+                      key: 'items',
+                      title: $t('common.items'),
+                      count: outfitItems.length,
+                      stateKey: 'outfit-items',
+                    },
+                    {
+                      key: 'makeup',
+                      title: $t('common.makeup'),
+                      count: makeupItems.length,
+                      stateKey: 'outfit-makeup',
+                    },
+                  ]"
+                >
+                  <template #items>
+                    <div
+                      class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
                     >
                       <ItemCard
-                        v-if="itemsSeen"
+                        v-for="outfitItem in outfitItems"
+                        :key="outfitItem.id"
                         :item-id="outfitItem.id"
                         :quality="outfitItem.quality"
                         :type="resolveItemType(outfitItem)"
                         :name="$t(`item.${outfitItem.id}.name`)"
                         size="sm"
                       />
-                      <!-- Same box as the card, so nothing shifts -->
-                      <div
-                        v-else
-                        class="aspect-square min-h-15 xl:min-h-20"
+                    </div>
+                  </template>
+                  <template #makeup>
+                    <NuxtLinkLocale
+                      v-for="id in studioSets"
+                      :key="id"
+                      :to="{ path: '/vanity', query: { set: id } }"
+                      class="mb-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-sm font-medium text-rose-600 hover:underline dark:bg-rose-400/10 dark:text-rose-300"
+                      >{{
+                        $t('studio.try_set', { name: $t(`makeup.${id}.name`) })
+                      }}</NuxtLinkLocale
+                    >
+                    <div
+                      class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
+                    >
+                      <ItemCard
+                        v-for="item in makeupItems"
+                        :key="item.id"
+                        :item-id="item.id"
+                        :quality="item.quality"
+                        :type="resolveItemType(item)"
+                        :name="$t(`item.${item.id}.name`)"
+                        :to="getMakeupDetailPath(item.id)"
+                        size="sm"
                       />
-                    </template>
-                  </div>
-                </CollapseSection>
+                    </div>
+                  </template>
+                </CollapsePills>
               </div>
-              <div v-if="makeupItems.length > 0">
-                <CollapseSection
-                  :title="`${$t('common.makeup')} (${makeupItems.length})`"
-                >
-                  <NuxtLinkLocale
-                    v-for="id in studioSets"
-                    :key="id"
-                    :to="{ path: '/vanity', query: { set: id } }"
-                    class="mb-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-sm font-medium text-rose-600 hover:underline dark:bg-rose-400/10 dark:text-rose-300"
-                    >{{
-                      $t('studio.try_set', { name: $t(`makeup.${id}.name`) })
-                    }}</NuxtLinkLocale
-                  >
-                  <div
-                    class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
-                  >
-                    <ItemCard
-                      v-for="item in makeupItems"
-                      :key="item.id"
-                      :item-id="item.id"
-                      :quality="item.quality"
-                      :type="resolveItemType(item)"
-                      :name="$t(`item.${item.id}.name`)"
-                      :to="getMakeupDetailPath(item.id)"
-                      size="sm"
-                    />
-                  </div>
-                </CollapseSection>
-              </div>
+              <StyleScores
+                v-if="styleScores.length"
+                class="max-sm:order-1"
+                :scores="styleScores"
+              />
             </div>
           </div>
         </div>
@@ -430,7 +406,7 @@
                   size="sm"
                   :show-info="false"
                   :class="[
-                    'transition-all duration-200 ease-in-out group-hover:shadow-xl',
+                    'transition-all duration-200 ease-in-out will-change-transform group-hover:shadow-xl',
                     variation.id === outfitId ? '' : 'group-hover:scale-105',
                   ]"
                   :style="
@@ -464,7 +440,7 @@
             class="group block"
           >
             <div
-              class="relative aspect-2/1 max-h-40 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out group-hover:scale-[1.02]"
+              class="relative aspect-2/1 max-h-40 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out will-change-transform group-hover:scale-[1.02]"
             >
               <NuxtImg
                 :src="getImageSrc('banner', inBanner.bannerId)"
@@ -631,19 +607,6 @@
   })
   const outfitProgress = computed(() =>
     getOutfitProgress(outfitItems.value.map((item) => item.id))
-  )
-
-  // Item art starts downloading as soon as a card mounts, so the open Items
-  // section mounts its cards only once it scrolls into view
-  const itemsGrid = useTemplateRef<HTMLElement>('itemsGrid')
-  const itemsSeen = ref(false)
-  const { stop: stopItemsObserver } = useIntersectionObserver(
-    itemsGrid,
-    ([entry]) => {
-      if (!entry?.isIntersecting) return
-      itemsSeen.value = true
-      stopItemsObserver()
-    }
   )
 
   // Computed full makeup component rows sorted by canonical makeup type order

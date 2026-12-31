@@ -21,6 +21,11 @@
     "undo": "復原",
     "clear_all": "清空妝容",
     "redo": "重做",
+    "surprise": "隨機搭配",
+    "surprise_options": "隨機搭配設定",
+    "surprise_keep": "保持不變的部位",
+    "surprise_owned": "僅限已擁有的妝容",
+    "surprise_no_owned": "還沒有標記為已擁有的妝容。",
     "preview_error": "無法載入此妝容。",
     "invalid": "連結中的部分選項無法使用。"
   },
@@ -48,7 +53,6 @@
     "style": "風格",
     "pulls": "抽",
     "total": "總數",
-    "export": "匯出",
     "loading": "載入中…",
     "search": "搜尋",
     "clear": "清除",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "匯出圖片",
       "generated_from": "生成自",
       "in_progress": "匯出中，請稍後…",
       "success": "記錄匯出成功！",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "所有卡池",
     "browse": "瀏覽卡池",
     "version": "版本",
     "reruns": "復刻",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "願望清單",
-    "filter": "願望清單 ({count})",
     "add": "加入願望清單",
     "remove": "移出願望清單",
     "empty": "願望清單是空的。點擊愛心加入卡池。",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "更多操作",
       "reset_board": "重設面板"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "依標籤篩選",
     "filter_obtain": "依來源篩選",
     "filter_ability": "依能力篩選",
+    "all_ability_outfits": "所有能力套裝",
     "ability_category": {
       "travel": "移動",
       "gathering": "採集",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "4★ 各卡池運氣",
       "five_star_distribution": "5★ 抽數分佈",
       "pull_timeline": "抽卡活動",
+      "rerun_note": "復刻期間的抽數計入卡池首次開放的版本。",
       "cumulative_pulls": "累計",
       "frequency": "次數"
     },

@@ -44,7 +44,7 @@
                 show-separator
                 :from="0"
                 :to="globalStats.pulls ?? 0"
-                :duration="5000"
+                :duration="countUpDuration(2200)"
               />
               <n-skeleton
                 v-else-if="globalStatsStatus !== 'error'"
@@ -77,7 +77,7 @@
                 show-separator
                 :from="0"
                 :to="globalStats.users ?? 0"
-                :duration="3000"
+                :duration="countUpDuration(1700)"
               />
               <n-skeleton
                 v-else-if="globalStatsStatus !== 'error'"
@@ -106,7 +106,7 @@
             <NuxtLinkLocale
               no-prefetch
               :to="bannerStatsPath"
-              class="flex min-h-11 min-w-0 items-center gap-2 justify-self-center rounded-lg px-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 sm:min-h-8 @lg:justify-self-start @3xl:col-start-1 @3xl:row-start-1 dark:text-rose-300 dark:hover:bg-white/5"
+              class="flex min-h-11 min-w-0 items-center gap-2 justify-self-center rounded-lg px-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 lg:min-h-8 @lg:justify-self-start @3xl:col-start-1 @3xl:row-start-1 dark:text-rose-300 dark:hover:bg-white/5"
             >
               <n-icon
                 size="16"
@@ -215,6 +215,7 @@
   onMounted(() => emit('ready'))
 
   const { t } = useI18n()
+  const countUpDuration = useCountUpDuration()
   const { getImageSrc } = imageProvider()
   const nuxtImg = useImage()
   const { isDark } = useTheme()

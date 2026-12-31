@@ -1,6 +1,7 @@
 <template>
   <div
     class="preview flex flex-col overflow-hidden rounded-2xl"
+    :class="{ surprised: stages.length }"
     :aria-busy="loading"
   >
     <div class="picture relative isolate min-h-0 flex-auto overflow-hidden">
@@ -39,6 +40,15 @@
                 :scene="bare"
                 :portrait="bare"
             /></Transition>
+            <!-- A surprise look goes on piece by piece, over the look before it. -->
+            <MakeupStudioImage
+              v-for="({ portrait }, i) in stages"
+              :key="portrait.key"
+              class="stage z-2"
+              :style="{ '--turn': i }"
+              :scene="portrait"
+              :portrait="portrait"
+            />
           </div></div
       ></Transition>
       <NuxtLinkLocale
@@ -50,6 +60,7 @@
           studioSetLabel(t('makeup.' + set + '.name'), locale)
         }}</span><n-icon><ChevronRight /></n-icon>
       </NuxtLinkLocale>
+      <slot v-if="ready && !error" />
       <div
         v-if="error"
         role="alert"
@@ -77,7 +88,7 @@
       <li
         v-for="({ slot, name, outfit, to }, i) in columns"
         :key="slot"
-        :style="{ '--order': i }"
+        :style="{ '--order': i, '--turn': turnOf(slot) }"
         class="min-w-0 flex-1"
         @pointerenter="$event.pointerType === 'mouse' && preview(slot)"
         @pointerleave="$event.pointerType === 'mouse' && closePreview()"
@@ -178,11 +189,13 @@
     initialPortrait?: StudioPortrait
     label: string
     set?: number
+    surprise?: number
     url: StudioLayerUrl
   }>()
   const { t, te, locale } = useI18n()
   const ready = shallowRef<StudioPortrait>(props.initialPortrait)
 
+  const reducedMotion = usePreferredReducedMotion()
   const loading = ref(false)
   const error = ref(false)
   const emit = defineEmits<{ retry: [] }>()
@@ -191,9 +204,63 @@
     attempt.value++
     emit('retry')
   }
+  // A surprise look as it comes together: each stage adds one new piece.
+  const stages = shallowRef<{ slot: StudioSlot; portrait: StudioPortrait }[]>(
+    []
+  )
+  const { start: endStages } = useTimeoutFn(
+    () => {
+      stages.value = []
+    },
+    1000,
+    { immediate: false }
+  )
+  const turnOf = (slot: StudioSlot) =>
+    Math.max(
+      0,
+      stages.value.findIndex((stage) => stage.slot === slot)
+    )
+  function stagesBetween(
+    previous: StudioPortrait,
+    next: StudioPortrait,
+    look: StudioLook
+  ) {
+    const images = new Map(
+      [previous, next].flatMap((portrait) =>
+        portrait.layers.map(({ src }, i) => [src, portrait.images[i]!] as const)
+      )
+    )
+    const pieces = { ...previous.pieces }
+    const result: typeof stages.value = []
+    for (const slot of studioSlots) {
+      if (pieces[slot] === look.pieces[slot]) continue
+      pieces[slot] = look.pieces[slot]
+      const scene = studioComposition(
+        { ...look, pieces: { ...pieces } },
+        props.url
+      )
+      // The skin tone or hairstyle changed as well: there is nothing to build on.
+      if (scene.layers.some(({ src }) => !images.has(src))) return []
+      const { lensImages, lensSince } =
+        scene.lens.id === next.lens.id ? next : previous
+      result.push({
+        slot,
+        portrait: {
+          ...scene,
+          images: scene.layers.map(({ src }) => images.get(src)!),
+          lensImages,
+          lensSince,
+        },
+      })
+    }
+    return result
+  }
+  let seen = props.surprise
   watch(
     [() => props.look, attempt],
     async (_, __, onCleanup) => {
+      const surprised = props.surprise !== seen
+      seen = props.surprise
       let stale = false
       onCleanup(() => {
         stale = true
@@ -208,7 +275,13 @@
         }
         loading.value = true
         const portrait = await loadStudioPortrait(next, previous)
-        if (!stale) ready.value = portrait
+        if (stale) return
+        stages.value =
+          surprised && previous && reducedMotion.value !== 'reduce'
+            ? stagesBetween(previous, portrait, props.look)
+            : []
+        if (stages.value.length) endStages()
+        ready.value = portrait
       } catch {
         if (!stale) error.value = true
       } finally {
@@ -244,7 +317,6 @@
   )
   // Hovering a strip fades its makeup to natural and back once.
   const bare = shallowRef<StudioPortrait>()
-  const reducedMotion = usePreferredReducedMotion()
   const { start: holdBare, stop: releaseBare } = useTimeoutFn(
     () => {
       bare.value = undefined
@@ -435,6 +507,29 @@
     }
     .apply-enter-from,
     .apply-leave-to {
+      opacity: 0;
+    }
+  }
+  /* Five pieces take 0.7s. The finished portrait waits underneath until then. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stage {
+      animation: put-on 320ms ease-in-out calc(var(--turn) * 95ms) both;
+    }
+    .surprised .apply-enter-active,
+    .surprised .apply-leave-active {
+      transition: opacity 800ms step-end;
+    }
+    .surprised .strip {
+      --sweep: 400ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--turn) * 95ms);
+    }
+    .surprised .strip-leave-active {
+      transition:
+        mask-position var(--sweep),
+        opacity 450ms step-end calc(var(--turn) * 95ms);
+    }
+  }
+  @keyframes put-on {
+    from {
       opacity: 0;
     }
   }

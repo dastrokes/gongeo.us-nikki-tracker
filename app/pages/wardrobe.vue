@@ -108,8 +108,7 @@
             <n-button
               block
               type="primary"
-              size="small"
-              class="col-span-2 h-9 min-w-0 justify-center sm:col-span-1"
+              class="col-span-2 min-w-0 justify-center sm:col-span-1"
               @click="openWhimLogWardrobeImportFromOnboarding"
             >
               <template #icon>
@@ -124,8 +123,7 @@
               block
               type="primary"
               secondary
-              size="small"
-              class="h-9 min-w-0 justify-center"
+              class="min-w-0 justify-center"
               :disabled="!canMarkF2PBasics"
               :aria-busy="markingF2PBasics"
               @click="handleMarkF2PBasics"
@@ -139,8 +137,7 @@
               block
               type="primary"
               secondary
-              size="small"
-              class="h-9 min-w-0 justify-center"
+              class="min-w-0 justify-center"
               :disabled="!canImportResonanceCollection"
               :aria-busy="importing || loadingTrackerImportPreview"
               @click="handleTrackerImport"
@@ -215,6 +212,7 @@
             <n-button
               v-if="onboardingStep < onboardingLastStep"
               type="primary"
+              :secondary="onboardingStep === 2"
               class="w-full sm:w-auto"
               @click="handleOnboardingNext"
             >
@@ -305,7 +303,7 @@
                     size="14"
                     class="shrink-0 text-slate-500 transition group-hover:text-sky-500 dark:text-slate-400 dark:group-hover:text-sky-500"
                   >
-                    <ExternalLinkAlt />
+                    <ChevronRight />
                   </n-icon>
                 </div>
 
@@ -354,7 +352,7 @@
             <n-button
               circle
               size="small"
-              secondary
+              quaternary
               :aria-label="t('wardrobe.settings.title')"
               @click="wardrobeSettingsOpen = true"
             >
@@ -371,7 +369,8 @@
           <n-button
             block
             type="primary"
-            class="h-9 justify-center"
+            :secondary="showWardrobeOnboarding"
+            class="justify-center"
             @click="openWhimLogWardrobeImport"
           >
             <template #icon>
@@ -388,7 +387,7 @@
               type="primary"
               secondary
               size="small"
-              class="h-9 min-w-0 justify-center"
+              class="min-w-0 justify-center"
               :disabled="!canMarkF2PBasics"
               :aria-busy="markingF2PBasics"
               @click="handleMarkF2PBasics"
@@ -403,7 +402,7 @@
               type="primary"
               secondary
               size="small"
-              class="h-9 min-w-0 justify-center"
+              class="min-w-0 justify-center"
               :disabled="!canImportResonanceCollection"
               :aria-busy="importing || loadingTrackerImportPreview"
               @click="handleTrackerImport"
@@ -585,8 +584,11 @@
             </n-text>
             <n-button
               v-if="hiddenSlotRows.length > 0"
-              size="tiny"
-              text
+              size="small"
+              quaternary
+              round
+              class="-mr-2"
+              :aria-expanded="showAllSlots"
               @click="showAllSlots = !showAllSlots"
             >
               <template #icon>
@@ -676,8 +678,11 @@
             </n-text>
             <n-button
               v-if="olderVersionRows.length > 0"
-              size="tiny"
-              text
+              size="small"
+              quaternary
+              round
+              class="-mr-2"
+              :aria-expanded="showAllVersions"
               @click="showAllVersions = !showAllVersions"
             >
               <template #icon>
@@ -793,7 +798,7 @@
             <n-icon
               class="text-slate-500 transition group-hover:text-sky-500 dark:text-slate-400 dark:group-hover:text-sky-500"
             >
-              <ExternalLinkAlt />
+              <ChevronRight />
             </n-icon>
           </div>
         </NuxtLinkLocale>
@@ -816,6 +821,9 @@
               secondary
               @click="sharePickerOpen = true"
             >
+              <template #icon>
+                <n-icon><SlidersH /></n-icon>
+              </template>
               {{ t('common.customize') }}
             </n-button>
             <n-tooltip
@@ -835,7 +843,7 @@
                   @click="toggleShareOrientation"
                 >
                   <template #icon>
-                    <n-icon ::depth="3"><Sync /></n-icon>
+                    <n-icon :depth="3"><RedoAlt /></n-icon>
                   </template>
                 </n-button>
               </template>
@@ -845,22 +853,10 @@
                   : t('common.orientation.portrait')
               }}
             </n-tooltip>
-            <n-tooltip trigger="hover">
-              <template #trigger>
-                <n-button
-                  quaternary
-                  circle
-                  size="small"
-                  :aria-label="t('common.export_as_image')"
-                  @click="exportShareCard"
-                >
-                  <template #icon>
-                    <n-icon ::depth="3"><FileImageRegular /></n-icon>
-                  </template>
-                </n-button>
-              </template>
-              {{ t('common.export_as_image') }}
-            </n-tooltip>
+            <ImageExportButton
+              :loading="exporting"
+              @export="exportShareCard"
+            />
           </div>
         </div>
       </template>
@@ -1432,7 +1428,7 @@
                     <NuxtImg
                       :src="candidate.listingImageSrc"
                       :alt="candidate.name"
-                      class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                      class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out will-change-transform group-hover:scale-105"
                       :class="{ 'object-top': candidate.entity === 'outfit' }"
                       :preset="candidate.listingImagePreset"
                       fit="cover"
@@ -1466,7 +1462,21 @@
             <n-empty
               v-else
               :description="t('wardrobe.share.no_candidates')"
-            />
+            >
+              <template
+                v-if="sharePickEditLink"
+                #extra
+              >
+                <NuxtLinkLocale :to="sharePickEditLink">
+                  <n-button
+                    type="primary"
+                    tag="span"
+                  >
+                    {{ t('common.view_compendium') }}
+                  </n-button>
+                </NuxtLinkLocale>
+              </template>
+            </n-empty>
           </n-scrollbar>
 
           <AppPagination
@@ -1504,7 +1514,7 @@
       >
         <template #footer>
           <div class="flex justify-center gap-2">
-            <NuxtLinkLocale to="/items">
+            <NuxtLinkLocale :to="{ path: '/items', query: { edit: 1 } }">
               <n-button type="primary">
                 {{ t('wardrobe.open_items') }}
               </n-button>
@@ -1525,14 +1535,15 @@
   import { breakpointsTailwind } from '@vueuse/core'
   import {
     ChevronDown,
+    ChevronRight,
     Cog,
-    ExternalLinkAlt,
     FileArchive,
-    FileImageRegular,
     ListAlt,
     PaintBrush,
     Paw,
     Plus,
+    RedoAlt,
+    SlidersH,
     Sync,
     Tshirt,
   } from '@vicons/fa'
@@ -1891,6 +1902,30 @@
         (slot) => slot.key === activeSharePickSlotKey.value
       ) ?? sharePickSlots.value[0]
   )
+
+  // Where to mark pieces for a slot that has none. Banners come from the
+  // tracker, and an empty search only needs another word.
+  const sharePickEditLink = computed(() => {
+    if (sharePickerSearch.value.trim()) return null
+    switch (activeSharePickSlotKey.value) {
+      case 'outfitFiveStar':
+        return { path: '/outfits', query: { quality: 5, edit: 1 } }
+      case 'outfitFourStar':
+        return { path: '/outfits', query: { quality: 4, edit: 1 } }
+      case 'outfitThreeStar':
+        return { path: '/outfits', query: { quality: 3, edit: 1 } }
+      case 'dress':
+        return { path: '/items', query: { type: 'dresses', edit: 1 } }
+      case 'hair':
+        return { path: '/items', query: { type: 'hair', edit: 1 } }
+      case 'item':
+        return { path: '/items', query: { edit: 1 } }
+      case 'momo':
+        return { path: '/momo', query: { edit: 1 } }
+      default:
+        return null
+    }
+  })
 
   const sharePickSlotOptions = computed(() =>
     sharePickSlots.value.map((slot) => ({
@@ -2523,8 +2558,10 @@
     sharePickerPage.value = 1
   })
 
+  const exporting = ref(false)
   const exportShareCard = async () => {
-    if (!shareCardRef.value) return
+    if (!shareCardRef.value || exporting.value) return
+    exporting.value = true
     message.info(t('wardrobe.share.in_progress'))
     try {
       const images = shareCardRef.value.querySelectorAll('img')
@@ -2544,6 +2581,8 @@
       message.success(t('wardrobe.share.success'))
     } catch {
       message.error(t('wardrobe.share.error'))
+    } finally {
+      exporting.value = false
     }
   }
 

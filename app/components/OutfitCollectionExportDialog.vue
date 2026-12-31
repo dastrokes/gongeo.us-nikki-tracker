@@ -108,16 +108,18 @@
                   </NuxtLinkLocale>
                 </template>
                 <template #ownershipIcon>
-                  <n-icon
-                    size="12"
-                    aria-hidden="true"
-                    class="align-middle"
+                  <button
+                    type="button"
+                    class="inline-grid size-6 cursor-pointer place-items-center rounded-full bg-rose-500/12 align-middle text-rose-600 outline-(--accent-text-primary) hover:bg-rose-500/20 focus-visible:outline-2 dark:text-rose-300"
+                    :aria-label="t('wardrobe.actions.edit_mode')"
+                    @click="emit('edit')"
                   >
-                    <UserEdit />
-                  </n-icon>
-                  <span class="sr-only">{{
-                    t('wardrobe.actions.edit_mode')
-                  }}</span>
+                    <n-icon
+                      size="12"
+                      aria-hidden="true"
+                      ><UserEdit
+                    /></n-icon>
+                  </button>
                 </template>
               </I18nT>
             </div>
@@ -213,27 +215,39 @@
                 {{ n(capturePage ?? 1) }} / {{ n(pages.length) }}
               </template>
             </span>
-            <n-button
-              :type="pages.length > 1 ? 'default' : 'primary'"
-              :disabled="
-                loading ||
-                loadError ||
-                exporting ||
-                previewError ||
-                !previewEntries.length
-              "
-              @click="download(false)"
-            >
-              {{ t('tracker.export.png') }}
-            </n-button>
-            <n-button
+            <DownloadConfirm @confirm="download(false)">
+              <n-button
+                :type="pages.length > 1 ? 'default' : 'primary'"
+                :disabled="
+                  loading ||
+                  loadError ||
+                  exporting ||
+                  previewError ||
+                  !previewEntries.length
+                "
+                :loading="exporting && !zipExport"
+              >
+                <template #icon>
+                  <n-icon><Download /></n-icon>
+                </template>
+                {{ t('common.export_as_image') }}
+              </n-button>
+            </DownloadConfirm>
+            <DownloadConfirm
               v-if="pages.length > 1"
-              type="primary"
-              :disabled="loading || loadError || exporting || previewError"
-              @click="download(true)"
-            >
-              {{ t('compendium.image.download_zip') }}
-            </n-button>
+              :label="t('compendium.image.download_zip')"
+              @confirm="download(true)"
+              ><n-button
+                type="primary"
+                :disabled="loading || loadError || exporting || previewError"
+                :loading="exporting && zipExport"
+              >
+                <template #icon>
+                  <n-icon><Download /></n-icon>
+                </template>
+                {{ t('compendium.image.download_zip') }}
+              </n-button>
+            </DownloadConfirm>
           </div>
         </div>
       </template>
@@ -260,7 +274,7 @@
 </template>
 
 <script setup lang="ts">
-  import { UserEdit } from '@vicons/fa'
+  import { Download, UserEdit } from '@vicons/fa'
   import { I18nT } from 'vue-i18n'
   import type {
     OutfitCollectionPosterFilters,
@@ -277,6 +291,7 @@
   }>()
   const emit = defineEmits<{
     retry: []
+    edit: []
     'update:filters': [filters: OutfitCollectionPosterFilters]
   }>()
   const show = defineModel<boolean>('show', { required: true })

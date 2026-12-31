@@ -146,7 +146,7 @@
                 :alt="banner.name"
                 preset="bannerThumb"
                 sizes="300px sm:600px"
-                class="absolute inset-0 h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transform-none"
+                class="absolute inset-0 h-full w-full object-cover transition-transform duration-200 will-change-transform group-hover:scale-[1.02] motion-reduce:transform-none"
                 :style="getBannerFocalPointStyle(banner.bannerId)"
                 loading="lazy"
                 @load="applyBannerFocalPoint($event, banner.bannerId)"
@@ -263,7 +263,7 @@
           @click="phase = 'select'"
         >
           <template #icon
-            ><n-icon><Edit /></n-icon
+            ><n-icon><Pen /></n-icon
           ></template>
           {{ t('creation_hub.banner_ranking.edit_selection') }}
         </n-button>
@@ -362,14 +362,15 @@
             <n-button @click="resetRanking">{{
               t('creation_hub.banner_ranking.reset')
             }}</n-button>
-            <n-button
-              type="primary"
-              :loading="exporting"
-              @click="downloadPoster"
-              ><template #icon
-                ><n-icon><Download /></n-icon></template
-              >{{ t('common.export_as_image') }}</n-button
-            >
+            <DownloadConfirm @confirm="downloadPoster">
+              <n-button
+                type="primary"
+                :loading="exporting"
+                ><template #icon
+                  ><n-icon><Download /></n-icon></template
+                >{{ t('common.export_as_image') }}</n-button
+              >
+            </DownloadConfirm>
           </div>
         </aside>
       </div>
@@ -382,7 +383,7 @@
           @click="phase = 'select'"
         >
           <template #icon
-            ><n-icon><Edit /></n-icon
+            ><n-icon><Pen /></n-icon
           ></template>
           {{ t('creation_hub.banner_ranking.edit_selection') }}
         </n-button>
@@ -467,7 +468,7 @@
                   :alt="banner.name"
                   preset="bannerThumb"
                   sizes="300px"
-                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transform-none"
+                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-200 will-change-transform group-hover:scale-[1.02] motion-reduce:transform-none"
                   :style="getBannerFocalPointStyle(banner.bannerId)"
                   @load="applyBannerFocalPoint($event, banner.bannerId)"
                 />
@@ -500,16 +501,17 @@
             :banners="rankedBanners"
             :major-version="posterVersion"
           />
-          <n-button
-            type="primary"
-            block
-            class="mt-4"
-            :loading="exporting"
-            @click="downloadPoster"
-            ><template #icon
-              ><n-icon><Download /></n-icon></template
-            >{{ t('common.export_as_image') }}</n-button
-          >
+          <DownloadConfirm @confirm="downloadPoster">
+            <n-button
+              type="primary"
+              block
+              class="mt-4"
+              :loading="exporting"
+              ><template #icon
+                ><n-icon><Download /></n-icon></template
+              >{{ t('common.export_as_image') }}</n-button
+            >
+          </DownloadConfirm>
         </div>
       </n-card>
     </n-modal>
@@ -537,8 +539,8 @@
     Bars,
     Check,
     Download,
-    Edit,
     Image,
+    Pen,
     Search,
   } from '@vicons/fa'
   import Sortable from 'sortablejs'

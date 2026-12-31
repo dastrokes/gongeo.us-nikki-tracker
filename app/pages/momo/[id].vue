@@ -109,7 +109,7 @@
                 <NuxtImg
                   :src="getImageSrc(showIcon ? 'momoIcon' : 'momo', momo.id)"
                   :alt="momoName"
-                  class="absolute inset-0 z-10 h-full w-full transition-all duration-300"
+                  class="absolute inset-0 z-10 h-full w-full transition-all duration-300 will-change-transform"
                   :class="
                     showIcon
                       ? 'object-contain p-8'
@@ -133,7 +133,7 @@
                   class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
                 >
                   <button
-                    class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    class="relative flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 max-lg:size-8 max-lg:before:absolute max-lg:before:-inset-1 dark:bg-black/50 dark:hover:bg-black/70"
                     type="button"
                     :aria-label="t('default.accessibility.switch_image')"
                     :aria-pressed="showIcon"

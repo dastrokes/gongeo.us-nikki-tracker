@@ -2,7 +2,7 @@
   <template v-if="hasTurntable">
     <n-button
       text
-      class="group/turntable h-7 shrink-0 rounded-full outline-offset-2 focus-visible:outline-2 focus-visible:outline-slate-600 dark:focus-visible:outline-slate-300 pointer-coarse:h-9"
+      class="group/turntable h-7 shrink-0 rounded-full outline-offset-2 focus-visible:outline-2 focus-visible:outline-slate-600 max-lg:h-10 dark:focus-visible:outline-slate-300 pointer-coarse:h-10"
       :aria-label="$t('common.turntable_open', { name })"
       aria-haspopup="dialog"
       @click="openTurntable"

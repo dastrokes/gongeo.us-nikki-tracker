@@ -512,8 +512,7 @@
         <n-button
           v-if="personalTopTen.length === 10"
           secondary
-          round
-          class="min-h-10"
+          size="large"
           @click="showCreatorConfirmation = true"
         >
           <template #icon>
@@ -522,10 +521,20 @@
           {{ t('creation_hub.open') }}
         </n-button>
         <NuxtLinkLocale
+          v-slot="{ href, navigate }"
           :to="`/vote/${seasonId}`"
-          class="rounded-full bg-rose-500 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
-          >{{ t('vote.rankings.voteMore') }}</NuxtLinkLocale
+          custom
         >
+          <n-button
+            tag="a"
+            type="primary"
+            size="large"
+            :href="href"
+            @click="navigate"
+          >
+            {{ t('vote.rankings.voteMore') }}
+          </n-button>
+        </NuxtLinkLocale>
       </div>
     </div>
     <div

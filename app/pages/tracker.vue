@@ -139,7 +139,6 @@
             <template #footer>
               <n-button
                 type="primary"
-                class="after:animate-button-shimmer relative overflow-hidden after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/15 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
                 @click="navigateTo(localePath('/import'))"
               >
                 {{ $t('navigation.import') }}
@@ -169,6 +168,7 @@
                 class="absolute top-2 right-2 z-10 flex min-h-8 items-center gap-2 sm:right-4"
               >
                 <DiceAnimation
+                  still
                   :percentile="
                     banner.bannerType === 3
                       ? getBannerAvg4StarType3Percentile(
@@ -310,7 +310,7 @@
                   show-separator
                   :locale="intlLocale"
                   :to="globalStats.totalPulls"
-                  :duration="5000"
+                  :duration="countUpDuration(2200)"
                 />
                 <n-tooltip
                   :width="200"
@@ -350,7 +350,7 @@
                   show-separator
                   :locale="intlLocale"
                   :to="globalStats.total5StarItems"
-                  :duration="3000"
+                  :duration="countUpDuration(1700)"
                 />
                 /
                 <n-number-animation
@@ -361,7 +361,7 @@
                     globalStats.total4StarItems +
                     globalStats.total4StarOnlyItems
                   "
-                  :duration="3000"
+                  :duration="countUpDuration(1700)"
                 />
               </div>
             </n-card>
@@ -382,7 +382,7 @@
                     show-separator
                     :locale="intlLocale"
                     :to="globalStats.avg5StarPulls"
-                    :duration="2000"
+                    :duration="countUpDuration(1200)"
                     :precision="2"
                   />
                 </span>
@@ -409,7 +409,7 @@
                     show-separator
                     :locale="intlLocale"
                     :to="globalStats.avg4StarPulls"
-                    :duration="2000"
+                    :duration="countUpDuration(1200)"
                     :precision="2"
                   />
                 </span>
@@ -438,7 +438,7 @@
                     show-separator
                     :locale="intlLocale"
                     :to="globalStats.avg4StarOnlyPulls"
-                    :duration="2000"
+                    :duration="countUpDuration(1200)"
                     :precision="2"
                   />
                 </span>
@@ -478,63 +478,7 @@
               class="flex h-full flex-col items-end justify-between gap-2 py-1"
             >
               <div class="flex items-center gap-2">
-                <!-- Export Button -->
-                <n-popover
-                  trigger="manual"
-                  :show="showPopover"
-                  @clickoutside="showPopover = false"
-                >
-                  <template #trigger>
-                    <n-button
-                      quaternary
-                      circle
-                      size="small"
-                      :aria-label="t('common.export')"
-                      :aria-expanded="showPopover"
-                      @click="showPopover = !showPopover"
-                    >
-                      <template #icon>
-                        <n-icon :depth="3">
-                          <Download />
-                        </n-icon>
-                      </template>
-                    </n-button>
-                  </template>
-                  <div class="flex flex-col items-start gap-2">
-                    <n-button
-                      text
-                      class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
-                      @click="exportPNG"
-                    >
-                      <template #icon>
-                        <n-icon :depth="3">
-                          <FileImageRegular />
-                        </n-icon>
-                      </template>
-                      {{ t('tracker.export.png') }}
-                    </n-button>
-                    <NuxtLinkLocale
-                      v-slot="{ href, navigate }"
-                      custom
-                      to="/profile#backup"
-                    >
-                      <n-button
-                        text
-                        tag="a"
-                        :href="href"
-                        class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
-                        @click="navigate"
-                      >
-                        <template #icon>
-                          <n-icon :depth="3">
-                            <FileArchive />
-                          </n-icon>
-                        </template>
-                        {{ t('profile.file.link') }}
-                      </n-button>
-                    </NuxtLinkLocale>
-                  </div>
-                </n-popover>
+                <ImageExportButton @export="exportPNG" />
 
                 <!-- Settings Button -->
                 <n-popover trigger="click">
@@ -651,6 +595,29 @@
                           {{ t('tracker.banner.settings.empty_banners') }}
                         </span>
                       </div>
+                      <div
+                        class="border-t border-slate-200 pt-2 dark:border-slate-700"
+                      >
+                        <NuxtLinkLocale
+                          v-slot="{ href, navigate }"
+                          custom
+                          to="/profile#backup"
+                        >
+                          <n-button
+                            block
+                            quaternary
+                            size="small"
+                            tag="a"
+                            :href="href"
+                            @click="navigate"
+                          >
+                            <template #icon>
+                              <n-icon><FileArchive /></n-icon>
+                            </template>
+                            {{ t('profile.file.link') }}
+                          </n-button>
+                        </NuxtLinkLocale>
+                      </div>
                     </div>
                   </div>
                 </n-popover>
@@ -658,7 +625,7 @@
                 <n-button
                   size="small"
                   type="primary"
-                  class="after:animate-button-shimmer relative overflow-hidden after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/15 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
+                  secondary
                   @click="() => navigateTo(localePath('/stats'))"
                 >
                   {{ $t('navigation.stats') }}
@@ -823,6 +790,7 @@
               >
                 <DiceAnimation
                   v-if="banner.stats.totalPulls > 0"
+                  still
                   :percentile="
                     banner.bannerType === 3
                       ? getBannerAvg4StarType3Percentile(
@@ -987,7 +955,7 @@
                       "
                     >
                       <template #icon>
-                        <n-icon :depth="3"><Edit /></n-icon>
+                        <n-icon :depth="3"><Pen /></n-icon>
                       </template> </n-button></template
                   >{{ t('tracker.manual_log.open_editor') }}</n-tooltip
                 >
@@ -1047,11 +1015,9 @@
     Cog,
     ChartBarRegular,
     CheckCircle,
-    FileImageRegular,
     FileArchive,
     Users,
-    Download,
-    Edit,
+    Pen,
     ExclamationCircle,
   } from '@vicons/fa'
   import { BANNER_DATA } from '~~/data/banners'
@@ -1061,13 +1027,13 @@
   const { t } = useI18n()
   const { intlLocale, formatNumber } = useNumberFormat()
   const pullStore = usePullStore()
+  const countUpDuration = useCountUpDuration()
   const { processedPulls, globalStats } = storeToRefs(pullStore)
   const localePath = useLocalePath()
   const { getImageSrc } = imageProvider()
   const { initFromIndexedDB } = usePullStoreData()
 
   const loading = ref(true)
-  const showPopover = ref(false)
   const exporting = ref(false)
   const totalPullsComparison = computed(() =>
     t('tracker.stats.more_pulls', {
@@ -1386,7 +1352,6 @@
     if (exporting.value) return
     message.info(t('tracker.export.in_progress'))
     exporting.value = true
-    showPopover.value = false
 
     try {
       await nextTick()

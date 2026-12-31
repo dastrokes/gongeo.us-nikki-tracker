@@ -89,7 +89,6 @@
           <template #footer>
             <n-button
               type="primary"
-              class="after:animate-button-shimmer relative overflow-hidden after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/15 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
               @click="navigateTo(localePath('/import'))"
             >
               {{ $t('navigation.import') }}
@@ -145,7 +144,7 @@
                 <n-number-animation
                   :from="0"
                   :to="pulls5StarBanners"
-                  :duration="numberAnimationDuration"
+                  :duration="countUpDuration(2200)"
                   show-separator
                 />
               </span>
@@ -154,7 +153,7 @@
                 <n-number-animation
                   :from="0"
                   :to="pulls4StarBanners"
-                  :duration="numberAnimationDuration"
+                  :duration="countUpDuration(2200)"
                   show-separator
                 />
               </span>
@@ -177,7 +176,7 @@
                 <n-number-animation
                   :from="0"
                   :to="bannersPulled5Star"
-                  :duration="numberAnimationDuration"
+                  :duration="countUpDuration(1900)"
                   show-separator
                 />
               </span>
@@ -186,7 +185,7 @@
                 <n-number-animation
                   :from="0"
                   :to="bannersPulled4Star"
-                  :duration="numberAnimationDuration"
+                  :duration="countUpDuration(1900)"
                   show-separator
                 />
               </span>
@@ -209,7 +208,7 @@
                 <n-number-animation
                   :from="0"
                   :to="outfitsObtained5Star"
-                  :duration="numberAnimationDuration"
+                  :duration="countUpDuration(1600)"
                   show-separator
                 />
               </span>
@@ -218,7 +217,7 @@
                 <n-number-animation
                   :from="0"
                   :to="outfitsObtained4Star"
-                  :duration="numberAnimationDuration"
+                  :duration="countUpDuration(1600)"
                   show-separator
                 />
               </span>
@@ -241,7 +240,7 @@
                 <n-number-animation
                   :from="0"
                   :to="globalStats.total5StarItems"
-                  :duration="numberAnimationDuration"
+                  :duration="countUpDuration(1300)"
                   show-separator
                 />
               </span>
@@ -253,7 +252,7 @@
                     globalStats.total4StarItems +
                     globalStats.total4StarOnlyItems
                   "
-                  :duration="numberAnimationDuration"
+                  :duration="countUpDuration(1300)"
                   show-separator
                 />
               </span>
@@ -306,7 +305,7 @@
               <n-button
                 size="small"
                 type="primary"
-                class="after:animate-button-shimmer relative overflow-hidden after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/15 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
+                secondary
                 @click="() => navigateTo(localePath('/tracker'))"
               >
                 {{ $t('navigation.tracker') }}
@@ -377,12 +376,62 @@
           v-show="!maximizedChart || maximizedChart === 'timeline'"
           :maximized="maximizedChart === 'timeline'"
           :title="t('stats.charts.pull_timeline')"
+          height-class="h-[var(--pull-activity-height)] sm:h-96"
+          :style="{ '--pull-activity-height': pullActivityChartHeight }"
           @toggle="toggleMaximize('timeline')"
         >
-          <StatsChart
-            :option="pullActivityChartOption"
-            :compact-tooltip="isMobile"
-          />
+          <template #controls>
+            <n-tooltip
+              v-if="pullActivityView === 'version'"
+              trigger="hover"
+              :width="240"
+            >
+              <template #trigger>
+                <n-button
+                  quaternary
+                  circle
+                  size="small"
+                  class="text-slate-500 dark:text-slate-400"
+                  :aria-label="t('stats.charts.rerun_note')"
+                >
+                  <template #icon>
+                    <n-icon><ExclamationCircle /></n-icon>
+                  </template>
+                </n-button>
+              </template>
+              {{ t('stats.charts.rerun_note') }}
+            </n-tooltip>
+            <n-radio-group
+              v-model:value="pullActivityView"
+              size="small"
+              :aria-label="t('stats.charts.pull_timeline')"
+            >
+              <n-radio-button value="version">
+                {{ t('banner.version') }}
+              </n-radio-button>
+              <n-radio-button value="banner">
+                {{ t('common.banner') }}
+              </n-radio-button>
+            </n-radio-group>
+          </template>
+          <div
+            class="h-full"
+            :class="{
+              'overflow-x-hidden overflow-y-auto': pullActivityChartMinHeight,
+            }"
+          >
+            <div
+              class="h-full"
+              :style="{ minHeight: pullActivityChartMinHeight }"
+            >
+              <StatsChart
+                :key="pullActivityView"
+                :option="pullActivityChartOption"
+                :compact-tooltip="isMobile"
+                preload-images
+              />
+            </div>
+          </div>
         </StatsChartPanel>
       </n-card>
       <!-- ── Section E: Distribution Charts ── -->
@@ -524,7 +573,7 @@
                   @click="toggleShareOrientation"
                 >
                   <template #icon>
-                    <n-icon :depth="3"><Sync /></n-icon>
+                    <n-icon :depth="3"><RedoAlt /></n-icon>
                   </template>
                 </n-button>
               </template>
@@ -534,22 +583,10 @@
                   : $t('common.orientation.portrait')
               }}
             </n-tooltip>
-            <n-tooltip trigger="hover">
-              <template #trigger>
-                <n-button
-                  quaternary
-                  circle
-                  size="small"
-                  :aria-label="t('common.export_as_image')"
-                  @click="exportShareCard"
-                >
-                  <template #icon>
-                    <n-icon :depth="3"><FileImageRegular /></n-icon>
-                  </template>
-                </n-button>
-              </template>
-              {{ $t('common.export_as_image') }}
-            </n-tooltip>
+            <ImageExportButton
+              :loading="exporting"
+              @export="exportShareCard"
+            />
           </div>
         </div>
 
@@ -1104,8 +1141,8 @@
 </template>
 
 <script setup lang="ts">
-  import { breakpointsTailwind, usePreferredReducedMotion } from '@vueuse/core'
-  import { FileImageRegular, Sync, ExclamationCircle } from '@vicons/fa'
+  import { breakpointsTailwind } from '@vueuse/core'
+  import { RedoAlt, ExclamationCircle } from '@vicons/fa'
   import { BANNER_DATA } from '~~/data/banners'
   import {
     getBannerAvg5StarValueForLuckPercentile,
@@ -1125,10 +1162,7 @@
   const themeVars = useThemeVars()
   const breakpoints = useBreakpoints(breakpointsTailwind)
   const isMobile = computed(() => !breakpoints.greater('sm').value)
-  const reducedMotion = usePreferredReducedMotion()
-  const numberAnimationDuration = computed(() =>
-    reducedMotion.value === 'reduce' ? 0 : 2000
-  )
+  const countUpDuration = useCountUpDuration()
 
   const localDataSource = useDataSource()
   const effectiveDataSource = computed({
@@ -1156,8 +1190,12 @@
     fiveStarDistribution,
     fourStarDistribution,
     fourStarType3Distribution,
-    pullActivity,
+    bannerActivity,
+    versionActivity,
   } = usePersonalStats()
+
+  // ── Pull Activity View ──
+  const pullActivityView = ref<'version' | 'banner'>('version')
 
   // ── Loading ──
   const loading = ref(true)
@@ -1264,7 +1302,9 @@
       fiveStarDistribution,
       fourStarDistribution,
       fourStarType3Distribution,
-      pullActivity,
+      bannerActivity,
+      versionActivity,
+      pullActivityView,
     ],
     () => {
       if (import.meta.client) {
@@ -1308,6 +1348,19 @@
   const pullActivityChartOption = ref({})
   const luckPerBannerChartOption = ref({})
   const luckPerBannerType3ChartOption = ref({})
+  const pullActivityChartHeight = computed(() =>
+    pullActivityView.value === 'banner'
+      ? getMobileBannerChartHeight(bannerActivity.value.length, 130, 52)
+      : '22rem'
+  )
+  // Fullscreen caps the panel height, so long mobile banner lists scroll
+  const pullActivityChartMinHeight = computed(() =>
+    maximizedChart.value === 'timeline' &&
+    isMobile.value &&
+    pullActivityView.value === 'banner'
+      ? getMobileBannerChartHeight(bannerActivity.value.length, 40, 52)
+      : undefined
+  )
   const luckPerBannerChartHeight = computed(() =>
     getMobileBannerChartHeight(bannerLuckRanking.value.length)
   )
@@ -1350,147 +1403,24 @@
 
   // Initialize mock chart for empty state with full timeline
   const initializeMockCharts = () => {
-    const textStyle = getChartTextStyle()
+    const versions = Object.values(BANNER_DATA)
+      .filter((banner) => banner.bannerType !== 1)
+      .flatMap((banner) => banner.runs)
+      .map((run) => toMajorMinorVersion(run.version))
 
-    // Get all banners sorted by ID (chronological order)
-    const allBannerIds = Object.keys(BANNER_DATA)
-      .map(Number)
-      .sort((a, b) => a - b)
-
-    // Create mock data for all banners
-    const mockBannerLabels = allBannerIds.map((bannerId) => {
-      const banner = BANNER_DATA[bannerId]
-      return banner?.bannerId ? t(`banner.${banner.bannerId}.name`) : ''
-    })
-
-    // Generate realistic pull counts with gaps (users don't pull on every banner)
-    const mockPullCounts = allBannerIds.map((bannerId) => {
-      const banner = BANNER_DATA[bannerId]
-      const bannerType = banner?.bannerType || 2
-
-      // 60% chance of having pulls on a banner (40% gap)
-      if (Math.random() > 0.6) return 0
-
-      // Different ranges based on banner type
-      if (bannerType === 2) {
-        // 5★ banners: 100-200 pulls
-        return Math.floor(Math.random() * 101) + 100
-      } else {
-        // 4★ banners (type 1 and 3): 20-40 pulls
-        return Math.floor(Math.random() * 21) + 20
-      }
-    })
-
-    // Calculate cumulative pulls
-    const mockCumulative = mockPullCounts.reduce((acc, val, idx) => {
-      acc.push((acc[idx - 1] || 0) + val)
-      return acc
-    }, [] as number[])
-
-    mockPullActivityChartOption.value = {
-      textStyle,
-
-      grid: {
-        top: 8,
-        bottom: 8,
-        left: 8,
-        right: 8,
-        outerBoundsMode: 'same',
-        outerBoundsContain: 'axisLabel',
-      },
-      xAxis: {
-        type: 'category',
-        data: mockBannerLabels,
-        axisLine: {
-          show: false,
-        },
-        axisTick: { show: false },
-        axisLabel: {
-          ...textStyle,
-          fontSize: 12,
-          width: isMobile.value ? 52 : 160,
-          height: isMobile.value ? 32 : undefined,
-          lineHeight: 16,
-          overflow: 'truncate',
-          ellipsis: '…',
-          hideOverlap: true,
-          rotate: isMobile.value ? 0 : 30,
-          formatter: isMobile.value
-            ? createBannerChartLabelFormatter(52, textStyle.fontFamily)
-            : undefined,
-        },
-      },
-      yAxis: [
-        {
-          type: 'value',
-          splitLine: { show: false },
-          axisLabel: { ...textStyle, fontSize: 12, hideOverlap: true },
-        },
-        {
-          type: 'value',
-          position: 'right',
-          splitLine: { show: false },
-          axisLabel: { ...textStyle, fontSize: 12, hideOverlap: true },
-          axisLine: { show: false },
-        },
-      ],
-      series: [
-        {
-          name: t('common.stats.total_pulls'),
-          type: 'bar',
-          data: mockPullCounts.map((val, idx) => {
-            const bannerId = allBannerIds[idx]
-            const bannerType = bannerId ? BANNER_DATA[bannerId]?.bannerType : 2
-            const quality = bannerType === 2 ? 5 : 4
-            const color = getQualityColor(quality)
-            return {
-              value: val,
-              itemStyle: {
-                color: isDark.value ? `${color}99` : `${color}80`,
-                borderRadius: [4, 4, 0, 0],
-              },
-            }
-          }),
-        },
-        {
-          name: t('stats.charts.cumulative_pulls'),
-          type: 'line',
-          yAxisIndex: 1,
-          smooth: true,
-          data: mockCumulative,
-          symbol: 'circle',
-          symbolSize: 4,
-          lineStyle: {
-            color: isDark.value
-              ? 'rgba(236, 72, 153, 0.7)'
-              : 'rgba(219, 39, 119, 0.6)',
-          },
-          itemStyle: {
-            color: isDark.value
-              ? 'rgba(236, 72, 153, 0.7)'
-              : 'rgba(219, 39, 119, 0.6)',
-          },
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                {
-                  offset: 0,
-                  color: isDark.value
-                    ? 'rgba(236, 72, 153, 0.3)'
-                    : 'rgba(219, 39, 119, 0.15)',
-                },
-                { offset: 1, color: 'rgba(236, 72, 153, 0)' },
-              ],
-            },
-          },
-        },
-      ],
-    }
+    // Random counts with gaps, since players skip some versions
+    mockPullActivityChartOption.value = createVersionActivityOption(
+      sortVersionsDesc([...new Set(versions)])
+        .reverse()
+        .map((version) => ({
+          version,
+          fiveStarPulls:
+            Math.random() > 0.6 ? 0 : Math.floor(Math.random() * 101) + 100,
+          fourStarPulls:
+            Math.random() > 0.6 ? 0 : Math.floor(Math.random() * 21) + 20,
+          banners: [],
+        }))
+    )
   }
 
   const highLuckPercentile = 400 / 6
@@ -1947,65 +1877,31 @@
     )
   }
 
-  // ── Pull Activity Chart (per banner) ──
-  const createPullActivityChart = () => {
-    const data = pullActivity.value
-    if (data.length === 0) {
-      pullActivityChartOption.value = {}
-      return
-    }
+  // ── Pull Activity Chart (per version or per banner) ──
+  const getBannerName = (bannerId: number) => t(`banner.${bannerId}.name`)
 
-    const bannerLabels = data.map((p) => {
-      const banner = BANNER_DATA[p.bannerId]
-      return banner?.bannerId ? t(`banner.${banner.bannerId}.name`) : ''
-    })
+  const isFiveStarOutfitCompleted = (bannerId: number) =>
+    processedPulls.value[bannerId]?.outfits.some(
+      (outfit) => outfit.quality === 5 && outfit.completion >= 1
+    ) ?? false
 
+  const getPullActivityColor = (quality: number) =>
+    `${getQualityColor(quality)}${isDark.value ? '99' : '80'}`
+
+  const createPullActivityBaseOption = () => {
     const textStyle = getChartTextStyle()
-
-    pullActivityChartOption.value = {
+    return {
       textStyle,
-
+      legend: {
+        top: 0,
+        icon: 'roundRect',
+        itemGap: 16,
+        textStyle: { ...textStyle, fontSize: 12 },
+      },
       tooltip: {
         trigger: 'axis',
+        axisPointer: { type: 'shadow' },
         confine: true,
-        formatter: (
-          params: {
-            axisValue: string
-            value: number
-            seriesName: string
-            dataIndex: number
-          }[]
-        ) => {
-          const pulls = params[0]
-          const cumulative = params[1]
-          if (!pulls) return ''
-
-          const bannerObj = data[pulls.dataIndex]
-          const bannerId = bannerObj?.bannerId
-          const imageUrl = bannerId
-            ? nuxtImg(
-                getImageSrc('bannerThumb', bannerId.toString()),
-                {},
-                {
-                  preset: 'bannerThumb',
-                }
-              )
-            : ''
-          const imgHtml = imageUrl
-            ? `<img src="${imageUrl}" alt="${pulls.axisValue}" style="width: ${isMobile.value ? 120 : 200}px; height: ${isMobile.value ? 60 : 100}px; object-fit: cover; border-radius: 4px; margin-top: 8px;" />`
-            : ''
-
-          return `
-            <div style="display: flex; flex-direction: column; align-items: center;">
-              <div style="font-weight: bold; margin-bottom: 4px; text-align: center;">${pulls.axisValue}</div>
-              <div style="text-align: left;">
-                <div>${t('common.stats.total_pulls')}: <strong>${pulls.value}</strong></div>
-                ${cumulative ? `<div>${t('stats.charts.cumulative_pulls')}: <strong>${cumulative.value}</strong></div>` : ''}
-              </div>
-              ${imgHtml}
-            </div>
-          `
-        },
         backgroundColor: isDark.value ? palette.dark : palette.light,
         borderColor: isDark.value ? '#555' : '#ddd',
         borderWidth: 1,
@@ -2014,106 +1910,230 @@
         extraCssText: chartTooltipExtraCssText.value,
       },
       grid: {
-        top: 8,
+        top: 32,
         bottom: 8,
         left: 8,
         right: 8,
         outerBoundsMode: 'same',
         outerBoundsContain: 'axisLabel',
       },
-      xAxis: {
-        type: 'category',
-        data: bannerLabels,
-        axisLine: {
-          show: false,
-        },
-        axisTick: { show: false },
-        axisLabel: {
-          ...textStyle,
-          fontSize: 12,
-          width: isMobile.value ? 52 : 160,
-          height: isMobile.value ? 32 : undefined,
-          lineHeight: 16,
-          overflow: 'truncate',
-          ellipsis: '…',
-          hideOverlap: true,
-          margin: 12,
-          rotate: isMobile.value ? 0 : 30,
-          formatter: isMobile.value
-            ? createBannerChartLabelFormatter(52, textStyle.fontFamily)
-            : undefined,
+    }
+  }
+
+  const createPullValueAxis = () => ({
+    type: 'value',
+    minInterval: 1,
+    splitNumber: 4,
+    splitLine: {
+      lineStyle: {
+        color: isDark.value ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+      },
+    },
+    axisLabel: { ...getChartTextStyle(), fontSize: 12, hideOverlap: true },
+  })
+
+  const createPullActivitySeries = (
+    fiveStarPulls: number[],
+    fourStarPulls: number[],
+    horizontal = false
+  ) => {
+    const radius = isMobile.value && !horizontal ? 2 : 4
+    const endRadius = horizontal
+      ? [0, radius, radius, 0]
+      : [radius, radius, 0, 0]
+    // Mobile rows run past the screen, so each bar carries its own count
+    const label = {
+      ...getChartTextStyle(),
+      show: horizontal,
+      position: 'right',
+      fontSize: 12,
+      formatter: ({ value }: { value: number }) => (value ? `${value}` : ''),
+    }
+    return [
+      {
+        name: t('global.charts.five_star_banners'),
+        type: 'bar',
+        stack: 'pulls',
+        barMaxWidth: horizontal ? 24 : 40,
+        label,
+        itemStyle: { color: getPullActivityColor(5) },
+        data: fiveStarPulls.map((value, index) => ({
+          value,
+          // Only the outer end of the stack is rounded
+          itemStyle: { borderRadius: fourStarPulls[index] ? 0 : endRadius },
+        })),
+      },
+      {
+        name: t('global.charts.four_star_banners'),
+        type: 'bar',
+        stack: 'pulls',
+        barMaxWidth: horizontal ? 24 : 40,
+        label,
+        itemStyle: { color: getPullActivityColor(4), borderRadius: endRadius },
+        data: fourStarPulls,
+      },
+    ]
+  }
+
+  const createVersionActivityOption = (entries: VersionActivityEntry[]) => {
+    const base = createPullActivityBaseOption()
+
+    return {
+      ...base,
+      tooltip: {
+        ...base.tooltip,
+        formatter: (params: { dataIndex: number }[]) => {
+          const entry = entries[params[0]?.dataIndex ?? -1]
+          if (!entry) return ''
+
+          const rows = [...entry.banners]
+            .sort((a, b) => b.count - a.count)
+            .map(({ bannerId, count }) => {
+              const completed = isFiveStarOutfitCompleted(bannerId)
+                ? `<div style="font-size: 12px; opacity: 0.75;">✓ 5★ ${t('global.banner_stats.option_completed_set')}</div>`
+                : ''
+              return `
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+                  <img src="${getBannerThumbChartImage(bannerId)}" alt="" style="width: 48px; height: 24px; object-fit: cover; border-radius: 4px; flex-shrink: 0;" />
+                  <div style="flex: 1; min-width: 0; line-height: 1.25;">${getBannerName(bannerId)}${completed}</div>
+                  <strong>${count}</strong>
+                </div>
+              `
+            })
+            .join('')
+
+          const total = entry.fiveStarPulls + entry.fourStarPulls
+          return `
+            <div style="font-weight: bold;">${t('wardrobe.version_label', { version: entry.version })}</div>
+            <div>${t('common.stats.total_pulls')}: <strong>${total}</strong></div>
+            ${rows}
+          `
         },
       },
-      yAxis: [
-        {
-          type: 'value',
-          splitLine: { show: false },
-          axisLabel: { ...textStyle, fontSize: 12, hideOverlap: true },
-        },
-        {
-          type: 'value',
-          position: 'right',
-          splitLine: { show: false },
-          axisLabel: { ...textStyle, fontSize: 12, hideOverlap: true },
-          axisLine: { show: false },
-        },
-      ],
-      series: [
-        {
-          name: t('common.stats.total_pulls'),
-          type: 'bar',
-          data: data.map((p) => {
-            const bannerType = BANNER_DATA[p.bannerId]?.bannerType
-            const quality = bannerType === 2 ? 5 : 4
-            const color = getQualityColor(quality)
-            return {
-              value: p.count,
-              itemStyle: {
-                color: isDark.value ? `${color}99` : `${color}80`,
-                borderRadius: [4, 4, 0, 0],
-              },
-            }
-          }),
-        },
-        {
-          name: t('stats.charts.cumulative_pulls'),
-          type: 'line',
-          yAxisIndex: 1,
-          smooth: true,
-          data: data.map((p) => p.cumulative),
-          symbol: 'circle',
-          symbolSize: 4,
+      xAxis: {
+        type: 'category',
+        data: entries.map((entry) => entry.version),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { ...base.textStyle, fontSize: 12, hideOverlap: true },
+        // Divider where a new major version starts
+        splitLine: {
+          show: true,
+          showMinLine: false,
+          showMaxLine: false,
+          interval: (index: number, version: string) =>
+            index > 0 && version.endsWith('.0'),
           lineStyle: {
-            color: isDark.value
-              ? 'rgba(236, 72, 153, 0.7)'
-              : 'rgba(219, 39, 119, 0.6)',
+            type: 'dashed',
+            color: isDark.value ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.2)',
           },
-          itemStyle: {
-            color: isDark.value
-              ? 'rgba(236, 72, 153, 0.7)'
-              : 'rgba(219, 39, 119, 0.6)',
-          },
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                {
-                  offset: 0,
-                  color: isDark.value
-                    ? 'rgba(236, 72, 153, 0.3)'
-                    : 'rgba(219, 39, 119, 0.15)',
-                },
-                { offset: 1, color: 'rgba(236, 72, 153, 0)' },
-              ],
+        },
+      },
+      yAxis: createPullValueAxis(),
+      series: createPullActivitySeries(
+        entries.map((entry) => entry.fiveStarPulls),
+        entries.map((entry) => entry.fourStarPulls)
+      ),
+    }
+  }
+
+  const createBannerActivityOption = (entries: BannerActivityEntry[]) => {
+    const base = createPullActivityBaseOption()
+    const horizontal = isMobile.value
+    const getPulls = (bannerType: number) =>
+      entries.map(({ bannerId, count }) =>
+        BANNER_DATA[bannerId]?.bannerType === bannerType ? count : 0
+      )
+
+    const categoryAxis = {
+      type: 'category',
+      data: entries.map(({ bannerId }) => getBannerName(bannerId)),
+      axisLine: { show: false },
+      axisTick: { show: false },
+    }
+    const valueAxis = createPullValueAxis()
+
+    return {
+      ...base,
+      tooltip: {
+        ...base.tooltip,
+        formatter: (params: { dataIndex: number }[]) => {
+          const entry = entries[params[0]?.dataIndex ?? -1]
+          if (!entry) return ''
+          const { bannerId, count } = entry
+          return `
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+              <div style="font-weight: bold;">${getBannerName(bannerId)}</div>
+              <div>${t('common.stats.total_pulls')}: <strong>${count}</strong></div>
+              ${isFiveStarOutfitCompleted(bannerId) ? `<div>✓ 5★ ${t('global.banner_stats.option_completed_set')}</div>` : ''}
+              <img src="${getBannerThumbChartImage(bannerId)}" alt="" style="width: ${horizontal ? 120 : 200}px; height: ${horizontal ? 60 : 100}px; object-fit: cover; border-radius: 4px; margin-top: 8px;" />
+            </div>
+          `
+        },
+      },
+      grid: { ...base.grid, right: horizontal ? 36 : base.grid.right },
+      xAxis: horizontal
+        ? { ...valueAxis, show: false }
+        : {
+            ...categoryAxis,
+            axisLabel: {
+              ...base.textStyle,
+              fontSize: 12,
+              width: 160,
+              overflow: 'truncate',
+              ellipsis: '…',
+              hideOverlap: true,
+              margin: 12,
+              rotate: 30,
             },
           },
-        },
-      ],
+      yAxis: horizontal
+        ? {
+            ...categoryAxis,
+            inverse: true,
+            axisLabel: {
+              ...base.textStyle,
+              interval: 0,
+              formatter: (name: string, index: number) =>
+                `{banner${entries[index]?.bannerId}|}\n{name|${truncateChartLabel(name, 96, 11, base.textStyle.fontFamily)}}`,
+              rich: {
+                name: {
+                  ...base.textStyle,
+                  fontSize: 11,
+                  lineHeight: 16,
+                  align: 'right',
+                },
+                ...Object.fromEntries(
+                  entries.map(({ bannerId }) => [
+                    `banner${bannerId}`,
+                    {
+                      width: 56,
+                      height: 28,
+                      align: 'right',
+                      borderRadius: 4,
+                      backgroundColor: {
+                        image: getBannerThumbChartImage(bannerId),
+                      },
+                    },
+                  ])
+                ),
+              },
+            },
+          }
+        : valueAxis,
+      series: createPullActivitySeries(getPulls(2), getPulls(3), horizontal),
     }
+  }
+
+  const createPullActivityChart = () => {
+    if (bannerActivity.value.length === 0) {
+      pullActivityChartOption.value = {}
+      return
+    }
+    pullActivityChartOption.value =
+      pullActivityView.value === 'version'
+        ? createVersionActivityOption(versionActivity.value)
+        : createBannerActivityOption(bannerActivity.value)
   }
 
   // ── Share Card Export ──
@@ -2128,8 +2148,10 @@
     if (mobile) isShareLandscape.value = false
   })
 
+  const exporting = ref(false)
   const exportShareCard = async () => {
-    if (!shareCardRef.value) return
+    if (!shareCardRef.value || exporting.value) return
+    exporting.value = true
     message.info(t('stats.share.in_progress'))
     try {
       // Wait for all images in the share card to load
@@ -2148,6 +2170,8 @@
       message.success(t('stats.share.success'))
     } catch {
       message.error(t('stats.share.error'))
+    } finally {
+      exporting.value = false
     }
   }
 </script>

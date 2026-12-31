@@ -488,7 +488,7 @@
       ghost
       circle
       size="small"
-      class="fixed right-4 bottom-4 z-20 h-8! w-8! bg-white shadow-[0_0_10px_rgba(244,63,94,0.25),0_0_20px_rgba(168,85,247,0.15)] transition-all duration-300 ease-in-out hover:bg-slate-100 hover:opacity-100 hover:shadow-[0_0_14px_rgba(244,63,94,0.4),0_0_28px_rgba(168,85,247,0.25)] sm:right-8 sm:bottom-8 dark:bg-slate-800 dark:hover:bg-slate-700"
+      class="fixed right-4 bottom-4 z-20 h-8! w-8! bg-white shadow-[0_0_10px_rgba(244,63,94,0.25),0_0_20px_rgba(168,85,247,0.15)] transition-all duration-300 ease-in-out hover:bg-slate-100 hover:opacity-100 hover:shadow-[0_0_14px_rgba(244,63,94,0.4),0_0_28px_rgba(168,85,247,0.25)] max-lg:size-10! sm:right-8 sm:bottom-8 dark:bg-slate-800 dark:hover:bg-slate-700"
       :class="{
         'visible translate-y-0 opacity-80': showScrollTop,
         'invisible translate-y-4 opacity-0': !showScrollTop,

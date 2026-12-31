@@ -21,6 +21,11 @@
     "undo": "Annulla",
     "clear_all": "Rimuovi tutto",
     "redo": "Ripeti",
+    "surprise": "Sorprendimi",
+    "surprise_options": "Opzioni sorpresa",
+    "surprise_keep": "Mantieni invariati",
+    "surprise_owned": "Solo trucco posseduto",
+    "surprise_no_owned": "Nessun trucco è ancora segnato come posseduto.",
     "preview_error": "Impossibile caricare questo trucco.",
     "invalid": "Alcuni elementi di questo link non sono disponibili."
   },
@@ -48,7 +53,6 @@
     "style": "Stile",
     "pulls": "Pull",
     "total": "Totale",
-    "export": "Esportare",
     "loading": "Caricamento…",
     "search": "Ricerca",
     "clear": "Cancella",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "Esporta immagine",
       "generated_from": "Generato da",
       "in_progress": "Esportazione in corso, attendere…",
       "success": "Dati esportati con successo!",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "Tutti i banner",
     "browse": "Sfoglia i banner",
     "version": "Versione",
     "reruns": "Repliche",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "Lista dei desideri",
-    "filter": "Lista dei desideri ({count})",
     "add": "Aggiungi alla lista dei desideri",
     "remove": "Rimuovi dalla lista dei desideri",
     "empty": "La tua lista dei desideri è vuota. Tocca un cuore per aggiungere un banner.",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "Altre azioni",
       "reset_board": "Reimposta scheda"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "Filtra per etichetta",
     "filter_obtain": "Filtra per fonte",
     "filter_ability": "Filtra per abilità",
+    "all_ability_outfits": "Tutti gli abiti con abilità",
     "ability_category": {
       "travel": "Spostamento",
       "gathering": "Raccolta",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "Fortuna 4★ per Banner",
       "five_star_distribution": "Distribuzione Pull 5★",
       "pull_timeline": "Attività Pull",
+      "rerun_note": "I tiri delle repliche contano nella prima versione del banner.",
       "cumulative_pulls": "Cumulativo",
       "frequency": "Frequenza"
     },

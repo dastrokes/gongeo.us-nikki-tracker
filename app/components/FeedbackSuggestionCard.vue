@@ -120,7 +120,7 @@
               secondary
               type="success"
               :disabled="voting"
-              class="h-11 justify-between rounded-2xl"
+              class="justify-between max-lg:h-9"
               :class="userVote === 1 ? 'ring-2 ring-emerald-400/40' : ''"
               @click="emitVote(userVote === 1 ? null : 1)"
             >
@@ -133,7 +133,7 @@
               secondary
               type="error"
               :disabled="voting"
-              class="h-11 justify-between rounded-2xl"
+              class="justify-between max-lg:h-9"
               :class="userVote === -1 ? 'ring-2 ring-rose-400/40' : ''"
               @click="emitVote(userVote === -1 ? null : -1)"
             >
@@ -147,7 +147,6 @@
               size="medium"
               tertiary
               :disabled="previousDisabled"
-              class="rounded-xl"
               @click="$emit('previous')"
             >
               <span>{{ t('common.previous') }}</span>
@@ -158,17 +157,26 @@
               size="medium"
               tertiary
               :disabled="voting"
-              class="rounded-xl"
               @click="$emit('skip')"
             >
               <span>{{ t('common.next') }}</span>
             </n-button>
 
             <NuxtLinkLocale
+              v-slot="{ href, navigate }"
               :to="getItemEntityDetailPath(suggestion.entityId)"
-              class="inline-flex min-h-10 items-center justify-center rounded-xl border border-black/5 bg-white px-4 text-sm font-semibold text-rose-600 hover:border-rose-200 hover:text-rose-500 sm:ml-auto dark:border-white/10 dark:bg-slate-950 dark:text-rose-300 dark:hover:border-rose-300/20 dark:hover:text-rose-200"
+              custom
             >
-              {{ t('common.view_compendium') }}
+              <n-button
+                tag="a"
+                type="primary"
+                secondary
+                class="sm:ml-auto"
+                :href="href"
+                @click="navigate"
+              >
+                {{ t('common.view_compendium') }}
+              </n-button>
             </NuxtLinkLocale>
           </div>
         </div>
@@ -186,12 +194,12 @@
           <div class="grid gap-2 sm:grid-cols-3">
             <n-button
               v-if="canApprove"
-              size="medium"
+              size="large"
               secondary
               type="success"
               :loading="maintainerBusyAction === 'approve'"
               :disabled="maintainerBusy || voting"
-              class="h-11 justify-between rounded-2xl"
+              class="justify-between max-lg:h-9"
               @click="emitMaintainerAction('approve')"
             >
               <span>{{ t('feedback.approve_action') }}</span>
@@ -199,12 +207,12 @@
 
             <n-button
               v-if="canApply"
-              size="medium"
+              size="large"
               secondary
               type="warning"
               :loading="maintainerBusyAction === 'apply'"
               :disabled="maintainerBusy || voting"
-              class="h-11 justify-between rounded-2xl"
+              class="justify-between max-lg:h-9"
               @click="emitMaintainerAction('apply')"
             >
               <span>{{ t('feedback.apply_action') }}</span>
@@ -212,12 +220,12 @@
 
             <n-button
               v-if="canReject"
-              size="medium"
+              size="large"
               secondary
               type="error"
               :loading="maintainerBusyAction === 'reject'"
               :disabled="maintainerBusy || voting"
-              class="h-11 justify-between rounded-2xl"
+              class="justify-between max-lg:h-9"
               @click="emitMaintainerAction('reject')"
             >
               <span>{{ t('feedback.reject_action') }}</span>

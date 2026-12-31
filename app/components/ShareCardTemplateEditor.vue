@@ -118,14 +118,12 @@
               <div class="grid grid-cols-2 gap-2">
                 <n-button
                   type="primary"
-                  size="large"
                   @click="saveCustom"
                 >
                   {{ t('creation_hub.template.save') }}
                 </n-button>
                 <n-button
                   secondary
-                  size="large"
                   @click="shareCustom"
                 >
                   <template #icon

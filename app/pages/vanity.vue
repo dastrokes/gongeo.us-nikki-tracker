@@ -18,6 +18,7 @@
           tag="a"
           :href="href"
           round
+          size="small"
           quaternary
           :aria-label="t('navigation.makeup')"
           @click="navigate"
@@ -31,6 +32,7 @@
       <n-button
         class="action"
         round
+        size="small"
         secondary
         :disabled="!look"
         :aria-label="t('tierlist.share.copy_link')"
@@ -44,6 +46,7 @@
       <n-button
         class="action"
         round
+        size="small"
         type="primary"
         :disabled="!look"
         :aria-label="t('common.export_as_image')"
@@ -102,9 +105,16 @@
         :look="look"
         :url="layerUrl"
         :set="set"
+        :surprise="surprises"
         @update="update"
         @retry="library?.retryFailedImages()"
-      />
+      >
+        <MakeupStudioShuffle
+          :studio="studio"
+          :pieces="look.pieces"
+          @shuffle="surprise"
+        />
+      </MakeupStudioStage>
       <div
         class="studio-controls flex min-h-0 min-w-0 flex-col rounded-b-2xl bg-white lg:rounded-2xl lg:shadow-sm dark:bg-[#1e2035]"
       >
@@ -285,19 +295,20 @@
 
   const layerUrl = useStudioLayerUrl()
   const exportOpen = ref(false)
+  const surprises = ref(0)
+  function surprise(pieces: StudioPieces) {
+    surprises.value++
+    update({ pieces })
+  }
 </script>
 <style scoped>
   .studio {
     --preview-height: min(max(44svh, 330px), 110vw, 460px);
   }
-  .studio :deep(header .n-button) {
-    min-width: 38px;
-    min-height: 38px;
-  }
   /* Icons only: all three on phones, the two familiar ones on tablets. */
   @media (max-width: 639px) {
     .studio :deep(header .n-button) {
-      width: 38px;
+      width: var(--control-height-small);
       padding: 0;
     }
     .studio :deep(header .n-button__icon) {
@@ -309,7 +320,7 @@
   }
   @media (min-width: 640px) and (max-width: 1023px) {
     .studio :deep(header .action) {
-      width: 38px;
+      width: var(--control-height-small);
       padding: 0;
     }
     .studio :deep(header .action .n-button__icon) {
@@ -318,6 +329,10 @@
     .studio :deep(header .action .n-button__content) {
       display: none;
     }
+  }
+  /* These segments are too narrow for full pill ends. */
+  .studio :deep(.view-controls) {
+    --control-radius: 14px;
   }
   .placeholder {
     height: var(--preview-height);

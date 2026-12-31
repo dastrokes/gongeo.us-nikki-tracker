@@ -28,7 +28,7 @@
           >
             <div
               v-if="$slots.section"
-              class="compendium-section order-1 flex min-h-7 shrink-0 items-center"
+              class="compendium-section order-1 flex min-h-7 shrink-0 items-center max-lg:min-h-8"
             >
               <slot name="section" />
             </div>
@@ -70,7 +70,7 @@
             </div>
 
             <div
-              class="order-2 ml-auto flex min-h-7 max-w-full shrink-0 flex-wrap items-center justify-end gap-1"
+              class="order-2 ml-auto flex min-h-7 max-w-full shrink-0 flex-wrap items-center justify-end gap-1 max-lg:min-h-8"
               :class="
                 narrowToolbar
                   ? ''
@@ -157,28 +157,11 @@
                 }}
               </n-tooltip>
 
-              <n-tooltip
+              <ImageExportButton
                 v-if="!exporting"
-                trigger="hover"
-              >
-                <template #trigger>
-                  <n-button
-                    quaternary
-                    circle
-                    size="small"
-                    :disabled="editMode"
-                    :aria-label="t('common.export_as_image')"
-                    @click="handleImageExport"
-                  >
-                    <template #icon>
-                      <n-icon :depth="3">
-                        <FileImageRegular />
-                      </n-icon>
-                    </template>
-                  </n-button>
-                </template>
-                {{ t('common.export_as_image') }}
-              </n-tooltip>
+                :disabled="editMode"
+                @export="handleImageExport"
+              />
 
               <n-popover
                 v-if="!exporting"
@@ -471,7 +454,6 @@
     BookOpen,
     ChevronDown,
     Cog,
-    FileImageRegular,
     ImagesRegular,
     SortAmountDown,
     UserEdit,

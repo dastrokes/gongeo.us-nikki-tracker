@@ -50,7 +50,7 @@
                 v-if="view.zoomed.value"
                 size="small"
                 secondary
-                class="col-start-2 row-span-2 row-start-1 h-10! lg:col-start-3 lg:row-span-1 lg:h-7!"
+                class="col-start-2 row-span-2 row-start-1 lg:col-start-3 lg:row-span-1"
                 :class="{
                   invisible: inView[index] === '1',
                 }"
@@ -79,7 +79,7 @@
               size="small"
               secondary
               type="primary"
-              class="h-10! w-full sm:w-auto lg:h-7!"
+              class="w-full sm:w-auto"
               :href="href"
               @click="navigate"
               >{{ t('timeline.view_banner') }}</n-button

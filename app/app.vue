@@ -174,6 +174,15 @@
   // Keep arrows near a popover's end off its 16px rounded corner.
   const popoverArrow = { arrowOffset: '18px', arrowOffsetVertical: '15px' }
 
+  // Buttons and the fields beside them share sizes that grow on phones and
+  // tablets. Set per component: Naive's option lists need plain pixel numbers.
+  const controlRadius = 'var(--control-radius)'
+  const controlHeights = {
+    heightSmall: 'var(--control-height-small)',
+    heightMedium: 'var(--control-height-medium)',
+  }
+  const fieldSize = { ...controlHeights, borderRadius: controlRadius }
+
   // Theme overrides for both light and dark modes. The --accent-text-* text
   // shades live in global.css and switch with the theme class.
   const themeOverrides = computed<GlobalThemeOverrides>(() => ({
@@ -220,6 +229,12 @@
       },
     },
     Button: {
+      ...controlHeights,
+      heightTiny: 'var(--control-height-tiny)',
+      borderRadiusTiny: controlRadius,
+      borderRadiusSmall: controlRadius,
+      borderRadiusMedium: controlRadius,
+      borderRadiusLarge: controlRadius,
       textColorPrimary: palette.light,
       textColorHoverPrimary: palette.light,
       textColorPressedPrimary: palette.light,
@@ -254,6 +269,8 @@
           colorStartWarning: '#F5A623',
           colorEndWarning: '#EA8A06',
         },
+    Input: fieldSize,
+    InternalSelection: fieldSize,
     InternalSelectMenu: {
       optionTextColorActive: 'var(--accent-text-primary)',
       optionTextColorPressed: 'var(--accent-text-primary-hover)',
@@ -267,6 +284,9 @@
     // Radio button groups are segmented controls: match the solid rose of a
     // selected primary button in both themes.
     Radio: {
+      buttonHeightSmall: controlHeights.heightSmall,
+      buttonHeightMedium: controlHeights.heightMedium,
+      buttonBorderRadius: controlRadius,
       buttonColor: 'transparent',
       buttonColorActive: '#F43F5E',
       buttonBorderColorActive: '#F43F5E',

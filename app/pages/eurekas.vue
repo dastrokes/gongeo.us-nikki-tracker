@@ -117,7 +117,7 @@
           <n-button
             block
             type="primary"
-            class="h-9 justify-center"
+            class="justify-center"
             @click="openPearpalImport"
           >
             <template #icon>
@@ -350,7 +350,12 @@
                     round
                     :bordered="false"
                     :type="eurekaStatusTagType(eureka)"
-                    class="tabular-nums"
+                    class="tabular-nums will-change-transform"
+                    :class="{
+                      'animate-bump motion-reduce:animate-none':
+                        completedEurekaId === eureka.id,
+                    }"
+                    @animationend="completedEurekaId = null"
                   >
                     <template #icon>
                       <n-icon size="12">
@@ -394,7 +399,7 @@
                   :class="colorButtonClass(color.id)"
                   :aria-pressed="isEurekaColorOwned(color.id)"
                   :disabled="!editMode || !canMutate"
-                  @click="toggleColor(color.id)"
+                  @click="toggleColor(color.id, eureka)"
                 >
                   <NuxtImg
                     :src="getImageSrc('eureka', color.id)"
@@ -408,7 +413,13 @@
                   <span
                     v-if="isEurekaColorOwned(color.id)"
                     class="pointer-events-none absolute right-1 bottom-1 flex size-5 items-center justify-center"
+                    :class="{
+                      'will-change-transform': editMode,
+                      'animate-pop motion-reduce:animate-none':
+                        markedColorId === color.id,
+                    }"
                     :style="{ color: getQualityColor(eureka.quality) }"
+                    @animationend="markedColorId = null"
                   >
                     <n-icon size="16"><CheckCircle /></n-icon>
                   </span>
@@ -671,9 +682,19 @@
     return 'default'
   }
 
-  const toggleColor = async (colorId: number) => {
+  // What was just marked by hand, so only that check and counter animate.
+  const markedColorId = ref<number | null>(null)
+  const completedEurekaId = ref<number | null>(null)
+  const celebrateIfComplete = (entry: EurekaCatalogEntry) => {
+    if (progressFor(entry).status === 'complete')
+      completedEurekaId.value = entry.id
+  }
+
+  const toggleColor = async (colorId: number, entry: EurekaCatalogEntry) => {
+    markedColorId.value = isEurekaColorOwned(colorId) ? null : colorId
     try {
       await wardrobe.toggleEurekaColorOwned(colorId)
+      celebrateIfComplete(entry)
     } catch (error) {
       console.error('Failed to update Eureka ownership:', error)
       message.error(t('eurekas.save_failed'))
@@ -689,6 +710,7 @@
         entry.colors.map((color) => color.id),
         progressFor(entry).status !== 'complete'
       )
+      celebrateIfComplete(entry)
     } catch (error) {
       console.error('Failed to update Eureka ownership:', error)
       message.error(t('eurekas.save_failed'))

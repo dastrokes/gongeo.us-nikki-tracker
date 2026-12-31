@@ -9,7 +9,6 @@
         <n-button
           circle
           quaternary
-          size="large"
           class="absolute left-0 sm:relative"
           :aria-label="t('creation_hub.back')"
           @click="backToCreationHub"

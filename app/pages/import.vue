@@ -108,7 +108,7 @@
                 @change="handleBackupSelected"
               >
                 <n-button :disabled="profileActionBusy">
-                  <template #icon><n-icon :component="FileArchive" /></template>
+                  <template #icon><n-icon :component="FileImport" /></template>
                   {{ $t('profile.file.title') }}
                 </n-button>
               </n-upload>
@@ -350,7 +350,7 @@
                         @click="showCodeDialog(bookmarkScript)"
                       >
                         <template #icon>
-                          <n-icon size="16"><Copy /></n-icon>
+                          <n-icon size="16"><CopyRegular /></n-icon>
                         </template>
                         {{ $t('import.actions.copy_code') }}
                       </n-button>
@@ -752,7 +752,8 @@
                       importingPearpalWardrobe ||
                       importingPearpalEurekas))
                 "
-                class="after:animate-button-shimmer relative mt-4 h-10 overflow-hidden after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/15 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
+                size="large"
+                class="mt-4"
                 :disabled="isSubmitDisabled"
                 @click="handleSubmit"
               >
@@ -770,7 +771,7 @@
             <n-space class="flex w-full">
               <n-button
                 type="primary"
-                class="after:animate-button-shimmer relative grow overflow-hidden after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/15 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
+                class="grow"
                 @click="navigateTo(localePath('/tracker'))"
               >
                 {{ $t('navigation.tracker') }}
@@ -925,7 +926,7 @@
     SelectGroupOption,
   } from 'naive-ui'
   import {
-    Copy,
+    CopyRegular,
     Paste,
     CheckCircle,
     Bookmark,
@@ -933,7 +934,7 @@
     InfoCircle,
     Youtube,
     Cloud,
-    FileArchive,
+    FileImport,
   } from '@vicons/fa'
   import type { ProfileBackupIncludes } from '~/utils/profileBackup'
   import { BANNER_DATA } from '~~/data/banners'
@@ -1841,7 +1842,7 @@
   const showCodeDialog = (code: string) => {
     dialog.create({
       title: t('import.actions.copy_code'),
-      icon: () => h(NIcon, { size: 20 }, { default: () => h(Copy) }),
+      icon: () => h(NIcon, { size: 20 }, { default: () => h(CopyRegular) }),
       content: () =>
         h('div', [
           h(NCode, {

@@ -108,7 +108,7 @@
                 <NuxtImg
                   :src="getImageSrc('fullMakeup', makeup.id)"
                   :alt="makeupName"
-                  class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 will-change-transform group-hover:scale-105"
                   preset="tallLg"
                   fit="cover"
                   loading="eager"
@@ -136,7 +136,7 @@
                 <NuxtImg
                   :src="getImageSrc(showIcon ? 'itemIcon' : 'item', makeup.id)"
                   :alt="makeupName"
-                  class="absolute inset-0 z-10 h-full w-full transition-all duration-300"
+                  class="absolute inset-0 z-10 h-full w-full transition-all duration-300 will-change-transform"
                   :class="
                     showIcon
                       ? 'object-contain p-8'
@@ -158,7 +158,7 @@
                   class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
                 >
                   <button
-                    class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    class="relative flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 max-lg:size-8 max-lg:before:absolute max-lg:before:-inset-1 dark:bg-black/50 dark:hover:bg-black/70"
                     type="button"
                     :aria-label="t('default.accessibility.switch_image')"
                     :aria-pressed="showIcon"
@@ -171,7 +171,7 @@
               <NuxtLinkLocale
                 v-if="studioLink"
                 :to="studioLink"
-                class="mt-3 flex min-h-10 items-center justify-center gap-2 rounded-full bg-rose-50 px-3 py-2 text-center text-sm font-medium text-rose-600 transition-colors hover:bg-rose-100 dark:bg-rose-400/15 dark:text-rose-300 dark:hover:bg-rose-400/25"
+                class="mt-3 flex min-h-9 items-center justify-center gap-2 rounded-full bg-rose-50 px-3 py-1.5 text-center text-sm font-medium text-rose-600 transition-colors hover:bg-rose-100 dark:bg-rose-400/15 dark:text-rose-300 dark:hover:bg-rose-400/25"
                 @click.capture="returnToStudio"
                 ><n-icon><Palette /></n-icon
                 >{{ t('studio.title') }}</NuxtLinkLocale
@@ -321,13 +321,17 @@
               </div>
             </div>
 
-            <div
-              v-if="componentMakeups.length > 0"
-              class="space-y-2"
+            <CollapsePills
+              :sections="[
+                {
+                  key: 'makeup',
+                  title: $t('common.makeup'),
+                  count: componentMakeups.length,
+                  stateKey: 'makeup-parts',
+                },
+              ]"
             >
-              <CollapseSection
-                :title="`${$t('common.makeup')} (${componentMakeups.length})`"
-              >
+              <template #makeup>
                 <div
                   class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
                 >
@@ -352,8 +356,8 @@
                     size="sm"
                   />
                 </div>
-              </CollapseSection>
-            </div>
+              </template>
+            </CollapsePills>
           </div>
         </div>
       </n-card>
@@ -385,7 +389,7 @@
               ]"
             >
               <div
-                class="relative aspect-2/3 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out"
+                class="relative aspect-2/3 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out will-change-transform"
                 :class="[
                   variation.id === makeupId ? '' : 'group-hover:scale-105',
                 ]"
@@ -481,7 +485,7 @@
             class="group block"
           >
             <div
-              class="relative aspect-2/1 max-h-40 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out group-hover:scale-[1.02]"
+              class="relative aspect-2/1 max-h-40 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out will-change-transform group-hover:scale-[1.02]"
             >
               <NuxtImg
                 :src="getImageSrc('banner', inBanner.bannerId)"

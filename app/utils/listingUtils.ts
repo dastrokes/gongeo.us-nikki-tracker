@@ -64,16 +64,17 @@ export const getListingImageFetchPriority = (index: number) =>
   index === 0 ? 'high' : 'auto'
 
 export const getListingCardAnimationClass = (_index: number) =>
-  'animate-fade-in-up motion-reduce:animate-none'
+  'animate-fade-in-up will-change-transform motion-reduce:animate-none'
 
-export const getListingCardAnimationStyle = (index: number) => {
-  const delay = `${Math.min(index + 1, 9) * 50}ms`
+/** Use with `animate-fade-in-up`: a soft fade that starts after `delay` ms. */
+export const getFadeInStyle = (delay: number, duration: number, rise = 0) => ({
+  '--animate-fade-in-up': `fade-in-up ${duration}ms ease-out ${Math.round(delay)}ms backwards`,
+  '--fade-in-rise': `${rise}px`,
+})
 
-  return {
-    '--animate-fade-in-up': `fade-in-up 0.5s ease-out ${delay} backwards`,
-    '--listing-animation-delay': delay,
-  }
-}
+// A soft ripple across the cards; the whole grid is in place within 600ms.
+export const getListingCardAnimationStyle = (index: number) =>
+  getFadeInStyle(Math.min(index, 8) * 25, 380, 12)
 
 export const getListingQualityOverlayClass = (quality: number) => {
   switch (quality) {

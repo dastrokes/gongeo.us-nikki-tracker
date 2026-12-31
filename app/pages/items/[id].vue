@@ -118,7 +118,7 @@
                 <NuxtImg
                   :src="getImageSrc(showIcon ? 'itemIcon' : 'item', item.id)"
                   :alt="itemName"
-                  class="absolute inset-0 z-10 h-full w-full transition-all duration-300"
+                  class="absolute inset-0 z-10 h-full w-full transition-all duration-300 will-change-transform"
                   :class="
                     showIcon
                       ? 'object-contain p-8'
@@ -143,7 +143,7 @@
                   class="absolute top-2 right-2 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
                 >
                   <button
-                    class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    class="relative flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 max-lg:size-8 max-lg:before:absolute max-lg:before:-inset-1 dark:bg-black/50 dark:hover:bg-black/70"
                     type="button"
                     :aria-label="t('default.accessibility.switch_image')"
                     :aria-pressed="showIcon"
@@ -158,117 +158,135 @@
 
           <!-- Item Info -->
           <div class="space-y-4">
-            <div class="flex flex-col gap-4 xl:flex-row xl:items-start">
-              <div class="min-w-0 flex-1 space-y-3">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h1 class="text-xl leading-tight font-bold sm:text-2xl">
-                    {{ itemName }}
-                  </h1>
-                  <NuxtLinkLocale
-                    :to="itemQualityListLocation"
-                    class="transition-opacity hover:opacity-80"
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-xl leading-tight font-bold sm:text-2xl">
+                  {{ itemName }}
+                </h1>
+                <NuxtLinkLocale
+                  :to="itemQualityListLocation"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    :color="getQualityTextTheme(item.quality)"
+                    :bordered="false"
+                    round
+                    size="small"
+                    class="cursor-pointer"
                   >
-                    <n-tag
-                      :color="getQualityTextTheme(item.quality)"
-                      :bordered="false"
-                      round
-                      size="small"
-                      class="cursor-pointer"
-                    >
-                      <QualityLabel
-                        :quality="item.quality"
-                        icon-class="text-xs"
-                      />
-                    </n-tag>
-                  </NuxtLinkLocale>
-                  <NuxtLinkLocale
-                    :to="itemTypeListLocation"
-                    class="transition-opacity hover:opacity-80"
+                    <QualityLabel
+                      :quality="item.quality"
+                      icon-class="text-xs"
+                    />
+                  </n-tag>
+                </NuxtLinkLocale>
+                <NuxtLinkLocale
+                  :to="itemTypeListLocation"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    type="default"
+                    :bordered="false"
+                    round
+                    size="small"
+                    class="cursor-pointer"
                   >
-                    <n-tag
-                      type="default"
-                      :bordered="false"
-                      round
-                      size="small"
-                      class="cursor-pointer"
-                    >
-                      {{ $t(`type.${itemType}`) }}
-                    </n-tag>
-                  </NuxtLinkLocale>
-                  <WardrobeStatusBadge
-                    v-if="wardrobeInitialized && currentItemWardrobeStatus"
-                    :status="currentItemWardrobeStatus"
-                    :quality="item.quality"
-                    :evo-level="currentItemDisplayEvoLevel"
-                    :glow-up-owned="currentItemDisplayGlowUpOwned"
-                  />
-                  <WardrobeOwnedButton
-                    v-if="wardrobeInitialized"
-                    :owned="currentItemActionOwned"
-                    :disabled="!isWardrobeReady"
-                    :loading="wardrobeSaving"
-                    :quality="item.quality"
-                    :evo-level="currentItemDisplayEvoLevel"
-                    :ownership-tier="getOwnershipTier('item', itemId)"
-                    :menu-options="itemVariationMarkOptions"
-                    variant="overlay"
-                    @toggle="toggleCurrentItemOwned"
-                    @menu-select="markCurrentItemVariantOwned"
-                  />
-                </div>
+                    {{ $t(`type.${itemType}`) }}
+                  </n-tag>
+                </NuxtLinkLocale>
+                <WardrobeStatusBadge
+                  v-if="wardrobeInitialized && currentItemWardrobeStatus"
+                  :marking="wardrobeSaving"
+                  :status="currentItemWardrobeStatus"
+                  :quality="item.quality"
+                  :evo-level="currentItemDisplayEvoLevel"
+                  :glow-up-owned="currentItemDisplayGlowUpOwned"
+                />
+                <WardrobeOwnedButton
+                  v-if="wardrobeInitialized"
+                  :owned="currentItemActionOwned"
+                  :disabled="!isWardrobeReady"
+                  :loading="wardrobeSaving"
+                  :quality="item.quality"
+                  :evo-level="currentItemDisplayEvoLevel"
+                  :ownership-tier="getOwnershipTier('item', itemId)"
+                  :menu-options="itemVariationMarkOptions"
+                  variant="overlay"
+                  @toggle="toggleCurrentItemOwned"
+                  @menu-select="markCurrentItemVariantOwned"
+                />
+              </div>
 
-                <div class="flex flex-wrap gap-2">
+              <div class="flex flex-wrap gap-2">
+                <NuxtLinkLocale
+                  v-if="itemStyleLabel"
+                  :to="itemStyleListLocation"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    size="small"
+                    :bordered="false"
+                    type="default"
+                    :color="getStyleTagTheme(itemStyleKey)"
+                    class="cursor-pointer text-xs font-semibold shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]"
+                  >
+                    {{ itemStyleLabel }}
+                  </n-tag>
+                </NuxtLinkLocale>
+                <template
+                  v-for="label in itemLabelTags"
+                  :key="label.text"
+                >
                   <NuxtLinkLocale
-                    v-if="itemStyleLabel"
-                    :to="itemStyleListLocation"
+                    v-if="label.tagKey"
+                    :to="getItemTagListLocation(label.tagKey)"
                     class="transition-opacity hover:opacity-80"
                   >
                     <n-tag
-                      size="small"
-                      :bordered="false"
-                      type="default"
-                      :color="getStyleTagTheme(itemStyleKey)"
-                      class="cursor-pointer text-xs font-semibold shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]"
-                    >
-                      {{ itemStyleLabel }}
-                    </n-tag>
-                  </NuxtLinkLocale>
-                  <template
-                    v-for="label in itemLabelTags"
-                    :key="label.text"
-                  >
-                    <NuxtLinkLocale
-                      v-if="label.tagKey"
-                      :to="getItemTagListLocation(label.tagKey)"
-                      class="transition-opacity hover:opacity-80"
-                    >
-                      <n-tag
-                        size="small"
-                        type="default"
-                        :color="label.theme"
-                        round
-                        class="cursor-pointer text-xs font-semibold"
-                      >
-                        {{ label.text }}
-                      </n-tag>
-                    </NuxtLinkLocale>
-                    <n-tag
-                      v-else
                       size="small"
                       type="default"
                       :color="label.theme"
                       round
-                      class="text-xs font-semibold"
+                      class="cursor-pointer text-xs font-semibold"
                     >
                       {{ label.text }}
                     </n-tag>
-                  </template>
-                </div>
+                  </NuxtLinkLocale>
+                  <n-tag
+                    v-else
+                    size="small"
+                    type="default"
+                    :color="label.theme"
+                    round
+                    class="text-xs font-semibold"
+                  >
+                    {{ label.text }}
+                  </n-tag>
+                </template>
+              </div>
 
-                <div class="flex flex-wrap gap-2">
+              <div class="flex flex-wrap gap-2">
+                <NuxtLinkLocale
+                  v-if="itemVersionDisplay"
+                  :to="itemVersionListLocation"
+                  class="transition-opacity hover:opacity-80"
+                >
+                  <n-tag
+                    type="default"
+                    :bordered="false"
+                    round
+                    size="small"
+                    class="cursor-pointer"
+                  >
+                    {{ itemVersionDisplay }}
+                  </n-tag>
+                </NuxtLinkLocale>
+                <div
+                  v-if="itemObtainLabel && itemObtainType != null"
+                  class="flex items-center"
+                >
                   <NuxtLinkLocale
-                    v-if="itemVersionDisplay"
-                    :to="itemVersionListLocation"
+                    :to="itemSourceListLocation"
                     class="transition-opacity hover:opacity-80"
                   >
                     <n-tag
@@ -278,299 +296,270 @@
                       size="small"
                       class="cursor-pointer"
                     >
-                      {{ itemVersionDisplay }}
+                      {{ itemObtainLabel }}
                     </n-tag>
                   </NuxtLinkLocale>
-                  <div
-                    v-if="itemObtainLabel && itemObtainType != null"
-                    class="flex items-center"
-                  >
-                    <NuxtLinkLocale
-                      :to="itemSourceListLocation"
-                      class="transition-opacity hover:opacity-80"
-                    >
-                      <n-tag
-                        type="default"
-                        :bordered="false"
-                        round
-                        size="small"
-                        class="cursor-pointer"
-                      >
-                        {{ itemObtainLabel }}
-                      </n-tag>
-                    </NuxtLinkLocale>
-                  </div>
+                </div>
+                <MapLinkTag
+                  v-for="link in pearpalMapLinks"
+                  :key="link.key"
+                  :href="link.href"
+                  :label="t('compendium.chest_location')"
+                  :tooltip="link.label"
+                  @click="handlePearpalMapClick($event, link.location)"
+                />
+                <template
+                  v-for="shop in itemShops"
+                  :key="shop.id"
+                >
                   <MapLinkTag
-                    v-for="link in pearpalMapLinks"
+                    v-for="link in shop.mapLinks"
                     :key="link.key"
                     :href="link.href"
-                    :label="t('compendium.chest_location')"
-                    :tooltip="link.label"
-                    @click="handlePearpalMapClick($event, link.location)"
+                    :label="shop.label"
+                    :tooltip="t('common.sources.pearpal_website')"
+                    @click="
+                      handlePearpalMapClick(
+                        $event,
+                        link.location,
+                        PEARPAL_CLOTHING_STORE_CATALOG_ID
+                      )
+                    "
                   />
-                  <template
-                    v-for="shop in itemShops"
-                    :key="shop.id"
-                  >
-                    <MapLinkTag
-                      v-for="link in shop.mapLinks"
-                      :key="link.key"
-                      :href="link.href"
-                      :label="shop.label"
-                      :tooltip="t('common.sources.pearpal_website')"
-                      @click="
-                        handlePearpalMapClick(
-                          $event,
-                          link.location,
-                          PEARPAL_CLOTHING_STORE_CATALOG_ID
-                        )
-                      "
-                    />
-                    <n-tag
-                      v-if="!shop.mapLinks.length"
-                      type="default"
-                      :bordered="false"
-                      round
-                      size="small"
-                    >
-                      <template #icon>
-                        <n-icon aria-hidden="true">
-                          <Store />
-                        </n-icon>
-                      </template>
-                      {{ shop.label }}
-                    </n-tag>
-                  </template>
-                  <SourceDetailTags :lines="itemSourceLines" />
-                </div>
-
-                <div
-                  v-if="itemDescription"
-                  class="text-sm leading-relaxed opacity-80"
-                >
-                  <p class="whitespace-pre-wrap">{{ itemDescription }}</p>
-                </div>
-              </div>
-
-              <div
-                v-if="showStyleScores"
-                class="w-full shrink-0 xl:w-40"
-              >
-                <div class="flex flex-col gap-1">
-                  <div
-                    v-for="score in styleScores"
-                    :key="score.key"
-                    class="flex items-stretch gap-2"
-                  >
-                    <n-tag
-                      size="small"
-                      :bordered="false"
-                      type="default"
-                      :color="score.theme"
-                      class="min-w-24 justify-center text-sm font-semibold shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]"
-                    >
-                      {{ score.label }}
-                    </n-tag>
-                    <div
-                      class="flex-1 rounded-md bg-black/5 px-2 py-0.5 text-right text-sm font-semibold tabular-nums opacity-80 dark:bg-white/10"
-                    >
-                      {{ score.value }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <CollapseSection
-              v-if="itemDyeGroups.length > 0"
-              :title="`${t('common.dye_palette')} (${itemDyePaletteCount})`"
-            >
-              <div class="space-y-4">
-                <section
-                  v-for="group in itemDyeGroups"
-                  :key="group.labelKey"
-                  class="space-y-2"
-                >
-                  <h3
-                    class="text-xs font-semibold tracking-wide uppercase opacity-65"
-                  >
-                    {{ t(group.labelKey) }}
-                  </h3>
-                  <div
-                    class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-3"
-                  >
-                    <div
-                      v-for="palette in group.palettes"
-                      :key="palette.id"
-                      role="group"
-                      :aria-label="palette.name"
-                      class="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2 sm:p-2.5 dark:border-slate-700/80 dark:bg-slate-900/50"
-                    >
-                      <div class="mb-2 flex min-w-0 items-baseline gap-2">
-                        <span
-                          class="shrink-0 text-base font-semibold tabular-nums opacity-45"
-                        >
-                          {{ String(palette.order).padStart(2, '0') }}
-                        </span>
-                        <span
-                          class="min-w-0 text-sm leading-snug font-semibold"
-                        >
-                          {{ palette.name }}
-                        </span>
-                      </div>
-                      <div
-                        class="mx-auto grid w-fit grid-cols-4 gap-1 sm:gap-1.5"
-                      >
-                        <span
-                          v-for="(color, colorIndex) in palette.colors"
-                          :key="`${palette.id}-${colorIndex}`"
-                          aria-hidden="true"
-                          class="size-6 rounded-full border border-black/10 shadow-sm sm:size-10 dark:border-white/15"
-                          :style="{ backgroundColor: color }"
-                        ></span>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-              </div>
-            </CollapseSection>
-
-            <div>
-              <div
-                v-for="outfitSet in outfitItemSets"
-                :key="outfitSet.id"
-                class="space-y-2"
-              >
-                <CollapseSection
-                  v-if="outfitSet.outfitItems.length > 0"
-                  :title="
-                    outfitItemSets.length > 1
-                      ? `${$t('common.items')} (${outfitSet.outfitItems.length}) - ${outfitSet.name}`
-                      : `${$t('common.items')} (${outfitSet.outfitItems.length})`
-                  "
-                >
-                  <div
-                    class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
-                  >
-                    <ItemCard
-                      v-for="outfitItem in outfitSet.outfitItems"
-                      :key="outfitItem.id"
-                      :class="
-                        outfitItem.id === itemId
-                          ? 'pointer-events-none rounded-md'
-                          : ''
-                      "
-                      :style="
-                        outfitItem.id === itemId
-                          ? getQualityRingStyle(outfitItem.quality)
-                          : ''
-                      "
-                      :item-id="outfitItem.id"
-                      :quality="outfitItem.quality"
-                      :type="resolveItemType(outfitItem)"
-                      :name="$t(`item.${outfitItem.id}.name`)"
-                      size="sm"
-                    />
-                  </div>
-                </CollapseSection>
-              </div>
-            </div>
-
-            <div
-              v-if="supportsItemFeedback"
-              class="rounded-lg border border-slate-200/70 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/60"
-            >
-              <div class="flex flex-wrap items-center gap-2">
-                <div
-                  class="order-1 text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase dark:text-slate-400"
-                >
-                  {{ t('feedback.current_tags') }}
-                </div>
-                <div
-                  class="order-3 flex w-full flex-wrap items-center gap-2 sm:order-2 sm:w-auto"
-                >
-                  <n-button
-                    type="info"
-                    secondary
+                  <n-tag
+                    v-if="!shop.mapLinks.length"
+                    type="default"
+                    :bordered="false"
                     round
-                    size="tiny"
-                    @click="navigateTo(similarSearchPath)"
-                  >
-                    <template #icon>
-                      <n-icon>
-                        <Search />
-                      </n-icon>
-                    </template>
-                    {{ t('search_page.find_similar') }}
-                  </n-button>
-                  <n-button
-                    tertiary
-                    round
-                    size="tiny"
-                    @click="showFeedbackModal = true"
-                  >
-                    <template #icon>
-                      <n-icon>
-                        <PencilAlt />
-                      </n-icon>
-                    </template>
-                    {{ t('feedback.suggest_action') }}
-                  </n-button>
-                  <n-button
-                    tertiary
-                    round
-                    size="tiny"
-                    @click="navigateTo(feedbackQueuePath)"
-                  >
-                    <template #icon>
-                      <n-icon>
-                        <ClipboardList />
-                      </n-icon>
-                    </template>
-                    {{ t('feedback.view_queue') }}
-                  </n-button>
-                </div>
-                <div
-                  v-if="showCurrentTagsToggle"
-                  class="order-2 ml-auto flex justify-end sm:order-3"
-                >
-                  <n-button
-                    secondary
-                    circle
                     size="small"
-                    :aria-label="t('wardrobe.show_more')"
-                    :aria-expanded="showExpandedCurrentTags"
-                    @click="showExpandedCurrentTags = !showExpandedCurrentTags"
                   >
-                    <span class="flex items-center gap-1">
-                      <n-icon>
-                        <component
-                          :is="showExpandedCurrentTags ? CaretUp : CaretDown"
-                        />
+                    <template #icon>
+                      <n-icon aria-hidden="true">
+                        <Store />
                       </n-icon>
-                    </span>
-                  </n-button>
+                    </template>
+                    {{ shop.label }}
+                  </n-tag>
+                </template>
+                <SourceDetailTags :lines="itemSourceLines" />
+              </div>
+            </div>
+
+            <!-- Scores sit beside everything from the description down, so they
+                 never push it lower. Phones place them after the description. -->
+            <div
+              class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6"
+            >
+              <div class="max-sm:contents sm:min-w-0 sm:flex-1 sm:space-y-4">
+                <p
+                  v-if="itemDescription"
+                  class="text-sm leading-relaxed whitespace-pre-wrap opacity-80"
+                >
+                  {{ itemDescription }}
+                </p>
+                <CollapsePills
+                  class="max-sm:order-2"
+                  :sections="[
+                    {
+                      key: 'items',
+                      title: $t('common.items'),
+                      count: relatedSet?.outfitItems.length ?? 0,
+                      stateKey: `set-items-${relatedSet?.id}`,
+                    },
+                    {
+                      key: 'dye',
+                      title: $t('common.dye_palette'),
+                      count: itemDyePaletteCount,
+                      stateKey: 'dye-palette',
+                    },
+                  ]"
+                >
+                  <template #items>
+                    <div
+                      class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
+                    >
+                      <ItemCard
+                        v-for="outfitItem in relatedSet?.outfitItems"
+                        :key="outfitItem.id"
+                        :class="
+                          outfitItem.id === itemId
+                            ? 'pointer-events-none rounded-md'
+                            : ''
+                        "
+                        :style="
+                          outfitItem.id === itemId
+                            ? getQualityRingStyle(outfitItem.quality)
+                            : ''
+                        "
+                        :item-id="outfitItem.id"
+                        :quality="outfitItem.quality"
+                        :type="resolveItemType(outfitItem)"
+                        :name="$t(`item.${outfitItem.id}.name`)"
+                        size="sm"
+                      />
+                    </div>
+                  </template>
+                  <template #dye>
+                    <div class="space-y-4">
+                      <section
+                        v-for="group in itemDyeGroups"
+                        :key="group.labelKey"
+                        class="space-y-2"
+                      >
+                        <h3
+                          class="text-xs font-semibold tracking-wide uppercase opacity-65"
+                        >
+                          {{ t(group.labelKey) }}
+                        </h3>
+                        <div
+                          class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-3"
+                        >
+                          <div
+                            v-for="palette in group.palettes"
+                            :key="palette.id"
+                            role="group"
+                            :aria-label="palette.name"
+                            class="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2 sm:p-2.5 dark:border-slate-700/80 dark:bg-slate-900/50"
+                          >
+                            <div class="mb-2 flex min-w-0 items-baseline gap-2">
+                              <span
+                                class="shrink-0 text-base font-semibold tabular-nums opacity-45"
+                              >
+                                {{ String(palette.order).padStart(2, '0') }}
+                              </span>
+                              <span
+                                class="min-w-0 text-sm leading-snug font-semibold"
+                              >
+                                {{ palette.name }}
+                              </span>
+                            </div>
+                            <div
+                              class="mx-auto grid w-fit grid-cols-4 gap-1 sm:gap-1.5"
+                            >
+                              <span
+                                v-for="(color, colorIndex) in palette.colors"
+                                :key="`${palette.id}-${colorIndex}`"
+                                aria-hidden="true"
+                                class="size-6 rounded-full border border-black/10 shadow-sm sm:size-10 dark:border-white/15"
+                                :style="{ backgroundColor: color }"
+                              ></span>
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+                  </template>
+                </CollapsePills>
+
+                <div
+                  v-if="supportsItemFeedback"
+                  class="rounded-lg border border-slate-200/70 bg-slate-50/80 p-3 max-sm:order-2 dark:border-slate-800 dark:bg-slate-900/60"
+                >
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div
+                      class="order-1 text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase dark:text-slate-400"
+                    >
+                      {{ t('feedback.current_tags') }}
+                    </div>
+                    <div
+                      class="order-3 flex w-full flex-wrap items-center gap-2 xl:order-2 xl:w-auto"
+                    >
+                      <n-button
+                        secondary
+                        round
+                        size="small"
+                        @click="navigateTo(similarSearchPath)"
+                      >
+                        <template #icon>
+                          <n-icon>
+                            <Search />
+                          </n-icon>
+                        </template>
+                        {{ t('search_page.find_similar') }}
+                      </n-button>
+                      <n-button
+                        tertiary
+                        round
+                        size="small"
+                        @click="showFeedbackModal = true"
+                      >
+                        <template #icon>
+                          <n-icon>
+                            <CommentDots />
+                          </n-icon>
+                        </template>
+                        {{ t('feedback.suggest_action') }}
+                      </n-button>
+                      <n-button
+                        tertiary
+                        round
+                        size="small"
+                        @click="navigateTo(feedbackQueuePath)"
+                      >
+                        <template #icon>
+                          <n-icon>
+                            <ClipboardList />
+                          </n-icon>
+                        </template>
+                        {{ t('feedback.view_queue') }}
+                      </n-button>
+                    </div>
+                    <div
+                      v-if="showCurrentTagsToggle"
+                      class="order-2 ml-auto flex justify-end xl:order-3"
+                    >
+                      <n-button
+                        secondary
+                        circle
+                        size="small"
+                        :aria-label="
+                          showExpandedCurrentTags
+                            ? t('wardrobe.show_less')
+                            : t('wardrobe.show_more')
+                        "
+                        :aria-expanded="showExpandedCurrentTags"
+                        @click="
+                          showExpandedCurrentTags = !showExpandedCurrentTags
+                        "
+                      >
+                        <span class="flex items-center gap-1">
+                          <n-icon>
+                            <component
+                              :is="
+                                showExpandedCurrentTags ? CaretUp : CaretDown
+                              "
+                            />
+                          </n-icon>
+                        </span>
+                      </n-button>
+                    </div>
+                  </div>
+
+                  <div class="mt-3">
+                    <AttributeCard
+                      v-if="hasCurrentTags"
+                      :metadata="itemSearchMetadata"
+                      :item-type="itemType"
+                      display-mode="editable"
+                      :collapsible="showCurrentTagsToggle"
+                      :expanded="showExpandedCurrentTags"
+                      @expand="showExpandedCurrentTags = true"
+                    />
+
+                    <p
+                      v-else
+                      class="text-xs opacity-70"
+                    >
+                      {{ t('feedback.no_tags') }}
+                    </p>
+                  </div>
                 </div>
               </div>
-
-              <div class="mt-3">
-                <AttributeCard
-                  v-if="hasCurrentTags"
-                  :metadata="itemSearchMetadata"
-                  :item-type="itemType"
-                  display-mode="editable"
-                  :collapsible="showCurrentTagsToggle"
-                  :expanded="showExpandedCurrentTags"
-                  @expand="showExpandedCurrentTags = true"
-                />
-
-                <p
-                  v-else
-                  class="text-xs opacity-70"
-                >
-                  {{ t('feedback.no_tags') }}
-                </p>
-              </div>
+              <StyleScores
+                v-if="showStyleScores"
+                class="max-sm:order-1"
+                :scores="styleScores"
+              />
             </div>
           </div>
         </div>
@@ -605,7 +594,7 @@
               ]"
             >
               <div
-                class="relative aspect-2/3 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out"
+                class="relative aspect-2/3 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out will-change-transform"
                 :class="[
                   variation.id === itemId ? '' : 'group-hover:scale-105',
                 ]"
@@ -696,7 +685,7 @@
             class="group block"
           >
             <div
-              class="relative aspect-2/1 max-h-40 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out group-hover:scale-[1.02]"
+              class="relative aspect-2/1 max-h-40 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out will-change-transform group-hover:scale-[1.02]"
             >
               <NuxtImg
                 :src="getImageSrc('banner', inBanner.bannerId)"
@@ -793,8 +782,8 @@
     CaretDown,
     CaretUp,
     ClipboardList,
+    CommentDots,
     Images,
-    PencilAlt,
     Search,
     Store,
   } from '@vicons/fa'
@@ -821,7 +810,6 @@
 
   type OutfitItemSet = {
     id: number
-    name: string
     outfitItems: DetailItem[]
   }
 
@@ -892,7 +880,7 @@
   const itemSourceLines = computed(() =>
     getSourceLines(
       itemId.value,
-      outfitItemSets.value[0]?.outfitItems.map((outfitItem) => outfitItem.id)
+      relatedSet.value?.outfitItems.map((outfitItem) => outfitItem.id)
     )
   )
 
@@ -1022,20 +1010,14 @@
   const resolveItemType = (item: { id: number; type?: string }) =>
     item.type ? getItemType(item.type) : getItemType(item.id)
 
-  const outfitItemSets = computed<OutfitItemSet[]>(() => {
+  const relatedSet = computed<OutfitItemSet | null>(() => {
     const outfit = relatedOutfit.value
-    if (!outfit?.outfit_items?.length) return []
+    if (!outfit?.outfit_items?.length) return null
     const allItems = outfit.outfit_items.map((entry) => entry.items)
     const outfitItems = sortItemsByCategory(allItems)
-    if (!outfitItems.length) return []
+    if (!outfitItems.length) return null
 
-    return [
-      {
-        id: outfit.id,
-        name: t(`outfit.${outfit.id}.name`),
-        outfitItems,
-      },
-    ]
+    return { id: outfit.id, outfitItems }
   })
 
   const getVariationDisplayRank = (variantType: VariantType) => {

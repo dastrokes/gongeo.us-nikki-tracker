@@ -309,7 +309,9 @@
           "
           @click="removeAdvancedFilterValue(tag.field, tag.value)"
         >
-          <span class="text-slate-500 dark:text-slate-400">{{ tag.label }}</span>
+          <span class="text-slate-500 dark:text-slate-400">{{
+            tag.label
+          }}</span>
           <span class="ml-1 truncate font-medium">{{ tag.valueLabel }}</span>
           <template #icon>
             <n-icon :size="10"><Times /></n-icon>
@@ -347,7 +349,7 @@
             <NuxtImg
               :src="entry.image"
               :alt="entry.name"
-              class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
+              class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out will-change-transform hover:scale-105"
               :preset="imagePreset"
               fit="cover"
               :loading="getListingImageLoading(index)"
@@ -441,6 +443,7 @@
             @click.stop
           >
             <WardrobeStatusBadge
+              :marking="isItemToggleLoading(entry.id)"
               :status="getItemWardrobeDisplayStatus(entry.id, entry.quality)"
               :evo-level="
                 variationFilter === 'base'
@@ -960,7 +963,7 @@
   const wardrobeFilter = ref<ItemWardrobeFilter>(
     resolveWardrobeFilter(route.query.wardrobe?.toString() ?? null)
   )
-  const editMode = ref(false)
+  const editMode = useListingEditMode()
   const batchScope = ref<BatchScope>('selected')
   const selectedItemIds = ref<Set<number>>(new Set())
   const togglingItemIds = ref<Set<number>>(new Set())

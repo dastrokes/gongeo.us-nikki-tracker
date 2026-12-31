@@ -133,7 +133,7 @@
             <NuxtImg
               :src="entry.image"
               :alt="entry.name"
-              class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+              class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out will-change-transform group-hover:scale-105"
               :preset="imagePreset"
               fit="cover"
               :loading="getListingImageLoading(index)"
@@ -198,6 +198,7 @@
             @click.stop
           >
             <WardrobeStatusBadge
+              :marking="isMomoToggleLoading(entry.id)"
               status="item-owned"
               :quality="entry.quality"
             />
@@ -417,7 +418,7 @@
     resolveWardrobeFilter(route.query.wardrobe?.toString() ?? null)
   )
   type BatchScope = 'selected' | 'page' | 'all'
-  const editMode = ref(false)
+  const editMode = useListingEditMode()
   const batchScope = ref<BatchScope>('selected')
   const selectedMomoIds = ref<Set<number>>(new Set())
   const togglingMomoIds = ref<Set<number>>(new Set())

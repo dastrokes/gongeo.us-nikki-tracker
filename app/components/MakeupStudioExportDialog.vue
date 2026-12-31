@@ -70,17 +70,18 @@
               t('studio.include_details')
             }}</n-checkbox>
           </div>
-          <n-button
-            type="primary"
-            block
-            :disabled="!blob || rendering || failed"
-            @click="download"
-          >
-            <template #icon
-              ><n-icon><Download /></n-icon
-            ></template>
-            {{ t('tracker.export.png') }}
-          </n-button>
+          <DownloadConfirm @confirm="download">
+            <n-button
+              type="primary"
+              block
+              :disabled="!blob || rendering || failed"
+            >
+              <template #icon
+                ><n-icon><Download /></n-icon
+              ></template>
+              {{ t('common.export_as_image') }}
+            </n-button>
+          </DownloadConfirm>
         </div>
       </template>
     </n-card>

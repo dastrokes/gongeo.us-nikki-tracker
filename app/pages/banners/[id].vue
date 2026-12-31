@@ -19,7 +19,7 @@
                   <n-button
                     size="small"
                     text
-                    class="col-start-1 row-start-2 size-11! shrink-0 rounded-lg hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 sm:size-8! dark:hover:bg-white/10"
+                    class="col-start-1 row-start-2 size-11! shrink-0 rounded-lg hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-500 lg:size-8! dark:hover:bg-white/10"
                     :aria-label="t('navigation.banner')"
                     @click="goToBannerHistory"
                   >
@@ -58,7 +58,7 @@
 
             <!-- Controls -->
             <div
-              class="col-span-2 col-start-2 row-start-2 flex min-h-8 shrink-0 flex-wrap items-center justify-end gap-1 max-sm:[&>button]:size-11!"
+              class="col-span-2 col-start-2 row-start-2 flex min-h-8 shrink-0 flex-wrap items-center justify-end gap-1 max-lg:[&>button]:size-11!"
             >
               <!-- Edit Button -->
               <n-tooltip trigger="hover">
@@ -76,7 +76,7 @@
                       <n-icon
                         :size="18"
                         :depth="3"
-                        ><Edit
+                        ><Pen
                       /></n-icon>
                     </template>
                   </n-button>
@@ -461,7 +461,7 @@
                     v-if="bannerStatsPath"
                     no-prefetch
                     :to="bannerStatsPath"
-                    class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-rose-700 no-underline transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 sm:min-h-9 dark:text-rose-300 dark:hover:bg-white/5"
+                    class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-rose-700 no-underline transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-500 lg:min-h-9 dark:text-rose-300 dark:hover:bg-white/5"
                   >
                     <n-icon
                       :size="16"
@@ -670,7 +670,7 @@
   import {
     CalendarAlt,
     Book,
-    Edit,
+    Pen,
     Th,
     ThLarge,
     FileImport,

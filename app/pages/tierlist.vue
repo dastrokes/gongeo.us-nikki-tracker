@@ -102,7 +102,7 @@
           </div>
 
           <div
-            class="order-1 flex items-center gap-2 border-t border-gray-200/70 pt-2 sm:order-none sm:shrink-0 sm:border-0 sm:pt-0 dark:border-gray-700/70"
+            class="order-1 flex flex-wrap items-center gap-2 border-t border-gray-200/70 pt-2 sm:order-none sm:shrink-0 sm:flex-nowrap sm:border-0 sm:pt-0 dark:border-gray-700/70"
           >
             <n-tooltip
               v-if="showCommunityInsightsAction"
@@ -171,68 +171,32 @@
               </n-tooltip>
             </div>
 
-            <n-popover
-              trigger="click"
-              placement="bottom-end"
-            >
-              <template #trigger>
-                <n-tooltip trigger="hover">
-                  <template #trigger>
-                    <n-button
-                      v-show="!exporting"
-                      quaternary
-                      circle
-                      size="small"
-                      class="ml-auto shrink-0 text-slate-500 sm:ml-0 dark:text-slate-400"
-                      :aria-label="t('common.export')"
-                    >
-                      <template #icon>
-                        <n-icon :depth="3">
-                          <Download />
-                        </n-icon>
-                      </template>
-                    </n-button>
-                  </template>
-                  {{ t('common.export') }}
-                </n-tooltip>
-              </template>
-              <div class="w-32 space-y-2 text-center">
+            <div class="ml-auto flex shrink-0 items-center gap-1 sm:ml-0">
+              <ImageExportButton
+                v-if="!showCommunityInsightPanel"
+                :loading="exporting"
+                @export="exportPNG"
+              />
+              <n-dropdown
+                trigger="click"
+                placement="bottom-end"
+                :options="moreActions"
+                @select="handleMoreAction"
+              >
                 <n-button
-                  v-if="!showCommunityInsightPanel"
-                  block
-                  text
-                  class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
-                  @click="exportPNG"
+                  quaternary
+                  circle
+                  size="small"
+                  :disabled="exporting"
+                  :aria-label="t('tierlist.actions.more')"
+                  aria-haspopup="menu"
                 >
                   <template #icon>
-                    <n-icon><Download /></n-icon>
+                    <n-icon :depth="3"><EllipsisV /></n-icon>
                   </template>
-                  {{ t('tracker.export.png') }}
                 </n-button>
-                <n-button
-                  block
-                  text
-                  class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
-                  @click="copyShareLink"
-                >
-                  <template #icon>
-                    <n-icon><ExternalLinkAlt /></n-icon>
-                  </template>
-                  {{ t('tierlist.share.copy_link') }}
-                </n-button>
-                <n-button
-                  block
-                  text
-                  class="text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
-                  @click="resetTierBoard"
-                >
-                  <template #icon>
-                    <n-icon><Sync /></n-icon>
-                  </template>
-                  {{ t('tierlist.actions.reset_board') }}
-                </n-button>
-              </div>
-            </n-popover>
+              </n-dropdown>
+            </div>
           </div>
         </div>
 
@@ -882,7 +846,7 @@
                     @contextmenu="openRankContextMenu(entry.id, $event)"
                   >
                     <div
-                      class="relative overflow-hidden rounded-md border border-gray-200/70 bg-gray-100 bg-[url('/images/bg.webp')] bg-cover bg-center shadow-xs transition-shadow duration-200 hover:shadow-md dark:border-gray-700/70 dark:bg-gray-800"
+                      class="relative overflow-hidden rounded-md border border-gray-200/70 bg-gray-100 bg-[url('/images/bg.webp')] bg-cover bg-center shadow-xs transition-shadow duration-200 will-change-transform hover:shadow-md dark:border-gray-700/70 dark:bg-gray-800"
                       :class="cardAspectClass"
                     >
                       <div
@@ -945,7 +909,7 @@
               @contextmenu="openRankContextMenu(entry.id, $event)"
             >
               <div
-                class="relative overflow-hidden rounded-md border border-gray-200/70 bg-gray-100 bg-[url('/images/bg.webp')] bg-cover bg-center shadow-xs transition-shadow duration-200 hover:shadow-md dark:border-gray-700/70 dark:bg-gray-800"
+                class="relative overflow-hidden rounded-md border border-gray-200/70 bg-gray-100 bg-[url('/images/bg.webp')] bg-cover bg-center shadow-xs transition-shadow duration-200 will-change-transform hover:shadow-md dark:border-gray-700/70 dark:bg-gray-800"
                 :class="cardAspectClass"
               >
                 <div
@@ -1018,16 +982,17 @@
   import {
     Box,
     CalendarAlt,
-    Download,
+    EllipsisV,
     ExternalLinkAlt,
     Heart,
     HeartRegular,
+    Link as LinkIcon,
     ListAlt,
     PaintBrush,
     PaperPlane,
     Paw,
-    Sync,
     Tshirt,
+    UndoAlt,
     User,
     Users,
     CheckCircle,
@@ -1142,6 +1107,7 @@
   const route = useRoute()
   const router = useRouter()
   const message = useMessage()
+  const dialog = useDialog()
   const { getImageSrc } = imageProvider()
   const { loadTierlist, saveTierlist, deleteTierlist } = useTierIndexedDB()
   const { activeSlot } = useProfileSlots()
@@ -3896,9 +3862,26 @@
     )
   }
 
+  const reducedMotion = usePreferredReducedMotion()
+
   const closeRankContextMenu = () => {
     rankMenu.show = false
     rankMenu.entryId = null
+  }
+
+  // A card settles with a small pop where it lands. The pop is on the picture,
+  // since dragging moves the card itself. The picture keeps its own layer, or it
+  // would shift by part of a pixel as the pop ends.
+  const popEntryCard = async (id: string) => {
+    if (reducedMotion.value === 'reduce') return
+    await nextTick()
+    // Sent back to another page of the pool, the card is no longer shown.
+    document
+      .querySelector(`[data-entry-id="${CSS.escape(id)}"]`)
+      ?.firstElementChild?.animate(
+        [{ transform: 'scale(0.8)' }, { transform: 'none' }],
+        { duration: 350, easing: 'cubic-bezier(0.34, 1.8, 0.64, 1)' }
+      )
   }
 
   const handleRankMenuSelect = (key: string | number) => {
@@ -3917,12 +3900,14 @@
 
     if (key === 'send-back') {
       moveEntry(selectedEntryId, UNRANKED_TARGET)
+      void popEntryCard(selectedEntryId)
       closeRankContextMenu()
       return
     }
 
     if ((tierKeys as readonly string[]).includes(key)) {
       moveEntry(selectedEntryId, key as TierTarget)
+      void popEntryCard(selectedEntryId)
     }
     closeRankContextMenu()
   }
@@ -4024,6 +4009,7 @@
         : pageOrListIndex
 
     applySortableMove(id, source, target, insertIndex)
+    void popEntryCard(id)
   }
 
   const onSortableUpdate = (target: SortableListKey, event: SortableEvent) => {
@@ -4040,6 +4026,7 @@
         : toIndex
 
     applySortableMove(id, target, target, resolvedToIndex)
+    void popEntryCard(id)
   }
 
   const buildSortableOptions = (
@@ -4359,6 +4346,32 @@
     } finally {
       exporting.value = false
     }
+  }
+
+  const moreActions = computed(() => [
+    {
+      key: 'copy-link',
+      label: t('tierlist.share.copy_link'),
+      icon: () => h(NIcon, null, { default: () => h(LinkIcon) }),
+    },
+    {
+      key: 'reset',
+      label: t('tierlist.actions.reset_board'),
+      icon: () => h(NIcon, null, { default: () => h(UndoAlt) }),
+    },
+  ])
+
+  const handleMoreAction = (key: string) => {
+    if (key === 'copy-link') {
+      void copyShareLink()
+      return
+    }
+    dialog.warning({
+      title: t('tierlist.actions.reset_board'),
+      positiveText: t('common.confirm'),
+      negativeText: t('common.cancel'),
+      onPositiveClick: () => resetTierBoard(),
+    })
   }
 
   const copyShareLink = async () => {

@@ -21,6 +21,11 @@
     "undo": "실행 취소",
     "clear_all": "모두 지우기",
     "redo": "다시 실행",
+    "surprise": "랜덤 메이크업",
+    "surprise_options": "랜덤 메이크업 설정",
+    "surprise_keep": "그대로 유지할 부위",
+    "surprise_owned": "보유한 메이크업만",
+    "surprise_no_owned": "보유로 표시한 메이크업이 아직 없습니다.",
     "preview_error": "이 메이크업을 불러오지 못했습니다.",
     "invalid": "링크에 포함된 일부 항목을 사용할 수 없습니다."
   },
@@ -48,7 +53,6 @@
     "style": "스타일",
     "pulls": "뽑기",
     "total": "총",
-    "export": "내보내기",
     "loading": "로딩 중…",
     "search": "검색",
     "clear": "지우기",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "이미지 내보내기",
       "generated_from": "다음에서 생성됨",
       "in_progress": "내보내기가 진행 중입니다. 잠시 기다려 주세요…",
       "success": "데이터를 성공적으로 내보냈습니다!",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "모든 배너",
     "browse": "배너 보기",
     "version": "버전",
     "reruns": "복각",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "위시리스트",
-    "filter": "위시리스트 ({count})",
     "add": "위시리스트에 추가",
     "remove": "위시리스트에서 제거",
     "empty": "위시리스트가 비어 있습니다. 하트를 눌러 배너를 추가하세요.",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "추가 작업",
       "reset_board": "보드 재설정"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "라벨별 필터링",
     "filter_obtain": "획득처별 필터링",
     "filter_ability": "능력별 필터링",
+    "all_ability_outfits": "모든 능력 의상",
     "ability_category": {
       "travel": "이동",
       "gathering": "채집",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "배너별 4★ 행운",
       "five_star_distribution": "5★ 뽑기 분포",
       "pull_timeline": "뽑기 활동",
+      "rerun_note": "복각 뽑기는 배너의 첫 버전에 집계됩니다.",
       "cumulative_pulls": "누적",
       "frequency": "빈도"
     },

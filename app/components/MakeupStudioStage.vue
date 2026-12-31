@@ -9,17 +9,22 @@
       :url="url"
       :label="previewLabel"
       :set="set"
+      :surprise="surprise"
       @retry="emit('retry')"
-    />
-    <div
-      v-if="toneHint"
-      role="status"
-      class="pointer-events-none absolute inset-x-0 bottom-25 z-30 flex justify-center lg:bottom-34"
     >
-      <span class="rounded-full bg-slate-900/75 px-3 py-1 text-xs text-white">{{
-        toneHint
-      }}</span>
-    </div>
+      <slot />
+      <div
+        v-if="toneHint"
+        role="status"
+        class="pointer-events-none absolute inset-x-0 z-30 flex justify-center"
+        :class="$slots.default ? 'bottom-13' : 'bottom-2'"
+      >
+        <span
+          class="rounded-full bg-slate-900/75 px-3 py-1 text-xs text-white"
+          >{{ toneHint }}</span
+        >
+      </div>
+    </MakeupStudioPreview>
     <div
       class="view-controls flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1 lg:mt-2"
     >
@@ -101,6 +106,8 @@
     initialPortrait?: StudioPortrait
     look: StudioLook
     set?: number
+    /** Counts the looks that arrive with a flourish. */
+    surprise?: number
     url: StudioLayerUrl
   }>()
   const emit = defineEmits<{

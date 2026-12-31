@@ -21,6 +21,7 @@
             <n-icon
               :size="18"
               :depth="saved ? undefined : 3"
+              class="will-change-transform"
               :class="{ 'wish-heart-pop': celebrating }"
             >
               <Heart v-if="saved" />

@@ -20,6 +20,7 @@
   const unavailable = shallowRef(false)
   const currentPair = shallowRef<VotePair | null>(null)
   const selectedBanner = shallowRef<number | null>(null)
+  const reducedMotion = usePreferredReducedMotion()
   const pairChoices = useTemplateRef<HTMLDivElement>('pairChoices')
   // Keep the payload and UUID after a network failure, so Retry is idempotent.
   const pendingVote = shallowRef<{ id: string; winner: number } | null>(null)
@@ -95,6 +96,17 @@
     }
   }
 
+  const winnerLeaving = shallowRef(false)
+  const waitForMotion = (duration: number) =>
+    new Promise((resolve) =>
+      setTimeout(resolve, reducedMotion.value === 'reduce' ? 0 : duration)
+    )
+  const voteResultClass = (id: number) => {
+    if (!submitting.value || selectedBanner.value === null) return ''
+    if (selectedBanner.value !== id) return 'loser'
+    return winnerLeaving.value ? 'winner leaving' : 'winner'
+  }
+
   const selectBanner = (id: number) => {
     if (!submitting.value && !loading.value && !pendingVote.value)
       selectedBanner.value = id
@@ -117,6 +129,10 @@
       return
     const { banner1, banner2 } = currentPair.value
     submitting.value = true
+    // The winner takes the middle while the vote is sent, so this only waits
+    // when the answer comes back sooner than that.
+    const version = loadVersion
+    const winnerShown = waitForMotion(480)
     try {
       if (isPersonalMode.value) {
         submitPersonalVote(banner1.id, banner2.id, selectedBanner.value)
@@ -141,7 +157,11 @@
         }
       }
       message.success(t('vote.success'), { duration: 1500 })
-      await loadPair()
+      await winnerShown
+      winnerLeaving.value = true
+      await waitForMotion(160)
+      // Leaving, switching modes or running out of votes already moved on.
+      if (version === loadVersion) await loadPair()
     } catch (error) {
       const code = error instanceof Error ? error.message : ''
       if (code.includes('VOTING_CLOSED')) {
@@ -154,6 +174,7 @@
       }
     } finally {
       submitting.value = false
+      winnerLeaving.value = false
     }
   }
 
@@ -254,11 +275,14 @@
       >
         <div
           ref="pairChoices"
+          :key="`${currentPair.banner1.id}-${currentPair.banner2.id}`"
           class="grid gap-4 sm:gap-6 md:grid-cols-2"
         >
           <div
             v-for="banner in pairBanners"
             :key="banner.id"
+            class="contender"
+            :class="voteResultClass(banner.id)"
           >
             <button
               type="button"
@@ -281,7 +305,7 @@
                 fit="cover"
                 loading="eager"
                 sizes="300px sm:600px"
-                class="aspect-2/1 w-full object-cover transition-transform duration-300 ease-out motion-reduce:transition-none"
+                class="aspect-2/1 w-full object-cover transition-transform duration-300 ease-out will-change-transform motion-reduce:transition-none"
                 :class="{
                   'motion-safe:scale-105': selectedBanner === banner.id,
                 }"
@@ -297,7 +321,7 @@
                 class="pointer-events-none absolute inset-0 flex items-center justify-center"
               >
                 <span
-                  class="flex items-center justify-center rounded-full bg-white p-2 shadow-xl ring-4 ring-white/50 dark:bg-slate-800 dark:ring-slate-700/50"
+                  class="animate-pop flex items-center justify-center rounded-full bg-white p-2 shadow-xl ring-4 ring-white/50 will-change-transform motion-reduce:animate-none dark:bg-slate-800 dark:ring-slate-700/50"
                 >
                   <n-icon
                     :size="40"
@@ -359,3 +383,71 @@
     </n-card>
   </div>
 </template>
+
+<style scoped>
+  /* The pair comes in from its own sides. The winner takes the middle as the
+     other sinks back, then makes room for the next pair. */
+  .contender {
+    --side: -1;
+    transition:
+      opacity 260ms ease-out,
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: enter 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .contender + .contender {
+    --side: 1;
+    animation-delay: 70ms;
+  }
+
+  .loser {
+    opacity: 0;
+    transform: translateX(calc(var(--side) * 20px)) scale(0.94);
+  }
+
+  /* Half a banner and half the gap to the middle, up or down when stacked. */
+  .winner {
+    --to-middle: calc(var(--side) * (-50% - 0.5rem));
+    z-index: 1;
+    transform: translateY(var(--to-middle)) scale(1.025);
+    transition-duration: 260ms, 460ms;
+    transition-timing-function: ease-out, cubic-bezier(0.45, 0.05, 0.2, 1);
+  }
+
+  .leaving {
+    opacity: 0;
+    transform: translateY(calc(var(--to-middle) - 10px)) scale(1.025);
+    transition-duration: 160ms;
+  }
+
+  @media (min-width: 40rem) {
+    .winner {
+      --to-middle: calc(var(--side) * (-50% - 0.75rem));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .winner {
+      transform: translateX(var(--to-middle)) scale(1.025);
+    }
+
+    .leaving {
+      transform: translate(var(--to-middle), -10px) scale(1.025);
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--side) * 20px));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contender {
+      transform: none;
+      transition: none;
+      animation: none;
+    }
+  }
+</style>

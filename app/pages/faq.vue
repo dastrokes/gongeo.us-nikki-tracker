@@ -10,21 +10,19 @@
       </div>
 
       <div class="space-y-6">
-        <div>
+        <div
+          class="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-slate-700 dark:border-slate-700"
+        >
           <CollapseSection
             v-for="key in faqKeys"
             :key="key"
             :title="$t(`faq.questions.${key}.question`)"
-            arrow-placement="right"
           >
             <p class="text-sm leading-6">
               {{ $t(`faq.questions.${key}.answer`) }}
             </p>
           </CollapseSection>
-          <CollapseSection
-            title="gongeous?"
-            arrow-placement="right"
-          >
+          <CollapseSection title="gongeous?">
             <div class="text-sm">
               <GongeousCard />
             </div>

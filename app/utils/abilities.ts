@@ -31,13 +31,20 @@ export const buildOutfitAbilityIndex = (
   return abilitiesByOutfitId
 }
 
-// A filter value is either a category key or an ability type id.
+// Matches every outfit that has an ability. Not "all", which listing cache keys
+// use for no filter.
+const ANY_ABILITY = 'any'
+
+// A filter value is "any", a category key or an ability type id.
 export const matchesAbilityFilter = (
   abilities: readonly OutfitAbility[] | undefined,
   value: string
 ) =>
   (abilities ?? []).some(
-    (ability) => ability.category === value || String(ability.groupId) === value
+    (ability) =>
+      value === ANY_ABILITY ||
+      ability.category === value ||
+      String(ability.groupId) === value
   )
 
 const ABILITY_CATEGORIES: readonly string[] = [
@@ -58,19 +65,22 @@ export const resolveAbilityFilterValue = (
   te: (key: string) => boolean
 ) =>
   value &&
-  (ABILITY_CATEGORIES.includes(value) ||
+  (value === ANY_ABILITY ||
+    ABILITY_CATEGORIES.includes(value) ||
     (/^\d+$/.test(value) && te(`abilityGroup.${value}.name`)))
     ? value
     : null
 
-export const getAbilityFilterLabelKey = (value: string) =>
-  ABILITY_CATEGORIES.includes(value)
+export const getAbilityFilterLabelKey = (value: string) => {
+  if (value === ANY_ABILITY) return 'compendium.all_ability_outfits'
+  return ABILITY_CATEGORIES.includes(value)
     ? getAbilityCategoryLabelKey(value as AbilityCategory)
     : `abilityGroup.${value}.name`
+}
 
-// Categories in the order the data lists them. A category holding a single
-// ability type is shown as one entry. Entries matching none of `facetEntries`
-// are marked unavailable.
+// All ability outfits first, then categories in the order the data lists them.
+// A category holding a single ability type is shown as one entry. Entries
+// matching none of `facetEntries` are marked unavailable.
 export const buildAbilityTreeOptions = ({
   index,
   facetEntries,
@@ -92,7 +102,10 @@ export const buildAbilityTreeOptions = ({
       ),
   })
 
-  return [...new Set(groups.map((group) => group.category))].map((category) => {
+  if (!groups.length) return []
+
+  const categories = [...new Set(groups.map((group) => group.category))]
+  const categoryOptions = categories.map((category) => {
     const children = groups
       .filter((group) => group.category === category)
       .map((group) => toOption(String(group.id)))
@@ -101,4 +114,6 @@ export const buildAbilityTreeOptions = ({
       ...(children.length > 1 && { children }),
     }
   })
+
+  return [toOption(ANY_ABILITY), ...categoryOptions]
 }

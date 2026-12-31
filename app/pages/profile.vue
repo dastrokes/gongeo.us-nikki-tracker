@@ -256,9 +256,8 @@
     FileArchive,
     FileImport,
     Hdd,
-    PencilAlt,
+    Pen,
     SignInAlt,
-    Trash,
     TrashAlt,
     UserPlus,
   } from '@vicons/fa'
@@ -385,7 +384,7 @@
       {
         key: 'rename',
         label: t('profile.rename'),
-        icon: PencilAlt,
+        icon: Pen,
         type: 'default' as const,
         show: true,
         run: () => renameProfile(slot),
@@ -521,7 +520,7 @@
           {
             key: 'clear-local',
             label: t('common.profile.clear_local_data'),
-            icon: Trash,
+            icon: TrashAlt,
             disabled: busy.value || localKnownEmpty(scopeSlots(scope)),
             run: () => clearLocal(scope),
           },

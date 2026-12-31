@@ -21,6 +21,11 @@
     "undo": "Undo",
     "clear_all": "Clear all",
     "redo": "Redo",
+    "surprise": "Surprise me",
+    "surprise_options": "Surprise options",
+    "surprise_keep": "Keep these the same",
+    "surprise_owned": "Only makeup I own",
+    "surprise_no_owned": "No makeup is marked as owned yet.",
     "preview_error": "Couldn’t load this look.",
     "invalid": "Some selections in this link are unavailable."
   },
@@ -48,7 +53,6 @@
     "style": "Style",
     "pulls": "Pulls",
     "total": "Total",
-    "export": "Export",
     "loading": "Loading…",
     "search": "Search",
     "clear": "Clear",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "Export Image",
       "generated_from": "Generated From",
       "in_progress": "Export in progress, please wait…",
       "success": "Data exported successfully!",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "All banners",
     "browse": "Browse banners",
     "version": "Version",
     "reruns": "Reruns",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "Wish list",
-    "filter": "Wish list ({count})",
     "add": "Add to wish list",
     "remove": "Remove from wish list",
     "empty": "Your wish list is empty. Tap a heart to add a banner.",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "More actions",
       "reset_board": "Reset Board"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "Filter by Label",
     "filter_obtain": "Filter by Source",
     "filter_ability": "Filter by Ability",
+    "all_ability_outfits": "All Ability Outfits",
     "ability_category": {
       "travel": "Travel",
       "gathering": "Gathering",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "4★ Luck Per Banner",
       "five_star_distribution": "5★ Pull Distribution",
       "pull_timeline": "Pull Activity",
+      "rerun_note": "Rerun pulls count toward the banner’s first version.",
       "cumulative_pulls": "Cumulative",
       "frequency": "Frequency"
     },

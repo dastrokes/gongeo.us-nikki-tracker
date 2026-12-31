@@ -68,6 +68,7 @@
     <template #filter-controls>
       <CompendiumQualityFilter
         v-model:value="qualityFilter"
+        class="col-span-2"
         :quality-options="makeupQualityOptions"
         :unavailable-qualities="makeupUnavailableQualities"
       />
@@ -185,7 +186,7 @@
             <NuxtImg
               :src="entry.image"
               :alt="entry.name"
-              class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
+              class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out will-change-transform hover:scale-105"
               :preset="imagePreset"
               fit="cover"
               :loading="getListingImageLoading(index)"
@@ -266,6 +267,7 @@
           >
             <WardrobeStatusBadge
               v-if="entry.progress.status === 'owned'"
+              :marking="isMakeupToggleLoading(entry.id)"
               status="item-owned"
               :quality="entry.quality"
             />
@@ -571,7 +573,7 @@
     nameFadeStandardClass,
   } = provideCompendiumListingView({ currentPage })
   type BatchScope = 'selected' | 'page' | 'all'
-  const editMode = ref(false)
+  const editMode = useListingEditMode()
   const batchScope = ref<BatchScope>('selected')
   const selectedMakeupIds = ref<Set<number>>(new Set())
   const togglingMakeupIds = ref<Set<number>>(new Set())

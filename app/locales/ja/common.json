@@ -21,6 +21,11 @@
     "undo": "元に戻す",
     "clear_all": "すべて外す",
     "redo": "やり直す",
+    "surprise": "おまかせ",
+    "surprise_options": "おまかせの設定",
+    "surprise_keep": "変更しないパーツ",
+    "surprise_owned": "所持メイクのみ",
+    "surprise_no_owned": "所持済みのメイクがまだありません。",
     "preview_error": "このメイクを読み込めませんでした。",
     "invalid": "リンク内の一部の項目は利用できません。"
   },
@@ -48,7 +53,6 @@
     "style": "スタイル",
     "pulls": "共鳴",
     "total": "合計",
-    "export": "エクスポート",
     "loading": "読み込み中…",
     "search": "検索",
     "clear": "クリア",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "画像のエクスポート",
       "generated_from": "生成元",
       "in_progress": "エクスポート中です。お待ちください…",
       "success": "データは正常にエクスポートされました。",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "すべてのバナー",
     "browse": "バナーを見る",
     "version": "バージョン",
     "reruns": "復刻",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "ウィッシュリスト",
-    "filter": "ウィッシュリスト ({count})",
     "add": "ウィッシュリストに追加",
     "remove": "ウィッシュリストから削除",
     "empty": "ウィッシュリストは空です。ハートをタップしてバナーを追加しましょう。",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "その他の操作",
       "reset_board": "ボードをリセットする"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "ラベルで絞り込む",
     "filter_obtain": "入手方法で絞り込む",
     "filter_ability": "能力で絞り込む",
+    "all_ability_outfits": "すべての能力衣装",
     "ability_category": {
       "travel": "移動",
       "gathering": "素材収集",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "バナーごとの4★運勢",
       "five_star_distribution": "5★プル分布",
       "pull_timeline": "プル活動",
+      "rerun_note": "復刻でのプルはバナーの初回バージョンに集計されます。",
       "cumulative_pulls": "累計",
       "frequency": "頻度"
     },

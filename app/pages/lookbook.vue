@@ -61,7 +61,7 @@
                     @click="pasteFromClipboard"
                   >
                     <template #icon>
-                      <n-icon><ClipboardRegular /></n-icon>
+                      <n-icon><Paste /></n-icon>
                     </template>
                   </n-button>
                 </template>
@@ -126,13 +126,13 @@
               >
                 <template #trigger>
                   <n-button
+                    quaternary
                     circle
-                    secondary
-                    size="medium"
+                    size="small"
                     :aria-label="t('lookbook.display_options')"
                   >
                     <template #icon>
-                      <n-icon><Cog /></n-icon>
+                      <n-icon :depth="3"><Cog /></n-icon>
                     </template>
                   </n-button>
                 </template>
@@ -176,36 +176,23 @@
                 @update:value="handleCopyAction"
               >
                 <n-button
+                  quaternary
                   circle
-                  secondary
-                  size="medium"
+                  size="small"
                   :aria-label="t('common.copy')"
                   :disabled="!decodedCode"
                 >
                   <template #icon>
-                    <n-icon><CopyRegular /></n-icon>
+                    <n-icon :depth="3"><CopyRegular /></n-icon>
                   </template>
                 </n-button>
               </n-popselect>
 
-              <n-tooltip trigger="hover">
-                <template #trigger>
-                  <n-button
-                    circle
-                    secondary
-                    size="medium"
-                    :aria-label="t('common.export_as_image')"
-                    :disabled="!hasDecodedLookbook || exporting"
-                    :loading="exporting"
-                    @click="exportShareCard"
-                  >
-                    <template #icon>
-                      <n-icon><FileImageRegular /></n-icon>
-                    </template>
-                  </n-button>
-                </template>
-                {{ t('common.export_as_image') }}
-              </n-tooltip>
+              <ImageExportButton
+                :disabled="!hasDecodedLookbook"
+                :loading="exporting"
+                @export="exportShareCard"
+              />
             </div>
           </div>
         </div>
@@ -381,7 +368,10 @@
                     v-for="entry in section.items"
                     :key="entry.id"
                   >
-                    <div class="min-w-0">
+                    <div
+                      class="animate-fade-in-up min-w-0 motion-reduce:animate-none"
+                      :style="putOnStyles.get(entry.id)"
+                    >
                       <div
                         v-if="entry.resolved"
                         class="relative"
@@ -611,12 +601,11 @@
 <script setup lang="ts">
   import {
     CheckCircle,
-    ClipboardRegular,
+    Paste,
     Cog,
     CopyRegular,
     ExclamationCircle,
     ExternalLinkAlt,
-    FileImageRegular,
     Lock,
     Th,
     TimesCircle,
@@ -1088,6 +1077,16 @@
         items: makeupItems,
       },
     ].filter((section) => section.items.length > 0)
+  })
+  // A decoded look goes on piece by piece, in about a second however many pieces it has.
+  const putOnStyles = computed(() => {
+    const ids = displaySections.value.flatMap(({ items }) =>
+      items.map(({ id }) => id)
+    )
+    const gap = Math.min(80, 600 / ids.length)
+    return new Map(
+      ids.map((id, index) => [id, getFadeInStyle(index * gap, 420)])
+    )
   })
 
   const shareUrl = computed(() => {

@@ -21,6 +21,11 @@
     "undo": "Desfazer",
     "clear_all": "Remover tudo",
     "redo": "Refazer",
+    "surprise": "Surpreenda-me",
+    "surprise_options": "Opções de surpresa",
+    "surprise_keep": "Manter sem alterações",
+    "surprise_owned": "Só maquiagem que possuo",
+    "surprise_no_owned": "Nenhuma maquiagem foi marcada como possuída ainda.",
     "preview_error": "Não foi possível carregar esta maquiagem.",
     "invalid": "Algumas opções deste link estão indisponíveis."
   },
@@ -48,7 +53,6 @@
     "style": "Estilo",
     "pulls": "Tiros",
     "total": "Total",
-    "export": "Exportar",
     "loading": "Carregando…",
     "search": "Procurar",
     "clear": "Limpar",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "Exportar imagem",
       "generated_from": "Gerado de",
       "in_progress": "Exportação em andamento, aguarde…",
       "success": "Dados exportados com sucesso!",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "Todos os banners",
     "browse": "Ver banners",
     "version": "Versão",
     "reruns": "Retornos",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "Lista de desejos",
-    "filter": "Lista de desejos ({count})",
     "add": "Adicionar à lista de desejos",
     "remove": "Remover da lista de desejos",
     "empty": "Sua lista de desejos está vazia. Toque em um coração para adicionar um banner.",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "Mais ações",
       "reset_board": "Redefinir placa"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "Filtrar por etiqueta",
     "filter_obtain": "Filtrar por fonte",
     "filter_ability": "Filtrar por habilidade",
+    "all_ability_outfits": "Todos os trajes com habilidade",
     "ability_category": {
       "travel": "Locomoção",
       "gathering": "Coleta",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "Sorte 4★ por Banner",
       "five_star_distribution": "Distribuição de Pulls 5★",
       "pull_timeline": "Atividade de Pulls",
+      "rerun_note": "As puxadas de retornos contam na primeira versão do banner.",
       "cumulative_pulls": "Acumulado",
       "frequency": "Frequência"
     },

@@ -10,22 +10,17 @@
         v-model:value="wishlistOnly"
         class="mb-2 sm:mb-3"
       >
-        <n-tooltip :show-arrow="false">
-          <template #trigger>
-            <n-button
-              size="small"
-              secondary
-              :aria-label="t('navigation.timeline')"
-              @click="goToTimeline"
-            >
-              <template #icon>
-                <n-icon size="16"><AlignRight /></n-icon>
-              </template>
-              {{ t('navigation.timeline') }}
-            </n-button>
+        <n-button
+          size="small"
+          secondary
+          :aria-label="t('navigation.timeline')"
+          @click="goToTimeline"
+        >
+          <template #icon>
+            <n-icon size="16"><AlignRight /></n-icon>
           </template>
-          {{ t('navigation.timeline') }}
-        </n-tooltip>
+          <span class="hidden sm:inline">{{ t('navigation.timeline') }}</span>
+        </n-button>
         <n-tooltip
           :disabled="!isTierlistDisabled"
           trigger="hover"
@@ -49,8 +44,8 @@
           {{ t('tierlist.over_limit.description', { max: TIER_ENTRY_LIMIT }) }}
         </n-tooltip>
         <template #filters>
-          <div class="flex flex-wrap items-center gap-2 sm:justify-end">
-            <div class="w-40 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="w-40 shrink-0 sm:w-auto">
               <CompendiumQualityFilter
                 v-model:value="qualityFilter"
                 :quality-options="[5, 4]"
@@ -81,7 +76,7 @@
         <button
           v-if="bannerRailCanScroll.left"
           type="button"
-          class="absolute top-8 left-1 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-rose-400"
+          class="absolute top-8 left-1 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-rose-400 max-lg:before:absolute max-lg:before:-inset-1"
           :aria-label="t('common.previous')"
           @click="scrollBannerRail(-1)"
         >
@@ -90,7 +85,7 @@
         <button
           v-if="bannerRailCanScroll.right"
           type="button"
-          class="absolute top-8 right-1 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-rose-400"
+          class="absolute top-8 right-1 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-rose-400 max-lg:before:absolute max-lg:before:-inset-1"
           :aria-label="t('common.next')"
           @click="scrollBannerRail(1)"
         >
@@ -103,7 +98,7 @@
         >
           <div
             ref="bannerRailContentRef"
-            class="flex min-w-max flex-row gap-2 pb-2"
+            class="flex min-w-max flex-row gap-2"
           >
             <template
               v-for="(banner, bannerIndex) in displayedRailBanners"
@@ -450,7 +445,7 @@
                         </template>
                         <span class="inline-flex items-center gap-2">
                           {{ t('navigation.banner_detail') }}
-                          <n-icon><ExternalLinkAlt /></n-icon>
+                          <n-icon><ChevronRight /></n-icon>
                         </span>
                       </n-tooltip>
                     </NuxtLinkLocale>
@@ -478,7 +473,6 @@
 <script setup lang="ts">
   import {
     HeartRegular,
-    ExternalLinkAlt,
     CalendarDay,
     SortAmountDown,
     AlignRight,

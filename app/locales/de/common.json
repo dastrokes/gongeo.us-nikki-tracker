@@ -21,6 +21,11 @@
     "undo": "Rückgängig",
     "clear_all": "Alles entfernen",
     "redo": "Wiederholen",
+    "surprise": "Überrasch mich",
+    "surprise_options": "Optionen für Überraschungen",
+    "surprise_keep": "Unverändert lassen",
+    "surprise_owned": "Nur Make-up in meinem Besitz",
+    "surprise_no_owned": "Noch kein Make-up als „Im Besitz“ markiert.",
     "preview_error": "Dieser Look konnte nicht geladen werden.",
     "invalid": "Einige Elemente aus diesem Link sind nicht verfügbar."
   },
@@ -48,7 +53,6 @@
     "style": "Stil",
     "pulls": "Resonanzen",
     "total": "Insgesamt",
-    "export": "Exportieren",
     "loading": "Lädt…",
     "search": "Suchen",
     "clear": "Leeren",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "Bild exp.",
       "generated_from": "Generiert von",
       "in_progress": "Wird exportiert, bitte warten…",
       "success": "Daten wurden erfolgreich exportiert!",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "Alle Banner",
     "browse": "Banner durchstöbern",
     "version": "Version",
     "reruns": "Wiederholungen",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "Wunschliste",
-    "filter": "Wunschliste ({count})",
     "add": "Zur Wunschliste hinzufügen",
     "remove": "Von Wunschliste entfernen",
     "empty": "Deine Wunschliste ist leer. Tippe auf ein Herz, um ein Banner hinzuzufügen.",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "Weitere Aktionen",
       "reset_board": "Rangliste zurücksetzen"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "Nach Label filtern",
     "filter_obtain": "Nach Herkunft filtern",
     "filter_ability": "Nach Fähigkeit filtern",
+    "all_ability_outfits": "Alle Fähigkeits-Outfits",
     "ability_category": {
       "travel": "Fortbewegung",
       "gathering": "Sammeln",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "4★ Glück pro Banner",
       "five_star_distribution": "5★-Resonanz-Verteilung",
       "pull_timeline": "Resonanz-Aktivität",
+      "rerun_note": "Resonanzen bei Wiederholungen zählen zur ersten Version des Banners.",
       "cumulative_pulls": "Kumulativ",
       "frequency": "Häufigkeit"
     },

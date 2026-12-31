@@ -178,6 +178,7 @@
             <n-button
               attr-type="submit"
               type="primary"
+              size="large"
               :disabled="submitState === 'success'"
               :loading="submitting"
               class="sm:self-end"

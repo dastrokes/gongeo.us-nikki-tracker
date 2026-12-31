@@ -21,6 +21,11 @@
     "undo": "Deshacer",
     "clear_all": "Quitar todo",
     "redo": "Rehacer",
+    "surprise": "Sorpréndeme",
+    "surprise_options": "Opciones de sorpresa",
+    "surprise_keep": "Mantener sin cambios",
+    "surprise_owned": "Solo maquillaje propio",
+    "surprise_no_owned": "Aún no has marcado ningún maquillaje como propio.",
     "preview_error": "No se pudo cargar este maquillaje.",
     "invalid": "Algunas opciones de este enlace no están disponibles."
   },
@@ -48,7 +53,6 @@
     "style": "Estilo",
     "pulls": "Tiradas",
     "total": "Total",
-    "export": "Exportar",
     "loading": "Cargando…",
     "search": "Buscar",
     "clear": "Borrar",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "Exportar imagen",
       "generated_from": "Generado a partir de",
       "in_progress": "Exportación en curso, espere…",
       "success": "¡Datos exportados exitosamente!",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "Todos los banners",
     "browse": "Ver banners",
     "version": "Versión",
     "reruns": "Reapariciones",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "Lista de deseos",
-    "filter": "Lista de deseos ({count})",
     "add": "Añadir a la lista de deseos",
     "remove": "Quitar de la lista de deseos",
     "empty": "Tu lista de deseos está vacía. Toca un corazón para añadir un banner.",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "Más acciones",
       "reset_board": "Reiniciar tablero"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "Filtrar por etiqueta",
     "filter_obtain": "Filtrar por fuente",
     "filter_ability": "Filtrar por habilidad",
+    "all_ability_outfits": "Todos los conjuntos con habilidad",
     "ability_category": {
       "travel": "Desplazamiento",
       "gathering": "Recolección",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "Suerte 4★ por Banner",
       "five_star_distribution": "Distribución de Pulls 5★",
       "pull_timeline": "Actividad de Pulls",
+      "rerun_note": "Las tiradas de reapariciones cuentan en la primera versión del banner.",
       "cumulative_pulls": "Acumulado",
       "frequency": "Frecuencia"
     },

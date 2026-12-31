@@ -201,7 +201,7 @@
   const imageClasses = computed(() => [
     'absolute inset-0 w-full h-full object-cover z-10',
     props.showInfo
-      ? 'transition-transform duration-300 ease-out hover:scale-105'
+      ? 'will-change-transform transition-transform duration-300 ease-out hover:scale-105'
       : '',
   ])
 </script>

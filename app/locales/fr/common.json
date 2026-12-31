@@ -21,6 +21,11 @@
     "undo": "Annuler",
     "clear_all": "Tout retirer",
     "redo": "Refaire",
+    "surprise": "Surprenez-moi",
+    "surprise_options": "Options de surprise",
+    "surprise_keep": "Garder tels quels",
+    "surprise_owned": "Maquillages possédés uniquement",
+    "surprise_no_owned": "Aucun maquillage n’est encore marqué comme possédé.",
     "preview_error": "Impossible de charger ce maquillage.",
     "invalid": "Certains éléments de ce lien sont indisponibles."
   },
@@ -48,7 +53,6 @@
     "style": "Style",
     "pulls": "Tirages",
     "total": "Total",
-    "export": "Exporter",
     "loading": "Chargement…",
     "search": "Recherche",
     "clear": "Effacer",
@@ -806,7 +810,6 @@
       }
     },
     "export": {
-      "png": "Exporter une image",
       "generated_from": "Généré à partir de",
       "in_progress": "Exportation en cours, veuillez patienter…",
       "success": "Données exportées avec succès !",
@@ -846,7 +849,6 @@
     }
   },
   "banner": {
-    "all_banners": "Toutes les bannières",
     "browse": "Voir les bannières",
     "version": "Version",
     "reruns": "Rééditions",
@@ -873,7 +875,6 @@
   },
   "wishlist": {
     "title": "Liste de souhaits",
-    "filter": "Liste de souhaits ({count})",
     "add": "Ajouter à la liste de souhaits",
     "remove": "Retirer de la liste de souhaits",
     "empty": "Votre liste de souhaits est vide. Touchez un cœur pour ajouter une bannière.",
@@ -1184,6 +1185,7 @@
   },
   "tierlist": {
     "actions": {
+      "more": "Plus d’actions",
       "reset_board": "Réinitialiser la carte"
     },
     "over_limit": {
@@ -1258,6 +1260,7 @@
     "filter_label": "Filtrer par étiquette",
     "filter_obtain": "Filtrer par source",
     "filter_ability": "Filtrer par capacité",
+    "all_ability_outfits": "Toutes les tenues à capacité",
     "ability_category": {
       "travel": "Déplacement",
       "gathering": "Collecte",
@@ -1553,6 +1556,7 @@
       "luck_per_banner_type3": "Chance 4★ par Bannière",
       "five_star_distribution": "Distribution des Pulls 5★",
       "pull_timeline": "Activité de Pulls",
+      "rerun_note": "Les tirages des rééditions comptent dans la première version de la bannière.",
       "cumulative_pulls": "Cumulatif",
       "frequency": "Fréquence"
     },

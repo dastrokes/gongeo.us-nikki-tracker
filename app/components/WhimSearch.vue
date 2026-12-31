@@ -30,7 +30,7 @@
               :is="hasSearched ? 'button' : 'span'"
               :key="mode"
               :type="hasSearched ? 'button' : undefined"
-              class="animate-fade-in-up inline-block rounded-md bg-linear-to-br from-[#c084fc] via-[#f472b6] to-[#fb923c] bg-clip-text text-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-500 motion-reduce:animate-none"
+              class="animate-fade-in-up inline-block rounded-md bg-linear-to-br from-[#c084fc] via-[#f472b6] to-[#fb923c] bg-clip-text text-transparent will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-500 motion-reduce:animate-none"
               :class="{ 'cursor-pointer': hasSearched }"
               @click="hasSearched && clearSearch()"
             >
@@ -513,7 +513,6 @@
         <div class="flex justify-between gap-2">
           <n-button
             attr-type="button"
-            size="small"
             :disabled="!hasDraftActiveFilter"
             @click="clearFilters"
           >
@@ -522,7 +521,6 @@
           <n-button
             type="primary"
             attr-type="button"
-            size="small"
             @click.stop.prevent="applyFilters"
           >
             {{ t('common.apply') }}
@@ -534,7 +532,7 @@
     <!-- Error State -->
     <div
       v-if="error"
-      class="animate-fade-in w-full"
+      class="w-full"
     >
       <n-card
         size="small"
@@ -566,7 +564,7 @@
     <!-- Owned Empty State -->
     <div
       v-if="showOwnedSearchEmpty"
-      class="animate-fade-in flex-1 transition-all duration-500"
+      class="flex-1 transition-all duration-500"
     >
       <n-card
         size="small"
@@ -591,16 +589,27 @@
               />
             </template>
             <template #footer>
-              <n-button
-                type="primary"
-                round
-                @click="openWardrobe"
-              >
-                <template #icon>
-                  <n-icon><SvgIcon name="wardrobe" /></n-icon>
-                </template>
-                {{ t('navigation.wardrobe') }}
-              </n-button>
+              <div class="flex flex-wrap justify-center gap-2">
+                <n-button
+                  type="primary"
+                  round
+                  @click="openItemsToMark"
+                >
+                  <template #icon>
+                    <n-icon><UserEdit /></n-icon>
+                  </template>
+                  {{ t('wardrobe.open_items') }}
+                </n-button>
+                <n-button
+                  round
+                  @click="openWardrobe"
+                >
+                  <template #icon>
+                    <n-icon><SvgIcon name="wardrobe" /></n-icon>
+                  </template>
+                  {{ t('navigation.wardrobe') }}
+                </n-button>
+              </div>
             </template>
           </n-result>
         </div>
@@ -616,7 +625,7 @@
         !showOwnedSearchEmpty &&
         !(showLuckyModal && isDesktopDetails)
       "
-      class="animate-fade-in flex-1 transition-all duration-500"
+      class="flex-1 transition-all duration-500"
     >
       <n-card
         size="small"
@@ -657,7 +666,7 @@
                       v-if="item.imageSrc"
                       :src="item.imageSrc"
                       :alt="item.itemName"
-                      class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-105"
+                      class="absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-300 ease-out will-change-transform hover:scale-105"
                       preset="tallLg"
                       fit="cover"
                       loading="lazy"
@@ -849,7 +858,7 @@
             >
               <button
                 type="button"
-                class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                class="relative flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 max-lg:size-8 max-lg:before:absolute max-lg:before:-inset-1 dark:bg-black/50 dark:hover:bg-black/70"
                 :aria-label="t('default.accessibility.switch_image')"
                 :aria-pressed="isResultIconImage(activeResult)"
                 @click.stop="toggleResultIconImage(activeResult)"
@@ -917,7 +926,7 @@
                 >
                   <button
                     type="button"
-                    class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    class="relative flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 max-lg:size-8 max-lg:before:absolute max-lg:before:-inset-1 dark:bg-black/50 dark:hover:bg-black/70"
                     :aria-label="t('default.accessibility.switch_image')"
                     :aria-pressed="isResultIconImage(activeResult)"
                     @click.stop="toggleResultIconImage(activeResult)"
@@ -979,7 +988,7 @@
                     type="info"
                     secondary
                     round
-                    size="tiny"
+                    size="small"
                     @click="findSimilar(activeResult)"
                   >
                     <template #icon>
@@ -992,12 +1001,12 @@
                   <n-button
                     tertiary
                     round
-                    size="tiny"
+                    size="small"
                     @click="openFeedbackModal(activeResult)"
                   >
                     <template #icon>
                       <n-icon>
-                        <PencilAlt />
+                        <CommentDots />
                       </n-icon>
                     </template>
                     {{ t('feedback.suggest_action') }}
@@ -1005,7 +1014,7 @@
                   <n-button
                     tertiary
                     round
-                    size="tiny"
+                    size="small"
                     @click="navigateTo(localePath('/feedback'))"
                   >
                     <template #icon>
@@ -1035,7 +1044,7 @@
               type="primary"
               attr-type="button"
               size="medium"
-              class="min-w-0 rounded-xl font-semibold"
+              class="min-w-0 font-semibold"
               @click="viewCompendium(activeResult)"
             >
               <template #icon>
@@ -1061,7 +1070,7 @@
 
     <div
       v-if="showLuckyModal && isDesktopDetails"
-      class="animate-fade-in w-full"
+      class="w-full"
     >
       <div
         class="relative mx-auto w-full max-w-3xl"
@@ -1154,7 +1163,7 @@
                 >
                   <button
                     type="button"
-                    class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                    class="relative flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 max-lg:size-8 max-lg:before:absolute max-lg:before:-inset-1 dark:bg-black/50 dark:hover:bg-black/70"
                     :aria-label="t('default.accessibility.switch_image')"
                     :aria-pressed="isResultIconImage(luckyDisplayResult)"
                     @click.stop="toggleResultIconImage(luckyDisplayResult)"
@@ -1316,7 +1325,7 @@
                       type="info"
                       secondary
                       round
-                      size="tiny"
+                      size="small"
                       :disabled="isLuckyAnimating"
                       @click="findSimilar(luckyDisplayResult)"
                     >
@@ -1330,13 +1339,13 @@
                     <n-button
                       tertiary
                       round
-                      size="tiny"
+                      size="small"
                       :disabled="isLuckyAnimating"
                       @click="openFeedbackModal(luckyDisplayResult)"
                     >
                       <template #icon>
                         <n-icon>
-                          <PencilAlt />
+                          <CommentDots />
                         </n-icon>
                       </template>
                       {{ t('feedback.suggest_action') }}
@@ -1344,7 +1353,7 @@
                     <n-button
                       tertiary
                       round
-                      size="tiny"
+                      size="small"
                       :disabled="isLuckyAnimating"
                       @click="navigateTo(localePath('/feedback'))"
                     >
@@ -1378,7 +1387,7 @@
                 type="primary"
                 attr-type="button"
                 size="medium"
-                class="min-w-0 rounded-xl font-semibold"
+                class="min-w-0 font-semibold"
                 :disabled="isLuckyAnimating"
                 @click="viewCompendium(luckyDisplayResult)"
               >
@@ -1493,7 +1502,7 @@
                   >
                     <button
                       type="button"
-                      class="flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 dark:bg-black/50 dark:hover:bg-black/70"
+                      class="relative flex items-center justify-center rounded-full border border-white/20 bg-black/30 p-1.5 text-white/90 opacity-70 backdrop-blur-md transition-colors hover:bg-black/50 hover:opacity-100 max-lg:size-8 max-lg:before:absolute max-lg:before:-inset-1 dark:bg-black/50 dark:hover:bg-black/70"
                       :aria-label="t('default.accessibility.switch_image')"
                       :aria-pressed="isResultIconImage(luckyDisplayResult)"
                       @click.stop="toggleResultIconImage(luckyDisplayResult)"
@@ -1644,7 +1653,7 @@
                     type="info"
                     secondary
                     round
-                    size="tiny"
+                    size="small"
                     :disabled="isLuckyAnimating"
                     @click="findSimilar(luckyDisplayResult)"
                   >
@@ -1658,13 +1667,13 @@
                   <n-button
                     tertiary
                     round
-                    size="tiny"
+                    size="small"
                     :disabled="isLuckyAnimating"
                     @click="openFeedbackModal(luckyDisplayResult)"
                   >
                     <template #icon>
                       <n-icon>
-                        <PencilAlt />
+                        <CommentDots />
                       </n-icon>
                     </template>
                     {{ t('feedback.suggest_action') }}
@@ -1672,7 +1681,7 @@
                   <n-button
                     tertiary
                     round
-                    size="tiny"
+                    size="small"
                     :disabled="isLuckyAnimating"
                     @click="navigateTo(localePath('/feedback'))"
                   >
@@ -1707,7 +1716,7 @@
             type="primary"
             attr-type="button"
             size="medium"
-            class="min-w-0 rounded-xl font-semibold"
+            class="min-w-0 font-semibold"
             :disabled="isLuckyAnimating"
             @click="viewCompendium(luckyDisplayResult)"
           >
@@ -1736,9 +1745,10 @@
     Book,
     ClipboardList,
     Images,
-    PencilAlt,
+    CommentDots,
     SearchPlus,
     Magic,
+    UserEdit,
   } from '@vicons/fa'
 
   type SearchRouteMode = 'search' | 'random'
@@ -2823,6 +2833,10 @@
     isMobileModalOpen.value = false
     resetLuckyState()
     await navigateTo(item.compendiumPath)
+  }
+
+  const openItemsToMark = async () => {
+    await navigateTo(localePath({ path: '/items', query: { edit: 1 } }))
   }
 
   const openWardrobe = async () => {

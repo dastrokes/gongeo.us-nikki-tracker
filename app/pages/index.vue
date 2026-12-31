@@ -77,7 +77,7 @@
             class="group inline-block h-11 min-w-40 rounded-full focus-visible:ring-2 focus-visible:ring-rose-500/80 focus-visible:ring-offset-2 focus-visible:outline-hidden dark:focus-visible:ring-offset-slate-950"
           >
             <span
-              class="after:animate-button-shimmer relative flex h-full w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-rose-500 px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(244,63,94,0.20)] transition-all duration-300 group-hover:bg-rose-400 group-hover:shadow-[0_12px_26px_rgba(244,63,94,0.25)] group-active:bg-rose-600 after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/18 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
+              class="after:animate-button-shimmer-once relative flex h-full w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-rose-500 px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(244,63,94,0.20)] transition-all duration-300 group-hover:bg-rose-400 group-hover:shadow-[0_12px_26px_rgba(244,63,94,0.25)] group-active:bg-rose-600 after:absolute after:inset-y-0 after:-left-full after:w-[60%] after:bg-linear-to-r after:from-transparent after:via-white/18 after:to-transparent after:content-[''] motion-reduce:after:animate-none"
             >
               <n-icon><Book /></n-icon>
               <span>{{ $t('default.your_data') }}</span>
@@ -281,7 +281,7 @@
                   {{ $t('global.charts.first_item_distribution') }}
                 </h3>
                 <div
-                  class="flex min-h-11 items-center justify-self-center px-2 sm:min-h-8 @lg:justify-self-start @3xl:col-start-1 @3xl:row-start-1"
+                  class="flex min-h-11 items-center justify-self-center px-2 lg:min-h-8 @lg:justify-self-start @3xl:col-start-1 @3xl:row-start-1"
                 >
                   <n-skeleton
                     height="20px"

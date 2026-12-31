@@ -1,38 +1,30 @@
 <template>
   <div class="space-y-2">
     <div class="flex flex-wrap items-center gap-2">
-      <n-button-group
+      <n-button
+        size="small"
         class="shrink-0"
-        role="group"
-        :aria-label="t('common.banners')"
+        :type="value ? 'primary' : 'default'"
+        :aria-pressed="value"
+        :disabled="!ready && !value"
+        @click="value = !value"
       >
-        <n-button
-          size="small"
-          :type="!value ? 'primary' : 'default'"
-          :aria-pressed="!value"
-          @click="value = false"
-          >{{ t('banner.all_banners') }}</n-button
-        >
-        <n-button
-          size="small"
-          :type="value ? 'primary' : 'default'"
-          :aria-pressed="value"
-          :disabled="!ready"
-          @click="value = true"
-        >
-          <span class="tabular-nums">{{
-            ready ? t('wishlist.filter', { count }) : t('wishlist.title')
-          }}</span>
-        </n-button>
-      </n-button-group>
+        <template #icon>
+          <n-icon>
+            <Heart v-if="value" />
+            <HeartRegular v-else />
+          </n-icon>
+        </template>
+        {{ t('wishlist.title') }}
+      </n-button>
       <div
-        class="order-2 ml-auto flex flex-wrap items-center justify-end gap-2 lg:order-3 lg:ml-0"
+        class="order-2 ml-auto flex flex-wrap items-center justify-end gap-2 lg:order-3"
       >
         <slot />
       </div>
       <div
         v-if="$slots.filters"
-        class="order-3 w-full min-w-0 lg:order-2 lg:ml-auto lg:w-auto"
+        class="order-3 w-full min-w-0 lg:order-2 lg:w-auto"
       >
         <slot name="filters" />
       </div>
@@ -52,7 +44,9 @@
 </template>
 
 <script setup lang="ts">
+  import { Heart, HeartRegular } from '@vicons/fa'
+
   const value = defineModel<boolean>('value', { required: true })
   const { t } = useI18n()
-  const { count, ready, error, init } = useBannerWishlist()
+  const { ready, error, init } = useBannerWishlist()
 </script>

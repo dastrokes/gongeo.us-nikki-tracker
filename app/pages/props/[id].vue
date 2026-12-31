@@ -101,7 +101,7 @@
                   v-if="!imageFailed"
                   :src="getImageSrc('prop', prop.id)"
                   :alt="propName"
-                  class="absolute inset-0 z-10 h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
+                  class="absolute inset-0 z-10 h-full w-full object-contain p-3 transition-transform duration-300 will-change-transform group-hover:scale-105"
                   preset="squareLg"
                   fit="contain"
                   loading="eager"
@@ -143,6 +143,7 @@
                 </NuxtLinkLocale>
                 <WardrobeStatusBadge
                   v-if="wardrobeInitialized && isPropOwned(prop.id)"
+                  :marking="wardrobeSaving"
                   status="owned"
                   :quality="prop.quality"
                 />
@@ -227,7 +228,7 @@
               :aria-current="variation.id === propId ? 'page' : undefined"
             >
               <div
-                class="relative aspect-square overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out"
+                class="relative aspect-square overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out will-change-transform"
                 :class="variation.id === propId ? '' : 'group-hover:scale-105'"
                 :style="
                   variation.id === propId
@@ -284,7 +285,7 @@
               class="group block"
             >
               <div
-                class="relative aspect-2/1 max-h-40 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out group-hover:scale-[1.02]"
+                class="relative aspect-2/1 max-h-40 overflow-hidden rounded-lg shadow-md transition-all duration-200 ease-in-out will-change-transform group-hover:scale-[1.02]"
               >
                 <NuxtImg
                   :src="getImageSrc('banner', bannerId)"

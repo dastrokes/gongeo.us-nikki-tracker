@@ -221,6 +221,7 @@ export function studioComposition(
     number,
   ]
   return {
+    pieces,
     layers,
     // A lens that changes color by itself: its layer and its further colors.
     lens: {

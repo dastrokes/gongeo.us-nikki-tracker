@@ -106,7 +106,7 @@
               v-for="preset in presets"
               :key="preset"
               size="small"
-              class="px-2!"
+              class="px-2! max-lg:min-w-10"
               :type="range === preset ? 'primary' : 'default'"
               :aria-pressed="range === preset"
               @click="setRange(preset)"
@@ -134,7 +134,7 @@
               ><template #trigger
                 ><n-button
                   size="small"
-                  class="px-2!"
+                  class="px-2! max-lg:min-w-10"
                   :aria-label="toggleAllLabel"
                   @click="toggleAll"
                   ><n-icon size="11"
@@ -145,7 +145,7 @@
             <n-button-group>
               <n-button
                 size="small"
-                class="px-2!"
+                class="px-2! max-lg:min-w-10"
                 :aria-label="t('common.previous')"
                 :disabled="goal <= origin"
                 @click="page(-1)"
@@ -153,7 +153,7 @@
               ></n-button>
               <n-button
                 size="small"
-                class="px-2!"
+                class="px-2! max-lg:min-w-10"
                 :aria-label="t('common.next')"
                 :disabled="goal >= limit"
                 @click="page(1)"
@@ -766,13 +766,10 @@
       #ffffff88 3px 5px
     );
   }
-  @media (max-width: 360px) {
-    .toolbar :deep(.n-button-group:first-child > button) {
-      padding-inline: 5px;
-      font-size: 12px;
-    }
-  }
   @media (max-width: 419px) {
+    .browse {
+      min-width: var(--control-height-small);
+    }
     .browse :deep(.n-button__icon) {
       margin: 0;
     }

@@ -48,6 +48,7 @@
     <template #filter-controls>
       <CompendiumQualityFilter
         v-model:value="qualityFilter"
+        class="col-span-2"
         :quality-options="outfitQualityOptions"
         :unavailable-qualities="outfitUnavailableQualities"
       />
@@ -198,6 +199,7 @@
           @click.stop
         >
           <WardrobeStatusBadge
+            :marking="isOutfitToggleLoading(entry.id)"
             :status="getOutfitWardrobeDisplayStatus(entry)"
             :owned="entry.progress.owned"
             :total="entry.progress.total"
@@ -250,6 +252,7 @@
         :loading="outfitExportLoading"
         :load-error="outfitExportLoadError"
         @retry="prepareOutfitExport"
+        @edit="editFromOutfitExport"
         @update:filters="updateOutfitExportFilters"
       />
     </template>
@@ -589,7 +592,7 @@
   const wardrobeFilter = ref<OutfitWardrobeFilter>(
     resolveWardrobeFilter(route.query.wardrobe?.toString() ?? null)
   )
-  const editMode = ref(false)
+  const editMode = useListingEditMode()
   const batchScope = ref<BatchScope>('selected')
   const selectedOutfitIds = ref<Set<number>>(new Set())
   const togglingOutfitIds = ref<Set<number>>(new Set())
@@ -1065,6 +1068,11 @@
     if (!editMode.value) {
       clearSelection()
     }
+  }
+
+  const editFromOutfitExport = () => {
+    outfitExportOpen.value = false
+    editMode.value = true
   }
 
   const isOutfitBatchSelected = (outfitId: number) =>

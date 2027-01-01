@@ -20,22 +20,25 @@
           role="group"
           :aria-label="t('type.hair')"
         >
-          <button
+          <n-tooltip
             v-for="{ id } in studioHairs"
             :key="id"
-            type="button"
-            :title="hairLabel(id)"
-            :aria-label="hairLabel(id)"
-            :aria-pressed="hair === id"
-            class="cursor-pointer rounded-xl outline-offset-4 outline-(--accent-text-primary) focus-visible:outline-2"
-            @click="emit('update:hair', id)"
+            :disabled="!canHover"
+            ><template #trigger
+              ><button
+                type="button"
+                :aria-label="hairLabel(id)"
+                :aria-pressed="hair === id"
+                class="cursor-pointer rounded-xl outline-offset-4 outline-(--accent-text-primary) focus-visible:outline-2"
+                @click="emit('update:hair', id)"
+              >
+                <MakeupStudioHairPicture
+                  :picture="picture(id)"
+                  class="size-12 rounded-xl ring-1 ring-black/10"
+                  :class="{ [selectedRing]: hair === id }"
+                /></button></template
+            >{{ hairLabel(id) }}</n-tooltip
           >
-            <MakeupStudioHairPicture
-              :picture="picture(id)"
-              class="size-12 rounded-xl ring-1 ring-black/10"
-              :class="{ [selectedRing]: hair === id }"
-            />
-          </button>
         </div>
         <div
           class="min-w-0 grow pr-1 text-right text-sm leading-5"
@@ -52,30 +55,33 @@
         role="group"
         :aria-label="t('studio.hair_color')"
       >
-        <button
+        <n-tooltip
           v-for="{ id, swatch } in studioHairColors"
           :key="id"
-          type="button"
-          :title="nameOf(id)"
-          :aria-label="nameOf(id)"
-          :aria-pressed="color === id"
-          class="grid h-10 w-11 cursor-pointer place-items-center rounded-full outline-(--accent-text-primary) focus-visible:outline-2"
-          @click="emit('update:color', id)"
+          :disabled="!canHover"
+          ><template #trigger
+            ><button
+              type="button"
+              :aria-label="nameOf(id)"
+              :aria-pressed="color === id"
+              class="grid h-10 w-11 cursor-pointer place-items-center rounded-full outline-(--accent-text-primary) focus-visible:outline-2"
+              @click="emit('update:color', id)"
+            >
+              <span
+                class="grid size-8 place-items-center rounded-full shadow-inner ring-1 ring-black/10"
+                :class="{ [selectedRing]: color === id }"
+                :style="{ backgroundColor: swatch }"
+              >
+                <n-icon
+                  v-if="color === id"
+                  :class="iconColor(id)"
+                  size="12"
+                  aria-hidden="true"
+                  ><Check
+                /></n-icon>
+              </span></button></template
+          >{{ nameOf(id) }}</n-tooltip
         >
-          <span
-            class="grid size-8 place-items-center rounded-full shadow-inner ring-1 ring-black/10"
-            :class="{ [selectedRing]: color === id }"
-            :style="{ backgroundColor: swatch }"
-          >
-            <n-icon
-              v-if="color === id"
-              :class="iconColor(id)"
-              size="12"
-              aria-hidden="true"
-              ><Check
-            /></n-icon>
-          </span>
-        </button>
       </div>
     </div>
   </MakeupStudioPicker>
@@ -94,6 +100,8 @@
   }>()
   const { t } = useI18n()
   const nameOf = studioHairColorName(t)
+  // A tap already shows the chosen name in the panel.
+  const canHover = useMediaQuery('(hover: hover)')
   const selectedRing =
     'ring-2! ring-rose-500! ring-offset-2 ring-offset-white dark:ring-offset-[#24263d]'
   const light = [

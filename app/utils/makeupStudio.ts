@@ -2,6 +2,7 @@ import manifest from '~~/shared/data/makeupStudio.json'
 import {
   studioBasePath,
   studioColorPath,
+  studioEffectPath,
   studioHairPath,
   studioLayerPath,
   studioSetPath,
@@ -53,6 +54,11 @@ function rectOf(key: string) {
   if (!values || values.length !== 4) throw new Error('Invalid layer: ' + key)
   return values as [number, number, number, number]
 }
+
+const effects: Record<
+  string,
+  { rect: number[]; light: boolean; hover: boolean }
+> = manifest.effects
 
 function availableSlot(id: number, type?: string) {
   return studioSlots.find(
@@ -192,6 +198,39 @@ const placeOnPortrait = (
   height: (h * 100) / height + '%',
 })
 
+// Particles float in front of everything, the hair included, and look the same on
+// every skin tone. Light is stored on black and added to the portrait.
+function studioEffects(
+  pieces: StudioPieces,
+  url: StudioLayerUrl,
+  width: number,
+  height: number,
+  divisor = 1
+) {
+  return (['baseMakeup', 'contactLenses'] as const).flatMap((slot) => {
+    const id = pieces[slot]
+    const effect = effects[id]
+    if (!effect) return []
+    const rect = effect.rect as [number, number, number, number]
+    const blend = effect.light ? ('screen' as const) : undefined
+    return {
+      id,
+      still: url(
+        studioEffectPath(id, 'still'),
+        divisor > 1 ? Math.ceil(rect[2] / divisor) : undefined
+      ),
+      loop: url(studioEffectPath(id, 'loop.webp')),
+      hover: effect.hover ? url(studioEffectPath(id, 'hover.webp')) : undefined,
+      rect,
+      blend,
+      style: {
+        ...placeOnPortrait(rect, width, height),
+        mixBlendMode: blend,
+      },
+    }
+  })
+}
+
 export function studioComposition(
   look: StudioLook,
   url: StudioLayerUrl,
@@ -244,6 +283,13 @@ export function studioComposition(
       layer: keys.indexOf(lens),
       colors,
     },
+    effects: studioEffects(
+      pieces,
+      url,
+      width,
+      height,
+      thumbnail ? divisor : undefined
+    ),
     frame,
     key: keys.join('|'),
     width,
@@ -269,7 +315,12 @@ export function studioSetThumbnail(
       mixBlendMode: undefined,
     },
   }
-  return { ...scene, key, layers: [layer] }
+  return {
+    ...scene,
+    key,
+    layers: [layer],
+    effects: studioEffects(look.pieces, url, scene.width, scene.height, 4),
+  }
 }
 
 export type StudioLayerUrl = (key: string, width?: number) => string
@@ -361,7 +412,7 @@ export type StudioHairPicture = ReturnType<typeof studioHairPicture>
 /** Stacks the layers of a portrait. */
 export function drawStudioLayers(
   ctx: CanvasRenderingContext2D,
-  { layers }: Pick<ReturnType<typeof studioComposition>, 'layers'>,
+  { layers }: { layers: { rect: Rect; blend?: GlobalCompositeOperation }[] },
   images: CanvasImageSource[]
 ) {
   layers.forEach(({ rect, blend }, i) => {

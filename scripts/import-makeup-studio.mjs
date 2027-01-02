@@ -3,6 +3,7 @@
 // the face without hair, fitted lashes, brows, and every hairstyle with its shadow
 // (tools/makeup/split.mjs); lips, lenses and the lashes for a bare face come from the
 // hairstyle that hairs.json names for them.
+// effects/ holds the animated particles of some pieces (tools/makeup/README.md).
 // Also stacks the layers of every complete set into one small picture for the grid.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -11,6 +12,7 @@ import { decodeCatalogPartPayload } from '../app/utils/catalogCompactFormat.ts'
 import {
   studioBasePath,
   studioColorPath,
+  studioEffectPath,
   studioHairPath,
   studioLayerPath,
   studioSetPath,
@@ -165,6 +167,20 @@ for (const { item } of hairs)
 for (const key of required)
   if (!images.has(key)) throw new Error('Missing layer: ' + key)
 
+// Particles that the site lays over the portrait. An animation keeps its own format.
+const effects = await read(join(site, 'effects', 'effects.json'))
+const effectFiles = []
+for (const [id, { hover }] of Object.entries(effects)) {
+  if (!['baseMakeup', 'contactLenses'].includes(pieces.get(Number(id))))
+    throw new Error('Unexpected effect: ' + id)
+  const parts = ['loop.webp', 'still', ...(hover ? ['hover.webp'] : [])]
+  for (const part of parts) {
+    const name = part === 'still' ? part + '.png' : part
+    const path = studioEffectPath(Number(id), part) + name.slice(part.length)
+    effectFiles.push([join(site, 'effects', id, name), join(dest, path)])
+  }
+}
+
 // Item availability is independent of set membership. Offer a set only when
 // the catalog supplies exactly one available piece for every slot.
 const candidates = new Set([
@@ -181,6 +197,11 @@ const sets = Array.from(candidates).filter(
 )
 for (const [path, original] of images) {
   const file = join(dest, path + '.png')
+  await mkdir(dirname(file), { recursive: true })
+  await copyFile(original, file)
+}
+
+for (const [original, file] of effectFiles) {
   await mkdir(dirname(file), { recursive: true })
   await copyFile(original, file)
 }
@@ -230,8 +251,8 @@ await Promise.all(
 )
 await writeFile(
   'shared/data/makeupStudio.json',
-  JSON.stringify({ sets, tones, hairs, hairColors, layers }) + '\n'
+  JSON.stringify({ sets, tones, hairs, hairColors, layers, effects }) + '\n'
 )
 console.log(
-  `Imported ${images.size} layers for ${pieces.size} pieces, ${sets.length} complete sets and ${hairs.length} hairstyles in ${colorIds.length} colors, and made ${thumbnailCount} thumbnails.`
+  `Imported ${images.size} layers for ${pieces.size} pieces, ${sets.length} complete sets and ${hairs.length} hairstyles in ${colorIds.length} colors, ${Object.keys(effects).length} effects, and made ${thumbnailCount} thumbnails.`
 )

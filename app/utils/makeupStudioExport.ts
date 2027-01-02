@@ -260,11 +260,17 @@ async function loadImage(src: string) {
 
 // Composite before scaling so eye layers can't round to different pixels.
 async function composePlate(scene: Scene) {
-  const images = await Promise.all(
-    scene.layers.map(({ src }) => loadImage(src))
-  )
+  const layers = [
+    ...scene.layers,
+    ...scene.effects.map(({ still, rect, blend }) => ({
+      src: still,
+      rect,
+      blend,
+    })),
+  ]
+  const images = await Promise.all(layers.map(({ src }) => loadImage(src)))
   const plate = createCanvas(scene.width, scene.height)
-  drawStudioLayers(plate.ctx, scene, images)
+  drawStudioLayers(plate.ctx, { layers }, images)
   return plate
 }
 

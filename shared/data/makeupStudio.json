@@ -2275,5 +2275,97 @@
     "pieces/lips/2020850526/02": [452, 1101, 240, 134],
     "pieces/lips/1021850003/03": [449, 1123, 245, 101],
     "pieces/lips/1021850013/01": [446, 1119, 252, 105]
+  },
+  "effects": {
+    "1020810382": {
+      "rect": [200, 640, 790, 430],
+      "light": true,
+      "hover": true
+    },
+    "1020840268": {
+      "rect": [780, 560, 420, 400],
+      "light": false,
+      "hover": false
+    },
+    "1020840300": {
+      "rect": [170, 680, 850, 340],
+      "light": true,
+      "hover": false
+    },
+    "1020840326": {
+      "rect": [290, 760, 610, 180],
+      "light": true,
+      "hover": false
+    },
+    "1020840349": {
+      "rect": [60, 690, 1080, 240],
+      "light": true,
+      "hover": false
+    },
+    "1020840352": {
+      "rect": [210, 610, 900, 430],
+      "light": false,
+      "hover": false
+    },
+    "1020840366": {
+      "rect": [290, 740, 650, 260],
+      "light": true,
+      "hover": false
+    },
+    "1025810382": {
+      "rect": [200, 640, 790, 430],
+      "light": true,
+      "hover": true
+    },
+    "1025840268": {
+      "rect": [780, 560, 420, 400],
+      "light": false,
+      "hover": false
+    },
+    "1025840300": {
+      "rect": [170, 680, 850, 340],
+      "light": true,
+      "hover": false
+    },
+    "1025840326": {
+      "rect": [290, 760, 610, 180],
+      "light": true,
+      "hover": false
+    },
+    "1025840349": {
+      "rect": [60, 690, 1080, 240],
+      "light": false,
+      "hover": false
+    },
+    "1025840352": {
+      "rect": [210, 610, 900, 430],
+      "light": false,
+      "hover": false
+    },
+    "1025840366": {
+      "rect": [290, 740, 650, 260],
+      "light": true,
+      "hover": false
+    },
+    "2020810365": {
+      "rect": [190, 680, 820, 660],
+      "light": false,
+      "hover": true
+    },
+    "2020840529": {
+      "rect": [250, 760, 620, 230],
+      "light": true,
+      "hover": false
+    },
+    "2025810365": {
+      "rect": [190, 680, 820, 660],
+      "light": false,
+      "hover": true
+    },
+    "2025840529": {
+      "rect": [250, 760, 620, 230],
+      "light": true,
+      "hover": false
+    }
   }
 }

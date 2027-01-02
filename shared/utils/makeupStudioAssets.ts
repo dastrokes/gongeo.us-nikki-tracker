@@ -33,6 +33,20 @@ export const studioHairPath = (hairItem: number, color: string) =>
 export const studioColorPath = (path: string, color: number) =>
   path + '-' + color
 
+// The particles of a piece (petals, sparkles, streaks of light): an animation over the
+// finished portrait, a small one for the grid, and a picture that stands still. The
+// animations are finished files, so their paths keep the extension. Two lenses were
+// drawn again with their sparkles at the eye corners.
+const redrawnEffects = [1020840349, 1025840349]
+export const studioEffectPath = (
+  id: number,
+  part: 'loop.webp' | 'hover.webp' | 'still'
+) =>
+  'pieces/effects/' +
+  id +
+  (redrawnEffects.includes(id) ? '/eye-corners/' : '/') +
+  part
+
 // A complete set as one small picture, for the grid of sets.
 export const studioSetPath = (set: number, tone: string, hairItem: number) =>
   'sets/' + hairItem + '/' + tone + '/' + set

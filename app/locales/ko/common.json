@@ -99,11 +99,18 @@
       "newest_first": "최신순",
       "oldest_first": "오래된 순"
     },
+    "redirect": {
+      "title": "외부 사이트로 이동할까요?",
+      "content": "새 탭에서 열립니다: {site}",
+      "open": "열기"
+    },
     "sources": {
       "data_source": "데이터 소스",
       "data_source_tooltip": "데이터 소스를 선택하세요. 선택한 소스에 데이터가 없으면 다른 소스가 대신 사용됩니다.",
       "auto_option": "\"자동\"은 두 소스를 결합하여 배너당 뽑기 횟수가 더 많은 소스를 선호합니다.",
       "pearpal_website": "큐티 페어 홈페이지",
+      "pearpal_map": "큐티 페어 지도",
+      "nuan5_map": "Nuan5.Pro 지도",
       "whimlog": "상상 노트",
       "game": "게임",
       "auto": "자동"
@@ -1262,7 +1269,6 @@
     "not_found_item": "항목을 찾을 수 없습니다",
     "not_found_outfit": "의상을 찾을 수 없습니다",
     "back_to_list": "목록으로 돌아가기",
-    "go_to_pearpal": "큐티 페어 지도에서 보물상자 위치 확인",
     "filter_slot": "부위별 필터",
     "filter_category": "카테고리로 필터링",
     "filter_select_slot_first": "먼저 부위를 선택하세요.",

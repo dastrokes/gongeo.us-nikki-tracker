@@ -99,11 +99,18 @@
       "newest_first": "新しい順",
       "oldest_first": "古い順"
     },
+    "redirect": {
+      "title": "外部サイトに移動しますか？",
+      "content": "{site}を新しいタブで開きます。",
+      "open": "開く"
+    },
     "sources": {
       "data_source": "データソース",
       "data_source_tooltip": "データソースを選択します。選択したソースにデータがない場合は、代わりに他のソースが使用されます。",
       "auto_option": "「自動」は両方のソースを組み合わせ、バナーごとにプル数が多い方を優先します。",
       "pearpal_website": "ビアリーのウェブサイト",
+      "pearpal_map": "ビアリーのマップ",
+      "nuan5_map": "Nuan5.Proのマップ",
       "whimlog": "奇想の手帳",
       "game": "ゲーム",
       "auto": "自動"
@@ -1262,7 +1269,6 @@
     "not_found_item": "アイテムが見つかりません",
     "not_found_outfit": "衣装が見つかりません",
     "back_to_list": "リストに戻る",
-    "go_to_pearpal": "ビアリーのマップで宝箱の場所を確認",
     "filter_slot": "部位でフィルターする",
     "filter_category": "カテゴリで絞り込む",
     "filter_select_slot_first": "先に部位を選択してください。",

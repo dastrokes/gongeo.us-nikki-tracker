@@ -99,11 +99,18 @@
       "newest_first": "最新优先",
       "oldest_first": "最早优先"
     },
+    "redirect": {
+      "title": "要前往外部网站吗？",
+      "content": "将在新标签页中打开{site}。",
+      "open": "打开"
+    },
     "sources": {
       "data_source": "数据来源",
       "data_source_tooltip": "选择数据源。若所选数据源无数据，将自动使用另一个作为备用。",
       "auto_option": "\"自动\"合并两个数据源，对每个卡池优先使用数据量较多的来源。",
       "pearpal_website": "美鸭梨网站",
+      "pearpal_map": "美鸭梨地图",
+      "nuan5_map": "无暖助手地图",
       "whimlog": "奇想手账",
       "game": "游戏",
       "auto": "自动"
@@ -1262,7 +1269,6 @@
     "not_found_item": "未找到部件",
     "not_found_outfit": "未找到套装",
     "back_to_list": "返回物品列表",
-    "go_to_pearpal": "在美鸭梨地图中查看宝箱位置",
     "filter_slot": "按部位筛选",
     "filter_category": "按类别筛选",
     "filter_select_slot_first": "请先选择部位。",

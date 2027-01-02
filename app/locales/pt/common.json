@@ -99,11 +99,18 @@
       "newest_first": "Mais recentes primeiro",
       "oldest_first": "Mais antigos primeiro"
     },
+    "redirect": {
+      "title": "Sair do gongeo.us?",
+      "content": "{site} será aberto em uma nova aba.",
+      "open": "Abrir"
+    },
     "sources": {
       "data_source": "Fonte de dados",
       "data_source_tooltip": "Escolha uma fonte de dados. Se indisponível, a outra fonte será usada como alternativa.",
       "auto_option": "\"Auto\" combina as duas fontes, preferindo a que tem mais pulls por banner.",
       "pearpal_website": "Site Pear-Pal",
+      "pearpal_map": "Mapa do Pear-Pal",
+      "nuan5_map": "Mapa do Nuan5.Pro",
       "whimlog": "Whim-Log",
       "game": "Jogo",
       "auto": "Auto"
@@ -1262,7 +1269,6 @@
     "not_found_item": "Item não encontrado",
     "not_found_outfit": "Roupa não encontrada",
     "back_to_list": "Voltar à lista",
-    "go_to_pearpal": "Ver localização do baú no mapa do Pear-Pal",
     "filter_slot": "Filtrar por slot",
     "filter_category": "Filtrar por categoria",
     "filter_select_slot_first": "Selecione um slot primeiro.",

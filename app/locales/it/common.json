@@ -99,11 +99,18 @@
       "newest_first": "Più recenti prima",
       "oldest_first": "Più vecchi prima"
     },
+    "redirect": {
+      "title": "Uscire da gongeo.us?",
+      "content": "{site} si aprirà in una nuova scheda.",
+      "open": "Apri"
+    },
     "sources": {
       "data_source": "Origine dati",
       "data_source_tooltip": "Scegli una fonte dati. Se non disponibile, verrà usata l'altra come alternativa.",
       "auto_option": "\"Auto\" combina entrambe le fonti, preferendo quella con più pull per banner.",
       "pearpal_website": "Sito web Pear-Pal",
+      "pearpal_map": "Mappa di Pear-Pal",
+      "nuan5_map": "Mappa di Nuan5.Pro",
       "whimlog": "Whim-Log",
       "game": "Gioco",
       "auto": "Auto"
@@ -1262,7 +1269,6 @@
     "not_found_item": "Articolo non trovato",
     "not_found_outfit": "Abito non trovato",
     "back_to_list": "Torna alla lista",
-    "go_to_pearpal": "Controlla la posizione del forziere sulla mappa di Pear-Pal",
     "filter_slot": "Filtra per slot",
     "filter_category": "Filtra per categoria",
     "filter_select_slot_first": "Seleziona prima uno slot.",

@@ -99,11 +99,18 @@
       "newest_first": "Neueste zuerst",
       "oldest_first": "Älteste zuerst"
     },
+    "redirect": {
+      "title": "gongeo.us verlassen?",
+      "content": "{site} wird in einem neuen Tab geöffnet.",
+      "open": "Öffnen"
+    },
     "sources": {
       "data_source": "Datenquelle",
       "data_source_tooltip": "Wähle eine Datenquelle aus. Falls nicht verfügbar, wird die andere Quelle als Rückfalloption verwendet.",
       "auto_option": "\"Auto\" kombiniert beide Quellen, bevorzugend die, die mehr Resonanzen pro Banner hat.",
       "pearpal_website": "Pear-Pal-Webseite",
+      "pearpal_map": "Pear-Pal-Karte",
+      "nuan5_map": "Nuan5.Pro-Karte",
       "whimlog": "Whim-Log",
       "game": "Spiel",
       "auto": "Auto"
@@ -1262,7 +1269,6 @@
     "not_found_item": "Stück nicht gefunden",
     "not_found_outfit": "Outfit nicht gefunden",
     "back_to_list": "Zurück zur Liste",
-    "go_to_pearpal": "Truhenfundort auf der Pear-Pal-Karte prüfen",
     "filter_slot": "Nach Slot filtern",
     "filter_category": "Nach Kategorie filtern",
     "filter_select_slot_first": "Wähle zuerst einen Slot aus.",

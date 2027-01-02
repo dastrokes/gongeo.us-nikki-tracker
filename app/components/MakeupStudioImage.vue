@@ -1,6 +1,7 @@
 <template>
   <span
-    class="absolute inset-0 block overflow-hidden"
+    class="absolute inset-0 block"
+    :class="{ 'overflow-hidden': crop }"
     :role="label ? 'img' : undefined"
     :aria-label="label"
     :aria-hidden="!label && !failed"
@@ -27,9 +28,10 @@
       <canvas
         v-if="portrait && !useLayers"
         ref="plate"
-        :width="scene.width"
+        :width="scene.width + 2 * scene.margin"
         :height="scene.height"
-        class="pointer-events-none block size-full"
+        :style="plateStyle"
+        class="pointer-events-none absolute h-full max-w-none"
         @contextlost="useLayers = true"
       />
       <template v-else>
@@ -92,8 +94,8 @@
     portrait: StudioPortrait,
     lensImage?: CanvasImageSource
   ) {
-    const { width, height, images, lens } = portrait
-    ctx.clearRect(0, 0, width, height)
+    const { width, height, margin, images, lens } = portrait
+    ctx.clearRect(-margin, 0, width + 2 * margin, height)
     drawStudioLayers(
       ctx,
       portrait,
@@ -102,6 +104,13 @@
       )
     )
   }
+  const plateStyle = computed(() => {
+    const { width, margin } = props.scene
+    return {
+      left: (-margin / width) * 100 + '%',
+      width: (1 + (2 * margin) / width) * 100 + '%',
+    }
+  })
   const reducedMotion = usePreferredReducedMotion()
   const moves = computed(() => reducedMotion.value !== 'reduce')
   // The portrait's particles always move, those on a tile of face makeup while the
@@ -124,6 +133,7 @@
       useLayers.value = true
       return
     }
+    ctx.setTransform(1, 0, 0, 1, portrait.margin, 0)
     draw(ctx, portrait)
     if (portrait.lensImages.length && moves.value)
       onCleanup(changeLens(ctx, portrait))

@@ -1,7 +1,7 @@
 // From the tracker root: node scripts/import-makeup-studio.mjs <renderer>/data/makeup
 // Reads the PNG masters and their places without modifying the renderer. split/ there holds
-// the face without hair, fitted lashes, brows, and every hairstyle with its shadow
-// (tools/makeup/split.mjs); lips, lenses and the lashes for a bare face come from the
+// face makeup, fitted lashes and brows, wide/ the face without hair and every hairstyle
+// with its shadow, which reach past the portrait (tools/makeup/split.mjs); lips, lenses and the lashes for a bare face come from the
 // hairstyle that hairs.json names for them.
 // effects/ holds the animated particles of some pieces (tools/makeup/README.md).
 // Also stacks the layers of every complete set, without hair, into one small picture
@@ -49,6 +49,7 @@ const hairs = hairNames.map((id) => ({
 }))
 const itemOf = new Map(hairs.map(({ id, item }) => [id, item]))
 const split = await read(join(site, 'split', 'layers.json'))
+const wide = await read(join(site, 'wide', 'layers.json'))
 const { tones } = split
 const { colors } = await read(join(site, 'dyes', 'site.json'))
 const hairColors = colors.map(({ id, swatch }) => ({ id, swatch }))
@@ -97,7 +98,11 @@ function resolve(key, raw, slot) {
 }
 
 const splitSlots = { F: 'baseMakeup', M: 'eyebrows' }
-for (const [key, rect] of Object.entries(split.layers)) {
+const isWide = (key) => /^[BHS][@_]/.test(key)
+for (const [key, rect] of [
+  ...Object.entries(split.layers).filter(([key]) => !isWide(key)),
+  ...Object.entries(wide.layers),
+]) {
   const [, code, name, tone] = /^([A-Z]\d?)(?:_(.+?))?(?:@(\d{2}))?$/.exec(key)
   let path
   if (code === 'B') path = studioBasePath(tone)
@@ -118,7 +123,7 @@ for (const [key, rect] of Object.entries(split.layers)) {
     const slot = splitSlots[code]
     path = studioLayerPath(slot, resolve(key, name, slot), tone, true)
   } else throw new Error('Unexpected layer: ' + key)
-  await add(path, 'split', key, rect)
+  await add(path, isWide(key) ? 'wide' : 'split', key, rect)
 }
 const sharedSlots = { J: 'eyelashes', E: 'contactLenses', L: 'lips' }
 for (const [code, slot] of Object.entries(sharedSlots)) {
@@ -215,11 +220,17 @@ async function makeThumbnail([id, tone]) {
     const piece = members[id].find((item) => pieces.get(item) === slot)
     return studioLayerPath(slot, piece, tone, true)
   })
-  const portrait = await sharp(images.get(studioBasePath(tone)))
+  const base = studioBasePath(tone)
+  const [baseLeft, baseTop] = layers[base]
+  const portrait = await sharp(images.get(base))
     .composite(
       paths.map((path) => {
         const [left, top] = layers[path]
-        return { input: images.get(path), left, top }
+        return {
+          input: images.get(path),
+          left: left - baseLeft,
+          top: top - baseTop,
+        }
       })
     )
     .removeAlpha()
@@ -229,7 +240,7 @@ async function makeThumbnail([id, tone]) {
   const file = join(dest, studioSetPath(id, tone) + '.png')
   await mkdir(dirname(file), { recursive: true })
   await sharp(portrait.data, { raw: portrait.info })
-    .extract({ left, top, width, height })
+    .extract({ left: left - baseLeft, top: top - baseTop, width, height })
     .resize(studioSetSize)
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toFile(file)

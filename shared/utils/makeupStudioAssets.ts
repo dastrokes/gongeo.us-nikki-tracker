@@ -18,16 +18,20 @@ const folders: Record<StudioSlot, string> = {
   lips: 'pieces/lips',
 }
 
+// The portrait. The bare face and the hair reach past its sides, with the sky behind
+// them: their places can start left of 0 and end right of its width.
+export const studioPortraitSize = [1200, 1562] as const
+
 // The face without hair. Every hairstyle lies over it.
-export const studioBasePath = (tone: string) => 'pieces/base/' + tone
+export const studioBasePath = (tone: string) => 'pieces/skin/' + tone
 
 // What a hairstyle darkens on the face, multiplied with it. It is the same in every color.
 export const studioShadowPath = (hairItem: number, tone: string) =>
-  'hairstyles/' + hairItem + '/shadow-' + tone
+  'hair/' + hairItem + '/shadow-' + tone
 
 // A hairstyle in one color, for every skin tone.
 export const studioHairPath = (hairItem: number, color: string) =>
-  'hairstyles/' + hairItem + '/' + color
+  'hair/' + hairItem + '/' + color
 
 // A lens that changes color by itself has one more layer per further color (2, 3, …).
 export const studioColorPath = (path: string, color: number) =>

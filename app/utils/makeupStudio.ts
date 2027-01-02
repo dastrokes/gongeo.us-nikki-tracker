@@ -5,9 +5,9 @@ import {
   studioEffectPath,
   studioHairPath,
   studioLayerPath,
+  studioPortraitSize,
   studioSetPath,
   studioSetRect,
-  studioSetSize,
   studioShadowPath,
   studioSlots,
   type StudioSlot,
@@ -248,7 +248,7 @@ export function studioComposition(
   const hairItem = hairItemOf(look.hair)
   const shadowKey = studioShadowPath(hairItem, tone)
   keys.push(shadowKey, studioHairPath(hairItem, look.hairColor))
-  const [, , width, height] = rectOf(baseKey)
+  const [width, height] = studioPortraitSize
   // Thumbnails reuse the main portrait's base and unchanged layers. Whole faces
   // are shown much smaller than close-ups, so request a quarter-size overlay.
   const divisor = thumbnail === 'baseMakeup' ? 4 : 2
@@ -295,6 +295,8 @@ export function studioComposition(
     key: keys.join('|'),
     width,
     height,
+    // How far the pictures reach past each side of the portrait.
+    margin: -rectOf(baseKey)[0],
   }
 }
 
@@ -322,14 +324,8 @@ export function studioSetThumbnail(
       mixBlendMode: undefined,
     },
   }
-  const hair = scene.layers.slice(-2).map((layer, i) => ({
-    ...layer,
-    // As sharp as the face under it.
-    src: url(
-      keys[i + 1]!,
-      Math.ceil((layer.rect[2] * studioSetSize) / studioSetRect[2])
-    ),
-  }))
+  // The portrait's own files, so that the grid and the portrait change together.
+  const hair = scene.layers.slice(-2)
   return {
     ...scene,
     key: keys.join('|'),
@@ -408,7 +404,7 @@ export function studioHairPicture(
   const item = hairItemOf(hair)
   const base = studioBasePath(look.tone)
   const shadow = studioShadowPath(item, look.tone)
-  const [, , width] = rectOf(base)
+  const [width] = studioPortraitSize
   return {
     width,
     layers: [base, shadow, studioHairPath(item, look.hairColor)].map((key) => {

@@ -28,30 +28,32 @@
             class="plate"
             :style="focus"
           >
-            <Transition name="apply"
-              ><MakeupStudioImage
-                :key="ready.key"
-                :scene="ready"
-                :portrait="ready"
-                :label="label"
-            /></Transition>
-            <Transition name="bare"
-              ><MakeupStudioImage
-                v-if="bare"
-                :key="bare.key"
-                class="z-2"
-                :scene="bare"
-                :portrait="bare"
-            /></Transition>
-            <!-- A surprise look goes on piece by piece, over the look before it. -->
-            <MakeupStudioImage
-              v-for="({ portrait }, i) in stages"
-              :key="portrait.key"
-              class="stage z-2"
-              :style="{ '--turn': i }"
-              :scene="portrait"
-              :portrait="portrait"
-            />
+            <div class="portrait">
+              <Transition name="apply"
+                ><MakeupStudioImage
+                  :key="ready.key"
+                  :scene="ready"
+                  :portrait="ready"
+                  :label="label"
+              /></Transition>
+              <Transition name="bare"
+                ><MakeupStudioImage
+                  v-if="bare"
+                  :key="bare.key"
+                  class="z-2"
+                  :scene="bare"
+                  :portrait="bare"
+              /></Transition>
+              <!-- A surprise look goes on piece by piece, over the look before it. -->
+              <MakeupStudioImage
+                v-for="({ portrait }, i) in stages"
+                :key="portrait.key"
+                class="stage z-2"
+                :style="{ '--turn': i }"
+                :scene="portrait"
+                :portrait="portrait"
+              />
+            </div>
           </div></div
       ></Transition>
       <NuxtLinkLocale
@@ -630,10 +632,12 @@
       #bfd9ef
     );
   }
+  /* The portrait and what the hair needs beside it, 400 portrait pixels each side.
+     The outer half of that is sky, which blends into the one behind it. */
   .plate {
-    left: calc(50cqw - var(--focus-x) * var(--unit));
-    width: calc(1200 * var(--unit));
-    --fade: clamp(0px, 50cqw - 600 * var(--unit), 10px);
+    left: calc(50cqw - (var(--focus-x) + 400) * var(--unit));
+    width: calc(2000 * var(--unit));
+    --fade: clamp(0px, 50cqw - 1000 * var(--unit), 200 * var(--unit));
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -641,6 +645,10 @@
       #000 calc(100% - var(--fade)),
       transparent
     );
+  }
+  .portrait {
+    position: absolute;
+    inset: 0 20%;
   }
   @media (prefers-reduced-motion: no-preference) {
     .plate,

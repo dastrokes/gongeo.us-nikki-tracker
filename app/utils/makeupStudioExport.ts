@@ -71,9 +71,14 @@ function createCanvas(width: number, height: number) {
   return { canvas, ctx }
 }
 
-function pixels(image: HTMLImageElement, width: number, height: number) {
+function pixels(
+  image: HTMLImageElement,
+  width: number,
+  height: number,
+  [x, y, w, h]: Scene['layers'][number]['rect'] = [0, 0, width, height]
+) {
   const { ctx } = createCanvas(width, height)
-  ctx.drawImage(image, 0, 0, width, height)
+  ctx.drawImage(image, x, y, w, h)
   return ctx.getImageData(0, 0, width, height).data
 }
 
@@ -183,7 +188,7 @@ export function studioPalette(scene: Scene, slot: StudioSlot) {
     basePixels = {
       src: base.src,
       data: loadImage(base.src).then((image) =>
-        pixels(image, scene.width, scene.height)
+        pixels(image, scene.width, scene.height, base.rect)
       ),
     }
   const [, , width, height] = layer.rect

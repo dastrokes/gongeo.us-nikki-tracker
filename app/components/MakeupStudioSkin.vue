@@ -1,13 +1,22 @@
 <template>
   <MakeupStudioPicker
     :label="t('type.skinTones')"
+    :short="t('studio.short.skin')"
     :value="toneName(tone)"
   >
     <template #current>
       <span
-        class="size-7 rounded-full shadow-inner ring-1 ring-black/10 motion-safe:transition-colors motion-safe:duration-350"
-        :style="{ backgroundColor: studioToneInfo[tone]?.color }"
-      />
+        class="relative size-7 overflow-hidden rounded-full bg-[#dbe6f5] ring-1 ring-black/10"
+      >
+        <img
+          v-for="id in studioTones"
+          :key="id"
+          :src="heads[id]"
+          alt=""
+          class="absolute inset-0 motion-safe:transition-opacity motion-safe:duration-350"
+          :class="{ 'opacity-0': tone !== id }"
+        />
+      </span>
     </template>
     <div
       class="-mx-2"
@@ -23,30 +32,33 @@
         :class="{ 'font-medium': tone === id }"
         @click="emit('update:tone', id)"
       >
-        <span
-          class="grid size-7 place-items-center rounded-full shadow-inner ring-1 ring-black/10"
+        <img
+          :src="heads[id]"
+          alt=""
+          class="size-7 rounded-full bg-[#dbe6f5] ring-1 ring-black/10"
           :class="{
             'ring-2! ring-rose-500! ring-offset-2 ring-offset-white dark:ring-offset-[#24263d]':
               tone === id,
           }"
-          :style="{ backgroundColor: studioToneInfo[id]?.color }"
-        >
-          <n-icon
-            v-if="tone === id"
-            :class="id === '02' ? 'text-white' : 'text-slate-900'"
-            size="12"
-            aria-hidden="true"
-            ><Check
-          /></n-icon>
-        </span>
+        />
         {{ toneName(id) }}
       </button>
     </div>
   </MakeupStudioPicker>
 </template>
 <script setup lang="ts">
-  import { Check } from '@vicons/fa'
+  // The heads of the game's own skin tone icons.
+  import tone01 from '~/assets/images/skin/01.webp'
+  import tone02 from '~/assets/images/skin/02.webp'
+  import tone03 from '~/assets/images/skin/03.webp'
+  import tone04 from '~/assets/images/skin/04.webp'
   defineProps<{ tone: string; toneName: (tone: string) => string }>()
   const emit = defineEmits<{ 'update:tone': [tone: string] }>()
   const { t } = useI18n()
+  const heads: Record<string, string> = {
+    '01': tone01,
+    '02': tone02,
+    '03': tone03,
+    '04': tone04,
+  }
 </script>

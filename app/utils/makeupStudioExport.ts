@@ -103,8 +103,6 @@ function samplePalette(
         layer[p + i]! * alpha + base[q + i]! * (1 - alpha)
       const color = toOklab(blend(0), blend(1), blend(2))
       const skin = toOklab(base[q]!, base[q + 1]!, base[q + 2]!)
-      // Bangs are far more saturated than any skin tone and tint the brows.
-      if (brows && chroma(skin) > 0.06) continue
       const change = distance(color, skin)
       if (!lenses && change < 0.05) continue
       const c = chroma(color)
@@ -262,17 +260,11 @@ async function loadImage(src: string) {
 
 // Composite before scaling so eye layers can't round to different pixels.
 async function composePlate(scene: Scene) {
-  const [images, hair] = await Promise.all([
-    Promise.all(scene.layers.map(({ src }) => loadImage(src))),
-    scene.hairColor && loadImage(scene.hairColor.src),
-  ])
-  const plate = createCanvas(scene.width, scene.height)
-  drawStudioLayers(
-    plate.ctx,
-    scene,
-    images,
-    prepareStudioHairColor(scene, images, hair)
+  const images = await Promise.all(
+    scene.layers.map(({ src }) => loadImage(src))
   )
+  const plate = createCanvas(scene.width, scene.height)
+  drawStudioLayers(plate.ctx, scene, images)
   return plate
 }
 
@@ -374,19 +366,20 @@ function drawSite(
   )
 }
 
+// The portrait above the details, on the 1200 × 1562 plate: left, top, width.
+const exportViews: Record<StudioLook['frame'], [number, number, number]> = {
+  full: [0, 0, 1200],
+  face: [82, 310, 1036],
+  eyes: [202, 385, 780],
+}
+
 export async function renderStudioExport(
   scene: Scene,
-  details: StudioExportDetail[] | null,
+  details: StudioExportDetail[],
   locale: string
 ) {
   const plate = await composePlate(scene)
-  const { left, top, viewWidth, viewHeight } = scene
-  if (!details) {
-    const { canvas, ctx } = createCanvas(viewWidth, viewHeight)
-    ctx.drawImage(plate.canvas, -left, -top)
-    return toPng(canvas)
-  }
-
+  const [left, top, viewWidth] = exportViews[scene.frame]
   const width = exportWidth
   const padding = exportPadding
   const gap = 24
@@ -419,21 +412,13 @@ export async function renderStudioExport(
   const logoTop = details.length ? nameTop + nameLines * lineHeight + 14 : 22
   const panelHeight = logoTop + logoHeight + 22
   const scale = width / viewWidth
-  const portraitHeight = Math.min(
-    exportHeight - panelHeight,
-    Math.floor(viewHeight * scale)
-  )
-  const { canvas, ctx } = createCanvas(width, portraitHeight + panelHeight)
+  const portraitHeight = exportHeight - panelHeight
+  const { canvas, ctx } = createCanvas(width, exportHeight)
   ctx.imageSmoothingQuality = 'high'
-  // The close-up needs a lower crop to keep the lips above the panel.
-  const cropTop =
-    top +
-    (viewHeight - portraitHeight / scale) *
-      (scene.frame === 'eyes' ? 0.75 : 0.5)
   ctx.drawImage(
     plate.canvas,
     left,
-    cropTop,
+    top,
     viewWidth,
     portraitHeight / scale,
     0,

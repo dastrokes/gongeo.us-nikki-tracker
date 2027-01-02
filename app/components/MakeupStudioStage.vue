@@ -45,14 +45,17 @@
           :color="look.hairColor"
           :picture="hairPicture"
           :hair-label="hairLabel"
+          :beside="skinWidth + 6"
           @update:hair="update({ hair: $event })"
           @update:color="update({ hairColor: $event })"
         />
-        <MakeupStudioSkin
-          :tone="look.tone"
-          :tone-name="toneName"
-          @update:tone="update({ tone: $event })"
-        />
+        <div ref="skin">
+          <MakeupStudioSkin
+            :tone="look.tone"
+            :tone-name="toneName"
+            @update:tone="update({ tone: $event })"
+          />
+        </div>
       </div>
     </div>
   </section>
@@ -71,6 +74,9 @@
     update: [change: Partial<StudioLook>]
   }>()
   const { t } = useI18n()
+  const { width: skinWidth } = useElementSize(
+    useTemplateRef<HTMLElement>('skin')
+  )
   const update = (change: Partial<StudioLook>) => emit('update', change)
   const hairPicture = (hair: string) =>
     studioHairPicture(hair, props.look, props.url)
@@ -82,7 +88,7 @@
     )
   const hairColorName = studioHairColorName(t)
   const toneName = (tone: string) =>
-    t('item.' + studioToneInfo[tone]!.id + '.name')
+    t('item.' + studioToneItems[tone] + '.name')
   const previewLabel = computed(() =>
     [
       t('common.makeup'),

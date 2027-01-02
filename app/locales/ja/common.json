@@ -7,9 +7,10 @@
       "eyebrows": "眉",
       "eyelashes": "まつげ",
       "contactLenses": "カラコン",
-      "lips": "リップ"
+      "lips": "リップ",
+      "hair": "髪型",
+      "skin": "肌"
     },
-    "include_details": "メイクの詳細を含める",
     "look": "メイク",
     "sources": "入手方法",
     "filters": "フィルター",
@@ -235,7 +236,7 @@
     "current_banners": "現在のバナー",
     "rerun": "復刻",
     "built_with": "このサイトは次を利用しています",
-    "copyright": "© 2026 ニキ共鳴録 • © Infold Games 全著作権所有",
+    "copyright": "© 2027 ニキ共鳴録 • © Infold Games 全著作権所有",
     "disclaimer": {
       "content": "これは非公式のファン作成の Web サイトであり、Infold Games と提携または承認されていません。",
       "rights": "すべての インフィニティニキ ゲーム資産、コンテンツ、および商標は、Infold Games とそれぞれの所有者に属します。"

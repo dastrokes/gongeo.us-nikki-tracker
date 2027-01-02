@@ -13,7 +13,7 @@
     >
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-[200px_1fr] lg:gap-6">
         <!-- Image Skeleton -->
-        <div class="flex justify-center lg:justify-start">
+        <div class="flex items-start justify-center lg:justify-start">
           <div
             class="relative aspect-2/3 w-full max-w-50 overflow-hidden rounded-lg"
           >
@@ -26,10 +26,10 @@
 
         <!-- Info Skeleton -->
         <div class="space-y-3">
-          <div class="space-y-2">
+          <div class="space-y-3">
             <h1
               v-if="outfitName"
-              class="text-xl leading-tight font-bold sm:text-2xl"
+              class="text-xl leading-tight font-bold max-lg:min-h-8 max-lg:content-center sm:text-2xl"
             >
               {{ outfitName }}
             </h1>
@@ -141,7 +141,9 @@
           <div class="space-y-4">
             <div class="space-y-3">
               <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-xl leading-tight font-bold sm:text-2xl">
+                <h1
+                  class="text-xl leading-tight font-bold max-lg:min-h-8 max-lg:content-center sm:text-2xl"
+                >
                   {{ outfitName }}
                 </h1>
                 <NuxtLinkLocale
@@ -284,84 +286,76 @@
                   </n-tag>
                 </NuxtLinkLocale>
               </div>
-            </div>
-
-            <!-- Scores sit beside everything from the description down, so they
-                 never push it lower. Phones place them after the description. -->
-            <div
-              class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6"
-            >
-              <div class="max-sm:contents sm:min-w-0 sm:flex-1 sm:space-y-4">
-                <p
-                  v-if="outfitDescription"
-                  class="text-sm leading-relaxed whitespace-pre-wrap opacity-80"
-                >
-                  {{ outfitDescription }}
-                </p>
-                <CollapsePills
-                  class="max-sm:order-2"
-                  :sections="[
-                    {
-                      key: 'items',
-                      title: $t('common.items'),
-                      count: outfitItems.length,
-                      stateKey: 'outfit-items',
-                    },
-                    {
-                      key: 'makeup',
-                      title: $t('common.makeup'),
-                      count: makeupItems.length,
-                      stateKey: 'outfit-makeup',
-                    },
-                  ]"
-                >
-                  <template #items>
-                    <div
-                      class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
-                    >
-                      <ItemCard
-                        v-for="outfitItem in outfitItems"
-                        :key="outfitItem.id"
-                        :item-id="outfitItem.id"
-                        :quality="outfitItem.quality"
-                        :type="resolveItemType(outfitItem)"
-                        :name="$t(`item.${outfitItem.id}.name`)"
-                        size="sm"
-                      />
-                    </div>
-                  </template>
-                  <template #makeup>
-                    <NuxtLinkLocale
-                      v-for="id in studioSets"
-                      :key="id"
-                      :to="{ path: '/vanity', query: { set: id } }"
-                      class="mb-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-sm font-medium text-rose-600 hover:underline dark:bg-rose-400/10 dark:text-rose-300"
-                      >{{
-                        $t('studio.try_set', { name: $t(`makeup.${id}.name`) })
-                      }}</NuxtLinkLocale
-                    >
-                    <div
-                      class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
-                    >
-                      <ItemCard
-                        v-for="item in makeupItems"
-                        :key="item.id"
-                        :item-id="item.id"
-                        :quality="item.quality"
-                        :type="resolveItemType(item)"
-                        :name="$t(`item.${item.id}.name`)"
-                        :to="getMakeupDetailPath(item.id)"
-                        size="sm"
-                      />
-                    </div>
-                  </template>
-                </CollapsePills>
-              </div>
               <StyleScores
                 v-if="styleScores.length"
-                class="max-sm:order-1"
                 :scores="styleScores"
               />
+            </div>
+
+            <div class="space-y-4">
+              <p
+                v-if="outfitDescription"
+                class="text-sm leading-relaxed whitespace-pre-wrap opacity-80"
+              >
+                {{ outfitDescription }}
+              </p>
+              <CollapsePills
+                :sections="[
+                  {
+                    key: 'items',
+                    title: $t('common.items'),
+                    count: outfitItems.length,
+                    stateKey: 'outfit-items',
+                  },
+                  {
+                    key: 'makeup',
+                    title: $t('common.makeup'),
+                    count: makeupItems.length,
+                    stateKey: 'outfit-makeup',
+                  },
+                ]"
+              >
+                <template #items>
+                  <div
+                    class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
+                  >
+                    <ItemCard
+                      v-for="outfitItem in outfitItems"
+                      :key="outfitItem.id"
+                      :item-id="outfitItem.id"
+                      :quality="outfitItem.quality"
+                      :type="resolveItemType(outfitItem)"
+                      :name="$t(`item.${outfitItem.id}.name`)"
+                      size="sm"
+                    />
+                  </div>
+                </template>
+                <template #makeup>
+                  <NuxtLinkLocale
+                    v-for="id in studioSets"
+                    :key="id"
+                    :to="{ path: '/vanity', query: { set: id } }"
+                    class="mb-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-sm font-medium text-rose-600 hover:underline dark:bg-rose-400/10 dark:text-rose-300"
+                    >{{
+                      $t('studio.try_set', { name: $t(`makeup.${id}.name`) })
+                    }}</NuxtLinkLocale
+                  >
+                  <div
+                    class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
+                  >
+                    <ItemCard
+                      v-for="item in makeupItems"
+                      :key="item.id"
+                      :item-id="item.id"
+                      :quality="item.quality"
+                      :type="resolveItemType(item)"
+                      :name="$t(`item.${item.id}.name`)"
+                      :to="getMakeupDetailPath(item.id)"
+                      size="sm"
+                    />
+                  </div>
+                </template>
+              </CollapsePills>
             </div>
           </div>
         </div>

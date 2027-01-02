@@ -1,52 +1,57 @@
 // The importer and the preview use the same relative paths, without extensions.
-export const studioFolders = {
-  baseMakeup: 'face',
-  eyebrows: 'brows',
-  eyelashes: 'lashes',
-  contactLenses: 'lenses',
-  lips: 'lips',
-} as const
+export const studioSlots = [
+  'baseMakeup',
+  'eyebrows',
+  'eyelashes',
+  'contactLenses',
+  'lips',
+] as const
+export type StudioSlot = (typeof studioSlots)[number]
 
-export type StudioSlot = keyof typeof studioFolders
-export const studioSlots = Object.keys(studioFolders) as StudioSlot[]
+// Browsers and the CDN keep a picture for a long time, so a published file is never
+// replaced: redrawn pictures go to a folder with a new name.
+const folders: Record<StudioSlot, string> = {
+  baseMakeup: 'pieces/face',
+  eyebrows: 'pieces/brows',
+  eyelashes: 'pieces/lashes',
+  contactLenses: 'pieces/lenses',
+  lips: 'pieces/lips',
+}
 
-// Lips, lenses and lashes look the same under every hairstyle. Face and brow
-// layers hold the strands and shadows over them, so each hairstyle has its own.
-const hairSlots: StudioSlot[] = ['baseMakeup', 'eyebrows']
+// The face without hair. Every hairstyle lies over it.
+export const studioBasePath = (tone: string) => 'pieces/base/' + tone
 
-// The files of a hairstyle move to a new folder when they are redrawn, so that no
-// cache serves an old picture. Its id stays, because links and share codes hold it.
-export const studioHairFolder = (hair: { id: string; folder?: string }) =>
-  hair.folder ?? hair.id
+// What a hairstyle darkens on the face, multiplied with it. It is the same in every color.
+export const studioShadowPath = (hairItem: number, tone: string) =>
+  'hairstyles/' + hairItem + '/shadow-' + tone
 
-export const studioBasePath = (folder: string, tone: string) =>
-  folder + '/base/' + tone
-
-// What a hair color changes on the portrait: light to add in the upper half of the
-// picture, light to take away in the lower half. It fits any makeup.
-export const studioHairColorPath = (
-  folder: string,
-  color: string,
-  tone: string
-) => folder + '/hair/' + color + '/' + tone
+// A hairstyle in one color, for every skin tone.
+export const studioHairPath = (hairItem: number, color: string) =>
+  'hairstyles/' + hairItem + '/' + color
 
 // A lens that changes color by itself has one more layer per further color (2, 3, …).
 export const studioColorPath = (path: string, color: number) =>
   path + '-' + color
 
 // A complete set as one small picture, for the grid of sets.
-export const studioSetPath = (set: number, tone: string, hairFolder: string) =>
-  hairFolder + '/sets/' + set + '/' + tone
+export const studioSetPath = (set: number, tone: string, hairItem: number) =>
+  'sets/' + hairItem + '/' + tone + '/' + set
 // Its place on the portrait: the grid's crop of whole faces plus a small margin.
 export const studioSetRect = [66, 392, 1060, 1060] as const
 
+// Lashes are drawn once for tones 01 and 04 without face makeup and once for all else.
+const bareTones = ['01', '04']
 export function studioLayerPath(
   slot: StudioSlot,
   id: number,
   tone: string,
-  hairFolder: string
+  hasFaceMakeup: boolean
 ) {
-  const folder = hairSlots.includes(slot) ? hairFolder + '/' : ''
-  const path = folder + studioFolders[slot] + '/' + (id || 'natural')
-  return slot === 'eyebrows' || slot === 'eyelashes' ? path : path + '/' + tone
+  const variant =
+    slot !== 'eyelashes'
+      ? tone
+      : bareTones.includes(tone) && !hasFaceMakeup
+        ? 'bare'
+        : 'makeup'
+  return folders[slot] + '/' + (id || 'natural') + '/' + variant
 }

@@ -11,20 +11,27 @@
       content-class="p-2 sm:p-4"
     >
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-[200px_1fr] lg:gap-6">
-        <div class="flex justify-center lg:justify-start">
-          <div
-            class="relative aspect-2/3 w-full max-w-50 overflow-hidden rounded-lg"
-          >
+        <div class="flex items-start justify-center lg:justify-start">
+          <div class="w-50 max-w-full shrink-0">
+            <div class="relative aspect-2/3 w-full overflow-hidden rounded-lg">
+              <n-skeleton
+                :sharp="false"
+                class="h-full w-full"
+              />
+            </div>
+            <!-- Holds the vanity button's place, so the name below stays put. -->
             <n-skeleton
+              v-if="studioLink"
+              height="36px"
               :sharp="false"
-              class="h-full w-full"
+              class="mt-3 rounded-full"
             />
           </div>
         </div>
         <div class="space-y-3">
           <h1
             v-if="makeupName"
-            class="text-xl leading-tight font-bold sm:text-2xl"
+            class="text-xl leading-tight font-bold max-lg:min-h-8 max-lg:content-center sm:text-2xl"
           >
             {{ makeupName }}
           </h1>
@@ -183,7 +190,9 @@
             <div class="flex flex-col gap-4 xl:flex-row xl:items-start">
               <div class="min-w-0 flex-1 space-y-3">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h1 class="text-xl leading-tight font-bold sm:text-2xl">
+                  <h1
+                    class="text-xl leading-tight font-bold max-lg:min-h-8 max-lg:content-center sm:text-2xl"
+                  >
                     {{ makeupName }}
                   </h1>
                   <NuxtLinkLocale
@@ -600,7 +609,11 @@
   await redirectToCanonicalSlug()
   const { catalog: itemShopCatalog, load: loadItemShopCatalog } =
     useItemShopCatalog()
-  const { load: loadItemSourceCatalog, getSourceLines } = useItemSourceDetails()
+  const {
+    load: loadItemSourceCatalog,
+    getSourceLines,
+    getOutfitSourceLines,
+  } = useItemSourceDetails()
   const {
     regionPromptOpen: pearpalRegionPromptOpen,
     regionOptions: pearpalRegionOptions,
@@ -619,8 +632,6 @@
       )
     })
   }
-  const makeupSourceLines = computed(() => getSourceLines(makeupId.value))
-
   const makeupVariationIds = computed(() =>
     getCatalogGroupIds(catalogIndex.index.value, 'makeup', makeupId.value)
   )
@@ -805,6 +816,14 @@
       : '/makeups'
   )
   const componentMakeups = computed(() => makeup.value?.components ?? [])
+  const makeupSourceLines = computed(() =>
+    isFullMakeup.value
+      ? getOutfitSourceLines(
+          componentMakeups.value.map((item) => item.id),
+          'topup_points'
+        )
+      : getSourceLines(makeupId.value)
+  )
   const trackedMakeupIds = computed(() =>
     isFullMakeup.value
       ? componentMakeups.value.map((item) => item.id)

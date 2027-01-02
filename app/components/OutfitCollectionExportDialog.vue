@@ -215,39 +215,35 @@
                 {{ n(capturePage ?? 1) }} / {{ n(pages.length) }}
               </template>
             </span>
-            <DownloadConfirm @confirm="download(false)">
-              <n-button
-                :type="pages.length > 1 ? 'default' : 'primary'"
-                :disabled="
-                  loading ||
-                  loadError ||
-                  exporting ||
-                  previewError ||
-                  !previewEntries.length
-                "
-                :loading="exporting && !zipExport"
-              >
-                <template #icon>
-                  <n-icon><Download /></n-icon>
-                </template>
-                {{ t('common.export_as_image') }}
-              </n-button>
-            </DownloadConfirm>
-            <DownloadConfirm
+            <n-button
+              :type="pages.length > 1 ? 'default' : 'primary'"
+              :disabled="
+                loading ||
+                loadError ||
+                exporting ||
+                previewError ||
+                !previewEntries.length
+              "
+              :loading="exporting && !zipExport"
+              @click="download(false)"
+            >
+              <template #icon>
+                <n-icon><Download /></n-icon>
+              </template>
+              {{ t('common.export_as_image') }}
+            </n-button>
+            <n-button
               v-if="pages.length > 1"
-              :label="t('compendium.image.download_zip')"
-              @confirm="download(true)"
-              ><n-button
-                type="primary"
-                :disabled="loading || loadError || exporting || previewError"
-                :loading="exporting && zipExport"
-              >
-                <template #icon>
-                  <n-icon><Download /></n-icon>
-                </template>
-                {{ t('compendium.image.download_zip') }}
-              </n-button>
-            </DownloadConfirm>
+              type="primary"
+              :disabled="loading || loadError || exporting || previewError"
+              :loading="exporting && zipExport"
+              @click="download(true)"
+            >
+              <template #icon>
+                <n-icon><Download /></n-icon>
+              </template>
+              {{ t('compendium.image.download_zip') }}
+            </n-button>
           </div>
         </div>
       </template>

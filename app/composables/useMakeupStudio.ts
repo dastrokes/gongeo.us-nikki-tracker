@@ -103,6 +103,16 @@ export function useMakeupStudio() {
     }
   })
 
+  // Lets a piece's page step through the other pieces of this look.
+  const pieceIds = () =>
+    studioSlots.flatMap((slot) => look.value?.pieces[slot] || [])
+  useCompendiumBrowseSource({
+    entity: 'makeup',
+    pageIds: pieceIds,
+    labelKey: 'studio.title',
+    strip: true,
+  })
+
   // Vue Router stores the page we came back from in history.state.forward, so
   // shared links and fresh visits never pick up an earlier look.
   function takeReturn() {

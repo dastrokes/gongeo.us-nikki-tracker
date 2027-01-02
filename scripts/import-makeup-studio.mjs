@@ -1,7 +1,8 @@
 // From the tracker root: node scripts/import-makeup-studio.mjs <renderer>/data/makeup
-// Read the Wardrobe PNG masters and placement data without modifying the renderer.
-// hairs.json there lists the hairstyles and which of them supplies the shared layers;
-// each hairstyle has its own folder with masters and layers.json.
+// Reads the PNG masters and their places without modifying the renderer. split/ there holds
+// the face without hair, fitted lashes, brows, and every hairstyle with its shadow
+// (tools/makeup/split.mjs); lips, lenses and the lashes for a bare face come from the
+// hairstyle that hairs.json names for them.
 // Also stacks the layers of every complete set into one small picture for the grid.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -10,10 +11,11 @@ import { decodeCatalogPartPayload } from '../app/utils/catalogCompactFormat.ts'
 import {
   studioBasePath,
   studioColorPath,
-  studioHairFolder,
+  studioHairPath,
   studioLayerPath,
   studioSetPath,
   studioSetRect,
+  studioShadowPath,
   studioSlots,
 } from '../shared/utils/makeupStudioAssets.ts'
 
@@ -37,57 +39,26 @@ if (
   !hairNames.every((name) => /^h[1-9]\d?$/.test(name))
 )
   throw new Error('Invalid hairstyles')
-// Folder of a hairstyle's own files on the site (hairs.json: folder)
-const folderOf = (name) => studioHairFolder({ id: name, ...config.hairs[name] })
-const folders = hairNames.map(folderOf)
-if (
-  new Set(folders).size !== folders.length ||
-  !folders.every((name) => /^\d{2}$/.test(name))
-)
-  throw new Error('Invalid hairstyle folders')
-const inputs = new Map()
-for (const name of hairNames)
-  inputs.set(name, await read(join(site, name, 'layers.json')))
-const input = inputs.get(config.default)
-const { tones, views } = input
-for (const [name, other] of inputs)
-  for (const field of ['tones', 'views', 'sets'])
-    if (JSON.stringify(other[field]) !== JSON.stringify(input[field]))
-      throw new Error('Hairstyles differ in ' + field + ': ' + name)
-for (const frame of ['full', 'face']) {
-  const view = views?.[frame]
-  if (
-    !view ||
-    view.length !== 4 ||
-    !view.every(Number.isFinite) ||
-    view[2] * 5 !== view[3] * 4
-  )
-    throw new Error('Invalid view: ' + frame)
-}
+const hairs = hairNames.map((id) => ({
+  id,
+  item: config.hairs[id].item,
+  bangs: config.hairs[id].bangs,
+}))
+const itemOf = new Map(hairs.map(({ id, item }) => [id, item]))
+const split = await read(join(site, 'split', 'layers.json'))
+const { tones } = split
+const { colors } = await read(join(site, 'dyes', 'site.json'))
+const hairColors = colors.map(({ id, swatch }) => ({ id, swatch }))
+const colorIds = ['pink', ...hairColors.map(({ id }) => id)]
 if (!tones.includes('01') || !tones.every((t) => /^\d{2}$/.test(t)))
   throw new Error('Invalid skin tones')
-const slots = {
-  F: 'baseMakeup',
-  M: 'eyebrows',
-  J: 'eyelashes',
-  E: 'contactLenses',
-  L: 'lips',
-}
+
 const layers = {}
 const images = new Map()
 const pieces = new Map()
-const colors = []
-const entries = hairNames.flatMap((name) =>
-  Object.entries(inputs.get(name).layers)
-    .filter(([key]) => (config.shared[key[0]] ?? name) === name)
-    .map(([key, rect]) => [name, key, rect])
-)
-for (const [hair, key, rect] of entries) {
-  const match = /^(?:B|([FMJEL])_(plain|\d+)(?:_([2-9]))?)(?:@(\d{2}))?$/.exec(
-    key
-  )
+const lensColors = []
+async function add(path, folder, key, rect) {
   if (
-    !match ||
     !Array.isArray(rect) ||
     rect.length !== 4 ||
     !rect.every(Number.isFinite) ||
@@ -95,31 +66,7 @@ for (const [hair, key, rect] of entries) {
     rect[3] <= 0
   )
     throw new Error('Invalid layer: ' + key)
-  const [, code, raw, color, tone] = match
-  const slot = slots[code]
-  if (color && slot !== 'contactLenses')
-    throw new Error('Unexpected color: ' + key)
-  const tinted = slot !== 'eyebrows' && slot !== 'eyelashes'
-  if (tinted ? !tones.includes(tone) : !!tone)
-    throw new Error('Unexpected tone: ' + key)
-  let id = 0
-  if (raw && raw !== 'plain') {
-    const entry = Number(raw)
-    const ids =
-      types.get(entry) === 'fullMakeup' ? (members[entry] ?? []) : [entry]
-    const matches = ids.filter((item) => types.get(item) === slot)
-    if (matches.length !== 1)
-      throw new Error('Cannot resolve catalog item: ' + key)
-    id = matches[0]
-    pieces.set(id, slot)
-  } else if (slot === 'baseMakeup' || slot === 'lips')
-    throw new Error('Unexpected natural layer: ' + key)
-  const first = slot
-    ? studioLayerPath(slot, id, tone, folderOf(hair))
-    : studioBasePath(folderOf(hair), tone)
-  const path = color ? studioColorPath(first, color) : first
-  if (color) colors.push([first, Number(color), String(rect)])
-  const file = join(site, hair, 'masters', key + '.png')
+  const file = join(site, folder, 'masters', key + '.png')
   if (
     images.has(path) &&
     (!(await readFile(images.get(path))).equals(await readFile(file)) ||
@@ -129,30 +76,100 @@ for (const [hair, key, rect] of entries) {
   images.set(path, file)
   layers[path] = rect
 }
+// The catalog item a layer shows. Some are named after the set they belong to.
+function resolve(key, raw, slot) {
+  if (raw === 'plain') {
+    if (slot === 'baseMakeup' || slot === 'lips')
+      throw new Error('Unexpected natural layer: ' + key)
+    return 0
+  }
+  const entry = Number(raw)
+  const ids =
+    types.get(entry) === 'fullMakeup' ? (members[entry] ?? []) : [entry]
+  const matches = ids.filter((item) => types.get(item) === slot)
+  if (matches.length !== 1)
+    throw new Error('Cannot resolve catalog item: ' + key)
+  pieces.set(matches[0], slot)
+  return matches[0]
+}
+
+const splitSlots = { F: 'baseMakeup', M: 'eyebrows' }
+for (const [key, rect] of Object.entries(split.layers)) {
+  const [, code, name, tone] = /^([A-Z]\d?)(?:_(.+?))?(?:@(\d{2}))?$/.exec(key)
+  let path
+  if (code === 'B') path = studioBasePath(tone)
+  else if (code === 'S') path = studioShadowPath(itemOf.get(name), tone)
+  else if (code === 'H') {
+    const [, hair, color] = /^(h\d+)_(.+)$/.exec(name)
+    if (!itemOf.has(hair) || !colorIds.includes(color))
+      throw new Error('Unexpected hair: ' + key)
+    path = studioHairPath(itemOf.get(hair), color)
+  } else if (code === 'J2')
+    path = studioLayerPath(
+      'eyelashes',
+      resolve(key, name, 'eyelashes'),
+      '01',
+      true
+    )
+  else if (splitSlots[code] && tones.includes(tone)) {
+    const slot = splitSlots[code]
+    path = studioLayerPath(slot, resolve(key, name, slot), tone, true)
+  } else throw new Error('Unexpected layer: ' + key)
+  await add(path, 'split', key, rect)
+}
+const sharedSlots = { J: 'eyelashes', E: 'contactLenses', L: 'lips' }
+for (const [code, slot] of Object.entries(sharedSlots)) {
+  const hair = config.shared[code]
+  const input = await read(join(site, hair, 'layers.json'))
+  for (const [key, rect] of Object.entries(input.layers)) {
+    if (key[0] !== code) continue
+    const match = /^[JEL]_(plain|\d+)(?:_([2-9]))?(?:@(\d{2}))?$/.exec(key)
+    if (!match) throw new Error('Invalid layer: ' + key)
+    const [, raw, color, tone] = match
+    if (color && slot !== 'contactLenses')
+      throw new Error('Unexpected color: ' + key)
+    if (slot === 'eyelashes' ? tone : !tones.includes(tone))
+      throw new Error('Unexpected tone: ' + key)
+    const first = studioLayerPath(
+      slot,
+      resolve(key, raw, slot),
+      tone ?? '01',
+      false
+    )
+    if (color) lensColors.push([first, Number(color), String(rect)])
+    await add(color ? studioColorPath(first, color) : first, hair, key, rect)
+  }
+}
 
 // The colors of one lens fade into each other, so they need the same place and no gaps.
-for (const [first, color, rect] of colors)
+for (const [first, color, rect] of lensColors)
   if (
     String(layers[first]) !== rect ||
     !images.has(color > 2 ? studioColorPath(first, color - 1) : first)
   )
     throw new Error('Incomplete lens colors: ' + first)
 
-for (const hair of hairNames)
-  for (const tone of tones) {
-    const required = [studioBasePath(folderOf(hair), tone)]
-    for (const slot of ['eyebrows', 'eyelashes', 'contactLenses'])
-      required.push(studioLayerPath(slot, 0, tone, folderOf(hair)))
-    for (const [id, slot] of pieces)
-      required.push(studioLayerPath(slot, id, tone, folderOf(hair)))
-    for (const key of required)
-      if (!images.has(key)) throw new Error('Missing layer: ' + key)
-  }
+const required = []
+for (const tone of tones) {
+  required.push(studioBasePath(tone))
+  for (const { item } of hairs) required.push(studioShadowPath(item, tone))
+  const all = ['eyebrows', 'eyelashes', 'contactLenses'].map((slot) => [
+    0,
+    slot,
+  ])
+  for (const [id, slot] of [...all, ...pieces])
+    for (const hasFaceMakeup of [false, true])
+      required.push(studioLayerPath(slot, id, tone, hasFaceMakeup))
+}
+for (const { item } of hairs)
+  for (const color of colorIds) required.push(studioHairPath(item, color))
+for (const key of required)
+  if (!images.has(key)) throw new Error('Missing layer: ' + key)
 
 // Item availability is independent of set membership. Offer a set only when
 // the catalog supplies exactly one available piece for every slot.
 const candidates = new Set([
-  ...Object.keys(input.sets).map(Number),
+  ...Object.keys(split.sets).map(Number),
   ...Object.keys(members).map(Number),
 ])
 const sets = Array.from(candidates).filter(
@@ -171,24 +188,31 @@ for (const [path, original] of images) {
 
 // 320 pixels cover the largest tile, a third of a phone's width.
 const thumbnailSize = 320
-async function makeThumbnail([id, tone, folder]) {
+async function makeThumbnail([id, tone, hairItem]) {
   // The same order as studioComposition.
   const stack = ['baseMakeup', 'lips', 'contactLenses', 'eyelashes', 'eyebrows']
-  const base = studioBasePath(folder, tone)
-  const portrait = await sharp(images.get(base))
+  const shadow = studioShadowPath(hairItem, tone)
+  const paths = [
+    ...stack.map((slot) => {
+      const piece = members[id].find((item) => pieces.get(item) === slot)
+      return studioLayerPath(slot, piece, tone, true)
+    }),
+    shadow,
+    studioHairPath(hairItem, 'pink'),
+  ]
+  const portrait = await sharp(images.get(studioBasePath(tone)))
     .composite(
-      stack.map((slot) => {
-        const piece = members[id].find((item) => pieces.get(item) === slot)
-        const path = studioLayerPath(slot, piece, tone, folder)
+      paths.map((path) => {
         const [left, top] = layers[path]
-        return { input: images.get(path), left, top }
+        const blend = path === shadow ? 'multiply' : 'over'
+        return { input: images.get(path), left, top, blend }
       })
     )
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true })
   const [left, top, width, height] = studioSetRect
-  const file = join(dest, studioSetPath(id, tone, folder) + '.png')
+  const file = join(dest, studioSetPath(id, tone, hairItem) + '.png')
   await mkdir(dirname(file), { recursive: true })
   await sharp(portrait.data, { raw: portrait.info })
     .extract({ left, top, width, height })
@@ -197,7 +221,7 @@ async function makeThumbnail([id, tone, folder]) {
     .toFile(file)
 }
 const thumbnails = sets.flatMap((id) =>
-  tones.flatMap((tone) => folders.map((folder) => [id, tone, folder]))
+  tones.flatMap((tone) => hairs.map(({ item }) => [id, tone, item]))
 )
 const { length: thumbnailCount } = thumbnails
 await Promise.all(
@@ -207,14 +231,8 @@ await Promise.all(
 )
 await writeFile(
   'shared/data/makeupStudio.json',
-  JSON.stringify({
-    sets,
-    tones,
-    views,
-    hairs: hairNames.map((id) => ({ id, ...config.hairs[id] })),
-    layers,
-  }) + '\n'
+  JSON.stringify({ sets, tones, hairs, hairColors, layers }) + '\n'
 )
 console.log(
-  `Imported ${images.size} layers for ${pieces.size} pieces, ${sets.length} complete sets and ${hairNames.length} hairstyles, and made ${thumbnailCount} thumbnails.`
+  `Imported ${images.size} layers for ${pieces.size} pieces, ${sets.length} complete sets and ${hairs.length} hairstyles in ${colorIds.length} colors, and made ${thumbnailCount} thumbnails.`
 )

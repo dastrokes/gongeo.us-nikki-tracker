@@ -501,17 +501,16 @@
             :banners="rankedBanners"
             :major-version="posterVersion"
           />
-          <DownloadConfirm @confirm="downloadPoster">
-            <n-button
-              type="primary"
-              block
-              class="mt-4"
-              :loading="exporting"
-              ><template #icon
-                ><n-icon><Download /></n-icon></template
-              >{{ t('common.export_as_image') }}</n-button
-            >
-          </DownloadConfirm>
+          <n-button
+            type="primary"
+            block
+            class="mt-4"
+            :loading="exporting"
+            @click="downloadPoster"
+            ><template #icon
+              ><n-icon><Download /></n-icon></template
+            >{{ t('common.export_as_image') }}</n-button
+          >
         </div>
       </n-card>
     </n-modal>

@@ -647,7 +647,11 @@
                   v-for="(item, index) in displayResults"
                   :key="item.id"
                   type="button"
-                  class="animate-fade-in-up block w-full cursor-pointer text-left motion-reduce:animate-none"
+                  class="block w-full cursor-pointer text-left"
+                  :class="{
+                    'animate-fade-in-up motion-reduce:animate-none':
+                      !restoredSearch,
+                  }"
                   :style="{
                     animationDelay: `${Math.min(index + 1, 12) * 0.05}s`,
                   }"
@@ -2134,6 +2138,14 @@
   )
   const hasSearched = ref(mode.value === 'search' && !!route.query.q)
   const results = ref<SearchHit[]>([])
+  // The last finished search, so coming back from a result needs no request.
+  // Lives in memory only.
+  const lastSearch = useState<{
+    key: string
+    hits: SearchHit[]
+    similarSource: SearchDisplayHit | null
+  } | null>('whim-search-last', () => null)
+  const restoredSearch = ref(false)
   const selectedId = ref<string | null>(null)
   const activeSimilarSource = ref<SearchDisplayHit | null>(null)
   const isMobileModalOpen = ref(false)
@@ -3247,6 +3259,48 @@
     feedbackModalTarget.value = null
   }
 
+  const rememberSearch = (key: string, hits: SearchHit[]) => {
+    if (!import.meta.client) return
+    lastSearch.value = {
+      key,
+      hits,
+      similarSource: activeSimilarSource.value,
+    }
+    restoredSearch.value = false
+  }
+
+  const restoreLastSearch = (key: string) => {
+    const saved = lastSearch.value
+    if (saved?.key !== key) return false
+
+    cancelActiveSearch()
+    lastCompletedSearchKey = key
+    applySearchResults(saved.hits)
+    activeSimilarSource.value = saved.similarSource
+    restoredSearch.value = true
+    hasSearched.value = true
+    loading.value = false
+    error.value = ''
+    return true
+  }
+
+  // Random picks are a game of their own, so only searches can be stepped through.
+  useCompendiumBrowseSource({
+    entity: 'item',
+    pageIds: () =>
+      isRandomMode.value
+        ? []
+        : [
+            ...new Set(
+              results.value.flatMap((hit) =>
+                hit.itemId !== null ? [hit.itemId] : []
+              )
+            ),
+          ],
+    labelKey: 'search_page.title',
+    strip: true,
+  })
+
   const showOwnedSearchEmptyState = () => {
     applySearchResults([])
     showOwnedSearchEmpty.value = true
@@ -3472,6 +3526,10 @@
     const runId = ++similarSearchRunId
     cancelActiveSearch()
     resetLuckyState()
+    if (restoreLastSearch(searchKey)) {
+      searchQuery.value = ''
+      return
+    }
     hasSearched.value = true
     loading.value = true
     error.value = ''
@@ -3540,6 +3598,7 @@
         )
       )
       applySearchResults(scopedResults)
+      rememberSearch(search.key, scopedResults)
     } catch {
       if (
         search?.controller.signal.aborted ||
@@ -3732,6 +3791,9 @@
     if (shouldSkipSearch(searchKey)) {
       return
     }
+    if (!pushToUrl && restoreLastSearch(searchKey)) {
+      return
+    }
 
     loading.value = true
 
@@ -3788,6 +3850,7 @@
         (response.data ?? []).filter((item) => item.score > 0)
       )
       applySearchResults(scopedResults)
+      rememberSearch(search.key, scopedResults)
     } catch {
       if (
         search &&

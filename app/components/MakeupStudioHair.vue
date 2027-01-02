@@ -1,8 +1,10 @@
 <template>
-  <!-- Moved over by the skin button beside it: the panel is wide and would
-       otherwise leave a small screen on the left. -->
+  <!-- Moved over by what stands beside it: the panel is wide and would otherwise
+       leave a small screen on the left. -->
   <MakeupStudioPicker
-    class="relative! left-[69px]!"
+    class="relative!"
+    :style="{ left: beside + 'px' }"
+    :short="t('studio.short.hair')"
     :label="t('type.hair')"
     :value="hairLabel(hair) + ', ' + nameOf(color)"
   >
@@ -93,6 +95,8 @@
     color: string
     picture: (hair: string) => StudioHairPicture
     hairLabel: (hair: string) => string
+    /** Width of the row to the right of this button. */
+    beside: number
   }>()
   const emit = defineEmits<{
     'update:hair': [hair: string]

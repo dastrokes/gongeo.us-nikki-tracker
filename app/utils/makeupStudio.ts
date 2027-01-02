@@ -1,13 +1,12 @@
 import manifest from '~~/shared/data/makeupStudio.json'
-import hairColors from '~~/shared/data/makeupStudioHairColors.json'
 import {
   studioBasePath,
   studioColorPath,
-  studioHairColorPath,
-  studioHairFolder,
+  studioHairPath,
   studioLayerPath,
   studioSetPath,
   studioSetRect,
+  studioShadowPath,
   studioSlots,
   type StudioSlot,
 } from '~~/shared/utils/makeupStudioAssets'
@@ -19,20 +18,13 @@ export function studioSetLabel(label: string, locale: string) {
 
 export const studioSetIds = manifest.sets
 export const studioTones = manifest.tones
-type StudioHair = { id: string; item: number; bangs: boolean; folder?: string }
 // The first hairstyle is the default. Names are h1, h2, … and never reused.
-const { hairs } = manifest as typeof manifest & {
-  hairs?: StudioHair[]
-}
-// The original portrait predates hairstyle folders and uses unprefixed layer paths.
-export const studioHairs: StudioHair[] = hairs ?? [
-  { id: 'h2', item: 1020109042, bangs: true },
-]
-// The first color is the hair as it is drawn in the layers. Share links hold the
-// position in this list, so new colors go at the end.
+export const studioHairs = manifest.hairs
+// The first color is the hairstyles' own. Share links hold the position in this
+// list, so new colors go at the end.
 export const studioHairColors = [
   { id: 'pink', swatch: '#e498a8' },
-  ...hairColors.colors,
+  ...manifest.hairColors,
 ]
 const defaultHairColor = studioHairColors[0]!.id
 export const isStudioHairColor = (id: unknown): id is string =>
@@ -50,21 +42,21 @@ const newColorNames = [
 export const studioHairColorName =
   (t: (key: string) => string) => (id: string) =>
     t((newColorNames.includes(id) ? 'studio.hair_colors.' : 'color.') + id)
-const hairColorRects: Record<string, number[]> = hairColors.rects
-const assetKey = (key: string) => (hairs ? key : key.replace(/^h2\//, ''))
 const defaultHair = studioHairs[0]!.id
-export const studioFolderOf = (id: string) =>
-  studioHairFolder(studioHairs.find((hair) => hair.id === id)!)
+const hairItemOf = (id: string) =>
+  studioHairs.find((hair) => hair.id === id)!.item
 export const isStudioHair = (id: unknown): id is string =>
   studioHairs.some((hair) => hair.id === id)
 const bounds: Record<string, number[]> = manifest.layers
+function rectOf(key: string) {
+  const values = bounds[key]
+  if (!values || values.length !== 4) throw new Error('Invalid layer: ' + key)
+  return values as [number, number, number, number]
+}
 
 function availableSlot(id: number, type?: string) {
   return studioSlots.find(
-    (slot) =>
-      slot === type &&
-      assetKey(studioLayerPath(slot, id, '01', studioFolderOf(defaultHair))) in
-        bounds
+    (slot) => slot === type && studioLayerPath(slot, id, '01', true) in bounds
   )
 }
 export type StudioPieces = Record<StudioSlot, number>
@@ -83,11 +75,11 @@ export const naturalPieces = (): StudioPieces => ({
   lips: 0,
 })
 
-export const studioToneInfo: Record<string, { id: number; color: string }> = {
-  '01': { id: 1020860042, color: '#f0d3ca' },
-  '04': { id: 1023860042, color: '#f8e4e2' },
-  '03': { id: 1022860042, color: '#c08d63' },
-  '02': { id: 1021860042, color: '#74503f' },
+export const studioToneItems: Record<string, number> = {
+  '01': 1020860042,
+  '04': 1023860042,
+  '03': 1022860042,
+  '02': 1021860042,
 }
 
 export function lookbookStudioLook(
@@ -107,8 +99,7 @@ export function lookbookStudioLook(
     pieces,
     frame: 'face',
     tone:
-      studioTones.find((tone) => ids.includes(studioToneInfo[tone]!.id)) ??
-      '01',
+      studioTones.find((tone) => ids.includes(studioToneItems[tone]!)) ?? '01',
     hair:
       studioHairs.find((hair) => ids.includes(hair.item))?.id ?? defaultHair,
     hairColor: defaultHairColor,
@@ -207,25 +198,23 @@ export function studioComposition(
   thumbnail?: StudioSlot
 ) {
   const { tone, pieces, frame } = look
-  const folder = studioFolderOf(look.hair)
-  const rect = (key: string) => {
-    const values = bounds[key]
-    if (!values || values.length !== 4) throw new Error('Invalid layer: ' + key)
-    return values as [number, number, number, number]
-  }
   const source = (slot: StudioSlot) =>
-    assetKey(studioLayerPath(slot, pieces[slot], tone, folder))
-  const baseKey = assetKey(studioBasePath(folder, tone))
+    studioLayerPath(slot, pieces[slot], tone, !!pieces.baseMakeup)
+  const baseKey = studioBasePath(tone)
   const keys = [baseKey]
   if (pieces.baseMakeup) keys.push(source('baseMakeup'))
   if (pieces.lips) keys.push(source('lips'))
   keys.push(source('contactLenses'), source('eyelashes'), source('eyebrows'))
-  const [, , width, height] = rect(baseKey)
+  const hairItem = hairItemOf(look.hair)
+  const shadowKey = studioShadowPath(hairItem, tone)
+  keys.push(shadowKey, studioHairPath(hairItem, look.hairColor))
+  const [, , width, height] = rectOf(baseKey)
   // Thumbnails reuse the main portrait's base and unchanged layers. Whole faces
   // are shown much smaller than close-ups, so request a quarter-size overlay.
   const divisor = thumbnail === 'baseMakeup' ? 4 : 2
   const layers = keys.map((key) => {
-    const [x, y, w, h] = rect(key)
+    const [x, y, w, h] = rectOf(key)
+    const blend = key === shadowKey ? ('multiply' as const) : undefined
     return {
       src: url(
         key,
@@ -235,29 +224,17 @@ export function studioComposition(
       ),
       slot: studioSlots.find((slot) => pieces[slot] && source(slot) === key),
       rect: [x, y, w, h] as const,
-      style: placeOnPortrait([x, y, w, h], width, height),
+      blend,
+      style: {
+        ...placeOnPortrait([x, y, w, h], width, height),
+        mixBlendMode: blend,
+      },
     }
   })
-  // Thumbnails stay pink: they are cropped to the makeup.
-  const hairColor =
-    thumbnail || look.hairColor === defaultHairColor
-      ? undefined
-      : {
-          src: url(studioHairColorPath(folder, look.hairColor, tone)),
-          rect: hairColorRects[folder] as [number, number, number, number],
-        }
   const lens = source('contactLenses')
   const colors: string[] = []
   for (let i = 2; studioColorPath(lens, i) in bounds; i++)
     colors.push(url(studioColorPath(lens, i)))
-  // Frame coordinates belong to the plate, never to a selected skin or piece.
-  const view = frame === 'eyes' ? [242, 405, 700, 875] : manifest.views[frame]
-  const [left, top, viewWidth, viewHeight] = view as [
-    number,
-    number,
-    number,
-    number,
-  ]
   return {
     pieces,
     layers,
@@ -267,15 +244,10 @@ export function studioComposition(
       layer: keys.indexOf(lens),
       colors,
     },
-    hairColor,
     frame,
-    key: [...keys, look.hairColor].join('|'),
+    key: keys.join('|'),
     width,
     height,
-    left,
-    top,
-    viewWidth,
-    viewHeight,
   }
 }
 
@@ -286,12 +258,16 @@ export function studioSetThumbnail(
   url: StudioLayerUrl
 ): ReturnType<typeof studioComposition> {
   const scene = studioComposition(look, url)
-  const key = studioSetPath(set, look.tone, studioFolderOf(look.hair))
+  const key = studioSetPath(set, look.tone, hairItemOf(look.hair))
   const layer = {
     src: url(key),
     slot: undefined,
     rect: studioSetRect,
-    style: placeOnPortrait(studioSetRect, scene.width, scene.height),
+    blend: undefined,
+    style: {
+      ...placeOnPortrait(studioSetRect, scene.width, scene.height),
+      mixBlendMode: undefined,
+    },
   }
   return { ...scene, key, layers: [layer] }
 }
@@ -355,95 +331,51 @@ export type StudioPortrait = ReturnType<typeof studioComposition> & {
   lensImages: HTMLImageElement[]
   /** When the lens was put on (performance.now()): it starts with its first color. */
   lensSince: number
-  hairColorImages?: StudioHairColorImages
 }
 
-type StudioLayers = Pick<
-  ReturnType<typeof studioComposition>,
-  'layers' | 'pieces' | 'hairColor'
->
 /** The bare portrait in small, as the picture of a hairstyle in a color. */
 export function studioHairPicture(
   hair: string,
-  { tone, hairColor }: Pick<StudioLook, 'tone' | 'hairColor'>,
+  look: Pick<StudioLook, 'tone' | 'hairColor'>,
   url: StudioLayerUrl
 ) {
-  const folder = studioFolderOf(hair)
-  const base = studioBasePath(folder, tone)
+  const item = hairItemOf(hair)
+  const base = studioBasePath(look.tone)
+  const shadow = studioShadowPath(item, look.tone)
+  const [, , width] = rectOf(base)
   return {
-    src: url(base, 160),
-    width: bounds[assetKey(base)]![2]!,
-    color:
-      hairColor === defaultHairColor
-        ? undefined
-        : {
-            src: url(studioHairColorPath(folder, hairColor, tone), 160),
-            rect: hairColorRects[folder] as [number, number, number, number],
-          },
+    width,
+    layers: [base, shadow, studioHairPath(item, look.hairColor)].map((key) => {
+      const rect = rectOf(key)
+      return {
+        // 160 pixels across the whole portrait
+        src: url(key, Math.ceil((rect[2] * 160) / width)),
+        rect,
+        blend: key === shadow ? ('multiply' as const) : undefined,
+      }
+    }),
   }
 }
 export type StudioHairPicture = ReturnType<typeof studioHairPicture>
 
-type StudioHairColorImages = {
-  hair: HTMLImageElement
-  /** The same change, only as far as the brow layer covers it. */
-  brows: [CanvasImageSource, CanvasImageSource]
-}
-
-// Strands lie over the brows and are part of that layer.
-export function prepareStudioHairColor(
-  { layers, hairColor }: StudioLayers,
-  images: HTMLImageElement[],
-  hair: HTMLImageElement | undefined
-): StudioHairColorImages | undefined {
-  if (!hairColor || !hair) return
-  const [left, top, width, height] = layers.at(-1)!.rect
-  const [x, y, w, h] = hairColor.rect
-  const half = (index: number) => {
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canvas is unavailable')
-    ctx.drawImage(hair, 0, index * h, w, h, x - left, y - top, w, h)
-    ctx.globalCompositeOperation = 'destination-in'
-    ctx.drawImage(images.at(-1)!, 0, 0, width, height)
-    // Black changes nothing where the brows are see-through.
-    ctx.globalCompositeOperation = 'destination-over'
-    ctx.fillRect(0, 0, width, height)
-    return canvas
-  }
-  return { hair, brows: [half(0), half(1)] }
-}
-
-/** Stacks the layers of a portrait, with the hair in its color. */
+/** Stacks the layers of a portrait. */
 export function drawStudioLayers(
   ctx: CanvasRenderingContext2D,
-  { layers, pieces, hairColor }: StudioLayers,
-  images: CanvasImageSource[],
-  colored: StudioHairColorImages | undefined
+  { layers }: Pick<ReturnType<typeof studioComposition>, 'layers'>,
+  images: CanvasImageSource[]
 ) {
-  // Blending keeps this off the pixels, which a CDN image would not let us read.
-  const blend = (paint: (half: number) => void) => {
-    ctx.globalCompositeOperation = 'difference'
-    paint(1)
-    ctx.globalCompositeOperation = 'lighter'
-    paint(0)
-    ctx.globalCompositeOperation = 'source-over'
-  }
-  // The base and the face hold the hair. Lips, lenses and lashes lie over it.
-  const lastHair = pieces.baseMakeup ? 1 : 0
-  layers.forEach(({ rect }, i) => {
+  layers.forEach(({ rect, blend }, i) => {
+    ctx.globalCompositeOperation = blend ?? 'source-over'
     ctx.drawImage(images[i]!, ...rect)
-    if (!hairColor || !colored) return
-    if (i === lastHair) {
-      const [, , w, h] = hairColor.rect
-      blend((half) =>
-        ctx.drawImage(colored.hair, 0, half * h, w, h, ...hairColor.rect)
-      )
-    } else if (i === layers.length - 1)
-      blend((half) => ctx.drawImage(colored.brows[half]!, ...rect))
   })
+  ctx.globalCompositeOperation = 'source-over'
+}
+
+export async function loadStudioImage(src: string) {
+  const image = new Image()
+  image.src = src
+  await image.decode()
+  return image
 }
 
 export async function loadStudioPortrait(
@@ -458,24 +390,13 @@ export async function loadStudioPortrait(
       ...previous.lensImages.map(
         (image, i) => [previous.lens.colors[i]!, image] as const
       ),
-      ...(previous.hairColor && previous.hairColorImages
-        ? [[previous.hairColor.src, previous.hairColorImages.hair] as const]
-        : []),
     ]
   )
-  const load = async (src: string) => {
-    const cached = decoded.get(src)
-    if (cached) return cached
-    const image = new Image()
-    image.src = src
-    await image.decode()
-    return image
-  }
-  const [images, lensImages, hair] = await Promise.all([
+  const load = async (src: string) => decoded.get(src) ?? loadStudioImage(src)
+  const [images, lensImages] = await Promise.all([
     Promise.all(scene.layers.map(({ src }) => load(src))),
     // The lens simply keeps its first color when another is missing.
     Promise.all(scene.lens.colors.map(load)).catch(() => []),
-    scene.hairColor && load(scene.hairColor.src),
   ])
   const lensSince =
     previous?.lens.id === scene.lens.id ? previous.lensSince : performance.now()
@@ -484,6 +405,5 @@ export async function loadStudioPortrait(
     images,
     lensImages,
     lensSince,
-    hairColorImages: prepareStudioHairColor(scene, images, hair),
   }
 }

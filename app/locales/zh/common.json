@@ -7,9 +7,10 @@
       "eyebrows": "眉妆",
       "eyelashes": "睫毛",
       "contactLenses": "美瞳",
-      "lips": "唇妆"
+      "lips": "唇妆",
+      "hair": "发型",
+      "skin": "肤色"
     },
-    "include_details": "包含妆容明细",
     "look": "妆容",
     "sources": "来源",
     "filters": "筛选",
@@ -235,7 +236,7 @@
     "current_banners": "当前卡池",
     "rerun": "复刻",
     "built_with": "本站基于",
-    "copyright": "© 2026 暖暖共鸣录 • © 叠纸游戏 版权所有",
+    "copyright": "© 2027 暖暖共鸣录 • © 叠纸游戏 版权所有",
     "disclaimer": {
       "content": "本网站由粉丝自发制作运营，与叠纸游戏官方无关，亦未获其授权认可。",
       "rights": "所有无限暖暖游戏资源、内容和商标均归叠纸游戏及相关权利方所有。"

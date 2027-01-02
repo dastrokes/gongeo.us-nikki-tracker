@@ -237,7 +237,7 @@
       0,
       stages.value.findIndex((stage) => stage.slot === slot)
     )
-  function stagesBetween(
+  async function stagesBetween(
     previous: StudioPortrait,
     next: StudioPortrait,
     look: StudioLook
@@ -256,8 +256,11 @@
         { ...look, pieces: { ...pieces } },
         props.url
       )
+      const missing = scene.layers.filter(({ src }) => !images.has(src))
       // The skin tone or hairstyle changed as well: there is nothing to build on.
-      if (scene.layers.some(({ src }) => !images.has(src))) return []
+      if (missing.length > 1) return []
+      // Face makeup can need the other drawing of lashes that are about to change.
+      for (const { src } of missing) images.set(src, await loadStudioImage(src))
       const { lensImages, lensSince } =
         scene.lens.id === next.lens.id ? next : previous
       const stageImages = scene.layers.map(({ src }) => images.get(src)!)
@@ -266,11 +269,6 @@
         portrait: {
           ...scene,
           images: stageImages,
-          hairColorImages: prepareStudioHairColor(
-            scene,
-            stageImages,
-            next.hairColorImages?.hair
-          ),
           lensImages,
           lensSince,
         },
@@ -302,10 +300,14 @@
         loading.value = true
         const portrait = await loadStudioPortrait(next, previous)
         if (stale) return
-        stages.value =
+        const steps =
           surprised && previous && reducedMotion.value !== 'reduce'
-            ? stagesBetween(previous, portrait, props.look)
+            ? await stagesBetween(previous, portrait, props.look).catch(
+                () => []
+              )
             : []
+        if (stale) return
+        stages.value = steps
         if (stages.value.length) endStages()
         const { hair, hairColor, tone } = props.look
         const nextPerson = [hair, hairColor, tone].join()

@@ -11,7 +11,7 @@
       content-class="p-2 sm:p-4"
     >
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-[200px_1fr] lg:gap-6">
-        <div class="flex justify-center lg:justify-start">
+        <div class="flex items-start justify-center lg:justify-start">
           <div
             class="relative aspect-square w-full max-w-50 overflow-hidden rounded-lg"
           >
@@ -22,10 +22,10 @@
           </div>
         </div>
         <div class="space-y-3">
-          <div class="space-y-2">
+          <div class="space-y-3">
             <h1
               v-if="propName"
-              class="text-xl leading-tight font-bold sm:text-2xl"
+              class="text-xl leading-tight font-bold max-lg:min-h-8 max-lg:content-center sm:text-2xl"
             >
               {{ propName }}
             </h1>
@@ -121,7 +121,9 @@
           <div class="space-y-4">
             <div class="min-w-0 flex-1 space-y-3">
               <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-xl leading-tight font-bold sm:text-2xl">
+                <h1
+                  class="text-xl leading-tight font-bold max-lg:min-h-8 max-lg:content-center sm:text-2xl"
+                >
                   {{ propName }}
                 </h1>
                 <NuxtLinkLocale

@@ -369,8 +369,14 @@
                     :key="entry.id"
                   >
                     <div
-                      class="animate-fade-in-up min-w-0 motion-reduce:animate-none"
-                      :style="putOnStyles.get(entry.id)"
+                      class="min-w-0"
+                      :class="{
+                        'animate-fade-in-up motion-reduce:animate-none':
+                          !restoredLookbook,
+                      }"
+                      :style="
+                        restoredLookbook ? undefined : putOnStyles.get(entry.id)
+                      "
                     >
                       <div
                         v-if="entry.resolved"
@@ -721,6 +727,24 @@
     showMakeup.value = false
   })
   const dyeItems = ref<LookbookDyeItem[]>([])
+  // The last decoded look, so coming back from one of its pieces needs no
+  // request. Lives in memory only.
+  const lastLookbook = useState<LookbookDecodeResponse | null>(
+    'lookbook-last-decoded',
+    () => null
+  )
+  const restoredLookbook = ref(false)
+  const showLookbook = (response: LookbookDecodeResponse) => {
+    decodedCode.value = response.code
+    decodedIds.value = response.wearingClothes
+    const previewItemIds = new Set(wearingClothes.value)
+    dyeItems.value = response.dyeItems.flatMap((item) => {
+      if (!previewItemIds.has(item.itemId)) return []
+      const dyes = item.dyes.filter((dye) => 'color' in dye)
+      return dyes.length ? [{ ...item, dyes }] : []
+    })
+    lookbookInput.value = response.code
+  }
   const loading = ref(false)
   const exporting = ref(false)
   const lookbookSettings = useLocalStorage('gongeous-lookbook-settings', {
@@ -769,6 +793,12 @@
   const initialRouteCode = normalizeLookbookInput(route.query.code)
   if (LOOKBOOK_CODE_PATTERN.test(initialRouteCode)) {
     lookbookInput.value = initialRouteCode
+    if (lastLookbook.value?.code === initialRouteCode) {
+      showLookbook(lastLookbook.value)
+      restoredLookbook.value = true
+      // Only fetches if the dye palettes failed to load the first time.
+      void catalogIndex.loadItemDyes().catch(() => undefined)
+    }
   }
 
   const normalizedInputCode = computed(() => {
@@ -1078,6 +1108,16 @@
       },
     ].filter((section) => section.items.length > 0)
   })
+  const browseIds = () =>
+    displaySections.value.flatMap(({ items }) =>
+      items.filter((entry) => entry.resolved).map(({ id }) => id)
+    )
+  useCompendiumBrowseSource({
+    entity: 'item',
+    pageIds: browseIds,
+    labelKey: 'navigation.lookbook',
+    strip: true,
+  })
   // A decoded look goes on piece by piece, in about a second however many pieces it has.
   const putOnStyles = computed(() => {
     const ids = displaySections.value.flatMap(({ items }) =>
@@ -1144,15 +1184,9 @@
         { query: { code }, retry: 0 }
       )
 
-      decodedCode.value = response.code
-      decodedIds.value = response.wearingClothes
-      const previewItemIds = new Set(wearingClothes.value)
-      dyeItems.value = response.dyeItems.flatMap((item) => {
-        if (!previewItemIds.has(item.itemId)) return []
-        const dyes = item.dyes.filter((dye) => 'color' in dye)
-        return dyes.length ? [{ ...item, dyes }] : []
-      })
-      lookbookInput.value = decodedCode.value
+      showLookbook(response)
+      lastLookbook.value = response
+      restoredLookbook.value = false
 
       if (options.syncRoute ?? true) {
         await syncRouteCode(decodedCode.value)
@@ -1302,7 +1336,9 @@
     const code = normalizeLookbookInput(route.query.code)
     if (!code) return
 
-    if (LOOKBOOK_CODE_PATTERN.test(code)) {
+    if (code === decodedCode.value) {
+      void syncRouteCode(code)
+    } else if (LOOKBOOK_CODE_PATTERN.test(code)) {
       lookbookInput.value = code
       void decodeLookbook(code, {
         syncRoute: route.query.code?.toString() !== code,

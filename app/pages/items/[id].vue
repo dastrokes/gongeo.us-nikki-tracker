@@ -13,7 +13,7 @@
     >
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-[200px_1fr] lg:gap-6">
         <!-- Image Skeleton -->
-        <div class="flex justify-center lg:justify-start">
+        <div class="flex items-start justify-center lg:justify-start">
           <div
             class="relative aspect-2/3 w-full max-w-50 overflow-hidden rounded-lg"
           >
@@ -26,10 +26,10 @@
 
         <!-- Info Skeleton -->
         <div class="space-y-3">
-          <div class="space-y-2">
+          <div class="space-y-3">
             <h1
               v-if="itemName"
-              class="text-xl leading-tight font-bold sm:text-2xl"
+              class="text-xl leading-tight font-bold max-lg:min-h-8 max-lg:content-center sm:text-2xl"
             >
               {{ itemName }}
             </h1>
@@ -160,7 +160,9 @@
           <div class="space-y-4">
             <div class="space-y-3">
               <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-xl leading-tight font-bold sm:text-2xl">
+                <h1
+                  class="text-xl leading-tight font-bold max-lg:min-h-8 max-lg:content-center sm:text-2xl"
+                >
                   {{ itemName }}
                 </h1>
                 <NuxtLinkLocale
@@ -343,223 +345,213 @@
                 </template>
                 <SourceDetailTags :lines="itemSourceLines" />
               </div>
-            </div>
-
-            <!-- Scores sit beside everything from the description down, so they
-                 never push it lower. Phones place them after the description. -->
-            <div
-              class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6"
-            >
-              <div class="max-sm:contents sm:min-w-0 sm:flex-1 sm:space-y-4">
-                <p
-                  v-if="itemDescription"
-                  class="text-sm leading-relaxed whitespace-pre-wrap opacity-80"
-                >
-                  {{ itemDescription }}
-                </p>
-                <CollapsePills
-                  class="max-sm:order-2"
-                  :sections="[
-                    {
-                      key: 'items',
-                      title: $t('common.items'),
-                      count: relatedSet?.outfitItems.length ?? 0,
-                      stateKey: `set-items-${relatedSet?.id}`,
-                    },
-                    {
-                      key: 'dye',
-                      title: $t('common.dye_palette'),
-                      count: itemDyePaletteCount,
-                      stateKey: 'dye-palette',
-                    },
-                  ]"
-                >
-                  <template #items>
-                    <div
-                      class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
-                    >
-                      <ItemCard
-                        v-for="outfitItem in relatedSet?.outfitItems"
-                        :key="outfitItem.id"
-                        :class="
-                          outfitItem.id === itemId
-                            ? 'pointer-events-none rounded-md'
-                            : ''
-                        "
-                        :style="
-                          outfitItem.id === itemId
-                            ? getQualityRingStyle(outfitItem.quality)
-                            : ''
-                        "
-                        :item-id="outfitItem.id"
-                        :quality="outfitItem.quality"
-                        :type="resolveItemType(outfitItem)"
-                        :name="$t(`item.${outfitItem.id}.name`)"
-                        size="sm"
-                      />
-                    </div>
-                  </template>
-                  <template #dye>
-                    <div class="space-y-4">
-                      <section
-                        v-for="group in itemDyeGroups"
-                        :key="group.labelKey"
-                        class="space-y-2"
-                      >
-                        <h3
-                          class="text-xs font-semibold tracking-wide uppercase opacity-65"
-                        >
-                          {{ t(group.labelKey) }}
-                        </h3>
-                        <div
-                          class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-3"
-                        >
-                          <div
-                            v-for="palette in group.palettes"
-                            :key="palette.id"
-                            role="group"
-                            :aria-label="palette.name"
-                            class="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2 sm:p-2.5 dark:border-slate-700/80 dark:bg-slate-900/50"
-                          >
-                            <div class="mb-2 flex min-w-0 items-baseline gap-2">
-                              <span
-                                class="shrink-0 text-base font-semibold tabular-nums opacity-45"
-                              >
-                                {{ String(palette.order).padStart(2, '0') }}
-                              </span>
-                              <span
-                                class="min-w-0 text-sm leading-snug font-semibold"
-                              >
-                                {{ palette.name }}
-                              </span>
-                            </div>
-                            <div
-                              class="mx-auto grid w-fit grid-cols-4 gap-1 sm:gap-1.5"
-                            >
-                              <span
-                                v-for="(color, colorIndex) in palette.colors"
-                                :key="`${palette.id}-${colorIndex}`"
-                                aria-hidden="true"
-                                class="size-6 rounded-full border border-black/10 shadow-sm sm:size-10 dark:border-white/15"
-                                :style="{ backgroundColor: color }"
-                              ></span>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                  </template>
-                </CollapsePills>
-
-                <div
-                  v-if="supportsItemFeedback"
-                  class="rounded-lg border border-slate-200/70 bg-slate-50/80 p-3 max-sm:order-2 dark:border-slate-800 dark:bg-slate-900/60"
-                >
-                  <div class="flex flex-wrap items-center gap-2">
-                    <div
-                      class="order-1 text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase dark:text-slate-400"
-                    >
-                      {{ t('feedback.current_tags') }}
-                    </div>
-                    <div
-                      class="order-3 flex w-full flex-wrap items-center gap-2 xl:order-2 xl:w-auto"
-                    >
-                      <n-button
-                        secondary
-                        round
-                        size="small"
-                        @click="navigateTo(similarSearchPath)"
-                      >
-                        <template #icon>
-                          <n-icon>
-                            <Search />
-                          </n-icon>
-                        </template>
-                        {{ t('search_page.find_similar') }}
-                      </n-button>
-                      <n-button
-                        tertiary
-                        round
-                        size="small"
-                        @click="showFeedbackModal = true"
-                      >
-                        <template #icon>
-                          <n-icon>
-                            <CommentDots />
-                          </n-icon>
-                        </template>
-                        {{ t('feedback.suggest_action') }}
-                      </n-button>
-                      <n-button
-                        tertiary
-                        round
-                        size="small"
-                        @click="navigateTo(feedbackQueuePath)"
-                      >
-                        <template #icon>
-                          <n-icon>
-                            <ClipboardList />
-                          </n-icon>
-                        </template>
-                        {{ t('feedback.view_queue') }}
-                      </n-button>
-                    </div>
-                    <div
-                      v-if="showCurrentTagsToggle"
-                      class="order-2 ml-auto flex justify-end xl:order-3"
-                    >
-                      <n-button
-                        secondary
-                        circle
-                        size="small"
-                        :aria-label="
-                          showExpandedCurrentTags
-                            ? t('wardrobe.show_less')
-                            : t('wardrobe.show_more')
-                        "
-                        :aria-expanded="showExpandedCurrentTags"
-                        @click="
-                          showExpandedCurrentTags = !showExpandedCurrentTags
-                        "
-                      >
-                        <span class="flex items-center gap-1">
-                          <n-icon>
-                            <component
-                              :is="
-                                showExpandedCurrentTags ? CaretUp : CaretDown
-                              "
-                            />
-                          </n-icon>
-                        </span>
-                      </n-button>
-                    </div>
-                  </div>
-
-                  <div class="mt-3">
-                    <AttributeCard
-                      v-if="hasCurrentTags"
-                      :metadata="itemSearchMetadata"
-                      :item-type="itemType"
-                      display-mode="editable"
-                      :collapsible="showCurrentTagsToggle"
-                      :expanded="showExpandedCurrentTags"
-                      @expand="showExpandedCurrentTags = true"
-                    />
-
-                    <p
-                      v-else
-                      class="text-xs opacity-70"
-                    >
-                      {{ t('feedback.no_tags') }}
-                    </p>
-                  </div>
-                </div>
-              </div>
               <StyleScores
                 v-if="showStyleScores"
-                class="max-sm:order-1"
                 :scores="styleScores"
               />
+            </div>
+
+            <div class="space-y-4">
+              <p
+                v-if="itemDescription"
+                class="text-sm leading-relaxed whitespace-pre-wrap opacity-80"
+              >
+                {{ itemDescription }}
+              </p>
+              <CollapsePills
+                :sections="[
+                  {
+                    key: 'items',
+                    title: $t('common.items'),
+                    count: relatedSet?.outfitItems.length ?? 0,
+                    stateKey: 'outfit-items',
+                  },
+                  {
+                    key: 'dye',
+                    title: $t('common.dye_palette'),
+                    count: itemDyePaletteCount,
+                    stateKey: 'dye-palette',
+                  },
+                ]"
+              >
+                <template #items>
+                  <div
+                    class="grid grid-cols-5 gap-1.5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10"
+                  >
+                    <ItemCard
+                      v-for="outfitItem in relatedSet?.outfitItems"
+                      :key="outfitItem.id"
+                      :class="
+                        outfitItem.id === itemId
+                          ? 'pointer-events-none rounded-md'
+                          : ''
+                      "
+                      :style="
+                        outfitItem.id === itemId
+                          ? getQualityRingStyle(outfitItem.quality)
+                          : ''
+                      "
+                      :item-id="outfitItem.id"
+                      :quality="outfitItem.quality"
+                      :type="resolveItemType(outfitItem)"
+                      :name="$t(`item.${outfitItem.id}.name`)"
+                      size="sm"
+                    />
+                  </div>
+                </template>
+                <template #dye>
+                  <div class="space-y-4">
+                    <section
+                      v-for="group in itemDyeGroups"
+                      :key="group.labelKey"
+                      class="space-y-2"
+                    >
+                      <h3
+                        class="text-xs font-semibold tracking-wide uppercase opacity-65"
+                      >
+                        {{ t(group.labelKey) }}
+                      </h3>
+                      <div
+                        class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-3"
+                      >
+                        <div
+                          v-for="palette in group.palettes"
+                          :key="palette.id"
+                          role="group"
+                          :aria-label="palette.name"
+                          class="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2 sm:p-2.5 dark:border-slate-700/80 dark:bg-slate-900/50"
+                        >
+                          <div class="mb-2 flex min-w-0 items-baseline gap-2">
+                            <span
+                              class="shrink-0 text-base font-semibold tabular-nums opacity-45"
+                            >
+                              {{ String(palette.order).padStart(2, '0') }}
+                            </span>
+                            <span
+                              class="min-w-0 text-sm leading-snug font-semibold"
+                            >
+                              {{ palette.name }}
+                            </span>
+                          </div>
+                          <div
+                            class="mx-auto grid w-fit grid-cols-4 gap-1 sm:gap-1.5"
+                          >
+                            <span
+                              v-for="(color, colorIndex) in palette.colors"
+                              :key="`${palette.id}-${colorIndex}`"
+                              aria-hidden="true"
+                              class="size-6 rounded-full border border-black/10 shadow-sm sm:size-10 dark:border-white/15"
+                              :style="{ backgroundColor: color }"
+                            ></span>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </template>
+              </CollapsePills>
+
+              <div
+                v-if="supportsItemFeedback"
+                class="rounded-lg border border-slate-200/70 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/60"
+              >
+                <div class="flex flex-wrap items-center gap-2">
+                  <div
+                    class="order-1 text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase dark:text-slate-400"
+                  >
+                    {{ t('feedback.current_tags') }}
+                  </div>
+                  <div
+                    class="order-3 flex w-full flex-wrap items-center gap-2 xl:order-2 xl:w-auto"
+                  >
+                    <n-button
+                      secondary
+                      round
+                      size="small"
+                      @click="navigateTo(similarSearchPath)"
+                    >
+                      <template #icon>
+                        <n-icon>
+                          <Search />
+                        </n-icon>
+                      </template>
+                      {{ t('search_page.find_similar') }}
+                    </n-button>
+                    <n-button
+                      tertiary
+                      round
+                      size="small"
+                      @click="showFeedbackModal = true"
+                    >
+                      <template #icon>
+                        <n-icon>
+                          <CommentDots />
+                        </n-icon>
+                      </template>
+                      {{ t('feedback.suggest_action') }}
+                    </n-button>
+                    <n-button
+                      tertiary
+                      round
+                      size="small"
+                      @click="navigateTo(feedbackQueuePath)"
+                    >
+                      <template #icon>
+                        <n-icon>
+                          <ClipboardList />
+                        </n-icon>
+                      </template>
+                      {{ t('feedback.view_queue') }}
+                    </n-button>
+                  </div>
+                  <div
+                    v-if="showCurrentTagsToggle"
+                    class="order-2 ml-auto flex justify-end xl:order-3"
+                  >
+                    <n-button
+                      secondary
+                      circle
+                      size="small"
+                      :aria-label="
+                        showExpandedCurrentTags
+                          ? t('wardrobe.show_less')
+                          : t('wardrobe.show_more')
+                      "
+                      :aria-expanded="showExpandedCurrentTags"
+                      @click="
+                        showExpandedCurrentTags = !showExpandedCurrentTags
+                      "
+                    >
+                      <span class="flex items-center gap-1">
+                        <n-icon>
+                          <component
+                            :is="showExpandedCurrentTags ? CaretUp : CaretDown"
+                          />
+                        </n-icon>
+                      </span>
+                    </n-button>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <AttributeCard
+                    v-if="hasCurrentTags"
+                    :metadata="itemSearchMetadata"
+                    :item-type="itemType"
+                    display-mode="editable"
+                    :collapsible="showCurrentTagsToggle"
+                    :expanded="showExpandedCurrentTags"
+                    @expand="showExpandedCurrentTags = true"
+                  />
+
+                  <p
+                    v-else
+                    class="text-xs opacity-70"
+                  >
+                    {{ t('feedback.no_tags') }}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>

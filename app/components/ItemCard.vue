@@ -13,6 +13,7 @@
       <template #trigger>
         <NuxtLinkLocale
           :to="cardLocation"
+          :replace="replace"
           class="group relative block rounded-md transition-all duration-300 ease-out hover:z-10 hover:scale-[1.05] focus-visible:ring-2 focus-visible:ring-rose-500/70 focus-visible:ring-offset-2 focus-visible:outline-hidden dark:focus-visible:ring-offset-slate-950"
           @click="$emit('click', itemId)"
           @mouseenter="popoverOpen = true"
@@ -76,6 +77,7 @@
     name: string
     size?: 'sm' | 'lg'
     to?: string
+    replace?: boolean
     imageMode?: 'icon' | 'preview'
     tooltipMeta?: string
   }
@@ -83,6 +85,7 @@
   const props = withDefaults(defineProps<Props>(), {
     size: 'lg',
     to: undefined,
+    replace: false,
     imageMode: 'icon',
     tooltipMeta: undefined,
   })

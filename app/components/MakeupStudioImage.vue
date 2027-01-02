@@ -18,7 +18,7 @@
     />
     <span
       ref="canvas"
-      class="canvas absolute block"
+      class="canvas absolute isolate block"
       :class="{ invisible: crop && !loaded }"
       :style="style"
     >
@@ -65,15 +65,14 @@
     portrait: StudioPortrait,
     lensImage?: CanvasImageSource
   ) {
-    const { width, height, images, lens, hairColorImages } = portrait
+    const { width, height, images, lens } = portrait
     ctx.clearRect(0, 0, width, height)
     drawStudioLayers(
       ctx,
       portrait,
       images.map((image, i) =>
         lensImage && i === lens.layer ? lensImage : image
-      ),
-      hairColorImages
+      )
     )
   }
   const reducedMotion = usePreferredReducedMotion()

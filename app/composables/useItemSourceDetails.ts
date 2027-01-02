@@ -283,9 +283,13 @@ export const useItemSourceDetails = () => {
    * An outfit's sources, merged from its pieces: one line per top-up event or
    * levelled source at what completes the outfit, and every other distinct
    * line once.
-   * Glow-up links to the pieces' base items are left out.
+   * Glow-up links to the pieces' base items are left out. A full makeup look
+   * merges the same way, with its top-up points not labelled as an outfit's.
    */
-  const getOutfitSourceLines = (itemIds: readonly number[]) => {
+  const getOutfitSourceLines = (
+    itemIds: readonly number[],
+    topUpKey: 'topup_full_outfit' | 'topup_points' = 'topup_full_outfit'
+  ) => {
     const merged = new Map<string, ItemSourceDetail>()
     for (const itemId of itemIds) {
       for (const detail of itemSourceCatalog.value?.items[String(itemId)] ??
@@ -325,7 +329,7 @@ export const useItemSourceDetails = () => {
       const line =
         detail.k === 'topup'
           ? {
-              text: detailKey('topup_full_outfit', {
+              text: detailKey(topUpKey, {
                 points: formatNumber(detail.pts),
               }),
             }

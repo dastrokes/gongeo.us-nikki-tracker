@@ -63,42 +63,17 @@
         </n-alert>
       </div>
       <template #footer>
-        <div class="grid gap-3">
-          <!-- Kept in place for the sources, so the preview does not jump. -->
-          <div
-            class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
-            :class="{ invisible: view === 'sources' }"
-          >
-            <n-radio-group
-              v-model:value="frame"
-              name="makeup-export-frame"
-              role="radiogroup"
-              :aria-label="t('studio.frame')"
-            >
-              <n-radio-button
-                v-for="option in studioFrames"
-                :key="option"
-                :value="option"
-                >{{ t('studio.' + option) }}</n-radio-button
-              >
-            </n-radio-group>
-            <n-checkbox v-model:checked="includeDetails">{{
-              t('studio.include_details')
-            }}</n-checkbox>
-          </div>
-          <DownloadConfirm @confirm="download">
-            <n-button
-              type="primary"
-              block
-              :disabled="!blob || rendering || failed"
-            >
-              <template #icon
-                ><n-icon><Download /></n-icon
-              ></template>
-              {{ t('common.export_as_image') }}
-            </n-button>
-          </DownloadConfirm>
-        </div>
+        <n-button
+          type="primary"
+          block
+          :disabled="!blob || rendering || failed"
+          @click="download"
+        >
+          <template #icon
+            ><n-icon><Download /></n-icon
+          ></template>
+          {{ t('common.export_as_image') }}
+        </n-button>
       </template>
     </n-card>
   </n-modal>
@@ -148,9 +123,6 @@
       }
     })
   )
-  const includeDetails = ref(true)
-  // Framing here only affects the image, not the saved studio preference.
-  const frame = ref(props.look.frame)
   const blob = shallowRef<Blob>()
   const previewUrl = useObjectUrl(blob)
   const rendering = ref(false)
@@ -159,20 +131,13 @@
 
   watch(show, (open) => {
     if (!open) return
-    frame.value = props.look.frame
     view.value = 'look'
     blob.value = undefined
   })
   // The preview is the exact file that gets downloaded.
   watch(
-    [
-      show,
-      frame,
-      includeDetails,
-      attempt,
-      () => (view.value === 'sources' ? sources.value : null),
-    ],
-    async ([, , , , rows], __, onCleanup) => {
+    [show, attempt, () => (view.value === 'sources' ? sources.value : null)],
+    async ([, , rows], __, onCleanup) => {
       if (!show.value) return
       let stale = false
       onCleanup(() => {
@@ -182,20 +147,15 @@
       failed.value = false
       try {
         const { pieces } = props.look
-        const scene = studioComposition(
-          { ...props.look, frame: frame.value },
-          props.url
-        )
-        const details = includeDetails.value
-          ? studioSlots.map((slot) => ({
-              slot,
-              label: t('type.' + slot),
-              name: pieces[slot]
-                ? t('item.' + pieces[slot] + '.name')
-                : t('studio.natural'),
-              natural: !pieces[slot],
-            }))
-          : null
+        const scene = studioComposition(props.look, props.url)
+        const details = studioSlots.map((slot) => ({
+          slot,
+          label: t('type.' + slot),
+          name: pieces[slot]
+            ? t('item.' + pieces[slot] + '.name')
+            : t('studio.natural'),
+          natural: !pieces[slot],
+        }))
         const result = rows
           ? await renderStudioSources(scene, rows, locale.value)
           : await renderStudioExport(scene, details, locale.value)
@@ -215,15 +175,14 @@
     const file = blob.value
     if (!file) return
     // Named after the look, so different looks never overwrite each other.
-    const { pieces, tone, hair, hairColor } = props.look
+    const { pieces, tone, hair, hairColor, frame } = props.look
     const hash = await hashUid(
       [
         ...studioSlots.map((slot) => pieces[slot]),
         tone,
         hair,
         hairColor,
-        frame.value,
-        includeDetails.value,
+        frame,
       ].join()
     )
     const code = parseInt(hash.slice(0, 12), 16).toString(36).slice(-6)

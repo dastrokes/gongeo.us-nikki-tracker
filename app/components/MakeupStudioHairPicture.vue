@@ -6,35 +6,24 @@
     <Transition name="recolor">
       <!-- Blended first and rounded as a whole, or the corners get dark edges. -->
       <span
-        :key="shown.src + shown.color?.src"
-        class="absolute inset-0 isolate overflow-hidden bg-cover bg-top"
-        :style="{ backgroundImage: cssUrl(shown.src) }"
+        :key="shown.layers.map(({ src }) => src).join()"
+        class="absolute inset-0 isolate overflow-hidden"
       >
-        <template v-if="shown.color">
-          <!-- As on the portrait: take light away, then add. -->
-          <span
-            v-for="{ mode, half } in steps"
-            :key="mode"
-            class="absolute"
-            :style="{
-              ...area,
-              mixBlendMode: mode,
-              backgroundImage: cssUrl(shown.color.src),
-              backgroundPosition: half,
-            }"
-          />
-        </template>
+        <img
+          v-for="{ src, style } in placed"
+          :key="src"
+          :src="src"
+          :style="style"
+          alt=""
+          draggable="false"
+          class="absolute max-w-none"
+        />
       </span>
     </Transition>
   </span>
 </template>
 <script setup lang="ts">
   const props = defineProps<{ picture: StudioHairPicture }>()
-  const steps = [
-    { mode: 'difference', half: 'bottom' },
-    { mode: 'plus-lighter', half: 'top' },
-  ] as const
-  const cssUrl = (src: string) => `url(${JSON.stringify(src)})`
   // A new picture waits until it has loaded, so that it fades in complete.
   const shown = shallowRef(props.picture)
   watch(
@@ -45,24 +34,20 @@
         stale = true
       })
       await Promise.allSettled(
-        [picture.src, picture.color?.src].map((src) => {
-          if (!src) return
-          const image = new Image()
-          image.src = src
-          return image.decode()
-        })
+        picture.layers.map(({ src }) => loadStudioImage(src))
       )
       if (!stale) shown.value = picture
     }
   )
   // The square shows the portrait from its top, as wide as it is.
-  const area = computed(() => {
-    const { color, width } = shown.value
-    if (!color) return
-    const [left, top, w, h] = color.rect.map(
-      (value) => (value / width) * 100 + '%'
-    )
-    return { left, top, width: w, height: h, backgroundSize: '100% 200%' }
+  const placed = computed(() => {
+    const { layers, width } = shown.value
+    return layers.map(({ src, rect, blend }) => {
+      const [left, , w] = rect.map((value) => (value / width) * 100 + '%')
+      // Of the width as well: the square is as tall as it is wide.
+      const top = (rect[1] / width) * 100 + '%'
+      return { src, style: { left, top, width: w, mixBlendMode: blend } }
+    })
   })
 </script>
 <style scoped>

@@ -1,5 +1,5 @@
 import type { VNodeChild } from 'vue'
-import { NAlert, NButton, NIcon, NInput, NPopconfirm } from 'naive-ui'
+import { NAlert, NButton, NIcon, NInput } from 'naive-ui'
 import { Download } from '@vicons/fa'
 import { ProfileDataTable, ProfileRestorePreview } from '#components'
 import { intlLocaleMap } from '~/locales/locales'
@@ -784,11 +784,10 @@ export const useProfileActions = () => {
   // Offered in dialogs that delete local data
   const renderSaveFirst = (slotNumbers: number[]) =>
     h(
-      NPopconfirm,
+      NButton,
       {
-        positiveText: t('common.confirm'),
-        negativeText: t('common.cancel'),
-        onPositiveClick: async () => {
+        size: 'small',
+        onClick: async () => {
           try {
             for (const slot of slotNumbers) await downloadBackupFile(slot)
           } catch (error) {
@@ -798,15 +797,7 @@ export const useProfileActions = () => {
         },
       },
       {
-        trigger: () =>
-          h(
-            NButton,
-            { size: 'small' },
-            {
-              icon: () => h(NIcon, null, { default: () => h(Download) }),
-              default: () => t('profile.file.save_first'),
-            }
-          ),
+        icon: () => h(NIcon, null, { default: () => h(Download) }),
         default: () => t('profile.file.save_first'),
       }
     )

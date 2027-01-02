@@ -7,9 +7,10 @@
       "eyebrows": "Brows",
       "eyelashes": "Lashes",
       "contactLenses": "Lenses",
-      "lips": "Lips"
+      "lips": "Lips",
+      "hair": "Hair",
+      "skin": "Skin"
     },
-    "include_details": "Include makeup details",
     "look": "Look",
     "sources": "Sources",
     "filters": "Filters",
@@ -235,7 +236,7 @@
     "current_banners": "Current Banners",
     "rerun": "Rerun",
     "built_with": "This site is powered by",
-    "copyright": "© 2026 gongeo.us • © Infold Games All Rights Reserved",
+    "copyright": "© 2027 gongeo.us • © Infold Games All Rights Reserved",
     "disclaimer": {
       "content": "This is an unofficial fan-made website, not affiliated with or endorsed by Infold Games.",
       "rights": "All Infinity Nikki game assets, content, and trademarks belong to Infold Games and their respective owners."

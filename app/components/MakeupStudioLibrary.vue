@@ -853,6 +853,30 @@
     }
   )
 
+  // The sets take another hairstyle or hair color once it has loaded, or every tile
+  // would go empty until then.
+  const setHair = shallowRef({
+    hair: props.look.hair,
+    hairColor: props.look.hairColor,
+  })
+  watch(
+    () => [props.look.hair, props.look.hairColor] as const,
+    async ([hair, hairColor], _, onCleanup) => {
+      let stale = false
+      onCleanup(() => {
+        stale = true
+      })
+      const [first] = props.studio.sets.keys()
+      if (active.value === 'fullMakeup' && first) {
+        const { layers } = studioSetThumbnail(props.look, first, props.url)
+        await Promise.allSettled(
+          layers.slice(1).map(({ src }) => loadStudioImage(src))
+        )
+      }
+      if (!stale) setHair.value = { hair, hairColor }
+    }
+  )
+
   // Preview the result of choosing this item, including the other equipped pieces.
   const cards = computed(() =>
     choices.value
@@ -868,7 +892,7 @@
           id,
           scene:
             category === 'fullMakeup'
-              ? studioSetThumbnail(look, id, props.url)
+              ? studioSetThumbnail({ ...look, ...setHair.value }, id, props.url)
               : studioComposition(look, props.url, category),
         }
       })

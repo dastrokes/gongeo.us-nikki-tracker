@@ -7,6 +7,7 @@ import {
   studioLayerPath,
   studioSetPath,
   studioSetRect,
+  studioSetSize,
   studioShadowPath,
   studioSlots,
   type StudioSlot,
@@ -297,16 +298,22 @@ export function studioComposition(
   }
 }
 
-// A set in the grid is one finished picture instead of its layers.
+// A set in the grid is one finished picture of the face under the hair, which is the
+// same file for every tile.
 export function studioSetThumbnail(
   look: StudioLook,
   set: number,
   url: StudioLayerUrl
 ): ReturnType<typeof studioComposition> {
   const scene = studioComposition(look, url)
-  const key = studioSetPath(set, look.tone, hairItemOf(look.hair))
-  const layer = {
-    src: url(key),
+  const item = hairItemOf(look.hair)
+  const keys = [
+    studioSetPath(set, look.tone),
+    studioShadowPath(item, look.tone),
+    studioHairPath(item, look.hairColor),
+  ]
+  const face = {
+    src: url(keys[0]!),
     slot: undefined,
     rect: studioSetRect,
     blend: undefined,
@@ -315,10 +322,18 @@ export function studioSetThumbnail(
       mixBlendMode: undefined,
     },
   }
+  const hair = scene.layers.slice(-2).map((layer, i) => ({
+    ...layer,
+    // As sharp as the face under it.
+    src: url(
+      keys[i + 1]!,
+      Math.ceil((layer.rect[2] * studioSetSize) / studioSetRect[2])
+    ),
+  }))
   return {
     ...scene,
-    key,
-    layers: [layer],
+    key: keys.join('|'),
+    layers: [face, ...hair],
     effects: studioEffects(look.pieces, url, scene.width, scene.height, 4),
   }
 }

@@ -4,7 +4,8 @@
 // (tools/makeup/split.mjs); lips, lenses and the lashes for a bare face come from the
 // hairstyle that hairs.json names for them.
 // effects/ holds the animated particles of some pieces (tools/makeup/README.md).
-// Also stacks the layers of every complete set into one small picture for the grid.
+// Also stacks the layers of every complete set, without hair, into one small picture
+// for the grid.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
@@ -17,6 +18,7 @@ import {
   studioLayerPath,
   studioSetPath,
   studioSetRect,
+  studioSetSize,
   studioShadowPath,
   studioSlots,
 } from '../shared/utils/makeupStudioAssets.ts'
@@ -206,43 +208,33 @@ for (const [original, file] of effectFiles) {
   await copyFile(original, file)
 }
 
-// 320 pixels cover the largest tile, a third of a phone's width.
-const thumbnailSize = 320
-async function makeThumbnail([id, tone, hairItem]) {
+async function makeThumbnail([id, tone]) {
   // The same order as studioComposition.
   const stack = ['baseMakeup', 'lips', 'contactLenses', 'eyelashes', 'eyebrows']
-  const shadow = studioShadowPath(hairItem, tone)
-  const paths = [
-    ...stack.map((slot) => {
-      const piece = members[id].find((item) => pieces.get(item) === slot)
-      return studioLayerPath(slot, piece, tone, true)
-    }),
-    shadow,
-    studioHairPath(hairItem, 'pink'),
-  ]
+  const paths = stack.map((slot) => {
+    const piece = members[id].find((item) => pieces.get(item) === slot)
+    return studioLayerPath(slot, piece, tone, true)
+  })
   const portrait = await sharp(images.get(studioBasePath(tone)))
     .composite(
       paths.map((path) => {
         const [left, top] = layers[path]
-        const blend = path === shadow ? 'multiply' : 'over'
-        return { input: images.get(path), left, top, blend }
+        return { input: images.get(path), left, top }
       })
     )
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true })
   const [left, top, width, height] = studioSetRect
-  const file = join(dest, studioSetPath(id, tone, hairItem) + '.png')
+  const file = join(dest, studioSetPath(id, tone) + '.png')
   await mkdir(dirname(file), { recursive: true })
   await sharp(portrait.data, { raw: portrait.info })
     .extract({ left, top, width, height })
-    .resize(thumbnailSize)
+    .resize(studioSetSize)
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toFile(file)
 }
-const thumbnails = sets.flatMap((id) =>
-  tones.flatMap((tone) => hairs.map(({ item }) => [id, tone, item]))
-)
+const thumbnails = sets.flatMap((id) => tones.map((tone) => [id, tone]))
 const { length: thumbnailCount } = thumbnails
 await Promise.all(
   Array.from({ length: 8 }, async () => {

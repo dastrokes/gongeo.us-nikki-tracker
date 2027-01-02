@@ -633,7 +633,7 @@
   .plate {
     left: calc(50cqw - var(--focus-x) * var(--unit));
     width: calc(1200 * var(--unit));
-    --fade: clamp(0px, 50cqw - 600 * var(--unit), 32px);
+    --fade: clamp(0px, 50cqw - 600 * var(--unit), 10px);
     mask-image: linear-gradient(
       to right,
       transparent,

@@ -47,11 +47,14 @@ export const studioEffectPath = (
   (redrawnEffects.includes(id) ? '/eye-corners/' : '/') +
   part
 
-// A complete set as one small picture, for the grid of sets.
-export const studioSetPath = (set: number, tone: string, hairItem: number) =>
-  'sets/' + hairItem + '/' + tone + '/' + set
+// The face with a complete set as one small picture, for the grid of sets. Like the
+// base it has no hair: every hairstyle lies over it.
+export const studioSetPath = (set: number, tone: string) =>
+  'sets/' + tone + '/' + set
 // Its place on the portrait: the grid's crop of whole faces plus a small margin.
 export const studioSetRect = [66, 392, 1060, 1060] as const
+// 320 pixels cover the largest tile, a third of a phone's width.
+export const studioSetSize = 320
 
 // Lashes are drawn once for tones 01 and 04 without face makeup and once for all else.
 const bareTones = ['01', '04']

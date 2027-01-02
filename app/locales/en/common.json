@@ -99,11 +99,18 @@
       "newest_first": "Newest first",
       "oldest_first": "Oldest first"
     },
+    "redirect": {
+      "title": "Leave gongeo.us?",
+      "content": "{site} will open in a new tab.",
+      "open": "Open"
+    },
     "sources": {
       "data_source": "Data Source",
       "data_source_tooltip": "Choose a data source. If unavailable, the other source is used as fallback.",
       "auto_option": "\"Auto\" combines both sources, preferring the one with more pulls per banner.",
       "pearpal_website": "Pear-Pal Website",
+      "pearpal_map": "Pear-Pal Map",
+      "nuan5_map": "Nuan5.Pro Map",
       "whimlog": "Whim-Log",
       "game": "Game",
       "auto": "Auto"
@@ -1262,7 +1269,6 @@
     "not_found_item": "Item not found",
     "not_found_outfit": "Outfit not found",
     "back_to_list": "Back to List",
-    "go_to_pearpal": "Check chest location on Pear-Pal Map",
     "filter_slot": "Filter by Slot",
     "filter_category": "Filter by Category",
     "filter_select_slot_first": "Select a slot first.",

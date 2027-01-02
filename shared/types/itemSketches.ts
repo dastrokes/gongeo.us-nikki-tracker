@@ -1,6 +1,10 @@
 export interface ItemSketchChestLocation {
   spawnerId: number
-  worldId: string
+  /** nuan5.pro map ID. */
+  mapId: number
+  /** Pear-Pal world ID; missing where Pear-Pal has no matching map. */
+  worldId?: string
+  /** Game position measured from the map's terrain origin, shared by both maps. */
   lat: number
   lng: number
 }

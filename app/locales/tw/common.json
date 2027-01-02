@@ -99,11 +99,18 @@
       "newest_first": "最新優先",
       "oldest_first": "最早優先"
     },
+    "redirect": {
+      "title": "要前往外部網站嗎？",
+      "content": "將在新分頁中開啟{site}。",
+      "open": "開啟"
+    },
     "sources": {
       "data_source": "資料來源",
       "data_source_tooltip": "選擇資料來源。若所選來源無資料，將自動使用另一個作為備用。",
       "auto_option": "\"自動\"合併兩個資料來源，對每個卡池優先使用資料量較多的來源。",
       "pearpal_website": "美鴨梨網站",
+      "pearpal_map": "美鴨梨地圖",
+      "nuan5_map": "無暖助手地圖",
       "whimlog": "奇想手賬",
       "game": "遊戲",
       "auto": "自動"
@@ -1262,7 +1269,6 @@
     "not_found_item": "未找到部件",
     "not_found_outfit": "未找到套裝",
     "back_to_list": "返回物品列表",
-    "go_to_pearpal": "在美鴨梨地圖中查看寶箱位置",
     "filter_slot": "按部位篩選",
     "filter_category": "依分類篩選",
     "filter_select_slot_first": "請先選擇部位。",

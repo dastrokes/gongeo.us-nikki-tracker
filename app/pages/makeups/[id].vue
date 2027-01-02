@@ -290,21 +290,19 @@
                     :key="shop.id"
                   >
                     <MapLinkTag
-                      v-for="link in shop.mapLinks"
-                      :key="link.key"
-                      :href="link.href"
+                      v-for="location in shop.locations"
+                      :key="`${location.mapId}:${location.spawnerId}`"
+                      :location="location"
                       :label="shop.label"
-                      :tooltip="t('common.sources.pearpal_website')"
-                      @click="
-                        handlePearpalMapClick(
-                          $event,
-                          link.location,
+                      @pearpal="
+                        openPearpalMap(
+                          location,
                           PEARPAL_CLOTHING_STORE_CATALOG_ID
                         )
                       "
                     />
                     <n-tag
-                      v-if="!shop.mapLinks.length"
+                      v-if="!shop.locations.length"
                       type="default"
                       :bordered="false"
                       round
@@ -617,8 +615,7 @@
   const {
     regionPromptOpen: pearpalRegionPromptOpen,
     regionOptions: pearpalRegionOptions,
-    getMapHref: getPearpalMapHref,
-    handleMapClick: handlePearpalMapClick,
+    openMap: openPearpalMap,
     selectRegion: selectPearpalRegion,
   } = usePearpalMapLink()
   if (import.meta.client) {
@@ -753,12 +750,7 @@
         const label = t(key)
         const locations =
           itemShopCatalog.value?.stores?.[String(shopId)]?.locations ?? []
-        const mapLinks = locations.map((location) => ({
-          key: `${location.worldId}:${location.spawnerId}`,
-          href: getPearpalMapHref(location, PEARPAL_CLOTHING_STORE_CATALOG_ID),
-          location,
-        }))
-        return [{ id: shopId, label, mapLinks }]
+        return [{ id: shopId, label, locations }]
       }
     )
   )

@@ -27,18 +27,27 @@ export const usePearpalMapLink = () => {
       : [globalOption, cnOption]
   })
 
-  const getMapHref = (location: ItemSketchChestLocation, catalogId?: string) =>
-    createPearpalMapUrl(location, activeRegionScope.value, catalogId)
+  const openLink = (
+    link: PendingPearpalLink,
+    regionScope: CatalogRegionScope
+  ) =>
+    window.open(
+      createPearpalMapUrl(link.location, regionScope, link.catalogId),
+      '_blank',
+      'noopener,noreferrer'
+    )
 
-  const handleMapClick = (
-    event: MouseEvent,
+  const openMap = (
     location: ItemSketchChestLocation,
     catalogId: string = PEARPAL_CHEST_CATALOG_ID
   ) => {
-    if (hasActiveRegionScope.value) return
+    const link = { location, catalogId }
+    if (hasActiveRegionScope.value) {
+      openLink(link, activeRegionScope.value)
+      return
+    }
 
-    event.preventDefault()
-    pendingLink.value = { location, catalogId }
+    pendingLink.value = link
     regionPromptOpen.value = true
   }
 
@@ -48,20 +57,13 @@ export const usePearpalMapLink = () => {
     regionPromptOpen.value = false
     pendingLink.value = null
 
-    if (link) {
-      window.open(
-        createPearpalMapUrl(link.location, regionScope, link.catalogId),
-        '_blank',
-        'noopener,noreferrer'
-      )
-    }
+    if (link) openLink(link, regionScope)
   }
 
   return {
     regionPromptOpen,
     regionOptions,
-    getMapHref,
-    handleMapClick,
+    openMap,
     selectRegion,
   }
 }

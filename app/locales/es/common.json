@@ -99,11 +99,18 @@
       "newest_first": "Más reciente primero",
       "oldest_first": "Más antiguo primero"
     },
+    "redirect": {
+      "title": "¿Salir de gongeo.us?",
+      "content": "{site} se abrirá en una pestaña nueva.",
+      "open": "Abrir"
+    },
     "sources": {
       "data_source": "Fuente de datos",
       "data_source_tooltip": "Elige una fuente de datos. Si no está disponible, se usará la otra como alternativa.",
       "auto_option": "\"Auto\" combina ambas fuentes, prefiriendo la que tiene más pulls por banner.",
       "pearpal_website": "Sitio web de Pear-Pal",
+      "pearpal_map": "Mapa de Pear-Pal",
+      "nuan5_map": "Mapa de Nuan5.Pro",
       "whimlog": "Whim-Log",
       "game": "Juego",
       "auto": "Auto"
@@ -1262,7 +1269,6 @@
     "not_found_item": "Artículo no encontrado",
     "not_found_outfit": "Traje no encontrado",
     "back_to_list": "Volver a la lista",
-    "go_to_pearpal": "Consultar la ubicación del cofre en el mapa de Pear-Pal",
     "filter_slot": "Filtrar por ranura",
     "filter_category": "Filtrar por categoría",
     "filter_select_slot_first": "Selecciona primero una ranura.",

@@ -1,3 +1,6 @@
+import type { Nuan5PinCategory } from '../utils/nuan5Map'
+import type { ItemSketchChestLocation } from './itemSketches'
+
 /** [currency item ID, amount] */
 export type ItemSourceCost = [number, number]
 
@@ -33,8 +36,18 @@ export type ItemSourceDetail =
   // quest the boss is fought in.
   | { k: 'monster'; id: number; qt?: number }
 
+export interface ItemSourceLocation extends ItemSketchChestLocation {
+  /** The nuan5.pro pin to open; missing where it has none at this spot. */
+  pin?: Nuan5PinCategory
+}
+
 /** Source details of catalog items and makeups, keyed by item ID. */
 export interface ItemSourceCatalog {
   schemaVersion: 1
   items: Record<string, ItemSourceDetail[]>
+  /**
+   * Where a source is in the game, keyed like "quest:MS_101102_2": a quest's
+   * start, or the place of an NPC.
+   */
+  locations?: Record<string, ItemSourceLocation>
 }

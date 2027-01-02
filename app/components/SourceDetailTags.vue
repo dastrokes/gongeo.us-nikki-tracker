@@ -3,8 +3,14 @@
     v-for="line in lines"
     :key="line.key"
   >
+    <MapLinkTag
+      v-if="line.location"
+      :location="line.location"
+      :label="line.text"
+      :category="line.location.pin"
+    />
     <NuxtLinkLocale
-      v-if="line.to"
+      v-else-if="line.to"
       :to="line.to"
       class="transition-opacity hover:opacity-80"
     >

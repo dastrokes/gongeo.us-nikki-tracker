@@ -16,7 +16,7 @@ export const createPearpalMapUrl = (
   url.searchParams.set('lat', String(location.lat))
   url.searchParams.set('lng', String(location.lng))
   url.searchParams.set('selectedCatalogIds', catalogId)
-  url.searchParams.set('worldId', location.worldId)
+  if (location.worldId) url.searchParams.set('worldId', location.worldId)
   url.searchParams.set('zoom', '9')
   return url.toString()
 }

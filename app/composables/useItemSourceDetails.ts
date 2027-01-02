@@ -2,6 +2,7 @@ import type {
   ItemSourceCatalog,
   ItemSourceCost,
   ItemSourceDetail,
+  ItemSourceLocation,
 } from '~~/shared/types/itemSources'
 
 export type ItemSourceLine = {
@@ -10,6 +11,8 @@ export type ItemSourceLine = {
   /** Detail page of the item or outfit the line refers to. */
   to?: string
   linkText?: string
+  /** Opens this place on the map instead. */
+  location?: ItemSourceLocation
 }
 
 type StoreDetail = Extract<ItemSourceDetail, { k: 'mall' }>
@@ -119,7 +122,12 @@ export const useItemSourceDetails = () => {
   const join = (...parts: (string | null | undefined)[]) =>
     parts.filter(Boolean).join(' · ')
 
-  const formatDetail = (
+  const getLocation = (detail: DisplayDetail) =>
+    itemSourceCatalog.value?.locations?.[
+      'id' in detail ? `${detail.k}:${detail.id}` : detail.k
+    ]
+
+  const formatText = (
     detail: DisplayDetail
   ): Omit<ItemSourceLine, 'key'> | null => {
     switch (detail.k) {
@@ -149,10 +157,12 @@ export const useItemSourceDetails = () => {
           ),
         }
       // The source tag already names the quest kind or the styling
-      // challenges; the quest type is only a filter.
+      // challenges, so the name only shows as a link to its place.
       case 'quest':
-      case 'styling':
-        return null
+      case 'styling': {
+        const name = getLocation(detail) && sourceName(detail.k, detail.id)
+        return name ? { text: name } : null
+      }
       case 'reputation':
         return {
           text: join(sourceName('reputation', detail.id), level(detail.lv)),
@@ -194,6 +204,12 @@ export const useItemSourceDetails = () => {
         // The mini-games use the game's own names.
         return { text: sourceName('label', detail.k) ?? detailKey(detail.k) }
     }
+  }
+
+  const formatDetail = (detail: DisplayDetail) => {
+    const line = formatText(detail)
+    const location = getLocation(detail)
+    return line && location ? { ...line, location } : line
   }
 
   // Sources reached by level: one line per source, at one level.

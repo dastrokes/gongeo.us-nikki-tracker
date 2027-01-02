@@ -99,11 +99,18 @@
       "newest_first": "Plus récent d'abord",
       "oldest_first": "Plus ancien d'abord"
     },
+    "redirect": {
+      "title": "Quitter gongeo.us ?",
+      "content": "{site} va s’ouvrir dans un nouvel onglet.",
+      "open": "Ouvrir"
+    },
     "sources": {
       "data_source": "Source de données",
       "data_source_tooltip": "Choisissez une source de données. Si indisponible, l'autre source sera utilisée comme alternative.",
       "auto_option": "\"Auto\" combine les deux sources, en préférant celle avec le plus de pulls par bannière.",
       "pearpal_website": "Site Web de Pear-Pal",
+      "pearpal_map": "Carte Pear-Pal",
+      "nuan5_map": "Carte Nuan5.Pro",
       "whimlog": "Whim-Log",
       "game": "Jeu",
       "auto": "Auto"
@@ -1262,7 +1269,6 @@
     "not_found_item": "Article introuvable",
     "not_found_outfit": "Tenue introuvable",
     "back_to_list": "Retour à la liste",
-    "go_to_pearpal": "Voir l’emplacement du coffre sur la carte Pear-Pal",
     "filter_slot": "Filtrer par emplacement",
     "filter_category": "Filtrer par catégorie",
     "filter_select_slot_first": "Sélectionnez d’abord un emplacement.",

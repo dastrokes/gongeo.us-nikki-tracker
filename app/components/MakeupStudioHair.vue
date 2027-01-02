@@ -14,11 +14,17 @@
         class="size-7 rounded-full ring-1 ring-black/10"
       />
     </template>
-    <div class="pt-1.5">
-      <div class="flex items-center gap-3 pl-1">
+    <div class="w-66 max-w-full py-1">
+      <template v-if="studioHairs.length > 1">
         <div
-          v-if="studioHairs.length > 1"
-          class="flex gap-3"
+          class="truncate px-1 text-sm leading-5 font-medium"
+          aria-hidden="true"
+        >
+          {{ hairLabel(hair) }}
+        </div>
+        <!-- Tall enough to show the length of the hair. -->
+        <div
+          class="mt-2 mb-3.5 grid grid-cols-4 gap-2.5 px-1"
           role="group"
           :aria-label="t('type.hair')"
         >
@@ -31,29 +37,26 @@
                 type="button"
                 :aria-label="hairLabel(id)"
                 :aria-pressed="hair === id"
-                class="cursor-pointer rounded-xl outline-offset-4 outline-(--accent-text-primary) focus-visible:outline-2"
+                class="group cursor-pointer rounded-xl outline-offset-4 outline-(--accent-text-primary) focus-visible:outline-2"
                 @click="emit('update:hair', id)"
               >
                 <MakeupStudioHairPicture
                   :picture="picture(id)"
-                  class="size-12 rounded-xl ring-1 ring-black/10"
-                  :class="{ [selectedRing]: hair === id }"
+                  class="aspect-4/5 w-full rounded-xl"
+                  :class="hair === id ? selectedRing : plainRing"
                 /></button></template
             >{{ hairLabel(id) }}</n-tooltip
           >
         </div>
-        <div
-          class="min-w-0 grow pr-1 text-right text-sm leading-5"
-          aria-hidden="true"
-        >
-          <div class="truncate font-medium">{{ hairLabel(hair) }}</div>
-          <div class="truncate text-slate-600 dark:text-slate-300">
-            {{ nameOf(color) }}
-          </div>
-        </div>
+      </template>
+      <div
+        class="truncate px-1 text-sm leading-5 font-medium"
+        aria-hidden="true"
+      >
+        {{ nameOf(color) }}
       </div>
       <div
-        class="mt-2 grid w-66 grid-cols-6"
+        class="mt-1 grid grid-cols-6"
         role="group"
         :aria-label="t('studio.hair_color')"
       >
@@ -66,12 +69,12 @@
               type="button"
               :aria-label="nameOf(id)"
               :aria-pressed="color === id"
-              class="grid h-10 w-11 cursor-pointer place-items-center rounded-full outline-(--accent-text-primary) focus-visible:outline-2"
+              class="group grid h-10 w-11 cursor-pointer place-items-center rounded-full outline-(--accent-text-primary) focus-visible:outline-2"
               @click="emit('update:color', id)"
             >
               <span
-                class="grid size-8 place-items-center rounded-full shadow-inner ring-1 ring-black/10"
-                :class="{ [selectedRing]: color === id }"
+                class="grid size-8 place-items-center rounded-full shadow-inner"
+                :class="color === id ? selectedRing : plainRing"
                 :style="{ backgroundColor: swatch }"
               >
                 <n-icon
@@ -107,7 +110,9 @@
   // A tap already shows the chosen name in the panel.
   const canHover = useMediaQuery('(hover: hover)')
   const selectedRing =
-    'ring-2! ring-rose-500! ring-offset-2 ring-offset-white dark:ring-offset-[#24263d]'
+    'ring-2 ring-rose-500 ring-offset-2 ring-offset-white dark:ring-offset-[#24263d]'
+  const plainRing =
+    'ring-1 ring-black/10 group-hover:ring-2 group-hover:ring-rose-300 dark:ring-white/20'
   const light = [
     'pink',
     'blonde',

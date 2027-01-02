@@ -73,19 +73,20 @@
     retry: []
     update: [change: Partial<StudioLook>]
   }>()
-  const { t } = useI18n()
+  const { t, te } = useI18n()
   const { width: skinWidth } = useElementSize(
     useTemplateRef<HTMLElement>('skin')
   )
   const update = (change: Partial<StudioLook>) => emit('update', change)
   const hairPicture = (hair: string) =>
     studioHairPicture(hair, props.look, props.url)
-  const hairLabel = (hair: string) =>
-    t(
-      studioHairs.find(({ id }) => id === hair)!.bangs
-        ? 'compendium.search_field.bangs'
-        : 'filter.bangs.no_bangs'
-    )
+  // Recolors go by the name of the original (1020…): the color is chosen here.
+  // The site lists no item for the ponytail.
+  const hairLabel = (hair: string) => {
+    const { item } = studioHairs.find(({ id }) => id === hair)!
+    const name = 'item.1020' + String(item).slice(4) + '.name'
+    return t(te(name) ? name : 'studio.nostalgic_ponytail')
+  }
   const hairColorName = studioHairColorName(t)
   const toneName = (tone: string) =>
     t('item.' + studioToneItems[tone] + '.name')

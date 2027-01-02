@@ -1,13 +1,14 @@
 <template>
   <span
-    class="relative block overflow-hidden"
+    class="relative block overflow-hidden bg-[#dbe6f5]"
     aria-hidden="true"
   >
     <Transition name="recolor">
       <!-- Blended first and rounded as a whole, or the corners get dark edges. -->
       <span
+        v-if="shown"
         :key="shown.layers.map(({ src }) => src).join()"
-        class="absolute inset-0 isolate overflow-hidden"
+        class="absolute inset-x-0 top-0 isolate aspect-square"
       >
         <img
           v-for="{ src, style } in placed"
@@ -24,8 +25,9 @@
 </template>
 <script setup lang="ts">
   const props = defineProps<{ picture: StudioHairPicture }>()
-  // A new picture waits until it has loaded, so that it fades in complete.
-  const shown = shallowRef(props.picture)
+  // A picture waits until all of it has loaded: the head is bald without its hair.
+  // If a part is missing, what was there before stays.
+  const shown = shallowRef<StudioHairPicture>()
   watch(
     () => props.picture,
     async (picture, _, onCleanup) => {
@@ -33,18 +35,22 @@
       onCleanup(() => {
         stale = true
       })
-      await Promise.allSettled(
-        picture.layers.map(({ src }) => loadStudioImage(src))
-      )
-      if (!stale) shown.value = picture
-    }
+      try {
+        await Promise.all(picture.layers.map(({ src }) => loadStudioImage(src)))
+        if (!stale) shown.value = picture
+      } catch {
+        // Nothing to show.
+      }
+    },
+    { immediate: import.meta.client }
   )
-  // The square shows the portrait from its top, as wide as it is.
+  // Shows the portrait from its top, as wide as it is. A taller box shows more of it.
   const placed = computed(() => {
+    if (!shown.value) return []
     const { layers, width } = shown.value
     return layers.map(({ src, rect, blend }) => {
       const [left, , w] = rect.map((value) => (value / width) * 100 + '%')
-      // Of the width as well: the square is as tall as it is wide.
+      // Of the width as well: the layers lie in a square.
       const top = (rect[1] / width) * 100 + '%'
       return { src, style: { left, top, width: w, mixBlendMode: blend } }
     })

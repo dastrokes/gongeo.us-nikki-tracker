@@ -42,7 +42,6 @@ if (
 const hairs = hairNames.map((id) => ({
   id,
   item: config.hairs[id].item,
-  bangs: config.hairs[id].bangs,
 }))
 const itemOf = new Map(hairs.map(({ id, item }) => [id, item]))
 const split = await read(join(site, 'split', 'layers.json'))
